@@ -363,8 +363,9 @@ class PkgOpsHost @Inject constructor(
     }
 
     // PackageInstaller.requestUnarchive only targets the caller's own user, IPackageInstaller takes any user
-    // (AOSP android15-release and android16-release).
-    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+    // (AOSP android15-release and android16-release). No public cross-user API exists; current-user
+    // requests use the public PackageInstaller.requestUnarchive() path above.
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "SoonBlockedPrivateApi")
     private fun PackageInstaller.requestUnarchiveAsUser(
         packageName: String,
         callerPackageName: String,

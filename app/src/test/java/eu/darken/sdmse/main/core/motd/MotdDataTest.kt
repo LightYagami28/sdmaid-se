@@ -22,9 +22,12 @@ class MotdDataTest : BaseTest() {
     private lateinit var motdEndpoint: MotdEndpoint
     private val mockUrl: String
         get() = webServer.url("/").toString()
+    private lateinit var originalLocale: Locale
 
     @BeforeEach
     fun setup() {
+        originalLocale = Locale.getDefault()
+        Locale.setDefault(Locale.ENGLISH)
         webServer = MockWebServer()
         motdEndpoint = MotdEndpoint(
             dispatcherProvider = TestDispatcherProvider(),
@@ -39,6 +42,7 @@ class MotdDataTest : BaseTest() {
     @AfterEach
     fun teardown() {
         webServer.close()
+        Locale.setDefault(originalLocale)
     }
 
     private fun mockListingResponse(flavor: String, type: String, locale: Locale) {

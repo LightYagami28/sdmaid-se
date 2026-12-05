@@ -13,11 +13,11 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:9.3.2")
+        classpath("com.android.tools.build:gradle:9.5.3")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${Versions.Kotlin.core}")
         classpath("com.google.dagger:hilt-android-gradle-plugin:${Versions.Dagger.core}")
         classpath("org.jetbrains.kotlin:kotlin-serialization:${Versions.Kotlin.core}")
-        classpath("org.jetbrains.kotlinx:kover-gradle-plugin:0.9.8")
+        classpath("org.jetbrains.kotlinx:kover-gradle-plugin:0.9.11")
     }
 }
 

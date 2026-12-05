@@ -12,7 +12,8 @@ value class SessionId(val value: String) {
 
     companion object {
         fun derive(file: File): SessionId {
-            val prefix = if (file.absolutePath.contains("/cache/debug/logs")) "cache" else "ext"
+            val normalizedPath = file.absolutePath.replace('\\', '/')
+            val prefix = if (normalizedPath.contains("/cache/debug/logs")) "cache" else "ext"
             val name = if (file.isDirectory) file.name else file.nameWithoutExtension
             return SessionId("$prefix:$name")
         }

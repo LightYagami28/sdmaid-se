@@ -9,9 +9,9 @@ import kotlin.math.roundToInt
 object ByteFormatter {
     fun stripSizeUnit(formattedSize: String): Double? {
         val ds = DecimalFormatSymbols(Locale.getDefault()).decimalSeparator
-        val match = Regex("^(\\d+(?:$ds\\d+)?)\\s*?.+\$").matchEntire(formattedSize) ?: return null
+        val match = Regex("^(\\d+(?:${Regex.escape(ds.toString())}\\d+)?)\\s*?.+\$").matchEntire(formattedSize) ?: return null
         val (value) = match.destructured
-        return value.toDoubleOrNull()
+        return value.replace(ds.toString(), ".").toDoubleOrNull()
     }
 
     fun formatSize(

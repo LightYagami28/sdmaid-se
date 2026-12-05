@@ -351,6 +351,7 @@ class SetupViewModel @Inject constructor(
         }
     }
 
+    @Suppress("NewApi") // Permission.MANAGE_EXTERNAL_STORAGE is @RequiresApi(R); referenced as identity only.
     fun onRuntimePermissionsGranted(permission: Permission?, granted: Boolean) = launch {
         log(TAG) { "onRuntimePermissionGranted(result=$permission,granted=$granted)" }
         if (granted) {

@@ -22,7 +22,7 @@ fun BaseFilterTest.pos(pkgs: Set<String>, areaTypes: Set<DataArea.Type>, vararg 
         matchType = BaseFilterTest.Candidate.Type.POSITIVE,
         pkgs = pkgs.map { it.toPkgId() },
         areaTypes = areaTypes,
-        pfpSegs = segments.map { it.split(File.separatorChar) }.flatten()
+        pfpSegs = segments.flatMap { it.split('/', '\\') }
     ).let { addCandidate(it) }
 }
 
@@ -43,7 +43,7 @@ fun BaseFilterTest.neg(pkgs: Set<String>, areaTypes: Set<DataArea.Type>, vararg 
         matchType = BaseFilterTest.Candidate.Type.NEGATIVE,
         pkgs = pkgs.map { it.toPkgId() },
         areaTypes = areaTypes,
-        pfpSegs = segments.map { it.split(File.separatorChar) }.flatten()
+        pfpSegs = segments.flatMap { it.split('/', '\\') }
     ).let { addCandidate(it) }
 }
 
@@ -52,7 +52,7 @@ fun BaseFilterTest.pos(pkg: String, areaType: DataArea.Type, lastModified: Insta
         matchType = BaseFilterTest.Candidate.Type.POSITIVE,
         pkgs = setOf(pkg.toPkgId()),
         areaTypes = setOf(areaType),
-        pfpSegs = segments.map { it.split(File.separatorChar) }.flatten(),
+        pfpSegs = segments.flatMap { it.split('/', '\\') },
         lastModified = lastModified,
     ).let { addCandidate(it) }
 }
@@ -62,7 +62,7 @@ fun BaseFilterTest.neg(pkg: String, areaType: DataArea.Type, lastModified: Insta
         matchType = BaseFilterTest.Candidate.Type.NEGATIVE,
         pkgs = setOf(pkg.toPkgId()),
         areaTypes = setOf(areaType),
-        pfpSegs = segments.map { it.split(File.separatorChar) }.flatten(),
+        pfpSegs = segments.flatMap { it.split('/', '\\') },
         lastModified = lastModified,
     ).let { addCandidate(it) }
 }

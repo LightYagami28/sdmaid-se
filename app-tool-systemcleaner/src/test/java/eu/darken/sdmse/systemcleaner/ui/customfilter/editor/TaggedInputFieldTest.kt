@@ -3,6 +3,7 @@ package eu.darken.sdmse.systemcleaner.ui.customfilter.editor
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
@@ -672,7 +673,8 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         val added = mutableListOf<SieveCriterium>()
         restorationTester.setContent {
             PreviewWrapper {
-                FieldUnderTest(tags = mutableStateListOf(downloads), onAdd = { added += it })
+                val tags = remember { mutableStateListOf(downloads) }
+                FieldUnderTest(tags = tags, onAdd = { added += it })
             }
         }
 
@@ -691,7 +693,8 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
             PreviewWrapper {
-                FieldUnderTest(tags = mutableStateListOf(downloads))
+                val tags = remember { mutableStateListOf(downloads) }
+                FieldUnderTest(tags = tags)
             }
         }
 
