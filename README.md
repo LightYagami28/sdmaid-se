@@ -4,6 +4,13 @@
 
 > Basato su SD Maid 2/SE di Matthias Urhahn (d4rken-org) (https://github.com/d4rken-org/sdmaid-se), licenza GPL-3.0. Questo repo è la copia standalone mantenuta da Light Yagami.
 
+## Questa copia
+
+- Versione: `2.2.3-rc0` (20203000), da `VERSION` e `version.properties`.
+- I link di download, supporto e traduzione in questa pagina puntano al progetto upstream; questa copia non pubblica build.
+- Requisiti di build: JDK 17, Android SDK e il wrapper Gradle incluso (9.9.3).
+- Comandi: `./gradlew assembleFossDebug` (sviluppo), `./gradlew testFossDebugUnitTest` (test unitari), `./gradlew lintVitalFossRelease` (lint come in CI). I workflow GitHub di upstream restano in `.github/workflows/`.
+
 [![GitHub release (latest SemVer including pre-releases)](https://img.shields.io/github/v/release/d4rken-org/sdmaid-se?include_prereleases)](https://github.com/d4rken-org/sdmaid-se/releases/latest)
 [![RB Status](https://shields.rbtlog.dev/simple/eu.darken.sdmse)](https://shields.rbtlog.dev/eu.darken.sdmse)
 [![Code tests & eval](https://img.shields.io/github/actions/workflow/status/d4rken-org/sdmaid-se/code-checks.yml?logo=githubactions&label=Code%20tests
@@ -82,6 +89,11 @@ SD Maid SE's code is available under a GPL v3 license, this excludes:
 * Google Play screenshots.
 * Google Play texts & descriptions.
 * Translations.
+
+## Crediti
+
+- SD Maid 2/SE originale: Matthias Urhahn (d4rken), [d4rken-org/sdmaid-se](https://github.com/d4rken-org/sdmaid-se), GPL-3.0.
+- Questa copia standalone: Light Yagami ([@LightYagami28](https://github.com/LightYagami28)).
 
 ## Thanks
 
