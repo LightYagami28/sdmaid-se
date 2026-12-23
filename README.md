@@ -8,9 +8,9 @@
 
 - Versione: `2.2.3-rc0` (20203000), da `VERSION` e `version.properties`.
 - I link di download, supporto e traduzione in questa pagina puntano al progetto upstream; questa copia non pubblica build.
-- Requisiti di build: JDK 17, Android SDK e il wrapper Gradle incluso (9.9.3).
+- Requisiti di build: JDK 21 (toolchain del daemon in `gradle/gradle-daemon-jvm.properties`; il codice ha target Java 17), Android SDK e il wrapper Gradle incluso (9.9.3).
 - Comandi: `./gradlew assembleFossDebug` (sviluppo), `./gradlew testFossDebugUnitTest` (test unitari), `./gradlew lintVitalFossRelease` (lint come in CI). I workflow GitHub di upstream restano in `.github/workflows/`.
-- Documentazione di sviluppo: [ARCHITECTURE.md](ARCHITECTURE.md) (moduli Gradle, tool, accesso ai file, MVVM). Contributi in [CONTRIBUTING.md](CONTRIBUTING.md), condotta in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), sicurezza in [SECURITY.md](SECURITY.md).
+- Documentazione di sviluppo: [ARCHITECTURE.md](ARCHITECTURE.md) (moduli Gradle, tool, accesso ai file, MVVM) e [ANALYSIS.md](ANALYSIS.md) (analisi del repository, stato rispetto a upstream e roadmap). Contributi in [CONTRIBUTING.md](CONTRIBUTING.md), condotta in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), sicurezza in [SECURITY.md](SECURITY.md).
 
 [![GitHub release (latest SemVer including pre-releases)](https://img.shields.io/github/v/release/d4rken-org/sdmaid-se?include_prereleases)](https://github.com/d4rken-org/sdmaid-se/releases/latest)
 [![RB Status](https://shields.rbtlog.dev/simple/eu.darken.sdmse)](https://shields.rbtlog.dev/eu.darken.sdmse)
