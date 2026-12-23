@@ -18,7 +18,7 @@ jobs:
     if: always()
     steps:
       - name: Test Report - FOSS Debug
-        uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 #v3.0.0
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always() && github.event.workflow_run.name == 'Code tests & eval'
         with:
           name: 'Unit Tests - testFoss Debug'
@@ -31,7 +31,7 @@ jobs:
           max-annotations: 10
 
       - name: Test Report - GPlay Debug
-        uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 #v3.0.0
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always() && github.event.workflow_run.name == 'Code tests & eval'
         with:
           name: 'Unit Tests - testGplay Debug'
@@ -44,7 +44,7 @@ jobs:
           max-annotations: 10
 
       - name: Test Report - Emulator API 28
-        uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 #v3.0.0
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always() && github.event.workflow_run.name == 'Emulator tests'
         with:
           name: 'Instrumented Tests - API 28'
@@ -57,7 +57,7 @@ jobs:
           max-annotations: 10
 
       - name: Test Report - Emulator API 36
-        uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 #v3.0.0
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always() && github.event.workflow_run.name == 'Emulator tests'
         with:
           name: 'Instrumented Tests - API 36'
