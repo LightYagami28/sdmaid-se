@@ -3,6 +3,7 @@
 # SD Maid 2/SE
 
 > Basato su SD Maid 2/SE di Matthias Urhahn (d4rken-org) (https://github.com/d4rken-org/sdmaid-se), licenza GPL-3.0. Questo repo è la copia standalone mantenuta da Light Yagami.
+![Linguaggio](https://img.shields.io/badge/Linguaggio-Kotlin-7F52FF?logo=kotlin&logoColor=white) ![Licenza](https://img.shields.io/badge/Licenza-GPL--3.0-blue) ![CI](https://img.shields.io/github/actions/workflow/status/LightYagami28/sdmaid-se/code-checks.yml?branch=main&label=CI) ![Versione](https://img.shields.io/badge/Versione-2.2.3--rc0-blue)
 
 ## Questa copia
 
