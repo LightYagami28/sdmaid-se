@@ -10,6 +10,7 @@
 - I link di download, supporto e traduzione in questa pagina puntano al progetto upstream; questa copia non pubblica build.
 - Requisiti di build: JDK 17, Android SDK e il wrapper Gradle incluso (9.9.3).
 - Comandi: `./gradlew assembleFossDebug` (sviluppo), `./gradlew testFossDebugUnitTest` (test unitari), `./gradlew lintVitalFossRelease` (lint come in CI). I workflow GitHub di upstream restano in `.github/workflows/`.
+- Documentazione di sviluppo: [ARCHITECTURE.md](ARCHITECTURE.md) (moduli Gradle, tool, accesso ai file, MVVM). Contributi in [CONTRIBUTING.md](CONTRIBUTING.md), condotta in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), sicurezza in [SECURITY.md](SECURITY.md).
 
 [![GitHub release (latest SemVer including pre-releases)](https://img.shields.io/github/v/release/d4rken-org/sdmaid-se?include_prereleases)](https://github.com/d4rken-org/sdmaid-se/releases/latest)
 [![RB Status](https://shields.rbtlog.dev/simple/eu.darken.sdmse)](https://shields.rbtlog.dev/eu.darken.sdmse)
