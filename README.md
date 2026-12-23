@@ -2,6 +2,8 @@
 
 # SD Maid 2/SE
 
+> Basato su SD Maid 2/SE di Matthias Urhahn (d4rken-org) (https://github.com/d4rken-org/sdmaid-se), licenza GPL-3.0. Questo repo è la copia standalone mantenuta da Light Yagami.
+
 [![GitHub release (latest SemVer including pre-releases)](https://img.shields.io/github/v/release/d4rken-org/sdmaid-se?include_prereleases)](https://github.com/d4rken-org/sdmaid-se/releases/latest)
 [![RB Status](https://shields.rbtlog.dev/simple/eu.darken.sdmse)](https://shields.rbtlog.dev/eu.darken.sdmse)
 [![Code tests & eval](https://img.shields.io/github/actions/workflow/status/d4rken-org/sdmaid-se/code-checks.yml?logo=githubactions&label=Code%20tests
