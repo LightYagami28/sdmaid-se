@@ -34,7 +34,7 @@ There is no `ViewModel3`: the responsibilities of the older `ViewModel3`/`ViewMo
 
 ## Build and test
 
-Requirements: JDK 17, Android SDK and the included Gradle wrapper.
+Requirements: JDK 21 (daemon toolchain, see `gradle/gradle-daemon-jvm.properties`; the code targets Java 17), Android SDK and the included Gradle wrapper.
 
 ```bash
 ./gradlew assembleFossDebug        # build the FOSS debug APK
