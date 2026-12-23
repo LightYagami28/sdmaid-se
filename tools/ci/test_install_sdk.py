@@ -129,6 +129,9 @@ class CliDetectionTest(unittest.TestCase):
         self.bin.mkdir(parents=True)
 
     def make_executable(self, name):
+        if os.name == "nt":
+            # shutil.which only finds executables with a PATHEXT suffix.
+            name += ".bat"
         path = self.bin / name
         path.write_text("#!/bin/sh\n")
         path.chmod(0o755)
@@ -147,11 +150,11 @@ class CliDetectionTest(unittest.TestCase):
 
     def test_command_shapes(self):
         self.assertEqual(
-            ["/sdk/sdkmanager", "--sdk_root=/sdk", "--install", "platforms;android-34"],
+            [str(Path("/sdk/sdkmanager")), f"--sdk_root={Path('/sdk')}", "--install", "platforms;android-34"],
             install_sdk.build_command(Path("/sdk/sdkmanager"), Path("/sdk"), PACKAGES),
         )
         self.assertEqual(
-            ["/sdk/android", "sdk", "install", "platforms;android-34"],
+            [str(Path("/sdk/android")), "sdk", "install", "platforms;android-34"],
             install_sdk.build_command(Path("/sdk/android"), Path("/sdk"), PACKAGES),
         )
 
