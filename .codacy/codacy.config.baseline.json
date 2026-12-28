@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "metadata": {
+    "source": "local",
+    "provider": null,
+    "organization": null,
+    "repositoryId": null,
+    "repositoryName": null,
+    "createdAt": "2026-12-27T20:50:27.413Z",
+    "updatedAt": "2026-12-27T20:50:27.413Z",
+    "languages": [
+      "CSS",
+      "HTML",
+      "JSON",
+      "Java",
+      "Javascript",
+      "Kotlin",
+      "Markdown",
+      "Prolog",
+      "Python",
+      "Ruby",
+      "Shell",
+      "XML",
+      "YAML"
+    ]
+  },
+  "tools": [],
+  "exclude": []
+}
