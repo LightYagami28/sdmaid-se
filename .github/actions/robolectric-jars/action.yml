@@ -25,7 +25,7 @@ runs:
     # downloaded, so a directory left by a failed run holds no partial files and is still worth saving.
     - name: Restore jars
       if: inputs.mode == 'restore'
-      uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 #v5.0.3
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.m2/repository/org/robolectric
         key: ${{ steps.version.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.instance }}
@@ -52,7 +52,7 @@ runs:
 
     - name: Save jars
       if: inputs.mode == 'save' && steps.new-jars.outputs.added != '0'
-      uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 #v5.0.3
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.m2/repository/org/robolectric
         key: ${{ steps.version.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.instance }}
