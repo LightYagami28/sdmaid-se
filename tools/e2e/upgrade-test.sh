@@ -22,7 +22,7 @@ APP=eu.darken.sdmse
 TEST_PKG=eu.darken.sdmse.e2e
 RUNNER=$TEST_PKG/androidx.test.runner.AndroidJUnitRunner
 
-BUILD_TOOLS=$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT:?set ANDROID_HOME}}"/build-tools/*/ | sort -V | tail -1)
+BUILD_TOOLS=$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:?set ANDROID_HOME}}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
 DEBUG_KEYSTORE=${DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT

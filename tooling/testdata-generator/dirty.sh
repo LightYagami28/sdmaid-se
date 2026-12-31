@@ -53,15 +53,15 @@ setup_data_in_path() {
     local zip_file=$3
 
     echo "Trying $full_path..."
-    if adb -s $device_id shell "[ -d $full_path ]"; then
-        adb -s $device_id push "$zip_file" "$full_path/" || { echo "Failed to push $zip_file to $full_path"; return; }
+    if adb -s "$device_id" shell "[ -d $full_path ]"; then
+        adb -s "$device_id" push "$zip_file" "$full_path/" || { echo "Failed to push $zip_file to $full_path"; return; }
 
         unzip_command="cd $full_path && unzip -o $zip_file && rm $zip_file"
 
         # Attempt unzip as normal user
-        if ! adb -s $device_id shell "$unzip_command"; then
+        if ! adb -s "$device_id" shell "$unzip_command"; then
             echo "Retrying unzip with root privileges"
-            adb -s $device_id shell "su root sh -c '$unzip_command'" || { echo "Failed to unzip with root for $full_path"; return; }
+            adb -s "$device_id" shell "su root sh -c '$unzip_command'" || { echo "Failed to unzip with root for $full_path"; return; }
         fi
 
         echo "$dir setup completed at $full_path!"
@@ -74,17 +74,17 @@ setup_data() {
     local dir=$1
     local zip_file=${dir##*/}-sdcard.zip
     cd "$start_path/$dir/sdcard"
-    zip -r "$zip_file" * || { echo "Failed to create zip file for $dir"; return; }
+    zip -r "$zip_file" -- * || { echo "Failed to create zip file for $dir"; return; }
 
-    for storage_path in $(adb -s $device_id shell ls /storage/ | tr -d '\r'); do
-        if [[ " ${ignored_directories[@]} " =~ " ${storage_path} " ]]; then
+    for storage_path in $(adb -s "$device_id" shell ls /storage/ | tr -d '\r'); do
+        if [[ " ${ignored_directories[*]} " == *" ${storage_path} "* ]]; then
             echo "Ignoring $storage_path"
             continue
         fi
 
         full_path="/storage/$storage_path"
         if [[ "$storage_path" == "emulated" ]]; then
-            subdirectories=$(adb -s $device_id shell ls /storage/emulated/ | tr -d '\r')
+            subdirectories=$(adb -s "$device_id" shell ls /storage/emulated/ | tr -d '\r')
             for subdirectory in $subdirectories; do
                 setup_data_in_path "$dir" "$full_path/$subdirectory" "$zip_file"
             done
