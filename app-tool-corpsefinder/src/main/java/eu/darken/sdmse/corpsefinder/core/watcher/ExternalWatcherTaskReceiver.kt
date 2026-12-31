@@ -22,12 +22,19 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ExternalWatcherTaskReceiver : BroadcastReceiver() {
-    @Inject @AppScope lateinit var appScope: CoroutineScope
+    @Inject @AppScope
+    lateinit var appScope: CoroutineScope
+
     @Inject lateinit var taskSubmitter: TaskSubmitter
+
     @Inject lateinit var corpseFinderSettings: CorpseFinderSettings
+
     @Inject lateinit var watcherNotifications: WatcherNotifications
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         log(TAG) { "onReceive($context,$intent)" }
         if (intent.action != TASK_INTENT) {
             log(TAG, ERROR) { "Unknown intent: $intent" }
@@ -51,12 +58,14 @@ class ExternalWatcherTaskReceiver : BroadcastReceiver() {
         appScope.launch {
             watcherNotifications.clearNotifications()
 
-            val internalTask = when (externalTask) {
-                is ExternalWatcherTask.Delete -> UninstallWatcherTask(
-                    target = externalTask.target,
-                    autoDelete = true
-                )
-            }
+            val internalTask =
+                when (externalTask) {
+                    is ExternalWatcherTask.Delete ->
+                        UninstallWatcherTask(
+                            target = externalTask.target,
+                            autoDelete = true,
+                        )
+                }
 
             try {
                 log(TAG) { "Submitting task: $internalTask" }

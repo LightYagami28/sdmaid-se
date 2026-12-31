@@ -53,17 +53,18 @@ class MIUISpecsTest : BaseAppCleanerSpecTest<MIUISpecs, MIUILabels>() {
         return mockk()
     }
 
-    override fun createSpec() = MIUISpecs(
-        context = context,
-        ipcFunnel = ipcFunnel,
-        deviceDetective = deviceDetective,
-        miuiLabels = labels,
-        aospLabels = aospLabels,
-        deviceAdminManager = deviceAdminManager,
-        storageEntryFinder = storageEntryFinder,
-        romTypeProvider = romTypeProvider,
-        stepper = stepper,
-    )
+    override fun createSpec() =
+        MIUISpecs(
+            context = context,
+            ipcFunnel = ipcFunnel,
+            deviceDetective = deviceDetective,
+            miuiLabels = labels,
+            aospLabels = aospLabels,
+            deviceAdminManager = deviceAdminManager,
+            storageEntryFinder = storageEntryFinder,
+            romTypeProvider = romTypeProvider,
+            stepper = stepper,
+        )
 
     override fun mockLabelDefaults() {
         every { labels.getClearDataButtonLabels(any()) } returns setOf("Clear data")
@@ -85,36 +86,40 @@ class MIUISpecsTest : BaseAppCleanerSpecTest<MIUISpecs, MIUILabels>() {
         var stepAbort: StepAbortException? = null
     }
 
-    private fun contextFor(host: AutomationHost) = object : AutomationExplorer.Context {
-        override val host: AutomationHost = host
-        override val progress: Flow<Progress.Data?> = emptyFlow()
-        override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {}
-    }
+    private fun contextFor(host: AutomationHost) =
+        object : AutomationExplorer.Context {
+            override val host: AutomationHost = host
+            override val progress: Flow<Progress.Data?> = emptyFlow()
 
-    private fun appInfoTree(vararg buttons: String): TestACSNodeInfo = TestACSNodeInfo(
-        packageName = SECURITY_CENTER,
-    ).addChildren(
-        TestACSNodeInfo(text = PKG_NAME, packageName = SECURITY_CENTER),
-        *buttons.map {
-            TestACSNodeInfo(
-                text = it,
-                packageName = SECURITY_CENTER,
-                viewIdResourceName = "com.miui.securitycenter:id/action_menu_item_child_text",
-                isClickable = true,
-            )
-        }.toTypedArray(),
-    )
+            override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {}
+        }
 
-    private fun TestACSNodeInfo.allNodes(): List<TestACSNodeInfo> =
-        crawl().map { it.node as TestACSNodeInfo }.toList()
+    private fun appInfoTree(vararg buttons: String): TestACSNodeInfo =
+        TestACSNodeInfo(
+            packageName = SECURITY_CENTER,
+        ).addChildren(
+            TestACSNodeInfo(text = PKG_NAME, packageName = SECURITY_CENTER),
+            *buttons
+                .map {
+                    TestACSNodeInfo(
+                        text = it,
+                        packageName = SECURITY_CENTER,
+                        viewIdResourceName = "com.miui.securitycenter:id/action_menu_item_child_text",
+                        isClickable = true,
+                    )
+                }.toTypedArray(),
+        )
+
+    private fun TestACSNodeInfo.allNodes(): List<TestACSNodeInfo> = crawl().map { it.node as TestACSNodeInfo }.toList()
 
     private fun TestACSNodeInfo.node(text: String): TestACSNodeInfo = allNodes().single { it.text == text }
 
     private suspend fun runPlan(clearDataHost: AutomationHost = testHost): PlanRun {
         val run = PlanRun()
-        val pkg: Installed = createTestPkg(PKG_NAME).also {
-            every { it.label } returns null
-        }
+        val pkg: Installed =
+            createTestPkg(PKG_NAME).also {
+                every { it.label } returns null
+            }
 
         coEvery { stepper.process(any(), any()) } coAnswers {
             val step = secondArg<AutomationStep>()
@@ -125,11 +130,12 @@ class MIUISpecsTest : BaseAppCleanerSpecTest<MIUISpecs, MIUILabels>() {
                 }
 
                 step.descriptionInternal.startsWith("Clear data (security center plan)") -> {
-                    val stepContext = StepContext(
-                        hostContext = contextFor(clearDataHost),
-                        tag = "test",
-                        stepAttempts = 0,
-                    )
+                    val stepContext =
+                        StepContext(
+                            hostContext = contextFor(clearDataHost),
+                            tag = "test",
+                            stepAttempts = 0,
+                        )
                     try {
                         run.clearDataResult = step.nodeAction!!(stepContext)
                     } catch (e: StepAbortException) {
@@ -146,81 +152,90 @@ class MIUISpecsTest : BaseAppCleanerSpecTest<MIUISpecs, MIUILabels>() {
     }
 
     @Test
-    fun `clear all data only - aborts the plan as failure without clicking`() = runTest {
-        val tree = appInfoTree("Force stop", "Uninstall", "Clear all data")
-        testHost.setWindowRoot(tree)
+    fun `clear all data only - aborts the plan as failure without clicking`() =
+        runTest {
+            val tree = appInfoTree("Force stop", "Uninstall", "Clear all data")
+            testHost.setWindowRoot(tree)
 
-        val error = shouldThrow<PlanAbortException> {
-            runPlan()
-        }
-
-        error.treatAsSuccess shouldBe false
-        tree.allNodes().forEach { it.performedActions.shouldBeEmpty() }
-    }
-
-    @Test
-    fun `clear all data abort happens on the first action invocation`() = runTest {
-        testHost.setWindowRoot(appInfoTree("Clear all data"))
-
-        var invocations = 0
-        coEvery { stepper.process(any(), any()) } coAnswers {
-            val step = secondArg<AutomationStep>()
-            val stepContext = StepContext(hostContext = testContext, tag = "test", stepAttempts = 0)
-            when {
-                step.descriptionInternal.startsWith("Storage entry (main plan)") -> step.windowCheck!!(stepContext)
-                step.descriptionInternal.startsWith("Clear data (security center plan)") -> {
-                    invocations++
-                    step.nodeAction!!(stepContext)
+            val error =
+                shouldThrow<PlanAbortException> {
+                    runPlan()
                 }
-            }
-            Unit
+
+            error.treatAsSuccess shouldBe false
+            tree.allNodes().forEach { it.performedActions.shouldBeEmpty() }
         }
-        val pkg = createTestPkg(PKG_NAME).also { every { it.label } returns null }
-        val plan = (createSpec().getClearCache(pkg) as AutomationSpec.Explorer).createPlan()
-
-        shouldThrow<PlanAbortException> { plan.invoke(testContext) }
-        invocations shouldBe 1
-    }
 
     @Test
-    fun `clear data next to clear all data - clicks clear data`() = runTest {
-        val tree = appInfoTree("Force stop", "Clear data", "Clear all data")
-        testHost.setWindowRoot(tree)
+    fun `clear all data abort happens on the first action invocation`() =
+        runTest {
+            testHost.setWindowRoot(appInfoTree("Clear all data"))
 
-        val run = runPlan()
+            var invocations = 0
+            coEvery { stepper.process(any(), any()) } coAnswers {
+                val step = secondArg<AutomationStep>()
+                val stepContext = StepContext(hostContext = testContext, tag = "test", stepAttempts = 0)
+                when {
+                    step.descriptionInternal.startsWith("Storage entry (main plan)") -> step.windowCheck!!(stepContext)
+                    step.descriptionInternal.startsWith("Clear data (security center plan)") -> {
+                        invocations++
+                        step.nodeAction!!(stepContext)
+                    }
+                }
+                Unit
+            }
+            val pkg = createTestPkg(PKG_NAME).also { every { it.label } returns null }
+            val plan = (createSpec().getClearCache(pkg) as AutomationSpec.Explorer).createPlan()
 
-        run.clearDataResult shouldBe true
-        run.stepAbort.shouldBeNull()
-        tree.node("Clear data").performedActions shouldContainExactly listOf(ACSNodeInfo.ACTION_CLICK)
-        tree.node("Clear all data").performedActions.shouldBeEmpty()
-    }
+            shouldThrow<PlanAbortException> { plan.invoke(testContext) }
+            invocations shouldBe 1
+        }
 
     @Test
-    fun `clear cache next to clear all data - skips to the alternative step`() = runTest {
-        val tree = appInfoTree("Force stop", "Clear cache", "Clear all data")
-        testHost.setWindowRoot(tree)
+    fun `clear data next to clear all data - clicks clear data`() =
+        runTest {
+            val tree = appInfoTree("Force stop", "Clear data", "Clear all data")
+            testHost.setWindowRoot(tree)
 
-        val run = runPlan()
+            val run = runPlan()
 
-        run.stepAbort.shouldNotBeNull().treatAsSuccess shouldBe true
-        run.clearDataResult.shouldBeNull()
-        run.processed.any { it.startsWith("Clear cache (alternative security center plan)") } shouldBe true
-        tree.node("Clear all data").performedActions.shouldBeEmpty()
-    }
+            run.clearDataResult shouldBe true
+            run.stepAbort.shouldBeNull()
+            tree.node("Clear data").performedActions shouldContainExactly listOf(ACSNodeInfo.ACTION_CLICK)
+            tree.node("Clear all data").performedActions.shouldBeEmpty()
+        }
 
     @Test
-    fun `no clear labels at all - keeps polling without abort`() = runTest {
-        val tree = appInfoTree("Force stop", "Uninstall")
-        testHost.setWindowRoot(tree)
+    fun `clear cache next to clear all data - skips to the alternative step`() =
+        runTest {
+            val tree = appInfoTree("Force stop", "Clear cache", "Clear all data")
+            testHost.setWindowRoot(tree)
 
-        val run = runPlan()
+            val run = runPlan()
 
-        run.clearDataResult shouldBe false
-        run.stepAbort.shouldBeNull()
-        tree.allNodes().forEach { it.performedActions.shouldBeEmpty() }
-    }
+            run.stepAbort.shouldNotBeNull().treatAsSuccess shouldBe true
+            run.clearDataResult.shouldBeNull()
+            run.processed.any { it.startsWith("Clear cache (alternative security center plan)") } shouldBe true
+            tree.node("Clear all data").performedActions.shouldBeEmpty()
+        }
 
-    private fun changingHost(early: TestACSNodeInfo, late: TestACSNodeInfo): AutomationHost {
+    @Test
+    fun `no clear labels at all - keeps polling without abort`() =
+        runTest {
+            val tree = appInfoTree("Force stop", "Uninstall")
+            testHost.setWindowRoot(tree)
+
+            val run = runPlan()
+
+            run.clearDataResult shouldBe false
+            run.stepAbort.shouldBeNull()
+            tree.allNodes().forEach { it.performedActions.shouldBeEmpty() }
+        }
+
+    private fun changingHost(
+        early: TestACSNodeInfo,
+        late: TestACSNodeInfo,
+    ): AutomationHost {
         var reads = 0
         // The action reads the root for the clear-cache lookup, then the clear-data lookup, then the abort check.
         return object : AutomationHost by testHost {
@@ -229,32 +244,37 @@ class MIUISpecsTest : BaseAppCleanerSpecTest<MIUISpecs, MIUILabels>() {
     }
 
     @Test
-    fun `screen gains clear data after the earlier lookups - no abort`() = runTest {
-        testHost.setWindowRoot(appInfoTree())
-        val early = appInfoTree("Clear all data")
-        val late = appInfoTree("Clear data", "Clear all data")
+    fun `screen gains clear data after the earlier lookups - no abort`() =
+        runTest {
+            testHost.setWindowRoot(appInfoTree())
+            val early = appInfoTree("Clear all data")
+            val late = appInfoTree("Clear data", "Clear all data")
 
-        val run = runPlan(clearDataHost = changingHost(early, late))
+            val run = runPlan(clearDataHost = changingHost(early, late))
 
-        run.clearDataResult shouldBe false
-        run.stepAbort.shouldBeNull()
-        late.allNodes().forEach { it.performedActions.shouldBeEmpty() }
-    }
+            run.clearDataResult shouldBe false
+            run.stepAbort.shouldBeNull()
+            late.allNodes().forEach { it.performedActions.shouldBeEmpty() }
+        }
 
     @Test
-    fun `screen gains clear cache after the earlier lookups - no abort`() = runTest {
-        testHost.setWindowRoot(appInfoTree())
-        val early = appInfoTree("Clear all data")
-        val late = appInfoTree("Clear cache", "Clear all data")
+    fun `screen gains clear cache after the earlier lookups - no abort`() =
+        runTest {
+            testHost.setWindowRoot(appInfoTree())
+            val early = appInfoTree("Clear all data")
+            val late = appInfoTree("Clear cache", "Clear all data")
 
-        val run = runPlan(clearDataHost = changingHost(early, late))
+            val run = runPlan(clearDataHost = changingHost(early, late))
 
-        run.clearDataResult shouldBe false
-        run.stepAbort.shouldBeNull()
-        late.allNodes().forEach { it.performedActions.shouldBeEmpty() }
-    }
+            run.clearDataResult shouldBe false
+            run.stepAbort.shouldBeNull()
+            late.allNodes().forEach { it.performedActions.shouldBeEmpty() }
+        }
 
-    private fun realLabels(vararg locales: String, dynamic: String? = null): Pair<MIUILabels, AutomationExplorer.Context> {
+    private fun realLabels(
+        vararg locales: String,
+        dynamic: String? = null,
+    ): Pair<MIUILabels, AutomationExplorer.Context> {
         mockkStatic("eu.darken.sdmse.automation.core.specs.AutomationExplorerExtensionsKt")
         every { any<AutomationExplorer.Context>().getLocales() } returns locales.map { Locale.forLanguageTag(it) }
 

@@ -41,14 +41,18 @@ import java.util.concurrent.CopyOnWriteArrayList
 class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
     private fun makeScope() = CoroutineScope(Job() + Dispatchers.IO)
 
-    private fun lookup(name: String, size: Long = 16) = LocalPathLookupExtended(
-        lookup = LocalPathLookup(
-            lookedUp = LocalPath.build("test", name),
-            fileType = FileType.FILE,
-            size = size,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        ),
+    private fun lookup(
+        name: String,
+        size: Long = 16,
+    ) = LocalPathLookupExtended(
+        lookup =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", name),
+                fileType = FileType.FILE,
+                size = size,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            ),
         ownership = null,
         permissions = null,
     )
@@ -59,7 +63,12 @@ class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = items.asFlow().toRemoteInputStream(scope).toLocalPathLookupExtendedFlow().toList()
+                val collected =
+                    items
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toLocalPathLookupExtendedFlow()
+                        .toList()
                 collected shouldContainExactly items
             }
         } finally {
@@ -72,8 +81,12 @@ class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = emptyList<LocalPathLookupExtended>().asFlow()
-                    .toRemoteInputStream(scope).toLocalPathLookupExtendedFlow().toList()
+                val collected =
+                    emptyList<LocalPathLookupExtended>()
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toLocalPathLookupExtendedFlow()
+                        .toList()
                 collected shouldBe emptyList()
             }
         } finally {
@@ -84,9 +97,10 @@ class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
     @Test
     fun `large directory streams across multiple chunks`() {
         val itemCount = 5000
-        val source: Flow<LocalPathLookupExtended> = flow {
-            repeat(itemCount) { emit(lookup("file$it")) }
-        }
+        val source: Flow<LocalPathLookupExtended> =
+            flow {
+                repeat(itemCount) { emit(lookup("file$it")) }
+            }
         val scope = makeScope()
         try {
             runBlocking {
@@ -102,19 +116,21 @@ class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
 
     @Test
     fun `truncated stream without terminal marker fails`() {
-        val parcel = Parcel.obtain().apply {
-            LocalPathLookupExtendedResultsIPCWrapper(
-                listOf(LocalPathLookupExtendedResult.Success(lookup("file1"))),
-            ).writeToParcel(this, 0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                LocalPathLookupExtendedResultsIPCWrapper(
+                    listOf(LocalPathLookupExtendedResult.Success(lookup("file1"))),
+                ).writeToParcel(this, 0)
+            }
         val encoded = parcel.marshall().toByteString().base64()
         parcel.recycle()
         val bytes = (encoded + "\n").toByteArray()
 
         runBlocking {
-            val thrown = runCatching {
-                ByteArrayInputStream(bytes).remoteInputStream().toLocalPathLookupExtendedFlow().toList()
-            }.exceptionOrNull()
+            val thrown =
+                runCatching {
+                    ByteArrayInputStream(bytes).remoteInputStream().toLocalPathLookupExtendedFlow().toList()
+                }.exceptionOrNull()
             thrown.shouldBeInstanceOf<IOException>()
             (thrown.message ?: "") shouldBe "LocalPathLookupExtended stream ended without terminal event"
         }
@@ -122,16 +138,18 @@ class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
 
     @Test
     fun `source flow error propagates with class and message`() {
-        val source: Flow<LocalPathLookupExtended> = flow {
-            emit(lookup("file1"))
-            throw IllegalStateException("extended lookup blew up")
-        }
+        val source: Flow<LocalPathLookupExtended> =
+            flow {
+                emit(lookup("file1"))
+                throw IllegalStateException("extended lookup blew up")
+            }
         val scope = makeScope()
         try {
             runBlocking {
-                val thrown = runCatching {
-                    source.toRemoteInputStream(scope).toLocalPathLookupExtendedFlow().toList()
-                }.exceptionOrNull()
+                val thrown =
+                    runCatching {
+                        source.toRemoteInputStream(scope).toLocalPathLookupExtendedFlow().toList()
+                    }.exceptionOrNull()
                 thrown.shouldBeInstanceOf<IllegalStateException>()
                 thrown.message shouldBe "extended lookup blew up"
             }
@@ -149,15 +167,22 @@ class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
         // process (surfacing as ServiceConnectionLost on the next IPC call).
         val uncaught = CopyOnWriteArrayList<Throwable>()
         val supervisor = SupervisorJob()
-        val scope = CoroutineScope(
-            supervisor + Dispatchers.IO + CoroutineExceptionHandler { _, e -> uncaught += e },
-        )
+        val scope =
+            CoroutineScope(
+                supervisor + Dispatchers.IO + CoroutineExceptionHandler { _, e -> uncaught += e },
+            )
         try {
             runBlocking {
-                val source: Flow<LocalPathLookupExtended> = flow {
-                    repeat(100_000) { emit(lookup("file$it")) }
-                }
-                val collected = source.toRemoteInputStream(scope).toLocalPathLookupExtendedFlow().take(3).toList()
+                val source: Flow<LocalPathLookupExtended> =
+                    flow {
+                        repeat(100_000) { emit(lookup("file$it")) }
+                    }
+                val collected =
+                    source
+                        .toRemoteInputStream(scope)
+                        .toLocalPathLookupExtendedFlow()
+                        .take(3)
+                        .toList()
                 collected.size shouldBe 3
                 // The writer must unwind on the broken pipe instead of hanging or throwing.
                 withTimeout(10_000) { supervisor.children.toList().joinAll() }
@@ -171,41 +196,50 @@ class LocalPathLookupExtendedIPCFlowTest : BaseTest() {
     @Test
     fun `data after Complete is ignored`() {
         fun frame(vararg results: LocalPathLookupExtendedResult): ByteArray {
-            val parcel = Parcel.obtain().apply {
-                LocalPathLookupExtendedResultsIPCWrapper(results.toList()).writeToParcel(this, 0)
-            }
+            val parcel =
+                Parcel.obtain().apply {
+                    LocalPathLookupExtendedResultsIPCWrapper(results.toList()).writeToParcel(this, 0)
+                }
             val encoded = parcel.marshall().toByteString().base64()
             parcel.recycle()
             return (encoded + "\n").toByteArray()
         }
-        val bytes = frame(LocalPathLookupExtendedResult.Success(lookup("before")), LocalPathLookupExtendedResult.Complete) +
-            frame(LocalPathLookupExtendedResult.Success(lookup("after")))
+        val bytes =
+            frame(LocalPathLookupExtendedResult.Success(lookup("before")), LocalPathLookupExtendedResult.Complete) +
+                frame(LocalPathLookupExtendedResult.Success(lookup("after")))
 
         runBlocking {
-            val collected = ByteArrayInputStream(bytes).remoteInputStream()
-                .toLocalPathLookupExtendedFlow().toList()
+            val collected =
+                ByteArrayInputStream(bytes)
+                    .remoteInputStream()
+                    .toLocalPathLookupExtendedFlow()
+                    .toList()
             collected shouldContainExactly listOf(lookup("before"))
         }
     }
 
     @Test
     fun `data after Complete in the same chunk is ignored`() {
-        val parcel = Parcel.obtain().apply {
-            LocalPathLookupExtendedResultsIPCWrapper(
-                listOf(
-                    LocalPathLookupExtendedResult.Success(lookup("before")),
-                    LocalPathLookupExtendedResult.Complete,
-                    LocalPathLookupExtendedResult.Success(lookup("after")),
-                ),
-            ).writeToParcel(this, 0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                LocalPathLookupExtendedResultsIPCWrapper(
+                    listOf(
+                        LocalPathLookupExtendedResult.Success(lookup("before")),
+                        LocalPathLookupExtendedResult.Complete,
+                        LocalPathLookupExtendedResult.Success(lookup("after")),
+                    ),
+                ).writeToParcel(this, 0)
+            }
         val encoded = parcel.marshall().toByteString().base64()
         parcel.recycle()
         val bytes = (encoded + "\n").toByteArray()
 
         runBlocking {
-            val collected = ByteArrayInputStream(bytes).remoteInputStream()
-                .toLocalPathLookupExtendedFlow().toList()
+            val collected =
+                ByteArrayInputStream(bytes)
+                    .remoteInputStream()
+                    .toLocalPathLookupExtendedFlow()
+                    .toList()
             collected shouldContainExactly listOf(lookup("before"))
         }
     }

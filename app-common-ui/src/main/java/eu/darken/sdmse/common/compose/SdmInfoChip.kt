@@ -121,11 +121,12 @@ private fun SdmInfoChipInternal(
         // Clickability lives on the inner row (clipped by the Surface shape) rather than the
         // Surface(onClick) overload — the latter dropped the chip when nested in the hero's
         // alpha/offset graphicsLayer on-device.
-        val rowModifier = if (onClick != null) {
-            Modifier.clickable(role = Role.Button, onClick = onClick)
-        } else {
-            Modifier
-        }
+        val rowModifier =
+            if (onClick != null) {
+                Modifier.clickable(role = Role.Button, onClick = onClick)
+            } else {
+                Modifier
+            }
         Row(
             modifier = rowModifier.padding(contentPadding),
             verticalAlignment = Alignment.CenterVertically,

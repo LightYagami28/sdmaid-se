@@ -51,7 +51,7 @@ import eu.darken.sdmse.common.ui.R as CommonUiR
 
 // Breakpoints on the actual cell size (SizeMode.Exact). Column↔dp is approximate. The stacked layout's
 // breakpoint is not a constant: it depends on the storage row count and font scale, see StackedBudget.
-private val RING_MAX_WIDTH = 190.dp     // below this (1 row) → ring (~2 col)
+private val RING_MAX_WIDTH = 190.dp // below this (1 row) → ring (~2 col)
 private val BUTTON_LABEL_MIN_WIDTH = 300.dp // at/above this (1 row) → show the Clean text (~4 col)
 
 // Shared with WidgetChrome's padding() call below so the two stay in sync.
@@ -80,9 +80,9 @@ private val BUTTON_VERTICAL_PADDING = 9.dp
  * padding, checked against measured TextViews in WidgetStackedBudgetTest) and grow with the font scale.
  */
 internal object StackedBudget {
-    val TITLE_LINE = 21.dp  // 15sp bold
-    val FREED_LINE = 15.dp  // 11sp
-    val ROW_LINE = 18.dp    // 13sp bold value, the 12sp label is shorter
+    val TITLE_LINE = 21.dp // 15sp bold
+    val FREED_LINE = 15.dp // 11sp
+    val ROW_LINE = 18.dp // 13sp bold value, the 12sp label is shorter
     val BUTTON_LINE = 18.dp // 13sp medium label
 
     /** Height kept free at the bottom of the stacked layout for the Clean button and its gap. */
@@ -90,7 +90,11 @@ internal object StackedBudget {
         max(BUTTON_ICON_SIZE, BUTTON_LINE * fontScale) + BUTTON_VERTICAL_PADDING * 2 + STACKED_BUTTON_GAP
 
     /** How many storage rows fit between the header and the Clean button; 0 means the stacked layout doesn't fit. */
-    fun rowsThatFit(height: Dp, rowCount: Int, fontScale: Float): Int {
+    fun rowsThatFit(
+        height: Dp,
+        rowCount: Int,
+        fontScale: Float,
+    ): Int {
         val headerText = (TITLE_LINE + FREED_LINE) * fontScale + HEADER_TEXT_GAP
         val header = max(HEADER_MASCOT_SIZE, headerText) + STACKED_HEADER_GAP
         val row = ROW_LINE * fontScale + STORAGE_ROW_BAR_GAP + STORAGE_BAR_HEIGHT
@@ -176,11 +180,12 @@ internal fun WidgetContent(state: WidgetRenderState) {
                 when {
                     stackedRows > 0 -> StackedLayout(state, rowLimit = stackedRows)
                     size.width < RING_MAX_WIDTH -> RingRowLayout(state)
-                    else -> ValueRowLayout(
-                        state,
-                        showButtonLabel = size.width >= BUTTON_LABEL_MIN_WIDTH,
-                        showFreedText = size.height >= VALUE_ROW_FREED_MIN_HEIGHT,
-                    )
+                    else ->
+                        ValueRowLayout(
+                            state,
+                            showButtonLabel = size.width >= BUTTON_LABEL_MIN_WIDTH,
+                            showFreedText = size.height >= VALUE_ROW_FREED_MIN_HEIGHT,
+                        )
                 }
             }
 
@@ -206,12 +211,13 @@ internal fun WidgetPreviewContent(state: WidgetRenderState.Data) {
 private fun WidgetChrome(content: @Composable () -> Unit) {
     GlanceTheme {
         Box(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .appWidgetBackground()
-                .background(GlanceTheme.colors.background)
-                .cornerRadius(20.dp)
-                .padding(horizontal = 14.dp, vertical = WIDGET_CHROME_VERTICAL_PADDING),
+            modifier =
+                GlanceModifier
+                    .fillMaxSize()
+                    .appWidgetBackground()
+                    .background(GlanceTheme.colors.background)
+                    .cornerRadius(20.dp)
+                    .padding(horizontal = 14.dp, vertical = WIDGET_CHROME_VERTICAL_PADDING),
         ) {
             content()
         }
@@ -226,7 +232,10 @@ private fun WidgetChrome(content: @Composable () -> Unit) {
  * Internal (not private) so WidgetContentLowStateTest can compose it in isolation.
  */
 @Composable
-internal fun StackedLayout(data: WidgetRenderState.Data, rowLimit: Int = data.storages.size) {
+internal fun StackedLayout(
+    data: WidgetRenderState.Data,
+    rowLimit: Int = data.storages.size,
+) {
     val fontScale = LocalContext.current.resources.configuration.fontScale
     Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(modifier = GlanceModifier.fillMaxSize().padding(bottom = StackedBudget.buttonReserve(fontScale))) {
@@ -250,7 +259,11 @@ internal fun StackedLayout(data: WidgetRenderState.Data, rowLimit: Int = data.st
  * Internal (not private) so WidgetContentLowStateTest can compose it in isolation.
  */
 @Composable
-internal fun ValueRowLayout(data: WidgetRenderState.Data, showButtonLabel: Boolean, showFreedText: Boolean) {
+internal fun ValueRowLayout(
+    data: WidgetRenderState.Data,
+    showButtonLabel: Boolean,
+    showFreedText: Boolean,
+) {
     val context = LocalContext.current
     Row(
         modifier = GlanceModifier.fillMaxSize(),
@@ -262,11 +275,12 @@ internal fun ValueRowLayout(data: WidgetRenderState.Data, showButtonLabel: Boole
             data.storages.firstOrNull()?.let { entry ->
                 Text(
                     text = usedOfTotal(context, entry),
-                    style = TextStyle(
-                        color = storageValueColor(entry.isLow),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
+                    style =
+                        TextStyle(
+                            color = storageValueColor(entry.isLow),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
                     maxLines = 1,
                 )
                 Spacer(GlanceModifier.height(3.dp))
@@ -307,7 +321,10 @@ private fun RingRowLayout(data: WidgetRenderState.Data) {
 }
 
 @Composable
-private fun BrandingHeader(freedBytes: Long, modifier: GlanceModifier = GlanceModifier) {
+private fun BrandingHeader(
+    freedBytes: Long,
+    modifier: GlanceModifier = GlanceModifier,
+) {
     val context = LocalContext.current
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Mascot(HEADER_MASCOT_SIZE)
@@ -329,7 +346,10 @@ private fun BrandingHeader(freedBytes: Long, modifier: GlanceModifier = GlanceMo
 }
 
 @Composable
-private fun Mascot(size: Dp, modifier: GlanceModifier = GlanceModifier) {
+private fun Mascot(
+    size: Dp,
+    modifier: GlanceModifier = GlanceModifier,
+) {
     Image(
         provider = ImageProvider(R.mipmap.ic_launcher_round),
         contentDescription = null,
@@ -343,10 +363,11 @@ private fun Mascot(size: Dp, modifier: GlanceModifier = GlanceModifier) {
  *
  * Internal so WidgetContentLowStateTest can assert against the exact same value.
  */
-internal fun lowStorageColorProvider(context: Context): ColorProvider = dayNightColorProvider(
-    day = Color(context.getColor(CommonUiR.color.md_theme_storageLow_day)),
-    night = Color(context.getColor(CommonUiR.color.md_theme_storageLow_night)),
-)
+internal fun lowStorageColorProvider(context: Context): ColorProvider =
+    dayNightColorProvider(
+        day = Color(context.getColor(CommonUiR.color.md_theme_storageLow_day)),
+        night = Color(context.getColor(CommonUiR.color.md_theme_storageLow_night)),
+    )
 
 /**
  * Colour for the "used / total" storage figure. Amber when that volume is low.
@@ -355,10 +376,11 @@ internal fun lowStorageColorProvider(context: Context): ColorProvider = dayNight
  * low-storage signal the widget can render.
  */
 @Composable
-private fun storageValueColor(isLow: Boolean): ColorProvider = when {
-    isLow -> lowStorageColorProvider(LocalContext.current)
-    else -> GlanceTheme.colors.onBackground
-}
+private fun storageValueColor(isLow: Boolean): ColorProvider =
+    when {
+        isLow -> lowStorageColorProvider(LocalContext.current)
+        else -> GlanceTheme.colors.onBackground
+    }
 
 @Composable
 private fun StorageRow(entry: WidgetRenderState.Data.StorageEntry) {
@@ -378,11 +400,12 @@ private fun StorageRow(entry: WidgetRenderState.Data.StorageEntry) {
             Spacer(GlanceModifier.defaultWeight())
             Text(
                 text = usedOfTotal(context, entry),
-                style = TextStyle(
-                    color = storageValueColor(entry.isLow),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
+                style =
+                    TextStyle(
+                        color = storageValueColor(entry.isLow),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
                 maxLines = 1,
             )
         }
@@ -392,7 +415,10 @@ private fun StorageRow(entry: WidgetRenderState.Data.StorageEntry) {
 }
 
 @Composable
-private fun StorageBar(ratio: Float, isLow: Boolean = false) {
+private fun StorageBar(
+    ratio: Float,
+    isLow: Boolean = false,
+) {
     val context = LocalContext.current
     LinearProgressIndicator(
         progress = ratio,
@@ -416,51 +442,64 @@ private fun StorageBar(ratio: Float, isLow: Boolean = false) {
 private enum class CleanMode { CLEAN, CANCEL, WORKING }
 
 private val WidgetRenderState.Data.cleanMode: CleanMode
-    get() = when {
-        isWorking && isCancellable -> CleanMode.CANCEL
-        isWorking -> CleanMode.WORKING
-        else -> CleanMode.CLEAN
+    get() =
+        when {
+            isWorking && isCancellable -> CleanMode.CANCEL
+            isWorking -> CleanMode.WORKING
+            else -> CleanMode.CLEAN
+        }
+
+@Composable
+private fun CleanMode.action(): Action =
+    when (this) {
+        CleanMode.CLEAN -> clean()
+        CleanMode.CANCEL -> cancel()
+        CleanMode.WORKING -> openApp()
+    }
+
+private fun CleanMode.label(context: Context): String =
+    when (this) {
+        CleanMode.CLEAN -> context.getString(R.string.widget_home_clean_action)
+        CleanMode.CANCEL -> context.getString(CommonR.string.general_cancel_action)
+        CleanMode.WORKING -> context.getString(R.string.widget_home_working)
     }
 
 @Composable
-private fun CleanMode.action(): Action = when (this) {
-    CleanMode.CLEAN -> clean()
-    CleanMode.CANCEL -> cancel()
-    CleanMode.WORKING -> openApp()
-}
-
-private fun CleanMode.label(context: Context): String = when (this) {
-    CleanMode.CLEAN -> context.getString(R.string.widget_home_clean_action)
-    CleanMode.CANCEL -> context.getString(CommonR.string.general_cancel_action)
-    CleanMode.WORKING -> context.getString(R.string.widget_home_working)
-}
-
-@Composable
-private fun CleanButton(modifier: GlanceModifier = GlanceModifier, showLabel: Boolean = true, mode: CleanMode = CleanMode.CLEAN) {
+private fun CleanButton(
+    modifier: GlanceModifier = GlanceModifier,
+    showLabel: Boolean = true,
+    mode: CleanMode = CleanMode.CLEAN,
+) {
     val context = LocalContext.current
     val bg = if (mode == CleanMode.CLEAN) GlanceTheme.colors.primary else GlanceTheme.colors.secondaryContainer
     val fg = if (mode == CleanMode.CLEAN) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onSecondaryContainer
     val label = mode.label(context)
     Row(
-        modifier = modifier
-            .background(bg)
-            .cornerRadius(22.dp)
-            .clickable(mode.action())
-            .padding(horizontal = if (showLabel) 16.dp else 12.dp, vertical = BUTTON_VERTICAL_PADDING),
+        modifier =
+            modifier
+                .background(bg)
+                .cornerRadius(22.dp)
+                .clickable(mode.action())
+                .padding(horizontal = if (showLabel) 16.dp else 12.dp, vertical = BUTTON_VERTICAL_PADDING),
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when (mode) {
             CleanMode.WORKING -> CircularProgressIndicator(modifier = GlanceModifier.size(BUTTON_ICON_SIZE), color = fg)
-            else -> Image(
-                provider = ImageProvider(
-                    if (mode == CleanMode.CANCEL) CommonUiR.drawable.ic_cancel
-                    else CommonUiR.drawable.ic_baseline_delete_sweep_24
-                ),
-                contentDescription = label,
-                colorFilter = ColorFilter.tint(fg),
-                modifier = GlanceModifier.size(BUTTON_ICON_SIZE),
-            )
+            else ->
+                Image(
+                    provider =
+                        ImageProvider(
+                            if (mode == CleanMode.CANCEL) {
+                                CommonUiR.drawable.ic_cancel
+                            } else {
+                                CommonUiR.drawable.ic_baseline_delete_sweep_24
+                            },
+                        ),
+                    contentDescription = label,
+                    colorFilter = ColorFilter.tint(fg),
+                    modifier = GlanceModifier.size(BUTTON_ICON_SIZE),
+                )
         }
         if (showLabel) {
             Spacer(GlanceModifier.width(6.dp))
@@ -475,29 +514,38 @@ private fun CleanButton(modifier: GlanceModifier = GlanceModifier, showLabel: Bo
 
 /** Circular icon-only Clean button, sized to match the mascot and ring in the narrow layout. */
 @Composable
-private fun CleanCircle(size: Dp, mode: CleanMode = CleanMode.CLEAN) {
+private fun CleanCircle(
+    size: Dp,
+    mode: CleanMode = CleanMode.CLEAN,
+) {
     val context = LocalContext.current
     val bg = if (mode == CleanMode.CLEAN) GlanceTheme.colors.primary else GlanceTheme.colors.secondaryContainer
     val fg = if (mode == CleanMode.CLEAN) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onSecondaryContainer
     Box(
-        modifier = GlanceModifier
-            .size(size)
-            .background(bg)
-            .cornerRadius(size / 2)
-            .clickable(mode.action()),
+        modifier =
+            GlanceModifier
+                .size(size)
+                .background(bg)
+                .cornerRadius(size / 2)
+                .clickable(mode.action()),
         contentAlignment = Alignment.Center,
     ) {
         when (mode) {
             CleanMode.WORKING -> CircularProgressIndicator(modifier = GlanceModifier.size(size / 2), color = fg)
-            else -> Image(
-                provider = ImageProvider(
-                    if (mode == CleanMode.CANCEL) CommonUiR.drawable.ic_cancel
-                    else CommonUiR.drawable.ic_baseline_delete_sweep_24
-                ),
-                contentDescription = mode.label(context),
-                colorFilter = ColorFilter.tint(fg),
-                modifier = GlanceModifier.size(size / 2),
-            )
+            else ->
+                Image(
+                    provider =
+                        ImageProvider(
+                            if (mode == CleanMode.CANCEL) {
+                                CommonUiR.drawable.ic_cancel
+                            } else {
+                                CommonUiR.drawable.ic_baseline_delete_sweep_24
+                            },
+                        ),
+                    contentDescription = mode.label(context),
+                    colorFilter = ColorFilter.tint(fg),
+                    modifier = GlanceModifier.size(size / 2),
+                )
         }
     }
 }
@@ -519,16 +567,23 @@ private fun UnavailableContent() {
     }
 }
 
-internal fun usedOfTotal(context: Context, entry: WidgetRenderState.Data.StorageEntry): String =
-    "${formatSize(context, entry.usedBytes)} / ${formatSize(context, entry.totalBytes)}"
+internal fun usedOfTotal(
+    context: Context,
+    entry: WidgetRenderState.Data.StorageEntry,
+): String = "${formatSize(context, entry.usedBytes)} / ${formatSize(context, entry.totalBytes)}"
 
-private fun storageLabelRes(kind: WidgetRenderState.Data.StorageEntry.Kind): Int = when (kind) {
-    WidgetRenderState.Data.StorageEntry.Kind.INTERNAL -> R.string.widget_home_storage_internal
-    WidgetRenderState.Data.StorageEntry.Kind.EXTERNAL -> R.string.widget_home_storage_external
-}
+private fun storageLabelRes(kind: WidgetRenderState.Data.StorageEntry.Kind): Int =
+    when (kind) {
+        WidgetRenderState.Data.StorageEntry.Kind.INTERNAL -> R.string.widget_home_storage_internal
+        WidgetRenderState.Data.StorageEntry.Kind.EXTERNAL -> R.string.widget_home_storage_external
+    }
 
-private fun formatSize(context: Context, bytes: Long): String =
-    Formatter.formatShortFileSize(context, bytes)
+private fun formatSize(
+    context: Context,
+    bytes: Long,
+): String = Formatter.formatShortFileSize(context, bytes)
 
-private fun freedLabel(context: Context, freedBytes: Long): String =
-    context.getString(R.string.widget_home_freed_label, formatSize(context, freedBytes))
+private fun freedLabel(
+    context: Context,
+    freedBytes: Long,
+): String = context.getString(R.string.widget_home_freed_label, formatSize(context, freedBytes))

@@ -10,7 +10,6 @@ import androidx.compose.material.icons.twotone.FolderOpen
 import androidx.compose.material.icons.twotone.GraphicEq
 import androidx.compose.material.icons.twotone.PlayCircleOutline
 import androidx.compose.material.icons.twotone.Psychology
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +24,7 @@ import eu.darken.sdmse.common.compose.icons.ApproximatelyEqualBox
 import eu.darken.sdmse.common.compose.icons.CodeEqualBox
 import eu.darken.sdmse.common.compose.icons.Numeric0Box
 import eu.darken.sdmse.common.compose.icons.SdmIcons
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.layout.SdmTopAppBar
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -39,9 +39,7 @@ import eu.darken.sdmse.deduplicator.R
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun DeduplicatorSettingsScreenHost(
-    vm: DeduplicatorSettingsViewModel = hiltViewModel(),
-) {
+fun DeduplicatorSettingsScreenHost(vm: DeduplicatorSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -98,11 +96,12 @@ internal fun DeduplicatorSettingsScreen(
         )
     }
 
-    val scanPathsSummary = if (state.scanPaths.isEmpty()) {
-        stringResource(R.string.deduplicator_search_locations_all_summary)
-    } else {
-        state.scanPaths.joinToString("\n") { it.userReadablePath.get(context) }
-    }
+    val scanPathsSummary =
+        if (state.scanPaths.isEmpty()) {
+            stringResource(R.string.deduplicator_search_locations_all_summary)
+        } else {
+            state.scanPaths.joinToString("\n") { it.userReadablePath.get(context) }
+        }
 
     SdmScaffold(
         topBar = {
@@ -185,11 +184,12 @@ internal fun DeduplicatorSettingsScreen(
                     subtitle = stringResource(R.string.deduplicator_detection_method_phash_summary),
                     checked = state.isSleuthPHashEnabled,
                     onCheckedChange = onSleuthPHashChanged,
-                    content = if (state.isSleuthPHashEnabled) {
-                        { DetectionCaveatCard() }
-                    } else {
-                        null
-                    },
+                    content =
+                        if (state.isSleuthPHashEnabled) {
+                            { DetectionCaveatCard() }
+                        } else {
+                            null
+                        },
                 )
             }
             item {
@@ -199,11 +199,12 @@ internal fun DeduplicatorSettingsScreen(
                     subtitle = stringResource(R.string.deduplicator_detection_method_media_summary),
                     checked = state.isSleuthMediaEnabled,
                     onCheckedChange = onSleuthMediaChanged,
-                    content = if (state.isSleuthMediaEnabled) {
-                        { DetectionCaveatCard() }
-                    } else {
-                        null
-                    },
+                    content =
+                        if (state.isSleuthMediaEnabled) {
+                            { DetectionCaveatCard() }
+                        } else {
+                            null
+                        },
                 )
             }
         }
@@ -215,14 +216,15 @@ internal fun DeduplicatorSettingsScreen(
 private fun DeduplicatorSettingsScreenPreview() {
     PreviewWrapper {
         DeduplicatorSettingsScreen(
-            state = DeduplicatorSettingsViewModel.State(
-                allowDeleteAll = false,
-                minSizeBytes = 2 * 1024L,
-                skipUncommon = true,
-                isSleuthChecksumEnabled = true,
-                isSleuthPHashEnabled = false,
-                isSleuthMediaEnabled = false,
-            ),
+            state =
+                DeduplicatorSettingsViewModel.State(
+                    allowDeleteAll = false,
+                    minSizeBytes = 2 * 1024L,
+                    skipUncommon = true,
+                    isSleuthChecksumEnabled = true,
+                    isSleuthPHashEnabled = false,
+                    isSleuthMediaEnabled = false,
+                ),
         )
     }
 }
@@ -232,14 +234,15 @@ private fun DeduplicatorSettingsScreenPreview() {
 private fun DeduplicatorSettingsScreenSimilarityPreview() {
     PreviewWrapper {
         DeduplicatorSettingsScreen(
-            state = DeduplicatorSettingsViewModel.State(
-                allowDeleteAll = false,
-                minSizeBytes = 2 * 1024L,
-                skipUncommon = true,
-                isSleuthChecksumEnabled = true,
-                isSleuthPHashEnabled = true,
-                isSleuthMediaEnabled = true,
-            ),
+            state =
+                DeduplicatorSettingsViewModel.State(
+                    allowDeleteAll = false,
+                    minSizeBytes = 2 * 1024L,
+                    skipUncommon = true,
+                    isSleuthChecksumEnabled = true,
+                    isSleuthPHashEnabled = true,
+                    isSleuthMediaEnabled = true,
+                ),
         )
     }
 }

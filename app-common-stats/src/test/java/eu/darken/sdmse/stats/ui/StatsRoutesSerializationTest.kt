@@ -16,7 +16,8 @@ class StatsRoutesSerializationTest : BaseTest() {
         val original = SpaceHistoryRoute(storageId = null)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {}
         """.toComparableKotlinxJson()
 
@@ -29,7 +30,8 @@ class StatsRoutesSerializationTest : BaseTest() {
         val original = SpaceHistoryRoute(storageId = "primary")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "storageId": "primary"
             }
@@ -44,7 +46,8 @@ class StatsRoutesSerializationTest : BaseTest() {
         val original = AffectedFilesRoute(reportId = "550e8400-e29b-41d4-a716-446655440000")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "reportId": "550e8400-e29b-41d4-a716-446655440000"
             }
@@ -71,7 +74,8 @@ class StatsRoutesSerializationTest : BaseTest() {
         val original = AffectedPkgsRoute(reportId = "660e8400-e29b-41d4-a716-446655440000")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "reportId": "660e8400-e29b-41d4-a716-446655440000"
             }

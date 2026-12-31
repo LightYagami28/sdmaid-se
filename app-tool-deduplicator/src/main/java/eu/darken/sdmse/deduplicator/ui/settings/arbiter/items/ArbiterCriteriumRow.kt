@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.DragHandle
 import androidx.compose.material.icons.twotone.AccountTree
+import androidx.compose.material.icons.twotone.DragHandle
 import androidx.compose.material.icons.twotone.Folder
 import androidx.compose.material.icons.twotone.History
 import androidx.compose.material.icons.twotone.MonitorWeight
@@ -45,23 +45,30 @@ fun ArbiterCriteriumRow(
     val descriptionRes = criterium.descriptionRes()
     val icon = criterium.icon()
 
-    val modeText: String = when (criterium) {
-        is ArbiterCriterium.PreferredPath -> {
-            if (criterium.keepPreferPaths.isEmpty()) {
-                stringResource(R.string.deduplicator_arbiter_configure_paths_action)
-            } else {
-                criterium.keepPreferPaths.joinToString("\n") { it.userReadablePath.get(context) }
+    val modeText: String =
+        when (criterium) {
+            is ArbiterCriterium.PreferredPath -> {
+                if (criterium.keepPreferPaths.isEmpty()) {
+                    stringResource(R.string.deduplicator_arbiter_configure_paths_action)
+                } else {
+                    criterium.keepPreferPaths.joinToString("\n") { it.userReadablePath.get(context) }
+                }
             }
+
+            else ->
+                criterium
+                    .criteriumMode()
+                    ?.labelRes
+                    ?.let { stringResource(it) }
+                    .orEmpty()
         }
 
-        else -> criterium.criteriumMode()?.labelRes?.let { stringResource(it) }.orEmpty()
-    }
-
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -107,32 +114,35 @@ fun ArbiterConfigDragHandle(modifier: Modifier = Modifier) {
     }
 }
 
-private fun ArbiterCriterium.titleRes(): Int = when (this) {
-    is ArbiterCriterium.DuplicateType -> R.string.deduplicator_arbiter_criterium_duplicate_type_title
-    is ArbiterCriterium.MediaProvider -> R.string.deduplicator_arbiter_criterium_media_provider_title
-    is ArbiterCriterium.Location -> R.string.deduplicator_arbiter_criterium_location_title
-    is ArbiterCriterium.Nesting -> R.string.deduplicator_arbiter_criterium_nesting_title
-    is ArbiterCriterium.Modified -> R.string.deduplicator_arbiter_criterium_modified_title
-    is ArbiterCriterium.Size -> R.string.deduplicator_arbiter_criterium_size_title
-    is ArbiterCriterium.PreferredPath -> R.string.deduplicator_arbiter_criterium_preferred_path_title
-}
+private fun ArbiterCriterium.titleRes(): Int =
+    when (this) {
+        is ArbiterCriterium.DuplicateType -> R.string.deduplicator_arbiter_criterium_duplicate_type_title
+        is ArbiterCriterium.MediaProvider -> R.string.deduplicator_arbiter_criterium_media_provider_title
+        is ArbiterCriterium.Location -> R.string.deduplicator_arbiter_criterium_location_title
+        is ArbiterCriterium.Nesting -> R.string.deduplicator_arbiter_criterium_nesting_title
+        is ArbiterCriterium.Modified -> R.string.deduplicator_arbiter_criterium_modified_title
+        is ArbiterCriterium.Size -> R.string.deduplicator_arbiter_criterium_size_title
+        is ArbiterCriterium.PreferredPath -> R.string.deduplicator_arbiter_criterium_preferred_path_title
+    }
 
-private fun ArbiterCriterium.descriptionRes(): Int = when (this) {
-    is ArbiterCriterium.DuplicateType -> R.string.deduplicator_arbiter_criterium_duplicate_type_description
-    is ArbiterCriterium.MediaProvider -> R.string.deduplicator_arbiter_criterium_media_provider_description
-    is ArbiterCriterium.Location -> R.string.deduplicator_arbiter_criterium_location_description
-    is ArbiterCriterium.Nesting -> R.string.deduplicator_arbiter_criterium_nesting_description
-    is ArbiterCriterium.Modified -> R.string.deduplicator_arbiter_criterium_modified_description
-    is ArbiterCriterium.Size -> R.string.deduplicator_arbiter_criterium_size_description
-    is ArbiterCriterium.PreferredPath -> R.string.deduplicator_arbiter_criterium_preferred_path_description
-}
+private fun ArbiterCriterium.descriptionRes(): Int =
+    when (this) {
+        is ArbiterCriterium.DuplicateType -> R.string.deduplicator_arbiter_criterium_duplicate_type_description
+        is ArbiterCriterium.MediaProvider -> R.string.deduplicator_arbiter_criterium_media_provider_description
+        is ArbiterCriterium.Location -> R.string.deduplicator_arbiter_criterium_location_description
+        is ArbiterCriterium.Nesting -> R.string.deduplicator_arbiter_criterium_nesting_description
+        is ArbiterCriterium.Modified -> R.string.deduplicator_arbiter_criterium_modified_description
+        is ArbiterCriterium.Size -> R.string.deduplicator_arbiter_criterium_size_description
+        is ArbiterCriterium.PreferredPath -> R.string.deduplicator_arbiter_criterium_preferred_path_description
+    }
 
-private fun ArbiterCriterium.icon(): ImageVector = when (this) {
-    is ArbiterCriterium.DuplicateType -> SdmIcons.CodeEqualBox
-    is ArbiterCriterium.PreferredPath -> Icons.TwoTone.Folder
-    is ArbiterCriterium.MediaProvider -> Icons.TwoTone.PlayCircleOutline
-    is ArbiterCriterium.Location -> Icons.TwoTone.SdCard
-    is ArbiterCriterium.Nesting -> Icons.TwoTone.AccountTree
-    is ArbiterCriterium.Modified -> Icons.TwoTone.History
-    is ArbiterCriterium.Size -> Icons.TwoTone.MonitorWeight
-}
+private fun ArbiterCriterium.icon(): ImageVector =
+    when (this) {
+        is ArbiterCriterium.DuplicateType -> SdmIcons.CodeEqualBox
+        is ArbiterCriterium.PreferredPath -> Icons.TwoTone.Folder
+        is ArbiterCriterium.MediaProvider -> Icons.TwoTone.PlayCircleOutline
+        is ArbiterCriterium.Location -> Icons.TwoTone.SdCard
+        is ArbiterCriterium.Nesting -> Icons.TwoTone.AccountTree
+        is ArbiterCriterium.Modified -> Icons.TwoTone.History
+        is ArbiterCriterium.Size -> Icons.TwoTone.MonitorWeight
+    }

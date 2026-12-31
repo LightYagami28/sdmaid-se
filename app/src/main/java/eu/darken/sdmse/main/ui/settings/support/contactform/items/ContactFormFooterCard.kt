@@ -23,16 +23,18 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 @Composable
 fun ContactFormFooterCard(modifier: Modifier = Modifier) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.outlinedCardColors(),
         elevation = CardDefaults.outlinedCardElevation(),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -44,9 +46,10 @@ fun ContactFormFooterCard(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.support_contact_welcome),
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp),
             )
         }
     }
@@ -58,9 +61,10 @@ fun ContactFormFooterText(modifier: Modifier = Modifier) {
         text = stringResource(R.string.support_contact_footer),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp),
     )
 }
 

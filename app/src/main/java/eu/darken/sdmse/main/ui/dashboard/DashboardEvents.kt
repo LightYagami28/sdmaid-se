@@ -10,6 +10,7 @@ import eu.darken.sdmse.systemcleaner.core.tasks.SystemCleanerProcessingTask
 
 sealed interface DashboardEvents {
     data object TodoHint : DashboardEvents
+
     data object SetupDismissHint : DashboardEvents
 
     data class CorpseFinderDeleteConfirmation(
@@ -30,10 +31,12 @@ sealed interface DashboardEvents {
     ) : DashboardEvents
 
     data class TaskResult(
-        val result: SDMTool.Task.Result
+        val result: SDMTool.Task.Result,
     ) : DashboardEvents
 
-    data class OpenIntent(val intent: Intent) : DashboardEvents
+    data class OpenIntent(
+        val intent: Intent,
+    ) : DashboardEvents
 
     data object SqueezerSetup : DashboardEvents
 
@@ -44,5 +47,4 @@ sealed interface DashboardEvents {
         val scannedCount: Int,
         val skippedCount: Int,
     ) : DashboardEvents
-
 }

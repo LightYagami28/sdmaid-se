@@ -30,16 +30,19 @@ suspend fun AutomationHost.waitForWindowRoot(delayMs: Long = 250): ACSNodeInfo {
 
 suspend fun AutomationHost.dispatchGesture(gesture: GestureDescription): Boolean =
     suspendCancellableCoroutine { cont ->
-        service.dispatchGesture(gesture, object : AccessibilityService.GestureResultCallback() {
-            override fun onCompleted(gestureDescription: GestureDescription?) {
-                cont.resume(true)
-            }
+        service.dispatchGesture(
+            gesture,
+            object : AccessibilityService.GestureResultCallback() {
+                override fun onCompleted(gestureDescription: GestureDescription?) {
+                    cont.resume(true)
+                }
 
-            override fun onCancelled(gestureDescription: GestureDescription?) {
-                cont.resume(false)
-            }
-        }, null)
+                override fun onCancelled(gestureDescription: GestureDescription?) {
+                    cont.resume(false)
+                }
+            },
+            null,
+        )
     }
-
 
 private val TAG = logTag("Automation", "Host", "Extensions")

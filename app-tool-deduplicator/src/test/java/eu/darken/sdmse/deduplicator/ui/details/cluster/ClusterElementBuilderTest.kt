@@ -14,17 +14,23 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ClusterElementBuilderTest : BaseTest() {
-    private fun mockChecksum(id: String, parent: List<String> = listOf("storage"), name: String = id): ChecksumDuplicate {
+    private fun mockChecksum(
+        id: String,
+        parent: List<String> = listOf("storage"),
+        name: String = id,
+    ): ChecksumDuplicate {
         val segments = parent + name
-        val mockPath = mockk<APath> {
-            every { this@mockk.segments } returns segments
-            every { this@mockk.name } returns name
-        }
-        val mockLookup = mockk<APathLookup<*>> {
-            every { lookedUp } returns mockPath
-            every { this@mockk.segments } returns segments
-            every { size } returns 100L
-        }
+        val mockPath =
+            mockk<APath> {
+                every { this@mockk.segments } returns segments
+                every { this@mockk.name } returns name
+            }
+        val mockLookup =
+            mockk<APathLookup<*>> {
+                every { lookedUp } returns mockPath
+                every { this@mockk.segments } returns segments
+                every { size } returns 100L
+            }
         return mockk {
             every { lookup } returns mockLookup
             every { identifier } returns Duplicate.Id(id)
@@ -34,17 +40,23 @@ class ClusterElementBuilderTest : BaseTest() {
         }
     }
 
-    private fun mockPHash(id: String, parent: List<String> = listOf("storage"), name: String = id): PHashDuplicate {
+    private fun mockPHash(
+        id: String,
+        parent: List<String> = listOf("storage"),
+        name: String = id,
+    ): PHashDuplicate {
         val segments = parent + name
-        val mockPath = mockk<APath> {
-            every { this@mockk.segments } returns segments
-            every { this@mockk.name } returns name
-        }
-        val mockLookup = mockk<APathLookup<*>> {
-            every { lookedUp } returns mockPath
-            every { this@mockk.segments } returns segments
-            every { size } returns 200L
-        }
+        val mockPath =
+            mockk<APath> {
+                every { this@mockk.segments } returns segments
+                every { this@mockk.name } returns name
+            }
+        val mockLookup =
+            mockk<APathLookup<*>> {
+                every { lookedUp } returns mockPath
+                every { this@mockk.segments } returns segments
+                every { size } returns 200L
+            }
         return mockk {
             every { lookup } returns mockLookup
             every { identifier } returns Duplicate.Id(id)
@@ -54,26 +66,31 @@ class ClusterElementBuilderTest : BaseTest() {
         }
     }
 
-    private fun List<ClusterElement>.rowMarks(): Map<String, Boolean> = filterIsInstance<ClusterElement.DuplicateRow>()
-        .associate { it.duplicate.identifier.value to it.willBeDeleted }
+    private fun List<ClusterElement>.rowMarks(): Map<String, Boolean> =
+        filterIsInstance<ClusterElement.DuplicateRow>()
+            .associate { it.duplicate.identifier.value to it.willBeDeleted }
 
     private fun favoriteWithKeeperAndNonFavoriteWithKeeper(): Duplicate.Cluster {
-        val favGroup = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("fav"),
-            duplicates = setOf(
-                mockChecksum("a", parent = listOf("storage", "DCIM")),
-                mockChecksum("b", parent = listOf("storage", "Download")),
-            ),
-            keeperIdentifier = Duplicate.Id("a"),
-        )
-        val otherGroup = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("other"),
-            duplicates = setOf(
-                mockChecksum("c", parent = listOf("storage", "DCIM")),
-                mockChecksum("d", parent = listOf("storage", "Download")),
-            ),
-            keeperIdentifier = Duplicate.Id("c"),
-        )
+        val favGroup =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("fav"),
+                duplicates =
+                    setOf(
+                        mockChecksum("a", parent = listOf("storage", "DCIM")),
+                        mockChecksum("b", parent = listOf("storage", "Download")),
+                    ),
+                keeperIdentifier = Duplicate.Id("a"),
+            )
+        val otherGroup =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("other"),
+                duplicates =
+                    setOf(
+                        mockChecksum("c", parent = listOf("storage", "DCIM")),
+                        mockChecksum("d", parent = listOf("storage", "Download")),
+                    ),
+                keeperIdentifier = Duplicate.Id("c"),
+            )
         return Duplicate.Cluster(
             identifier = Duplicate.Cluster.Id("c1"),
             groups = setOf(favGroup, otherGroup),
@@ -82,19 +99,22 @@ class ClusterElementBuilderTest : BaseTest() {
     }
 
     private fun singleMemberNonFavorite(): Duplicate.Cluster {
-        val favGroup = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("fav"),
-            duplicates = setOf(
-                mockChecksum("a", parent = listOf("storage", "DCIM")),
-                mockChecksum("b", parent = listOf("storage", "Download")),
-            ),
-            keeperIdentifier = Duplicate.Id("a"),
-        )
-        val otherGroup = PHashDuplicate.Group(
-            identifier = Duplicate.Group.Id("other"),
-            duplicates = setOf(mockPHash("c", parent = listOf("storage", "Pictures"))),
-            keeperIdentifier = null,
-        )
+        val favGroup =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("fav"),
+                duplicates =
+                    setOf(
+                        mockChecksum("a", parent = listOf("storage", "DCIM")),
+                        mockChecksum("b", parent = listOf("storage", "Download")),
+                    ),
+                keeperIdentifier = Duplicate.Id("a"),
+            )
+        val otherGroup =
+            PHashDuplicate.Group(
+                identifier = Duplicate.Group.Id("other"),
+                duplicates = setOf(mockPHash("c", parent = listOf("storage", "Pictures"))),
+                keeperIdentifier = null,
+            )
         return Duplicate.Cluster(
             identifier = Duplicate.Cluster.Id("c1"),
             groups = setOf(favGroup, otherGroup),
@@ -103,19 +123,22 @@ class ClusterElementBuilderTest : BaseTest() {
     }
 
     private fun singleMemberFavorite(): Duplicate.Cluster {
-        val favGroup = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("fav"),
-            duplicates = setOf(mockChecksum("a", parent = listOf("storage", "DCIM"))),
-            keeperIdentifier = null,
-        )
-        val otherGroup = PHashDuplicate.Group(
-            identifier = Duplicate.Group.Id("other"),
-            duplicates = setOf(
-                mockPHash("c", parent = listOf("storage", "DCIM")),
-                mockPHash("d", parent = listOf("storage", "Download")),
-            ),
-            keeperIdentifier = Duplicate.Id("c"),
-        )
+        val favGroup =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("fav"),
+                duplicates = setOf(mockChecksum("a", parent = listOf("storage", "DCIM"))),
+                keeperIdentifier = null,
+            )
+        val otherGroup =
+            PHashDuplicate.Group(
+                identifier = Duplicate.Group.Id("other"),
+                duplicates =
+                    setOf(
+                        mockPHash("c", parent = listOf("storage", "DCIM")),
+                        mockPHash("d", parent = listOf("storage", "Download")),
+                    ),
+                keeperIdentifier = Duplicate.Id("c"),
+            )
         return Duplicate.Cluster(
             identifier = Duplicate.Cluster.Id("c1"),
             groups = setOf(favGroup, otherGroup),
@@ -127,16 +150,18 @@ class ClusterElementBuilderTest : BaseTest() {
     fun `group view - single group emits header and file rows`() {
         val a = mockChecksum("a")
         val b = mockChecksum("b")
-        val group = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("g1"),
-            duplicates = setOf(a, b),
-            keeperIdentifier = Duplicate.Id("a"),
-        )
-        val cluster = Duplicate.Cluster(
-            identifier = Duplicate.Cluster.Id("c1"),
-            groups = setOf(group),
-            favoriteGroupIdentifier = Duplicate.Group.Id("g1"),
-        )
+        val group =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("g1"),
+                duplicates = setOf(a, b),
+                keeperIdentifier = Duplicate.Id("a"),
+            )
+        val cluster =
+            Duplicate.Cluster(
+                identifier = Duplicate.Cluster.Id("c1"),
+                groups = setOf(group),
+                favoriteGroupIdentifier = Duplicate.Group.Id("g1"),
+            )
 
         val elements = buildClusterElements(cluster, isDirectoryView = false, collapsed = emptySet())
 
@@ -153,23 +178,26 @@ class ClusterElementBuilderTest : BaseTest() {
     @Test
     fun `group view - non-favorite group is marked willBeDeleted when favorite exists`() {
         val a = mockChecksum("a")
-        val favGroup = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("favourite"),
-            duplicates = setOf(a),
-            keeperIdentifier = Duplicate.Id("a"),
-        )
+        val favGroup =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("favourite"),
+                duplicates = setOf(a),
+                keeperIdentifier = Duplicate.Id("a"),
+            )
         val c = mockPHash("c")
         val d = mockPHash("d")
-        val nonFavGroup = PHashDuplicate.Group(
-            identifier = Duplicate.Group.Id("other"),
-            duplicates = setOf(c, d),
-            keeperIdentifier = null,
-        )
-        val cluster = Duplicate.Cluster(
-            identifier = Duplicate.Cluster.Id("c1"),
-            groups = setOf(favGroup, nonFavGroup),
-            favoriteGroupIdentifier = Duplicate.Group.Id("favourite"),
-        )
+        val nonFavGroup =
+            PHashDuplicate.Group(
+                identifier = Duplicate.Group.Id("other"),
+                duplicates = setOf(c, d),
+                keeperIdentifier = null,
+            )
+        val cluster =
+            Duplicate.Cluster(
+                identifier = Duplicate.Cluster.Id("c1"),
+                groups = setOf(favGroup, nonFavGroup),
+                favoriteGroupIdentifier = Duplicate.Group.Id("favourite"),
+            )
 
         val elements = buildClusterElements(cluster, isDirectoryView = false, collapsed = emptySet())
 
@@ -182,22 +210,25 @@ class ClusterElementBuilderTest : BaseTest() {
     @Test
     fun `group view - groups sorted by totalSize descending`() {
         val small = mockChecksum("small")
-        val smallGroup = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("small"),
-            duplicates = setOf(small),
-            keeperIdentifier = null,
-        )
+        val smallGroup =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("small"),
+                duplicates = setOf(small),
+                keeperIdentifier = null,
+            )
         val big1 = mockChecksum("big1")
         val big2 = mockChecksum("big2")
-        val bigGroup = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("big"),
-            duplicates = setOf(big1, big2),
-            keeperIdentifier = null,
-        )
-        val cluster = Duplicate.Cluster(
-            identifier = Duplicate.Cluster.Id("c1"),
-            groups = setOf(smallGroup, bigGroup),
-        )
+        val bigGroup =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("big"),
+                duplicates = setOf(big1, big2),
+                keeperIdentifier = null,
+            )
+        val cluster =
+            Duplicate.Cluster(
+                identifier = Duplicate.Cluster.Id("c1"),
+                groups = setOf(smallGroup, bigGroup),
+            )
 
         val elements = buildClusterElements(cluster, isDirectoryView = false, collapsed = emptySet())
 
@@ -210,26 +241,30 @@ class ClusterElementBuilderTest : BaseTest() {
     fun `directory view - collapsed directory emits only header`() {
         val a = mockChecksum("a", parent = listOf("storage", "Pictures"))
         val b = mockChecksum("b", parent = listOf("storage", "Pictures"))
-        val group = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("g1"),
-            duplicates = setOf(a, b),
-            keeperIdentifier = Duplicate.Id("a"),
-        )
-        val cluster = Duplicate.Cluster(
-            identifier = Duplicate.Cluster.Id("c1"),
-            groups = setOf(group),
-        )
+        val group =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("g1"),
+                duplicates = setOf(a, b),
+                keeperIdentifier = Duplicate.Id("a"),
+            )
+        val cluster =
+            Duplicate.Cluster(
+                identifier = Duplicate.Cluster.Id("c1"),
+                groups = setOf(group),
+            )
 
-        val dirHeader = buildClusterElements(cluster, isDirectoryView = true, collapsed = emptySet())
-            .filterIsInstance<ClusterElement.DirectoryHeader>()
-            .single()
+        val dirHeader =
+            buildClusterElements(cluster, isDirectoryView = true, collapsed = emptySet())
+                .filterIsInstance<ClusterElement.DirectoryHeader>()
+                .single()
         val collapsedId = dirHeader.group.identifier
 
-        val elements = buildClusterElements(
-            cluster,
-            isDirectoryView = true,
-            collapsed = setOf(collapsedId),
-        )
+        val elements =
+            buildClusterElements(
+                cluster,
+                isDirectoryView = true,
+                collapsed = setOf(collapsedId),
+            )
 
         elements.filterIsInstance<ClusterElement.DirectoryHeader>().single().isCollapsed shouldBe true
         elements.filterIsInstance<ClusterElement.DuplicateRow>().shouldBeEmpty()
@@ -239,15 +274,17 @@ class ClusterElementBuilderTest : BaseTest() {
     fun `directory view - non-collapsed emits header plus file rows ordered by name`() {
         val z = mockChecksum("z", parent = listOf("storage", "Pictures"), name = "z.jpg")
         val a = mockChecksum("a", parent = listOf("storage", "Pictures"), name = "a.jpg")
-        val group = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("g1"),
-            duplicates = setOf(z, a),
-            keeperIdentifier = Duplicate.Id("a"),
-        )
-        val cluster = Duplicate.Cluster(
-            identifier = Duplicate.Cluster.Id("c1"),
-            groups = setOf(group),
-        )
+        val group =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("g1"),
+                duplicates = setOf(z, a),
+                keeperIdentifier = Duplicate.Id("a"),
+            )
+        val cluster =
+            Duplicate.Cluster(
+                identifier = Duplicate.Cluster.Id("c1"),
+                groups = setOf(group),
+            )
 
         val elements = buildClusterElements(cluster, isDirectoryView = true, collapsed = emptySet())
 
@@ -260,34 +297,41 @@ class ClusterElementBuilderTest : BaseTest() {
     fun `directory view - willBeDeleted matches non-keeper duplicates`() {
         val keeper = mockChecksum("k", parent = listOf("storage"))
         val nonKeeper = mockChecksum("nk", parent = listOf("storage"))
-        val group = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("g1"),
-            duplicates = setOf(keeper, nonKeeper),
-            keeperIdentifier = Duplicate.Id("k"),
-        )
-        val cluster = Duplicate.Cluster(
-            identifier = Duplicate.Cluster.Id("c1"),
-            groups = setOf(group),
-            favoriteGroupIdentifier = Duplicate.Group.Id("g1"),
-        )
+        val group =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("g1"),
+                duplicates = setOf(keeper, nonKeeper),
+                keeperIdentifier = Duplicate.Id("k"),
+            )
+        val cluster =
+            Duplicate.Cluster(
+                identifier = Duplicate.Cluster.Id("c1"),
+                groups = setOf(group),
+                favoriteGroupIdentifier = Duplicate.Group.Id("g1"),
+            )
 
         val elements = buildClusterElements(cluster, isDirectoryView = true, collapsed = emptySet())
 
-        val rowK = elements.filterIsInstance<ClusterElement.ChecksumDuplicateRow>()
-            .single { it.duplicate.identifier.value == "k" }
-        val rowNk = elements.filterIsInstance<ClusterElement.ChecksumDuplicateRow>()
-            .single { it.duplicate.identifier.value == "nk" }
+        val rowK =
+            elements
+                .filterIsInstance<ClusterElement.ChecksumDuplicateRow>()
+                .single { it.duplicate.identifier.value == "k" }
+        val rowNk =
+            elements
+                .filterIsInstance<ClusterElement.ChecksumDuplicateRow>()
+                .single { it.duplicate.identifier.value == "nk" }
         rowK.willBeDeleted shouldBe false
         rowNk.willBeDeleted shouldBe true
     }
 
     @Test
     fun `group view - non-favorite group with keeper is marked whole, favorite keeper is kept`() {
-        val elements = buildClusterElements(
-            favoriteWithKeeperAndNonFavoriteWithKeeper(),
-            isDirectoryView = false,
-            collapsed = emptySet(),
-        )
+        val elements =
+            buildClusterElements(
+                favoriteWithKeeperAndNonFavoriteWithKeeper(),
+                isDirectoryView = false,
+                collapsed = emptySet(),
+            )
 
         elements.rowMarks() shouldBe mapOf("a" to false, "b" to true, "c" to true, "d" to true)
     }
@@ -308,11 +352,12 @@ class ClusterElementBuilderTest : BaseTest() {
 
     @Test
     fun `directory view - non-favorite group with keeper is marked whole, favorite keeper is kept`() {
-        val elements = buildClusterElements(
-            favoriteWithKeeperAndNonFavoriteWithKeeper(),
-            isDirectoryView = true,
-            collapsed = emptySet(),
-        )
+        val elements =
+            buildClusterElements(
+                favoriteWithKeeperAndNonFavoriteWithKeeper(),
+                isDirectoryView = true,
+                collapsed = emptySet(),
+            )
 
         elements.rowMarks() shouldBe mapOf("a" to false, "b" to true, "c" to true, "d" to true)
     }

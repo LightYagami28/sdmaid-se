@@ -19,11 +19,13 @@ class UninstallWatcherTaskResultTextTest : BaseTest() {
     private fun success(
         foundItems: Int,
         deleted: Int = 0,
-    ) = UninstallWatcherTask.Success(
-        foundItems = foundItems,
-        affectedSpace = 0L,
-        affectedPaths = (1..deleted).map { LocalPath.build("storage", "corpse$it") }.toSet(),
-    ).primaryInfo.get(context)
+    ) = UninstallWatcherTask
+        .Success(
+            foundItems = foundItems,
+            affectedSpace = 0L,
+            affectedPaths = (1..deleted).map { LocalPath.build("storage", "corpse$it") }.toSet(),
+        ).primaryInfo
+        .get(context)
 
     @Test
     fun `a scan-only run states what was discovered`() {

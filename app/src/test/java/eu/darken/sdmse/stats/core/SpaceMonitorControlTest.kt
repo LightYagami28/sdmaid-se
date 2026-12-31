@@ -28,30 +28,35 @@ import javax.inject.Provider
 class SpaceMonitorControlTest : BaseTest() {
     private val workName = "${BuildConfigWrap.APPLICATION_ID}.stats.space-monitor"
 
-    private val workManager = mockk<WorkManager>().apply {
-        every {
-            enqueueUniquePeriodicWork(any<String>(), any<ExistingPeriodicWorkPolicy>(), any<PeriodicWorkRequest>())
-        } returns mockk<Operation>()
-    }
-    private val workManagerProvider = mockk<Provider<WorkManager>>().apply {
-        every { get() } returns workManager
-    }
-    private val spaceTracker = mockk<SpaceTracker>().apply {
-        coEvery { recordSnapshot(any<Boolean>()) } returns Unit
-    }
+    private val workManager =
+        mockk<WorkManager>().apply {
+            every {
+                enqueueUniquePeriodicWork(any<String>(), any<ExistingPeriodicWorkPolicy>(), any<PeriodicWorkRequest>())
+            } returns mockk<Operation>()
+        }
+    private val workManagerProvider =
+        mockk<Provider<WorkManager>>().apply {
+            every { get() } returns workManager
+        }
+    private val spaceTracker =
+        mockk<SpaceTracker>().apply {
+            coEvery { recordSnapshot(any<Boolean>()) } returns Unit
+        }
 
     private val uncaught = mutableListOf<Throwable>()
 
     // Shaped like AppCoroutineScope (SupervisorJob + dispatcher), but driven by the test scheduler.
-    private fun TestScope.appScope() = CoroutineScope(
-        SupervisorJob() + StandardTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, e -> uncaught.add(e) },
-    )
+    private fun TestScope.appScope() =
+        CoroutineScope(
+            SupervisorJob() + StandardTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, e -> uncaught.add(e) },
+        )
 
-    private fun create(appScope: CoroutineScope) = SpaceMonitorControl(
-        appScope = appScope,
-        workManager = workManagerProvider,
-        spaceTracker = spaceTracker,
-    )
+    private fun create(appScope: CoroutineScope) =
+        SpaceMonitorControl(
+            appScope = appScope,
+            workManager = workManagerProvider,
+            spaceTracker = spaceTracker,
+        )
 
     private fun verifyEnqueuedOnce() {
         verify(exactly = 1) {
@@ -59,55 +64,59 @@ class SpaceMonitorControlTest : BaseTest() {
         }
     }
 
-    @Test fun `constructing does not resolve WorkManager`() = runTest2 {
-        val scope = appScope()
-        create(scope)
+    @Test fun `constructing does not resolve WorkManager`() =
+        runTest2 {
+            val scope = appScope()
+            create(scope)
 
-        verify(exactly = 0) { workManagerProvider.get() }
+            verify(exactly = 0) { workManagerProvider.get() }
 
-        scope.cancel()
-    }
+            scope.cancel()
+        }
 
-    @Test fun `start schedules inside the app scope, not on the caller`() = runTest2 {
-        val scope = appScope()
-        val control = create(scope)
+    @Test fun `start schedules inside the app scope, not on the caller`() =
+        runTest2 {
+            val scope = appScope()
+            val control = create(scope)
 
-        control.start()
-        verify(exactly = 0) { workManagerProvider.get() }
+            control.start()
+            verify(exactly = 0) { workManagerProvider.get() }
 
-        runCurrent()
+            runCurrent()
 
-        verify(exactly = 1) { workManagerProvider.get() }
-        verifyEnqueuedOnce()
+            verify(exactly = 1) { workManagerProvider.get() }
+            verifyEnqueuedOnce()
 
-        scope.cancel()
-    }
+            scope.cancel()
+        }
 
-    @Test fun `a hanging snapshot does not hold up scheduling`() = runTest2 {
-        coEvery { spaceTracker.recordSnapshot(any<Boolean>()) } coAnswers { awaitCancellation() }
-        val scope = appScope()
-        val control = create(scope)
+    @Test fun `a hanging snapshot does not hold up scheduling`() =
+        runTest2 {
+            coEvery { spaceTracker.recordSnapshot(any<Boolean>()) } coAnswers { awaitCancellation() }
+            val scope = appScope()
+            val control = create(scope)
 
-        control.start()
-        runCurrent()
+            control.start()
+            runCurrent()
 
-        verifyEnqueuedOnce()
+            verifyEnqueuedOnce()
 
-        scope.cancel()
-    }
+            scope.cancel()
+        }
 
-    @Test fun `a failing snapshot does not skip scheduling`() = runTest2 {
-        coEvery { spaceTracker.recordSnapshot(any<Boolean>()) } throws IOException("snapshot failed")
-        val scope = appScope()
-        val control = create(scope)
+    @Test fun `a failing snapshot does not skip scheduling`() =
+        runTest2 {
+            coEvery { spaceTracker.recordSnapshot(any<Boolean>()) } throws IOException("snapshot failed")
+            val scope = appScope()
+            val control = create(scope)
 
-        control.start()
-        runCurrent()
+            control.start()
+            runCurrent()
 
-        uncaught shouldHaveSize 1
-        uncaught.single().shouldBeInstanceOf<IOException>()
-        verifyEnqueuedOnce()
+            uncaught shouldHaveSize 1
+            uncaught.single().shouldBeInstanceOf<IOException>()
+            verifyEnqueuedOnce()
 
-        scope.cancel()
-    }
+            scope.cancel()
+        }
 }

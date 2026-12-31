@@ -1,6 +1,5 @@
 package eu.darken.sdmse.common.debug.recorder.ui
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.text.format.Formatter
 import androidx.compose.foundation.background
@@ -41,7 +40,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.debug.recorder.core.DebugLogSession
@@ -78,7 +77,6 @@ import kotlinx.coroutines.flow.flowOf
 import java.io.File
 import java.time.Duration
 import eu.darken.sdmse.common.R as CommonR
-import eu.darken.sdmse.common.ui.R as UiR
 
 @Composable
 fun RecorderScreenHost(
@@ -129,9 +127,10 @@ internal fun RecorderScreen(
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -161,17 +160,19 @@ internal fun RecorderScreen(
             title = stringResource(CommonR.string.general_delete_action),
             message = stringResource(R.string.debug_debuglog_sessions_delete_confirmation_message),
             onDismissRequest = { pendingDelete = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    pendingDelete = false
-                    onDelete()
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDelete = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        pendingDelete = false
+                        onDelete()
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDelete = false },
+                ),
         )
     }
 }
@@ -183,10 +184,11 @@ private fun RecorderHeroCard() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.primary),
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -218,10 +220,11 @@ private fun RecorderHeroCard() {
 private fun RecorderSensitiveInfoCard(onPrivacyPolicy: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -250,9 +253,10 @@ private fun RecorderSensitiveInfoCard(onPrivacyPolicy: () -> Unit) {
             TextButton(
                 onClick = onPrivacyPolicy,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
+                colors =
+                    ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
             ) {
                 Text(
                     text = stringResource(R.string.settings_privacy_policy_label),
@@ -267,9 +271,10 @@ private fun RecorderSensitiveInfoCard(onPrivacyPolicy: () -> Unit) {
 private fun RecorderSessionPathCard(logDir: File?) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -310,20 +315,22 @@ private fun RecorderSessionPathCard(logDir: File?) {
 
 @Composable
 private fun RecorderFailedCard(reason: DebugLogSession.Failed.Reason?) {
-    val reasonText = when (reason) {
-        DebugLogSession.Failed.Reason.EMPTY_LOG -> stringResource(R.string.debug_debuglog_screen_failed_empty_log_desc)
-        DebugLogSession.Failed.Reason.MISSING_LOG -> stringResource(R.string.debug_debuglog_screen_failed_missing_log_desc)
-        DebugLogSession.Failed.Reason.CORRUPT_ZIP -> stringResource(R.string.debug_debuglog_screen_failed_corrupt_zip_desc)
-        DebugLogSession.Failed.Reason.ZIP_FAILED, null ->
-            stringResource(R.string.debug_debuglog_screen_failed_zip_error_desc)
-    }
+    val reasonText =
+        when (reason) {
+            DebugLogSession.Failed.Reason.EMPTY_LOG -> stringResource(R.string.debug_debuglog_screen_failed_empty_log_desc)
+            DebugLogSession.Failed.Reason.MISSING_LOG -> stringResource(R.string.debug_debuglog_screen_failed_missing_log_desc)
+            DebugLogSession.Failed.Reason.CORRUPT_ZIP -> stringResource(R.string.debug_debuglog_screen_failed_corrupt_zip_desc)
+            DebugLogSession.Failed.Reason.ZIP_FAILED, null ->
+                stringResource(R.string.debug_debuglog_screen_failed_zip_error_desc)
+        }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -360,24 +367,27 @@ private fun RecorderLogFilesHeader(
 ) {
     val context = LocalContext.current
     val sizeText = compressedSize?.let { Formatter.formatShortFileSize(context, it) } ?: "?"
-    val durationText = recordingDuration?.let { d ->
-        val totalSeconds = d.seconds
-        val minutes = totalSeconds / 60
-        val seconds = totalSeconds % 60
-        if (minutes > 0) "${minutes}m ${seconds}s" else "${seconds}s"
-    } ?: "?"
+    val durationText =
+        recordingDuration?.let { d ->
+            val totalSeconds = d.seconds
+            val minutes = totalSeconds / 60
+            val seconds = totalSeconds % 60
+            if (minutes > 0) "${minutes}m ${seconds}s" else "${seconds}s"
+        } ?: "?"
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -395,13 +405,14 @@ private fun RecorderLogFilesHeader(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = pluralStringResource(
-                        R.plurals.debug_debuglog_screen_log_files_ready,
-                        count,
-                        count,
-                        sizeText,
-                        durationText,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.debug_debuglog_screen_log_files_ready,
+                            count,
+                            count,
+                            sizeText,
+                            durationText,
+                        ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -427,16 +438,18 @@ private fun RecorderLogFilesHeader(
 private fun LogFileRow(entry: RecorderViewModel.LogFileEntry) {
     val context = LocalContext.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -499,14 +512,14 @@ private fun RecorderActionBar(
         tonalElevation = 8.dp,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(
-                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
-                    )
-                )
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(
+                            WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal,
+                        ),
+                    ).padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -514,9 +527,10 @@ private fun RecorderActionBar(
                 onClick = onDeleteRequested,
                 modifier = Modifier.weight(1f),
                 enabled = isDeletable,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
+                colors =
+                    ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.Delete,
@@ -547,9 +561,10 @@ private fun RecorderActionBar(
             ) {
                 Button(
                     onClick = onShare,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(if (shareSlotVisible) 1f else 0f),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .alpha(if (shareSlotVisible) 1f else 0f),
                     enabled = shareSlotVisible,
                 ) {
                     Icon(
@@ -576,24 +591,26 @@ private fun RecorderActionBar(
 private fun RecorderScreenPreview() {
     PreviewWrapper {
         RecorderScreen(
-            stateSource = flowOf(
-                RecorderViewModel.State(
-                    logDir = File("/storage/emulated/0/Android/data/eu.darken.sdmse/files/debug/logs"),
-                    logEntries = listOf(
-                        RecorderViewModel.LogFileEntry(
-                            path = File("/storage/emulated/0/.../sdmse_log_001.log"),
-                            size = 1_048_576L,
-                        ),
-                        RecorderViewModel.LogFileEntry(
-                            path = File("/storage/emulated/0/.../sdmse_log_002.log"),
-                            size = 524_288L,
-                        ),
+            stateSource =
+                flowOf(
+                    RecorderViewModel.State(
+                        logDir = File("/storage/emulated/0/Android/data/eu.darken.sdmse/files/debug/logs"),
+                        logEntries =
+                            listOf(
+                                RecorderViewModel.LogFileEntry(
+                                    path = File("/storage/emulated/0/.../sdmse_log_001.log"),
+                                    size = 1_048_576L,
+                                ),
+                                RecorderViewModel.LogFileEntry(
+                                    path = File("/storage/emulated/0/.../sdmse_log_002.log"),
+                                    size = 524_288L,
+                                ),
+                            ),
+                        compressedFile = File("/storage/emulated/0/.../sdmse_logs.zip"),
+                        compressedSize = 262_144L,
+                        recordingDuration = Duration.ofSeconds(95),
                     ),
-                    compressedFile = File("/storage/emulated/0/.../sdmse_logs.zip"),
-                    compressedSize = 262_144L,
-                    recordingDuration = Duration.ofSeconds(95),
-                )
-            ),
+                ),
             onShare = {},
             onClose = {},
             onDelete = {},
@@ -601,4 +618,3 @@ private fun RecorderScreenPreview() {
         )
     }
 }
-

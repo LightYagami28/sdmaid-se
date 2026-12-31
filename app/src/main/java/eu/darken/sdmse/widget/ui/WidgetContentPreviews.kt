@@ -13,17 +13,25 @@ import eu.darken.sdmse.widget.WidgetRenderState.Data.StorageEntry
 
 private const val GB = 1_000_000_000L
 
-private fun internal(usedGb: Long, totalGb: Long) =
-    StorageEntry(StorageEntry.Kind.INTERNAL, usedGb * GB, totalGb * GB)
+private fun internal(
+    usedGb: Long,
+    totalGb: Long,
+) = StorageEntry(StorageEntry.Kind.INTERNAL, usedGb * GB, totalGb * GB)
 
-private fun external(usedGb: Long, totalGb: Long) =
-    StorageEntry(StorageEntry.Kind.EXTERNAL, usedGb * GB, totalGb * GB)
+private fun external(
+    usedGb: Long,
+    totalGb: Long,
+) = StorageEntry(StorageEntry.Kind.EXTERNAL, usedGb * GB, totalGb * GB)
 
-private fun internalLow(usedGb: Long, totalGb: Long) =
-    StorageEntry(StorageEntry.Kind.INTERNAL, usedGb * GB, totalGb * GB, isLow = true)
+private fun internalLow(
+    usedGb: Long,
+    totalGb: Long,
+) = StorageEntry(StorageEntry.Kind.INTERNAL, usedGb * GB, totalGb * GB, isLow = true)
 
-private fun externalLow(usedGb: Long, totalGb: Long) =
-    StorageEntry(StorageEntry.Kind.EXTERNAL, usedGb * GB, totalGb * GB, isLow = true)
+private fun externalLow(
+    usedGb: Long,
+    totalGb: Long,
+) = StorageEntry(StorageEntry.Kind.EXTERNAL, usedGb * GB, totalGb * GB, isLow = true)
 
 @Preview(widthDp = 200, heightDp = 160)
 @Composable
@@ -76,7 +84,7 @@ private fun WidgetContentRowMediumLargeValuesPreview() {
 @Composable
 private fun WidgetContentRowCancellablePreview() {
     WidgetContent(
-        WidgetRenderState.Data(listOf(internal(45, 128)), freedBytes = 12 * GB, isWorking = true, isCancellable = true)
+        WidgetRenderState.Data(listOf(internal(45, 128)), freedBytes = 12 * GB, isWorking = true, isCancellable = true),
     )
 }
 
@@ -93,7 +101,7 @@ private fun WidgetContentWithSdCardPreview() {
         WidgetRenderState.Data(
             storages = listOf(internal(45, 128), external(20, 64)),
             freedBytes = 12 * GB,
-        )
+        ),
     )
 }
 
@@ -108,7 +116,7 @@ private fun WidgetContentWithSdCardShortCancellablePreview() {
             freedBytes = 22 * GB,
             isWorking = true,
             isCancellable = true,
-        )
+        ),
     )
 }
 
@@ -120,7 +128,7 @@ private fun WidgetContentThreeStoragesPreview() {
         WidgetRenderState.Data(
             storages = listOf(internal(45, 128), external(20, 64), external(100, 256)),
             freedBytes = 12 * GB,
-        )
+        ),
     )
 }
 
@@ -131,7 +139,7 @@ private fun WidgetContentThreeStoragesShortPreview() {
         WidgetRenderState.Data(
             storages = listOf(internal(45, 128), external(20, 64), external(100, 256)),
             freedBytes = 12 * GB,
-        )
+        ),
     )
 }
 
@@ -139,7 +147,7 @@ private fun WidgetContentThreeStoragesShortPreview() {
 @Composable
 private fun WidgetContentCancellablePreview() {
     WidgetContent(
-        WidgetRenderState.Data(listOf(internal(45, 128)), freedBytes = 12 * GB, isWorking = true, isCancellable = true)
+        WidgetRenderState.Data(listOf(internal(45, 128)), freedBytes = 12 * GB, isWorking = true, isCancellable = true),
     )
 }
 
@@ -162,7 +170,7 @@ private fun WidgetContentLargePreview() {
         WidgetRenderState.Data(
             storages = listOf(internal(45, 128), external(20, 64)),
             freedBytes = 12 * GB,
-        )
+        ),
     )
 }
 
@@ -197,6 +205,6 @@ private fun WidgetContentLowSecondaryOnlyPreview() {
         WidgetRenderState.Data(
             storages = listOf(internal(45, 128), externalLow(63, 64)),
             freedBytes = 12 * GB,
-        )
+        ),
     )
 }

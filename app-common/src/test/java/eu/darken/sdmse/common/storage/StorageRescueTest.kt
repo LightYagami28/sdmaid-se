@@ -58,79 +58,86 @@ class StorageRescueTest : BaseTest() {
     // -------- restoreIfPossible --------
 
     @Test
-    fun `restoreIfPossible allocates rescue when space is comfortable`() = runTest {
-        every { baseDir.usableSpace } returns 100L * 1024 * 1024
+    fun `restoreIfPossible allocates rescue when space is comfortable`() =
+        runTest {
+            every { baseDir.usableSpace } returns 100L * 1024 * 1024
 
-        newRescue().restoreIfPossible()
+            newRescue().restoreIfPossible()
 
-        rescueFile.exists() shouldBe true
-        rescueFile.length() shouldBe rescueSize
-    }
-
-    @Test
-    fun `restoreIfPossible no-ops when rescue already correct size`() = runTest {
-        every { baseDir.usableSpace } returns 100L * 1024 * 1024
-        rescueFile.writeBytes(ByteArray(rescueSize.toInt()))
-        val originalLastModified = rescueFile.lastModified()
-        Thread.sleep(20)
-
-        newRescue().restoreIfPossible()
-
-        rescueFile.exists() shouldBe true
-        rescueFile.length() shouldBe rescueSize
-        rescueFile.lastModified() shouldBe originalLastModified
-    }
+            rescueFile.exists() shouldBe true
+            rescueFile.length() shouldBe rescueSize
+        }
 
     @Test
-    fun `restoreIfPossible cleans wrong-size leftover and recreates`() = runTest {
-        every { baseDir.usableSpace } returns 100L * 1024 * 1024
-        rescueFile.writeBytes(ByteArray(123))
+    fun `restoreIfPossible no-ops when rescue already correct size`() =
+        runTest {
+            every { baseDir.usableSpace } returns 100L * 1024 * 1024
+            rescueFile.writeBytes(ByteArray(rescueSize.toInt()))
+            val originalLastModified = rescueFile.lastModified()
+            Thread.sleep(20)
 
-        newRescue().restoreIfPossible()
+            newRescue().restoreIfPossible()
 
-        rescueFile.exists() shouldBe true
-        rescueFile.length() shouldBe rescueSize
-    }
-
-    @Test
-    fun `restoreIfPossible skips when usable space well below CREATE_THRESHOLD`() = runTest {
-        every { baseDir.usableSpace } returns 0L
-
-        newRescue().restoreIfPossible()
-
-        rescueFile.exists() shouldBe false
-    }
+            rescueFile.exists() shouldBe true
+            rescueFile.length() shouldBe rescueSize
+            rescueFile.lastModified() shouldBe originalLastModified
+        }
 
     @Test
-    fun `restoreIfPossible skips when usable space exactly at CREATE_THRESHOLD - 1`() = runTest {
-        every { baseDir.usableSpace } returns createThreshold - 1
+    fun `restoreIfPossible cleans wrong-size leftover and recreates`() =
+        runTest {
+            every { baseDir.usableSpace } returns 100L * 1024 * 1024
+            rescueFile.writeBytes(ByteArray(123))
 
-        newRescue().restoreIfPossible()
+            newRescue().restoreIfPossible()
 
-        rescueFile.exists() shouldBe false
-    }
-
-    @Test
-    fun `restoreIfPossible allocates when usable space exactly at CREATE_THRESHOLD`() = runTest {
-        every { baseDir.usableSpace } returns createThreshold
-
-        newRescue().restoreIfPossible()
-
-        rescueFile.exists() shouldBe true
-        rescueFile.length() shouldBe rescueSize
-    }
+            rescueFile.exists() shouldBe true
+            rescueFile.length() shouldBe rescueSize
+        }
 
     @Test
-    fun `restoreIfPossible is idempotent under repeated invocations`() = runTest {
-        every { baseDir.usableSpace } returns 100L * 1024 * 1024
-        val rescue = newRescue()
+    fun `restoreIfPossible skips when usable space well below CREATE_THRESHOLD`() =
+        runTest {
+            every { baseDir.usableSpace } returns 0L
 
-        val jobs = (1..5).map { async { rescue.restoreIfPossible() } }
-        jobs.awaitAll()
+            newRescue().restoreIfPossible()
 
-        rescueFile.exists() shouldBe true
-        rescueFile.length() shouldBe rescueSize
-    }
+            rescueFile.exists() shouldBe false
+        }
+
+    @Test
+    fun `restoreIfPossible skips when usable space exactly at CREATE_THRESHOLD - 1`() =
+        runTest {
+            every { baseDir.usableSpace } returns createThreshold - 1
+
+            newRescue().restoreIfPossible()
+
+            rescueFile.exists() shouldBe false
+        }
+
+    @Test
+    fun `restoreIfPossible allocates when usable space exactly at CREATE_THRESHOLD`() =
+        runTest {
+            every { baseDir.usableSpace } returns createThreshold
+
+            newRescue().restoreIfPossible()
+
+            rescueFile.exists() shouldBe true
+            rescueFile.length() shouldBe rescueSize
+        }
+
+    @Test
+    fun `restoreIfPossible is idempotent under repeated invocations`() =
+        runTest {
+            every { baseDir.usableSpace } returns 100L * 1024 * 1024
+            val rescue = newRescue()
+
+            val jobs = (1..5).map { async { rescue.restoreIfPossible() } }
+            jobs.awaitAll()
+
+            rescueFile.exists() shouldBe true
+            rescueFile.length() shouldBe rescueSize
+        }
 
     // -------- releaseIfNeeded --------
 

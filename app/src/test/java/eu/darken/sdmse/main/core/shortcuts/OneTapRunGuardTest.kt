@@ -11,16 +11,16 @@ class OneTapRunGuardTest : BaseTest() {
         val guard = OneTapRunGuard()
         guard.running.value shouldBe false
 
-        guard.tryStart(Job()) shouldBe true    // first caller wins the run
+        guard.tryStart(Job()) shouldBe true // first caller wins the run
         guard.running.value shouldBe true
 
-        guard.tryStart(Job()) shouldBe false   // second concurrent caller is rejected
+        guard.tryStart(Job()) shouldBe false // second concurrent caller is rejected
         guard.running.value shouldBe true
 
         guard.finish()
         guard.running.value shouldBe false
 
-        guard.tryStart(Job()) shouldBe true    // claimable again after the run finished
+        guard.tryStart(Job()) shouldBe true // claimable again after the run finished
         guard.running.value shouldBe true
     }
 

@@ -57,7 +57,10 @@ class RecorderActivity : ComponentActivity() {
         internal val TAG = logTag("Debug", "Log", "RecorderActivity")
         const val EXTRA_SESSION_ID = "sessionId"
 
-        fun getLaunchIntent(context: Context, sessionId: SessionId): Intent =
+        fun getLaunchIntent(
+            context: Context,
+            sessionId: SessionId,
+        ): Intent =
             Intent(context, RecorderActivity::class.java).apply {
                 putExtra(EXTRA_SESSION_ID, sessionId.value)
             }

@@ -3,7 +3,6 @@ package testhelper
 import android.app.UiAutomation
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
-import java.io.ByteArrayOutputStream
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
@@ -28,23 +27,27 @@ import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import org.junit.Rule
+import java.io.ByteArrayOutputStream
 
 abstract class BaseAppFlowTest : BaseUITest() {
     @get:Rule val composeRule = createEmptyComposeRule()
 
     private val startedAt = System.currentTimeMillis()
 
-    protected fun str(@StringRes id: Int): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+    protected fun str(
+        @StringRes id: Int,
+    ): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
     /**
      * Runs as the shell uid. Revoking a runtime permission or `MANAGE_EXTERNAL_STORAGE` kills the app process,
      * and with it this test. A default `UiAutomation` connection would suppress SD Maid's accessibility service.
      */
     protected fun shell(command: String): String {
-        val pfd = InstrumentationRegistry.getInstrumentation()
-            .getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
-            .executeShellCommand(command)
+        val pfd =
+            InstrumentationRegistry
+                .getInstrumentation()
+                .getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+                .executeShellCommand(command)
         return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
     }
 
@@ -64,22 +67,25 @@ abstract class BaseAppFlowTest : BaseUITest() {
     private fun closeSystemAnrDialog(): Boolean {
         val close = device.findObjects(By.res("android", "aerr_close")).singleOrNull() ?: return false
         // The dump opens with the state saved at the last ANR; the live focus line comes after it.
-        val victim = shell("dumpsys window").lineSequence()
-            .lastOrNull { it.contains("mCurrentFocus=") }
-            ?.let { ANR_WINDOW.find(it)?.groupValues?.get(1) }
+        val victim =
+            shell("dumpsys window")
+                .lineSequence()
+                .lastOrNull { it.contains("mCurrentFocus=") }
+                ?.let { ANR_WINDOW.find(it)?.groupValues?.get(1) }
         if (victim !in RECOVERABLE_ANR_PROCESSES) return false
         log(TAG, WARN) { "Closing ANR dialog of $victim.\n${anrDiagnostics()}" }
         close.click()
         return true
     }
 
-    private fun anrDiagnostics(): String = runCatching {
-        val hidden = shell("settings get global hide_error_dialogs").trim()
-        val background = shell("settings get secure anr_show_background").trim()
-        val anrs = shell("logcat -b events -d -v threadtime am_anr:I *:S").ifBlank { "none logged" }
-        "hide_error_dialogs=$hidden anr_show_background=$background\n" +
-            "ANRs in the events log (last $ANR_MAX_CHARS chars):\n${anrs.takeLast(ANR_MAX_CHARS)}"
-    }.getOrElse { "ANR diagnostics unavailable: $it" }
+    private fun anrDiagnostics(): String =
+        runCatching {
+            val hidden = shell("settings get global hide_error_dialogs").trim()
+            val background = shell("settings get secure anr_show_background").trim()
+            val anrs = shell("logcat -b events -d -v threadtime am_anr:I *:S").ifBlank { "none logged" }
+            "hide_error_dialogs=$hidden anr_show_background=$background\n" +
+                "ANRs in the events log (last $ANR_MAX_CHARS chars):\n${anrs.takeLast(ANR_MAX_CHARS)}"
+        }.getOrElse { "ANR diagnostics unavailable: $it" }
 
     /**
      * For waits on state outside the semantics tree, e.g. lifecycle, files or system services. A timeout fails
@@ -98,28 +104,40 @@ abstract class BaseAppFlowTest : BaseUITest() {
     }
 
     /** Keeps failure context in the assertion as well as the separately uploaded logcat. */
-    protected fun failWithScreen(message: String, failureContext: (() -> String)? = null): Nothing {
+    protected fun failWithScreen(
+        message: String,
+        failureContext: (() -> String)? = null,
+    ): Nothing {
         fun capture(read: () -> String): String = runCatching(read).getOrElse { "unavailable: $it" }
 
         val context = failureContext?.let { capture(it).take(STATE_MAX_CHARS) }
-        val hierarchy = capture {
-            ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString()
-        }
-        val activity = capture {
-            shell("dumpsys activity activities").lineSequence()
-                .filter { it.contains("ResumedActivity", ignoreCase = true) }
-                .joinToString("\n").ifBlank { "No resumed activity reported" }
-        }.take(STATE_MAX_CHARS)
-        val window = capture {
-            shell("dumpsys window").lineSequence()
-                .filter { it.contains("mCurrentFocus") || it.contains("mFocusedApp") || it.contains("mFocusedWindow") }
-                .joinToString("\n").ifBlank { "No focused window reported" }
-        }.take(STATE_MAX_CHARS)
-        val events = capture {
-            val since = "${startedAt / 1000}.${(startedAt % 1000).toString().padStart(3, '0')}"
-            shell("logcat -b events -d -v threadtime -T $since am_anr:I am_crash:I am_kill:I am_proc_died:I wm_finish_activity:I wm_set_resumed_activity:I *:S")
-                .ifBlank { "No matching events recorded" }
-        }.takeLast(EVENTS_MAX_CHARS)
+        val hierarchy =
+            capture {
+                ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString()
+            }
+        val activity =
+            capture {
+                shell("dumpsys activity activities")
+                    .lineSequence()
+                    .filter { it.contains("ResumedActivity", ignoreCase = true) }
+                    .joinToString("\n")
+                    .ifBlank { "No resumed activity reported" }
+            }.take(STATE_MAX_CHARS)
+        val window =
+            capture {
+                shell("dumpsys window")
+                    .lineSequence()
+                    .filter { it.contains("mCurrentFocus") || it.contains("mFocusedApp") || it.contains("mFocusedWindow") }
+                    .joinToString("\n")
+                    .ifBlank { "No focused window reported" }
+            }.take(STATE_MAX_CHARS)
+        val events =
+            capture {
+                val since = "${startedAt / 1000}.${(startedAt % 1000).toString().padStart(3, '0')}"
+                shell(
+                    "logcat -b events -d -v threadtime -T $since am_anr:I am_crash:I am_kill:I am_proc_died:I wm_finish_activity:I wm_set_resumed_activity:I *:S",
+                ).ifBlank { "No matching events recorded" }
+            }.takeLast(EVENTS_MAX_CHARS)
         runCatching {
             log(TAG, WARN) { "Screen at failure ($message):" }
             hierarchy.lines().forEach { line -> line.chunked(1000).forEach { log(TAG, WARN) { it } } }
@@ -177,21 +195,24 @@ abstract class BaseAppFlowTest : BaseUITest() {
      * refreshed; a press landing after the app resumed would leave the app's screen, so a retry can't turn a failure
      * green.
      */
-    protected fun ActivityScenario<*>.pressBackUntilResumed() = pollUntil(
-        "activity resumed",
-        failureContext = { "ActivityScenario.state=$state" },
-    ) {
-        // An ANR dialog takes the back presses. UiAutomator 2.4.0 runs watchers only from a lookup that finds nothing,
-        // and there is none here.
-        device.runWatchers()
-        if (state != Lifecycle.State.RESUMED) {
-            shell("input keyevent KEYCODE_BACK")
-            SystemClock.sleep(3000)
+    protected fun ActivityScenario<*>.pressBackUntilResumed() =
+        pollUntil(
+            "activity resumed",
+            failureContext = { "ActivityScenario.state=$state" },
+        ) {
+            // An ANR dialog takes the back presses. UiAutomator 2.4.0 runs watchers only from a lookup that finds nothing,
+            // and there is none here.
+            device.runWatchers()
+            if (state != Lifecycle.State.RESUMED) {
+                shell("input keyevent KEYCODE_BACK")
+                SystemClock.sleep(3000)
+            }
+            state == Lifecycle.State.RESUMED
         }
-        state == Lifecycle.State.RESUMED
-    }
 
-    protected fun switchOff(@StringRes label: Int) {
+    protected fun switchOff(
+        @StringRes label: Int,
+    ) {
         val row = hasText(str(label)) and isToggleable()
         awaitNode(row)
         composeRule.onNode(row).performScrollTo().performClick()
@@ -238,10 +259,11 @@ abstract class BaseAppFlowTest : BaseUITest() {
 
         // "mCurrentFocus=Window{b0dee01 u0 Application Not Responding: com.android.launcher3}"
         private val ANR_WINDOW = Regex("""Application Not Responding: ([\w.:]+)\}""")
-        private val RECOVERABLE_ANR_PROCESSES = setOf(
-            "com.android.launcher3",
-            "com.google.android.apps.nexuslauncher",
-            "com.android.systemui",
-        )
+        private val RECOVERABLE_ANR_PROCESSES =
+            setOf(
+                "com.android.launcher3",
+                "com.google.android.apps.nexuslauncher",
+                "com.android.systemui",
+            )
     }
 }

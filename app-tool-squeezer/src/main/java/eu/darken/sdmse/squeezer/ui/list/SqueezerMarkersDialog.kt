@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -19,16 +18,18 @@ import eu.darken.sdmse.squeezer.ui.list.items.CompressedBeforeChip
 import eu.darken.sdmse.squeezer.ui.list.items.DownscaledChip
 import eu.darken.sdmse.squeezer.ui.list.items.HdrDepthChip
 import eu.darken.sdmse.squeezer.ui.list.items.MotionPhotoChip
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 internal fun SqueezerMarkersDialog(onDismiss: () -> Unit) {
     SdmConfirmDialog(
         title = stringResource(R.string.squeezer_markers_dialog_title),
         onDismissRequest = onDismiss,
-        positive = SdmDialogAction(
-            label = stringResource(CommonR.string.general_close_action),
-            onClick = onDismiss,
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_close_action),
+                onClick = onDismiss,
+            ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             MarkerExplanation(

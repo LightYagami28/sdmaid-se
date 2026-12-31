@@ -81,8 +81,10 @@ class AppCleanerSettingsScreenTest : BaseComposeRobolectricTest() {
         // string is R.string.appcleaner_include_inaccessible_label; we check that the visible
         // settings list has no node matching the title when acs is not required.
         // (Settings text strings can be long — we check for the substring used elsewhere.)
-        composeRule.onAllNodesWithText("Include inaccessible caches")
-            .fetchSemanticsNodes().size shouldBe 0
+        composeRule
+            .onAllNodesWithText("Include inaccessible caches")
+            .fetchSemanticsNodes()
+            .size shouldBe 0
     }
 
     @Test

@@ -65,22 +65,25 @@ class AppIconCacheTest : BaseTest() {
             val fetchCount = AtomicInteger()
             val pkg = CountingPkg(Pkg.Id("test.cached.icon"), fetchCount)
             val ipcFunnel = IPCFunnel(context, TestDispatcherProvider())
-            val imageLoader = ImageLoader.Builder(context)
-                .diskCache(null)
-                .dispatcher(Dispatchers.Unconfined)
-                .interceptorDispatcher(Dispatchers.Unconfined)
-                .components {
-                    add(AppIconKeyer())
-                    add(AppIconFetcher.Factory(ipcFunnel))
-                }
-                .build()
+            val imageLoader =
+                ImageLoader
+                    .Builder(context)
+                    .diskCache(null)
+                    .dispatcher(Dispatchers.Unconfined)
+                    .interceptorDispatcher(Dispatchers.Unconfined)
+                    .components {
+                        add(AppIconKeyer())
+                        add(AppIconFetcher.Factory(ipcFunnel))
+                    }.build()
 
             try {
-                fun request() = ImageRequest.Builder(context)
-                    .data(pkg)
-                    .size(64)
-                    .allowHardware(false)
-                    .build()
+                fun request() =
+                    ImageRequest
+                        .Builder(context)
+                        .data(pkg)
+                        .size(64)
+                        .allowHardware(false)
+                        .build()
 
                 val first = imageLoader.execute(request()) as SuccessResult
                 val second = imageLoader.execute(request()) as SuccessResult
@@ -99,10 +102,14 @@ class AppIconCacheTest : BaseTest() {
         }
     }
 
-    private fun key(pkg: Pkg, size: Int): String = keyer.key(
-        pkg,
-        Options(context = context, size = Size(size, size)),
-    )
+    private fun key(
+        pkg: Pkg,
+        size: Int,
+    ): String =
+        keyer.key(
+            pkg,
+            Options(context = context, size = Size(size, size)),
+        )
 
     private fun installedPkg(
         user: Int,
@@ -110,15 +117,17 @@ class AppIconCacheTest : BaseTest() {
         updated: Long,
         iconResource: Int,
     ) = NormalPkg(
-        packageInfo = PackageInfo().apply {
-            packageName = "test.installed.icon"
-            longVersionCode = version
-            lastUpdateTime = updated
-            applicationInfo = ApplicationInfo().apply {
-                icon = iconResource
-                sourceDir = "/data/app/test.installed.icon/base.apk"
-            }
-        },
+        packageInfo =
+            PackageInfo().apply {
+                packageName = "test.installed.icon"
+                longVersionCode = version
+                lastUpdateTime = updated
+                applicationInfo =
+                    ApplicationInfo().apply {
+                        icon = iconResource
+                        sourceDir = "/data/app/test.installed.icon/base.apk"
+                    }
+            },
         installerInfo = InstallerInfo(),
         userHandle = UserHandle2(user),
     )

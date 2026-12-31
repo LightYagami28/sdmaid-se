@@ -18,84 +18,84 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class CompressionHistoryDatabase @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
-    private val database by lazy {
-        Room
-            .databaseBuilder(context, CompressionHistoryRoomDb::class.java, DB_NAME)
-            .addMigrations(MIGRATION_1_2)
-            .build()
-    }
-
-    /** Underlying Room database, exposed for config backup/restore. */
-    val roomDb: RoomDatabase
-        get() = database
-
-    private val historyDao: CompressionHistoryDao
-        get() = database.historyDao()
-
-    private val dbFile: File
-        get() = context.getDatabasePath(DB_NAME)
-
-    private fun getDatabaseSize(): Long {
-        return listOf("", "-shm", "-wal").sumOf { suffix ->
-            File(dbFile.parent, "$DB_NAME$suffix").takeIf { it.exists() }?.length() ?: 0L
+class CompressionHistoryDatabase
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val database by lazy {
+            Room
+                .databaseBuilder(context, CompressionHistoryRoomDb::class.java, DB_NAME)
+                .addMigrations(MIGRATION_1_2)
+                .build()
         }
-    }
 
-    private val _databaseSize = MutableStateFlow(0L)
-    val databaseSize: Flow<Long> = _databaseSize.onSubscription { refreshDatabaseSize() }
+        /** Underlying Room database, exposed for config backup/restore. */
+        val roomDb: RoomDatabase
+            get() = database
 
-    private fun refreshDatabaseSize() {
-        _databaseSize.value = getDatabaseSize()
-    }
+        private val historyDao: CompressionHistoryDao
+            get() = database.historyDao()
 
-    val count: Flow<Int>
-        get() = historyDao.getCount()
+        private val dbFile: File
+            get() = context.getDatabasePath(DB_NAME)
 
-    suspend fun getOutcome(contentId: ContentId): CompressionHistoryEntity.Outcome? {
-        return historyDao.get(contentId.value)?.outcome
-    }
-
-    suspend fun recordCompression(contentId: ContentId) {
-        log(TAG, INFO) { "recordCompression($contentId)" }
-        historyDao.insert(
-            CompressionHistoryEntity(
-                contentHash = contentId.value,
-                outcome = CompressionHistoryEntity.Outcome.COMPRESSED,
-            )
-        )
-        refreshDatabaseSize()
-    }
-
-    suspend fun recordNoSavings(contentId: ContentId) {
-        log(TAG, INFO) { "recordNoSavings($contentId)" }
-        historyDao.insert(
-            CompressionHistoryEntity(
-                contentHash = contentId.value,
-                outcome = CompressionHistoryEntity.Outcome.TRIED_NO_SAVINGS,
-            )
-        )
-        refreshDatabaseSize()
-    }
-
-    suspend fun clear() {
-        log(TAG, INFO) { "clear()" }
-        historyDao.clear()
-        refreshDatabaseSize()
-    }
-
-    companion object {
-        private const val DB_NAME = "compression_history"
-        internal val TAG = logTag("Squeezer", "History", "Database")
-
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE compression_history ADD COLUMN outcome TEXT NOT NULL DEFAULT 'COMPRESSED'"
-                )
+        private fun getDatabaseSize(): Long =
+            listOf("", "-shm", "-wal").sumOf { suffix ->
+                File(dbFile.parent, "$DB_NAME$suffix").takeIf { it.exists() }?.length() ?: 0L
             }
+
+        private val _databaseSize = MutableStateFlow(0L)
+        val databaseSize: Flow<Long> = _databaseSize.onSubscription { refreshDatabaseSize() }
+
+        private fun refreshDatabaseSize() {
+            _databaseSize.value = getDatabaseSize()
+        }
+
+        val count: Flow<Int>
+            get() = historyDao.getCount()
+
+        suspend fun getOutcome(contentId: ContentId): CompressionHistoryEntity.Outcome? = historyDao.get(contentId.value)?.outcome
+
+        suspend fun recordCompression(contentId: ContentId) {
+            log(TAG, INFO) { "recordCompression($contentId)" }
+            historyDao.insert(
+                CompressionHistoryEntity(
+                    contentHash = contentId.value,
+                    outcome = CompressionHistoryEntity.Outcome.COMPRESSED,
+                ),
+            )
+            refreshDatabaseSize()
+        }
+
+        suspend fun recordNoSavings(contentId: ContentId) {
+            log(TAG, INFO) { "recordNoSavings($contentId)" }
+            historyDao.insert(
+                CompressionHistoryEntity(
+                    contentHash = contentId.value,
+                    outcome = CompressionHistoryEntity.Outcome.TRIED_NO_SAVINGS,
+                ),
+            )
+            refreshDatabaseSize()
+        }
+
+        suspend fun clear() {
+            log(TAG, INFO) { "clear()" }
+            historyDao.clear()
+            refreshDatabaseSize()
+        }
+
+        companion object {
+            private const val DB_NAME = "compression_history"
+            internal val TAG = logTag("Squeezer", "History", "Database")
+
+            val MIGRATION_1_2 =
+                object : Migration(1, 2) {
+                    override fun migrate(db: SupportSQLiteDatabase) {
+                        db.execSQL(
+                            "ALTER TABLE compression_history ADD COLUMN outcome TEXT NOT NULL DEFAULT 'COMPRESSED'",
+                        )
+                    }
+                }
         }
     }
-}

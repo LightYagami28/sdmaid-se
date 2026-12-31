@@ -9,11 +9,13 @@ import eu.darken.sdmse.deduplicator.ui.settings.DeduplicatorSettingsScreenHost
 import eu.darken.sdmse.deduplicator.ui.settings.arbiter.ArbiterConfigScreenHost
 import javax.inject.Inject
 
-class DeduplicatorNavigation @Inject constructor() : NavigationEntry {
-    override fun EntryProviderScope<NavKey>.setup() {
-        entry<DeduplicatorSettingsRoute> { DeduplicatorSettingsScreenHost() }
-        entry<ArbiterConfigRoute> { ArbiterConfigScreenHost() }
-        entry<DeduplicatorListRoute> { DeduplicatorListScreenHost() }
-        entry<DeduplicatorDetailsRoute> { route -> DeduplicatorDetailsScreenHost(route = route) }
+class DeduplicatorNavigation
+    @Inject
+    constructor() : NavigationEntry {
+        override fun EntryProviderScope<NavKey>.setup() {
+            entry<DeduplicatorSettingsRoute> { DeduplicatorSettingsScreenHost() }
+            entry<ArbiterConfigRoute> { ArbiterConfigScreenHost() }
+            entry<DeduplicatorListRoute> { DeduplicatorListScreenHost() }
+            entry<DeduplicatorDetailsRoute> { route -> DeduplicatorDetailsScreenHost(route = route) }
+        }
     }
-}

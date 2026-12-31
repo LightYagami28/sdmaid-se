@@ -29,46 +29,72 @@ class DashboardCardResultTest : BaseTest() {
 
     @Test
     fun `appcleaner data maps to scan success by item count and size`() {
-        val data = AppCleaner.Data(
-            junks = listOf(
-                mockk<AppJunk> { every { size } returns 400L; every { itemCount } returns 3 },
-                mockk<AppJunk> { every { size } returns 100L; every { itemCount } returns 2 },
-            ),
-        )
+        val data =
+            AppCleaner.Data(
+                junks =
+                    listOf(
+                        mockk<AppJunk> {
+                            every { size } returns 400L
+                            every { itemCount } returns 3
+                        },
+                        mockk<AppJunk> {
+                            every { size } returns 100L
+                            every { itemCount } returns 2
+                        },
+                    ),
+            )
         data.toScanSuccess() shouldBe AppCleanerScanTask.Success(itemCount = 5, recoverableSpace = 500L)
     }
 
     @Test
     fun `corpsefinder data maps to scan success by corpse count and size`() {
-        val data = CorpseFinder.Data(
-            corpses = listOf(
-                mockk<Corpse> { every { size } returns 400L },
-                mockk<Corpse> { every { size } returns 100L },
-            ),
-        )
+        val data =
+            CorpseFinder.Data(
+                corpses =
+                    listOf(
+                        mockk<Corpse> { every { size } returns 400L },
+                        mockk<Corpse> { every { size } returns 100L },
+                    ),
+            )
         data.toScanSuccess() shouldBe CorpseFinderScanTask.Success(itemCount = 2, recoverableSpace = 500L)
     }
 
     @Test
     fun `systemcleaner data maps to scan success by contained item count and size`() {
-        val data = SystemCleaner.Data(
-            filterContents = listOf(
-                mockk<FilterContent> { every { items } returns listOf(mockk(), mockk(), mockk()); every { size } returns 400L },
-                mockk<FilterContent> { every { items } returns listOf(mockk(), mockk()); every { size } returns 100L },
-            ),
-        )
+        val data =
+            SystemCleaner.Data(
+                filterContents =
+                    listOf(
+                        mockk<FilterContent> {
+                            every { items } returns listOf(mockk(), mockk(), mockk())
+                            every { size } returns 400L
+                        },
+                        mockk<FilterContent> {
+                            every { items } returns listOf(mockk(), mockk())
+                            every { size } returns 100L
+                        },
+                    ),
+            )
         data.toScanSuccess() shouldBe SystemCleanerScanTask.Success(itemCount = 5, recoverableSpace = 500L)
     }
 
     @Test
     fun `deduplicator data maps item count to cluster count not redundant count`() {
         // Trap guard: itemCount must be the cluster count (2), NOT the summed redundantCount (11).
-        val data = Deduplicator.Data(
-            clusters = setOf(
-                mockk<Duplicate.Cluster> { every { redundantSize } returns 400L; every { redundantCount } returns 7 },
-                mockk<Duplicate.Cluster> { every { redundantSize } returns 100L; every { redundantCount } returns 4 },
-            ),
-        )
+        val data =
+            Deduplicator.Data(
+                clusters =
+                    setOf(
+                        mockk<Duplicate.Cluster> {
+                            every { redundantSize } returns 400L
+                            every { redundantCount } returns 7
+                        },
+                        mockk<Duplicate.Cluster> {
+                            every { redundantSize } returns 100L
+                            every { redundantCount } returns 4
+                        },
+                    ),
+            )
         data.toScanSuccess() shouldBe DeduplicatorScanTask.Success(itemCount = 2, recoverableSpace = 500L)
     }
 
@@ -84,14 +110,15 @@ class DashboardCardResultTest : BaseTest() {
         hasData: Boolean = true,
         lastResult: SDMTool.Task.Result? = frozen,
         lastResultIsScan: Boolean = true,
-    ): SDMTool.Task.Result? = resolveScanCardResult(
-        isInitializing = isInitializing,
-        isWorking = isWorking,
-        data = data,
-        hasData = hasData,
-        lastResult = lastResult,
-        lastResultIsScan = lastResultIsScan,
-    ) { rebuilt }
+    ): SDMTool.Task.Result? =
+        resolveScanCardResult(
+            isInitializing = isInitializing,
+            isWorking = isWorking,
+            data = data,
+            hasData = hasData,
+            lastResult = lastResult,
+            lastResultIsScan = lastResultIsScan,
+        ) { rebuilt }
 
     @Test
     fun `while initializing keeps the frozen result without reconstructing`() {

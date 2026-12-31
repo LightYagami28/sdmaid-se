@@ -18,11 +18,12 @@ fun NavigationEventHandler(vararg sources: NavigationEventSource) {
         LaunchedEffect(navEvents) {
             navEvents.collect { event ->
                 when (event) {
-                    is NavEvent.GoTo -> navController.goTo(
-                        destination = event.destination,
-                        popUpTo = event.popUpTo,
-                        inclusive = event.inclusive,
-                    )
+                    is NavEvent.GoTo ->
+                        navController.goTo(
+                            destination = event.destination,
+                            popUpTo = event.popUpTo,
+                            inclusive = event.inclusive,
+                        )
 
                     is NavEvent.Up -> navController.up()
                 }

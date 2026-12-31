@@ -46,19 +46,21 @@ import javax.inject.Provider
 class AnalyzerAutoRescanTest : BaseTest() {
     private val setupState = MutableStateFlow<SetupModule.State>(setupModuleState(isComplete = false))
 
-    private fun setupModuleState(isComplete: Boolean): SetupModule.State.Current = mockk {
-        every { this@mockk.isComplete } returns isComplete
-    }
+    private fun setupModuleState(isComplete: Boolean): SetupModule.State.Current =
+        mockk {
+            every { this@mockk.isComplete } returns isComplete
+        }
 
-    private fun storage(stale: Boolean) = DeviceStorage(
-        id = StorageId(internalId = null, externalId = UUID.randomUUID()),
-        label = "storage".toCaString(),
-        type = DeviceStorage.Type.PRIMARY,
-        hardware = DeviceStorage.Hardware.BUILT_IN,
-        spaceCapacity = 100L,
-        spaceFree = 50L,
-        setupIncomplete = stale,
-    )
+    private fun storage(stale: Boolean) =
+        DeviceStorage(
+            id = StorageId(internalId = null, externalId = UUID.randomUUID()),
+            label = "storage".toCaString(),
+            type = DeviceStorage.Type.PRIMARY,
+            hardware = DeviceStorage.Hardware.BUILT_IN,
+            spaceCapacity = 100L,
+            spaceFree = 50L,
+            setupIncomplete = stale,
+        )
 
     private class Harness(
         val analyzer: Analyzer,
@@ -68,136 +70,154 @@ class AnalyzerAutoRescanTest : BaseTest() {
 
     private fun TestScope.createHarness(scanner: DeviceStorageScanner): Harness {
         val uncaught = mutableListOf<Throwable>()
-        val appScope = CoroutineScope(
-            SupervisorJob() +
-                UnconfinedTestDispatcher(testScheduler) +
-                CoroutineExceptionHandler { _, e -> uncaught += e },
-        )
-        val analyzer = Analyzer(
-            appScope = appScope,
-            deviceScanner = Provider { scanner },
-            storageScanner = Provider { mockk<StorageScanner>() },
-            gatewaySwitch = mockk<GatewaySwitch> {
-                every { sharedResource } returns SharedResource.createKeepAlive("test:gateway", appScope)
-            },
-            appInventorySetupModule = mockk { every { state } returns emptyFlow() },
-            storageSetupModule = mockk { every { state } returns setupState },
-            mediaStoreTool = mockk<MediaStoreTool>(relaxed = true),
-            spaceTracker = mockk<SpaceTracker>(relaxed = true),
-            pathMapper = mockk(relaxed = true),
-        )
+        val appScope =
+            CoroutineScope(
+                SupervisorJob() +
+                    UnconfinedTestDispatcher(testScheduler) +
+                    CoroutineExceptionHandler { _, e -> uncaught += e },
+            )
+        val analyzer =
+            Analyzer(
+                appScope = appScope,
+                deviceScanner = Provider { scanner },
+                storageScanner = Provider { mockk<StorageScanner>() },
+                gatewaySwitch =
+                    mockk<GatewaySwitch> {
+                        every { sharedResource } returns SharedResource.createKeepAlive("test:gateway", appScope)
+                    },
+                appInventorySetupModule = mockk { every { state } returns emptyFlow() },
+                storageSetupModule = mockk { every { state } returns setupState },
+                mediaStoreTool = mockk<MediaStoreTool>(relaxed = true),
+                spaceTracker = mockk<SpaceTracker>(relaxed = true),
+                pathMapper = mockk(relaxed = true),
+            )
         return Harness(analyzer, appScope, uncaught)
     }
 
-    private fun scanner(scanCalls: AtomicInteger, onScan: suspend (Int) -> Set<DeviceStorage>) =
-        mockk<DeviceStorageScanner> {
-            every { progress } returns flowOf(null)
-            coEvery { scan() } coAnswers { onScan(scanCalls.incrementAndGet()) }
-        }
-
-    @Test
-    fun `a failing auto-rescan is contained instead of reaching the app scope`() = runTest {
-        val scanCalls = AtomicInteger()
-        val harness = createHarness(
-            scanner(scanCalls) { call ->
-                when (call) {
-                    1 -> setOf(storage(stale = true))
-                    else -> throw IOException("binder died mid-scan")
-                }
-            },
-        )
-        try {
-            // Manual scan while setup is incomplete caches stale data.
-            harness.analyzer.submit(DeviceStorageScanTask())
-            scanCalls.get() shouldBe 1
-
-            // Setup completes -> auto-rescan fires and blows up. Without containment this is an
-            // uncaught exception on the app scope, i.e. process death.
-            setupState.value = setupModuleState(isComplete = true)
-            advanceUntilIdle()
-
-            scanCalls.get() shouldBe 2
-            harness.uncaught.shouldBeEmpty()
-        } finally {
-            harness.appScope.cancel()
-        }
+    private fun scanner(
+        scanCalls: AtomicInteger,
+        onScan: suspend (Int) -> Set<DeviceStorage>,
+    ) = mockk<DeviceStorageScanner> {
+        every { progress } returns flowOf(null)
+        coEvery { scan() } coAnswers { onScan(scanCalls.incrementAndGet()) }
     }
 
     @Test
-    fun `setup completing mid-scan still triggers the healing rescan`() = runTest {
-        val scanCalls = AtomicInteger()
-        val firstScanGate = CompletableDeferred<Unit>()
-        val harness = createHarness(
-            scanner(scanCalls) { call ->
-                when (call) {
-                    1 -> {
-                        firstScanGate.await()
-                        // Baked while setup was still incomplete at scan start.
-                        setOf(storage(stale = true))
-                    }
-                    else -> setOf(storage(stale = false))
-                }
-            },
-        )
-        try {
-            val firstScan = launch { harness.analyzer.submit(DeviceStorageScanTask()) }
-            runCurrent()
-            scanCalls.get() shouldBe 1
+    fun `a failing auto-rescan is contained instead of reaching the app scope`() =
+        runTest {
+            val scanCalls = AtomicInteger()
+            val harness =
+                createHarness(
+                    scanner(scanCalls) { call ->
+                        when (call) {
+                            1 -> setOf(storage(stale = true))
+                            else -> throw IOException("binder died mid-scan")
+                        }
+                    },
+                )
+            try {
+                // Manual scan while setup is incomplete caches stale data.
+                harness.analyzer.submit(DeviceStorageScanTask())
+                scanCalls.get() shouldBe 1
 
-            // Setup completes while the scan is in flight: cached devices are still empty at this
-            // moment, so a trigger that only samples the current value would do nothing - the
-            // stale result published after the transition must re-evaluate the condition.
-            setupState.value = setupModuleState(isComplete = true)
-            runCurrent()
+                // Setup completes -> auto-rescan fires and blows up. Without containment this is an
+                // uncaught exception on the app scope, i.e. process death.
+                setupState.value = setupModuleState(isComplete = true)
+                advanceUntilIdle()
 
-            firstScanGate.complete(Unit)
-            firstScan.join()
-            advanceUntilIdle()
-
-            scanCalls.get() shouldBe 2
-            harness.analyzer.data.first().storages.none { it.setupIncomplete } shouldBe true
-            harness.uncaught.shouldBeEmpty()
-        } finally {
-            harness.appScope.cancel()
+                scanCalls.get() shouldBe 2
+                harness.uncaught.shouldBeEmpty()
+            } finally {
+                harness.appScope.cancel()
+            }
         }
-    }
 
     @Test
-    fun `no rescan when setup completes without stale data`() = runTest {
-        val scanCalls = AtomicInteger()
-        val harness = createHarness(scanner(scanCalls) { setOf(storage(stale = false)) })
-        try {
-            setupState.value = setupModuleState(isComplete = true)
-            advanceUntilIdle()
+    fun `setup completing mid-scan still triggers the healing rescan`() =
+        runTest {
+            val scanCalls = AtomicInteger()
+            val firstScanGate = CompletableDeferred<Unit>()
+            val harness =
+                createHarness(
+                    scanner(scanCalls) { call ->
+                        when (call) {
+                            1 -> {
+                                firstScanGate.await()
+                                // Baked while setup was still incomplete at scan start.
+                                setOf(storage(stale = true))
+                            }
+                            else -> setOf(storage(stale = false))
+                        }
+                    },
+                )
+            try {
+                val firstScan = launch { harness.analyzer.submit(DeviceStorageScanTask()) }
+                runCurrent()
+                scanCalls.get() shouldBe 1
 
-            scanCalls.get() shouldBe 0
-            harness.uncaught.shouldBeEmpty()
-        } finally {
-            harness.appScope.cancel()
+                // Setup completes while the scan is in flight: cached devices are still empty at this
+                // moment, so a trigger that only samples the current value would do nothing - the
+                // stale result published after the transition must re-evaluate the condition.
+                setupState.value = setupModuleState(isComplete = true)
+                runCurrent()
+
+                firstScanGate.complete(Unit)
+                firstScan.join()
+                advanceUntilIdle()
+
+                scanCalls.get() shouldBe 2
+                harness.analyzer.data
+                    .first()
+                    .storages
+                    .none { it.setupIncomplete } shouldBe true
+                harness.uncaught.shouldBeEmpty()
+            } finally {
+                harness.appScope.cancel()
+            }
         }
-    }
 
     @Test
-    fun `successful rescan does not loop`() = runTest {
-        val scanCalls = AtomicInteger()
-        val harness = createHarness(
-            scanner(scanCalls) { call ->
-                when (call) {
-                    1 -> setOf(storage(stale = true))
-                    else -> setOf(storage(stale = false))
-                }
-            },
-        )
-        try {
-            harness.analyzer.submit(DeviceStorageScanTask())
-            setupState.value = setupModuleState(isComplete = true)
-            advanceUntilIdle()
+    fun `no rescan when setup completes without stale data`() =
+        runTest {
+            val scanCalls = AtomicInteger()
+            val harness = createHarness(scanner(scanCalls) { setOf(storage(stale = false)) })
+            try {
+                setupState.value = setupModuleState(isComplete = true)
+                advanceUntilIdle()
 
-            scanCalls.get() shouldBe 2
-            harness.analyzer.data.first().storages.none { it.setupIncomplete } shouldBe true
-            harness.uncaught.shouldBeEmpty()
-        } finally {
-            harness.appScope.cancel()
+                scanCalls.get() shouldBe 0
+                harness.uncaught.shouldBeEmpty()
+            } finally {
+                harness.appScope.cancel()
+            }
         }
-    }
+
+    @Test
+    fun `successful rescan does not loop`() =
+        runTest {
+            val scanCalls = AtomicInteger()
+            val harness =
+                createHarness(
+                    scanner(scanCalls) { call ->
+                        when (call) {
+                            1 -> setOf(storage(stale = true))
+                            else -> setOf(storage(stale = false))
+                        }
+                    },
+                )
+            try {
+                harness.analyzer.submit(DeviceStorageScanTask())
+                setupState.value = setupModuleState(isComplete = true)
+                advanceUntilIdle()
+
+                scanCalls.get() shouldBe 2
+                harness.analyzer.data
+                    .first()
+                    .storages
+                    .none { it.setupIncomplete } shouldBe true
+                harness.uncaught.shouldBeEmpty()
+            } finally {
+                harness.appScope.cancel()
+            }
+        }
 }

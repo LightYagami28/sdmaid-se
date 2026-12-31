@@ -15,14 +15,18 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
 class CustomFilterListScreenTest : BaseComposeRobolectricTest() {
-    private fun row(id: String, label: String): CustomFilterListViewModel.FilterRow =
+    private fun row(
+        id: String,
+        label: String,
+    ): CustomFilterListViewModel.FilterRow =
         CustomFilterListViewModel.FilterRow(
-            config = CustomFilterConfig(
-                identifier = id,
-                label = label,
-                createdAt = Instant.parse("2026-01-01T00:00:00Z"),
-                modifiedAt = Instant.parse("2026-01-01T00:00:00Z"),
-            ),
+            config =
+                CustomFilterConfig(
+                    identifier = id,
+                    label = label,
+                    createdAt = Instant.parse("2026-01-01T00:00:00Z"),
+                    modifiedAt = Instant.parse("2026-01-01T00:00:00Z"),
+                ),
             isEnabled = false,
         )
 
@@ -41,7 +45,10 @@ class CustomFilterListScreenTest : BaseComposeRobolectricTest() {
         )
 
         // The custom-filter create-hint text from EmptyStateBody must NOT render during loading.
-        composeRule.onAllNodesWithText("Create a custom filter to delete extra files that are unique to your device and use-cases.").assertCountEquals(0)
+        composeRule
+            .onAllNodesWithText(
+                "Create a custom filter to delete extra files that are unique to your device and use-cases.",
+            ).assertCountEquals(0)
         composeRule.onNodeWithText("Custom filter").assertExists() // top bar title is always visible
     }
 
@@ -51,7 +58,10 @@ class CustomFilterListScreenTest : BaseComposeRobolectricTest() {
             CustomFilterListViewModel.State(rows = emptyList(), loading = false, isPro = true),
         )
 
-        composeRule.onNodeWithText("Create a custom filter to delete extra files that are unique to your device and use-cases.").assertExists()
+        composeRule
+            .onNodeWithText(
+                "Create a custom filter to delete extra files that are unique to your device and use-cases.",
+            ).assertExists()
     }
 
     @Test
@@ -109,8 +119,11 @@ class CustomFilterListScreenTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithText("Beta").performTouchInput { longClick() }
 
         // Export action surfaces a content description.
-        composeRule.onAllNodesWithContentDescription("Export selected filter")
-            .fetchSemanticsNodes().size.let {
+        composeRule
+            .onAllNodesWithContentDescription("Export selected filter")
+            .fetchSemanticsNodes()
+            .size
+            .let {
                 if (it == 0) throw AssertionError("Expected Export action visible after selection")
             }
     }

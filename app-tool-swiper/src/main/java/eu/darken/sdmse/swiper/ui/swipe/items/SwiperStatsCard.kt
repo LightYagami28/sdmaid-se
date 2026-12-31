@@ -34,9 +34,10 @@ internal fun SwiperStatsCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier
-            .wrapContentWidth()
-            .padding(top = 8.dp),
+        modifier =
+            modifier
+                .wrapContentWidth()
+                .padding(top = 8.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),

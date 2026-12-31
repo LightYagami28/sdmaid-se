@@ -23,12 +23,13 @@ class PkgExclusionTest : BaseTest() {
     }
 
     @Test
-    fun `match package`() = runTest {
-        val excl = PkgExclusion("test.package".toPkgId())
-        excl.match("test.package".toPkgId()) shouldBe true
-        excl.match("testpackage".toPkgId()) shouldBe false
-        excl.match("".toPkgId()) shouldBe false
-    }
+    fun `match package`() =
+        runTest {
+            val excl = PkgExclusion("test.package".toPkgId())
+            excl.match("test.package".toPkgId()) shouldBe true
+            excl.match("testpackage".toPkgId()) shouldBe false
+            excl.match("".toPkgId()) shouldBe false
+        }
 
     @Test
     fun `id keeps the persisted prefix`() {
@@ -39,13 +40,15 @@ class PkgExclusionTest : BaseTest() {
     @Test
     fun `custom tags`() {
         testFile.tryMkFile()
-        val original = PkgExclusion(
-            pkgId = "test.pkg".toPkgId(),
-            tags = setOf(Exclusion.Tag.GENERAL, Exclusion.Tag.APPCLEANER)
-        )
+        val original =
+            PkgExclusion(
+                pkgId = "test.pkg".toPkgId(),
+                tags = setOf(Exclusion.Tag.GENERAL, Exclusion.Tag.APPCLEANER),
+            )
 
         val jsonStr = json.encodeToString(PkgExclusion.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "pkgId": {
                     "name": "test.pkg"
@@ -65,7 +68,8 @@ class PkgExclusionTest : BaseTest() {
         val original = PkgExclusion("test.pkg".toPkgId())
 
         val jsonStr = json.encodeToString(PkgExclusion.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "pkgId": {
                     "name": "test.pkg"
@@ -85,7 +89,8 @@ class PkgExclusionTest : BaseTest() {
         val original = PkgExclusion("test.pkg".toPkgId())
 
         val jsonStr = json.encodeToString(ExclusionSerializer, original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "pkgId": {
                     "name": "test.pkg"

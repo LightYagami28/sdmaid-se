@@ -18,7 +18,10 @@ internal fun SwiperFileTypeChip(
     item: SwipeItem,
     modifier: Modifier = Modifier,
 ) {
-    val ext = item.lookup.name.substringAfterLast('.', "").lowercase()
+    val ext =
+        item.lookup.name
+            .substringAfterLast('.', "")
+            .lowercase()
     val display = if (ext.isEmpty()) "FILE" else ext.take(6).uppercase()
     Surface(
         shape = RoundedCornerShape(topStart = 8.dp, bottomEnd = 4.dp, topEnd = 0.dp, bottomStart = 0.dp),

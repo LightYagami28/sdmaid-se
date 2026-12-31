@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import kotlin.math.PI
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 class SimpleFFTTest : BaseTest() {
     private fun create() = SimpleFFT()

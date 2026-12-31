@@ -72,26 +72,27 @@ abstract class BaseExpendablesFilter : ExpendablesFilter {
             updateProgressPrimary(targetRoot.userReadablePath)
             val main = mainByLookup.getValue(targetRoot)
 
-            val mainDeleted = try {
-                targetRoot.delete(gatewaySwitch, recursive = true)
-                log(TAG) { "Main match deleted: $main" }
-                true
-            } catch (oge: PathException) {
+            val mainDeleted =
                 try {
-                    if (targetRoot.exists(gatewaySwitch)) {
-                        log(TAG, WARN) { "Deletion failed, file still exists" }
-                        failed.add(main to oge)
+                    targetRoot.delete(gatewaySwitch, recursive = true)
+                    log(TAG) { "Main match deleted: $main" }
+                    true
+                } catch (oge: PathException) {
+                    try {
+                        if (targetRoot.exists(gatewaySwitch)) {
+                            log(TAG, WARN) { "Deletion failed, file still exists" }
+                            failed.add(main to oge)
+                            false
+                        } else {
+                            log(TAG, WARN) { "Deletion failed as file no longer exists, okay..." }
+                            true
+                        }
+                    } catch (e: PathException) {
+                        log(TAG, ERROR) { "Post-deletion-failure-exist check failed too on $main\n $e" }
+                        failed.add(main to e)
                         false
-                    } else {
-                        log(TAG, WARN) { "Deletion failed as file no longer exists, okay..." }
-                        true
                     }
-                } catch (e: PathException) {
-                    log(TAG, ERROR) { "Post-deletion-failure-exist check failed too on $main\n $e" }
-                    failed.add(main to e)
-                    false
                 }
-            }
 
             // deleteAll(...) starts at leafs, children may have been deleted, even if the top-level dir wasn't
             val affected = descendantsByRoot[targetRoot].orEmpty().filter { it != main }
@@ -125,7 +126,6 @@ abstract class BaseExpendablesFilter : ExpendablesFilter {
     }
 
     suspend fun APathLookup<*>.toDeletionMatch() = ExpendablesFilter.Match.Deletion(identifier, this)
-
 
     companion object {
         private val TAG = logTag("AppCleaner", "BaseExpendablesFilter")

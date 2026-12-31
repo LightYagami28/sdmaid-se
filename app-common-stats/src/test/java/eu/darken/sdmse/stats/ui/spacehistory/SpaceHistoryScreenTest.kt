@@ -20,14 +20,16 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SpaceHistoryScreenTest : BaseComposeRobolectricTest() {
-    private val storageA = SpaceHistoryViewModel.StorageOption(
-        id = "storage-a",
-        label = "Storage Alpha".toCaString(),
-    )
-    private val storageB = SpaceHistoryViewModel.StorageOption(
-        id = "storage-b",
-        label = "Storage Beta".toCaString(),
-    )
+    private val storageA =
+        SpaceHistoryViewModel.StorageOption(
+            id = "storage-a",
+            label = "Storage Alpha".toCaString(),
+        )
+    private val storageB =
+        SpaceHistoryViewModel.StorageOption(
+            id = "storage-b",
+            label = "Storage Beta".toCaString(),
+        )
 
     private fun ComposeContentTestRule.setScreen(
         state: SpaceHistoryViewModel.State,
@@ -49,10 +51,11 @@ class SpaceHistoryScreenTest : BaseComposeRobolectricTest() {
     fun `tapping a storage chip selects it`() {
         val selected = mutableListOf<String>()
         composeRule.setScreen(
-            state = SpaceHistoryViewModel.State(
-                storages = listOf(storageA, storageB),
-                selectedStorageId = storageA.id,
-            ),
+            state =
+                SpaceHistoryViewModel.State(
+                    storages = listOf(storageA, storageB),
+                    selectedStorageId = storageA.id,
+                ),
             onSelectStorage = { selected += it },
         )
 
@@ -67,10 +70,11 @@ class SpaceHistoryScreenTest : BaseComposeRobolectricTest() {
     fun `long-press on a storage chip opens the delete confirm dialog and confirming deletes`() {
         val deleted = mutableListOf<String>()
         composeRule.setScreen(
-            state = SpaceHistoryViewModel.State(
-                storages = listOf(storageA, storageB),
-                selectedStorageId = storageA.id,
-            ),
+            state =
+                SpaceHistoryViewModel.State(
+                    storages = listOf(storageA, storageB),
+                    selectedStorageId = storageA.id,
+                ),
             onDeleteStorage = { deleted += it },
         )
 
@@ -91,10 +95,11 @@ class SpaceHistoryScreenTest : BaseComposeRobolectricTest() {
     @Test
     fun `all range chips show when every range is visible`() {
         composeRule.setScreen(
-            state = SpaceHistoryViewModel.State(
-                isPro = true,
-                visibleRanges = SpaceHistoryViewModel.Range.entries,
-            ),
+            state =
+                SpaceHistoryViewModel.State(
+                    isPro = true,
+                    visibleRanges = SpaceHistoryViewModel.Range.entries,
+                ),
         )
 
         composeRule.onNodeWithText("180 days").performScrollTo().assertExists()
@@ -117,10 +122,11 @@ class SpaceHistoryScreenTest : BaseComposeRobolectricTest() {
     fun `the free row shows the current free space`() {
         val expected = Formatter.formatShortFileSize(ApplicationProvider.getApplicationContext(), 20_000_000_000L)
         composeRule.setScreen(
-            state = SpaceHistoryViewModel.State(
-                currentFree = 20_000_000_000L,
-                currentUsed = 44_000_000_000L,
-            ),
+            state =
+                SpaceHistoryViewModel.State(
+                    currentFree = 20_000_000_000L,
+                    currentUsed = 44_000_000_000L,
+                ),
         )
 
         composeRule.onNodeWithTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW).performScrollTo()

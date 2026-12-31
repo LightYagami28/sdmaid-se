@@ -25,7 +25,9 @@ import testhelpers.coroutine.runTest2
 @ExtendWith(MockKExtension::class)
 class OnboardingSetupViewModelTest : BaseTest() {
     @MockK lateinit var generalSettings: GeneralSettings
-    @MockK(relaxed = true) lateinit var navController: NavigationController
+
+    @MockK(relaxed = true)
+    lateinit var navController: NavigationController
 
     private lateinit var onboardingFlow: MutableStateFlow<Boolean>
     private lateinit var toursFlow: MutableStateFlow<Boolean>
@@ -38,54 +40,58 @@ class OnboardingSetupViewModelTest : BaseTest() {
         every { generalSettings.isGuidedToursEnabled } returns boolValue(toursFlow)
     }
 
-    private fun boolValue(backing: MutableStateFlow<Boolean>): DataStoreValue<Boolean> = mockk {
-        every { flow } returns backing
-        coEvery { update(any<(Boolean) -> Boolean?>()) } coAnswers {
-            @Suppress("UNCHECKED_CAST")
-            val fn = firstArg<(Boolean) -> Boolean?>()
-            val old = backing.value
-            val new = fn(old) ?: old
-            backing.value = new
-            DataStoreValue.Updated(old, new)
+    private fun boolValue(backing: MutableStateFlow<Boolean>): DataStoreValue<Boolean> =
+        mockk {
+            every { flow } returns backing
+            coEvery { update(any<(Boolean) -> Boolean?>()) } coAnswers {
+                @Suppress("UNCHECKED_CAST")
+                val fn = firstArg<(Boolean) -> Boolean?>()
+                val old = backing.value
+                val new = fn(old) ?: old
+                backing.value = new
+                DataStoreValue.Updated(old, new)
+            }
         }
-    }
 
-    private fun buildVM() = OnboardingSetupViewModel(
-        handle = SavedStateHandle(),
-        dispatcherProvider = TestDispatcherProvider(),
-        generalSettings = generalSettings,
-        navController = navController,
-    )
-
-    @Test
-    fun `toggling does not persist until finishOnboarding, then writes the final choice`() = runTest2 {
-        toursFlow.value = true
-        val vm = buildVM()
-
-        // Multiple toggles must NOT touch the store — persistence is single-sourced at finish, so a
-        // stale async write can never land after the final value (the race this design prevents).
-        vm.onGuidedToursChanged(false)
-        vm.onGuidedToursChanged(true)
-        vm.onGuidedToursChanged(false)
-        toursFlow.first() shouldBe true // unchanged: nothing persisted yet
-
-        vm.finishOnboarding()
-
-        // Only the final choice is persisted — blocking, before navigation — so the setup tour can't
-        // start with a stale value.
-        toursFlow.first() shouldBe false
-        onboardingFlow.first() shouldBe true
-        verify { navController.goTo(SetupRoute(options = SetupScreenOptions(isOnboarding = true))) }
-    }
+    private fun buildVM() =
+        OnboardingSetupViewModel(
+            handle = SavedStateHandle(),
+            dispatcherProvider = TestDispatcherProvider(),
+            generalSettings = generalSettings,
+            navController = navController,
+        )
 
     @Test
-    fun `finishOnboarding persists 'enabled' when the toggle is left on`() = runTest2 {
-        toursFlow.value = true
-        val vm = buildVM()
+    fun `toggling does not persist until finishOnboarding, then writes the final choice`() =
+        runTest2 {
+            toursFlow.value = true
+            val vm = buildVM()
 
-        vm.finishOnboarding()
+            // Multiple toggles must NOT touch the store — persistence is single-sourced at finish, so a
+            // stale async write can never land after the final value (the race this design prevents).
+            vm.onGuidedToursChanged(false)
+            vm.onGuidedToursChanged(true)
+            vm.onGuidedToursChanged(false)
+            toursFlow.first() shouldBe true // unchanged: nothing persisted yet
 
-        toursFlow.first() shouldBe true
-        onboardingFlow.first() shouldBe true
-    }
+            vm.finishOnboarding()
+
+            // Only the final choice is persisted — blocking, before navigation — so the setup tour can't
+            // start with a stale value.
+            toursFlow.first() shouldBe false
+            onboardingFlow.first() shouldBe true
+            verify { navController.goTo(SetupRoute(options = SetupScreenOptions(isOnboarding = true))) }
+        }
+
+    @Test
+    fun `finishOnboarding persists 'enabled' when the toggle is left on`() =
+        runTest2 {
+            toursFlow.value = true
+            val vm = buildVM()
+
+            vm.finishOnboarding()
+
+            toursFlow.first() shouldBe true
+            onboardingFlow.first() shouldBe true
+        }
 }

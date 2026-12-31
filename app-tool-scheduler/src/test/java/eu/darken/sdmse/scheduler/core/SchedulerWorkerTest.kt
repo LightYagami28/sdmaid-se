@@ -45,27 +45,40 @@ class SchedulerWorkerTest : BaseTest() {
     private val adbManager = mockk<AdbManager>(relaxed = true)
     private val shellOps = mockk<ShellOps>(relaxed = true)
 
-    private fun <T> immediateFuture(value: T): ListenableFuture<T> = object : ListenableFuture<T> {
-        override fun addListener(listener: Runnable, executor: Executor) = executor.execute(listener)
-        override fun cancel(mayInterruptIfRunning: Boolean): Boolean = false
-        override fun isCancelled(): Boolean = false
-        override fun isDone(): Boolean = true
-        override fun get(): T = value
-        override fun get(timeout: Long, unit: TimeUnit): T = value
-    }
+    private fun <T> immediateFuture(value: T): ListenableFuture<T> =
+        object : ListenableFuture<T> {
+            override fun addListener(
+                listener: Runnable,
+                executor: Executor,
+            ) = executor.execute(listener)
+
+            override fun cancel(mayInterruptIfRunning: Boolean): Boolean = false
+
+            override fun isCancelled(): Boolean = false
+
+            override fun isDone(): Boolean = true
+
+            override fun get(): T = value
+
+            override fun get(
+                timeout: Long,
+                unit: TimeUnit,
+            ): T = value
+        }
 
     @BeforeEach
     fun setup() {
         every { params.id } returns UUID.randomUUID()
         every { params.inputData } returns workDataOf(SchedulerWorker.INPUT_SCHEDULE_ID to scheduleId)
         every { params.runAttemptCount } returns 0
-        every { params.foregroundUpdater } returns object : ForegroundUpdater {
-            override fun setForegroundAsync(
-                context: Context,
-                id: UUID,
-                foregroundInfo: ForegroundInfo,
-            ): ListenableFuture<Void?> = immediateFuture(null)
-        }
+        every { params.foregroundUpdater } returns
+            object : ForegroundUpdater {
+                override fun setForegroundAsync(
+                    context: Context,
+                    id: UUID,
+                    foregroundInfo: ForegroundInfo,
+                ): ListenableFuture<Void?> = immediateFuture(null)
+            }
 
         coEvery { schedulerManager.getSchedule(scheduleId) } returns schedule
         coEvery { schedulerManager.updateExecutedNow(scheduleId) } returns mockk()
@@ -74,92 +87,100 @@ class SchedulerWorkerTest : BaseTest() {
         every { setupHealer.state } returns flowOf(SetupHealerSource.State(healAttemptCount = 1))
     }
 
-    private fun createWorker() = SchedulerWorker(
-        context = context,
-        params = params,
-        dispatcherProvider = TestDispatcherProvider(),
-        taskSubmitter = taskSubmitter,
-        schedulerTaskFactory = schedulerTaskFactory,
-        schedulerManager = schedulerManager,
-        schedulerNotifications = schedulerNotifications,
-        setupHealer = setupHealer,
-        rootManager = rootManager,
-        adbManager = adbManager,
-        shellOps = shellOps,
-    )
+    private fun createWorker() =
+        SchedulerWorker(
+            context = context,
+            params = params,
+            dispatcherProvider = TestDispatcherProvider(),
+            taskSubmitter = taskSubmitter,
+            schedulerTaskFactory = schedulerTaskFactory,
+            schedulerManager = schedulerManager,
+            schedulerNotifications = schedulerNotifications,
+            setupHealer = setupHealer,
+            rootManager = rootManager,
+            adbManager = adbManager,
+            shellOps = shellOps,
+        )
 
     @Test
-    fun `successful execution returns success and re-arms the schedule`() = runTest {
-        val result = createWorker().doWork()
+    fun `successful execution returns success and re-arms the schedule`() =
+        runTest {
+            val result = createWorker().doWork()
 
-        result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
-        coVerify { schedulerManager.reschedule(scheduleId) }
-    }
-
-    @Test
-    fun `retry attempt skips execution but must not fail the appended successor`() = runTest {
-        // A killed 3AM run comes back as a retry; returning failure would cancel the
-        // next occurrence appended in the finally block and permanently stop the schedule.
-        every { params.runAttemptCount } returns 1
-
-        val result = createWorker().doWork()
-
-        result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
-        coVerify(exactly = 0) { schedulerTaskFactory.createTasks(any(), any()) }
-        coVerify { schedulerManager.reschedule(scheduleId) }
-    }
-
-    @Test
-    fun `execution error notifies but must not fail the appended successor`() = runTest {
-        coEvery { schedulerTaskFactory.createTasks(scheduleId, emptySet()) } throws RuntimeException("factory broken")
-
-        val result = createWorker().doWork()
-
-        result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
-        coVerify { schedulerNotifications.notifyError(scheduleId) }
-        coVerify { schedulerManager.reschedule(scheduleId) }
-    }
-
-    @Test
-    fun `failing error notification must not fail the appended successor either`() = runTest {
-        coEvery { schedulerTaskFactory.createTasks(scheduleId, emptySet()) } throws RuntimeException("factory broken")
-        every { schedulerNotifications.notifyError(scheduleId) } throws RuntimeException("notifications broken")
-
-        val result = createWorker().doWork()
-
-        result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
-        coVerify { schedulerManager.reschedule(scheduleId) }
-    }
-
-    @Test
-    fun `failing to update the execution timestamp does not prevent rescheduling`() = runTest {
-        coEvery { schedulerManager.updateExecutedNow(scheduleId) } throws RuntimeException("storage broken")
-
-        val result = createWorker().doWork()
-
-        result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
-        coVerify { schedulerManager.reschedule(scheduleId) }
-    }
-
-    @Test
-    fun `failing notification cleanup does not prevent rescheduling`() = runTest {
-        every { schedulerNotifications.cancel(scheduleId) } throws RuntimeException("notifications broken")
-
-        val result = createWorker().doWork()
-
-        result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
-        coVerify { schedulerManager.reschedule(scheduleId) }
-    }
-
-    @Test
-    fun `cancellation does not re-arm the schedule`() = runTest {
-        // e.g. the user disabled the schedule, which cancels the running worker
-        coEvery { schedulerManager.updateExecutedNow(scheduleId) } throws CancellationException("cancelled")
-
-        shouldThrow<CancellationException> {
-            createWorker().doWork()
+            result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
+            coVerify { schedulerManager.reschedule(scheduleId) }
         }
 
-        coVerify(exactly = 0) { schedulerManager.reschedule(any()) }
-    }
+    @Test
+    fun `retry attempt skips execution but must not fail the appended successor`() =
+        runTest {
+            // A killed 3AM run comes back as a retry; returning failure would cancel the
+            // next occurrence appended in the finally block and permanently stop the schedule.
+            every { params.runAttemptCount } returns 1
+
+            val result = createWorker().doWork()
+
+            result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
+            coVerify(exactly = 0) { schedulerTaskFactory.createTasks(any(), any()) }
+            coVerify { schedulerManager.reschedule(scheduleId) }
+        }
+
+    @Test
+    fun `execution error notifies but must not fail the appended successor`() =
+        runTest {
+            coEvery { schedulerTaskFactory.createTasks(scheduleId, emptySet()) } throws RuntimeException("factory broken")
+
+            val result = createWorker().doWork()
+
+            result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
+            coVerify { schedulerNotifications.notifyError(scheduleId) }
+            coVerify { schedulerManager.reschedule(scheduleId) }
+        }
+
+    @Test
+    fun `failing error notification must not fail the appended successor either`() =
+        runTest {
+            coEvery { schedulerTaskFactory.createTasks(scheduleId, emptySet()) } throws RuntimeException("factory broken")
+            every { schedulerNotifications.notifyError(scheduleId) } throws RuntimeException("notifications broken")
+
+            val result = createWorker().doWork()
+
+            result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
+            coVerify { schedulerManager.reschedule(scheduleId) }
+        }
+
+    @Test
+    fun `failing to update the execution timestamp does not prevent rescheduling`() =
+        runTest {
+            coEvery { schedulerManager.updateExecutedNow(scheduleId) } throws RuntimeException("storage broken")
+
+            val result = createWorker().doWork()
+
+            result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
+            coVerify { schedulerManager.reschedule(scheduleId) }
+        }
+
+    @Test
+    fun `failing notification cleanup does not prevent rescheduling`() =
+        runTest {
+            every { schedulerNotifications.cancel(scheduleId) } throws RuntimeException("notifications broken")
+
+            val result = createWorker().doWork()
+
+            result.shouldBeInstanceOf<ListenableWorker.Result.Success>()
+            coVerify { schedulerManager.reschedule(scheduleId) }
+        }
+
+    @Test
+    fun `cancellation does not re-arm the schedule`() =
+        runTest {
+            // e.g. the user disabled the schedule, which cancels the running worker
+            coEvery { schedulerManager.updateExecutedNow(scheduleId) } throws CancellationException("cancelled")
+
+            shouldThrow<CancellationException> {
+                createWorker().doWork()
+            }
+
+            coVerify(exactly = 0) { schedulerManager.reschedule(any()) }
+        }
 }

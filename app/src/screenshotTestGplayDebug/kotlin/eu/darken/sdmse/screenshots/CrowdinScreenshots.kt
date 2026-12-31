@@ -22,13 +22,14 @@ private annotation class CrowdinLocale
 fun GplayUpgradeAcquisition() {
     PreviewWrapper {
         UpgradeScreen(
-            uiState = GplayUpgradeUiState.Loaded(
-                subscriptionAction = SubscriptionAction.TRIAL,
-                subscriptionEnabled = true,
-                subscriptionPrice = "€9.99",
-                iapEnabled = true,
-                iapPrice = "€12.99",
-            ),
+            uiState =
+                GplayUpgradeUiState.Loaded(
+                    subscriptionAction = SubscriptionAction.TRIAL,
+                    subscriptionEnabled = true,
+                    subscriptionPrice = "€9.99",
+                    iapEnabled = true,
+                    iapPrice = "€12.99",
+                ),
         )
     }
 }
@@ -39,19 +40,21 @@ fun GplayUpgradeAcquisition() {
 fun GplayUpgradeOwnedSub() {
     PreviewWrapper {
         UpgradeScreen(
-            uiState = GplayUpgradeUiState.Loaded(
-                subscriptionAction = SubscriptionAction.STANDARD,
-                subscriptionEnabled = false,
-                subscriptionPrice = "€9.99",
-                // toLoadedState computes this from the offer, not from ownership: a renewing
-                // subscriber still sees an enabled IAP flag. The switch offer is greyed out by
-                // isAutoRenewing further down, which is what this render is here to show.
-                iapEnabled = true,
-                iapPrice = "€12.99",
-                ownership = Ownership(
-                    subscription = SubscriptionOwnership(isAutoRenewing = true),
+            uiState =
+                GplayUpgradeUiState.Loaded(
+                    subscriptionAction = SubscriptionAction.STANDARD,
+                    subscriptionEnabled = false,
+                    subscriptionPrice = "€9.99",
+                    // toLoadedState computes this from the offer, not from ownership: a renewing
+                    // subscriber still sees an enabled IAP flag. The switch offer is greyed out by
+                    // isAutoRenewing further down, which is what this render is here to show.
+                    iapEnabled = true,
+                    iapPrice = "€12.99",
+                    ownership =
+                        Ownership(
+                            subscription = SubscriptionOwnership(isAutoRenewing = true),
+                        ),
                 ),
-            ),
         )
     }
 }

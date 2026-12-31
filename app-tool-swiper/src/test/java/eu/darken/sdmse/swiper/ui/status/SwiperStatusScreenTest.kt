@@ -18,15 +18,20 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SwiperStatusScreenTest : BaseComposeRobolectricTest() {
-    private fun item(id: Long, name: String): SwipeItem = previewSwipeItem(
-        id = id,
-        itemIndex = id.toInt(),
-        lookup = previewLocalPathLookup(
-            pathSegments = arrayOf("storage", "emulated", "0", "DCIM", name),
-            size = 1024L * id,
-        ),
-        decision = SwipeDecision.UNDECIDED,
-    )
+    private fun item(
+        id: Long,
+        name: String,
+    ): SwipeItem =
+        previewSwipeItem(
+            id = id,
+            itemIndex = id.toInt(),
+            lookup =
+                previewLocalPathLookup(
+                    pathSegments = arrayOf("storage", "emulated", "0", "DCIM", name),
+                    size = 1024L * id,
+                ),
+            decision = SwipeDecision.UNDECIDED,
+        )
 
     private fun ComposeContentTestRule.setStatusScreen(state: SwiperStatusViewModel.State) {
         setContent {

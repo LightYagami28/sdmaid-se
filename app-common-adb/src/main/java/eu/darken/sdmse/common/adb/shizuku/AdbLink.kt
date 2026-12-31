@@ -53,15 +53,18 @@ interface AdbLink {
     suspend fun stopUserService(args: UserServiceArgs)
 }
 
-internal data class PorterAdbLink(private val connection: PorterConnection) : AdbLink {
+internal data class PorterAdbLink(
+    private val connection: PorterConnection,
+) : AdbLink {
     override val backend: AdbBackend = connection.backend.toAdbBackend()
 
     override val uid: Int
         get() = connection.uid
 
-    override val permission: Flow<Boolean> = connection.permission
-        .map { it.isGranted }
-        .distinctUntilChanged()
+    override val permission: Flow<Boolean> =
+        connection.permission
+            .map { it.isGranted }
+            .distinctUntilChanged()
 
     override suspend fun checkPermission(): AdbPermission = connection.checkPermission().toAdbPermission()
 
@@ -72,7 +75,8 @@ internal data class PorterAdbLink(private val connection: PorterConnection) : Ad
     override suspend fun stopUserService(args: UserServiceArgs) = connection.stopUserService(args)
 }
 
-private fun PermissionState.toAdbPermission(): AdbPermission = when (this) {
-    PermissionState.Granted -> AdbPermission.GRANTED
-    is PermissionState.Denied -> if (permanentlyDenied) AdbPermission.DENIED_PERMANENTLY else AdbPermission.DENIED
-}
+private fun PermissionState.toAdbPermission(): AdbPermission =
+    when (this) {
+        PermissionState.Granted -> AdbPermission.GRANTED
+        is PermissionState.Denied -> if (permanentlyDenied) AdbPermission.DENIED_PERMANENTLY else AdbPermission.DENIED
+    }

@@ -31,7 +31,12 @@ fun SettingsSwitchItem(
         icon = icon,
         iconPainter = iconPainter,
         title = title,
-        onClick = if (requiresUpgrade) onUpgrade else { { onCheckedChange(!checked) } },
+        onClick =
+            if (requiresUpgrade) {
+                onUpgrade
+            } else {
+                { onCheckedChange(!checked) }
+            },
         modifier = modifier,
         focusKey = focusKey,
         subtitle = subtitle,

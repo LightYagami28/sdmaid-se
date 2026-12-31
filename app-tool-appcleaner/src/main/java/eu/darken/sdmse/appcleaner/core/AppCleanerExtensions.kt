@@ -17,8 +17,7 @@ val AppCleaner.Data?.hasActionableData: Boolean
  * Pinned by `AppCleanerTest.a snapshot whose last trim-eligible junk is gone drops its
  * exclusion-limited entries`.
  */
-fun Collection<AppJunk>.hasTrimEligibleTargets(): Boolean =
-    any { !it.isExclusionLimited && it.inaccessibleCache != null }
+fun Collection<AppJunk>.hasTrimEligibleTargets(): Boolean = any { !it.isExclusionLimited && it.inaccessibleCache != null }
 
 /**
  * An exclusion-limited junk may only exist alongside a junk that keeps the trim reachable, e.g.

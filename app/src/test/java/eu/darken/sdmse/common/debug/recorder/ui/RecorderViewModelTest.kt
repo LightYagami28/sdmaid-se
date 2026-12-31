@@ -65,42 +65,51 @@ class RecorderViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `share emits a chooser for the zipped session named after the zip file`() = runTest2 {
-        val sessionId = SessionId("cache:${zipName.removeSuffix(".zip")}")
-        val zipFile = File("/data/user/0/eu.darken.sdmse/cache/debug/logs/$zipName")
-        val session = DebugLogSession.Finished(
-            id = sessionId,
-            createdAt = Instant.EPOCH,
-            logDir = File(zipFile.parentFile, sessionId.baseName),
-            diskSize = 1L,
-            zipFile = zipFile,
-            compressedSize = 1L,
-        )
-        val sessionManager = mockk<DebugLogSessionManager>().apply {
-            every { sessions } returns flowOf(listOf(session))
-            coEvery { zipSession(sessionId) } returns zipFile
+    fun `share emits a chooser for the zipped session named after the zip file`() =
+        runTest2 {
+            val sessionId = SessionId("cache:${zipName.removeSuffix(".zip")}")
+            val zipFile = File("/data/user/0/eu.darken.sdmse/cache/debug/logs/$zipName")
+            val session =
+                DebugLogSession.Finished(
+                    id = sessionId,
+                    createdAt = Instant.EPOCH,
+                    logDir = File(zipFile.parentFile, sessionId.baseName),
+                    diskSize = 1L,
+                    zipFile = zipFile,
+                    compressedSize = 1L,
+                )
+            val sessionManager =
+                mockk<DebugLogSessionManager>().apply {
+                    every { sessions } returns flowOf(listOf(session))
+                    coEvery { zipSession(sessionId) } returns zipFile
+                }
+            val debugLogZipper =
+                mockk<DebugLogZipper>().apply {
+                    every { getUriForZip(zipFile) } returns uri
+                }
+
+            val vm =
+                RecorderViewModel(
+                    handle = SavedStateHandle(mapOf(RecorderActivity.EXTRA_SESSION_ID to sessionId.value)),
+                    dispatcherProvider = TestDispatcherProvider(),
+                    context = context,
+                    webpageTool = mockk(relaxed = true),
+                    sessionManager = sessionManager,
+                    debugLogZipper = debugLogZipper,
+                    generalSettings = mockk(relaxed = true),
+                )
+
+            vm.share()
+
+            val chooser =
+                vm.events
+                    .first()
+                    .shouldBeInstanceOf<RecorderViewModel.Event.LaunchShare>()
+                    .intent
+            chooser.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString() shouldBe
+                context.getString(R.string.debug_debuglog_file_label)
+            val shared = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java).shouldNotBeNull()
+            shared.getStringExtra(Intent.EXTRA_SUBJECT) shouldBe zipFile.name
+            shared.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) shouldBe uri
         }
-        val debugLogZipper = mockk<DebugLogZipper>().apply {
-            every { getUriForZip(zipFile) } returns uri
-        }
-
-        val vm = RecorderViewModel(
-            handle = SavedStateHandle(mapOf(RecorderActivity.EXTRA_SESSION_ID to sessionId.value)),
-            dispatcherProvider = TestDispatcherProvider(),
-            context = context,
-            webpageTool = mockk(relaxed = true),
-            sessionManager = sessionManager,
-            debugLogZipper = debugLogZipper,
-            generalSettings = mockk(relaxed = true),
-        )
-
-        vm.share()
-
-        val chooser = vm.events.first().shouldBeInstanceOf<RecorderViewModel.Event.LaunchShare>().intent
-        chooser.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString() shouldBe
-            context.getString(R.string.debug_debuglog_file_label)
-        val shared = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java).shouldNotBeNull()
-        shared.getStringExtra(Intent.EXTRA_SUBJECT) shouldBe zipFile.name
-        shared.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) shouldBe uri
-    }
 }

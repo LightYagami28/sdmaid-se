@@ -49,15 +49,17 @@ data class AppInfo(
      * the backing package's versionName isn't meaningful for the library, so drop the whole line.
      */
     val versionText: String?
-        get() = when {
-            pkg.isLibrary && pkg.versionCode == -1L -> null
-            else -> "${pkg.versionName ?: "?"} (${pkg.versionCode})"
-        }
+        get() =
+            when {
+                pkg.isLibrary && pkg.versionCode == -1L -> null
+                else -> "${pkg.versionName ?: "?"} (${pkg.versionCode})"
+            }
 
     val exportType: AppExportType
-        get() = when {
-            pkg is SourceAvailable && pkg.splitSources.isNotNullOrEmpty() -> AppExportType.BUNDLE
-            pkg is SourceAvailable && pkg.sourceDir != null -> AppExportType.APK
-            else -> AppExportType.NONE
-        }
+        get() =
+            when {
+                pkg is SourceAvailable && pkg.splitSources.isNotNullOrEmpty() -> AppExportType.BUNDLE
+                pkg is SourceAvailable && pkg.sourceDir != null -> AppExportType.APK
+                else -> AppExportType.NONE
+            }
 }

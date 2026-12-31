@@ -1,6 +1,7 @@
 package eu.darken.sdmse.main.ui.dashboard.cards
 
 import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,7 +31,6 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
-
 
 data class ReviewDashboardCardItem(
     val onReview: (Activity) -> Unit,
@@ -118,10 +117,11 @@ internal fun ReviewDashboardCard(item: ReviewDashboardCardItem) {
 private fun ReviewDashboardCardPreview() {
     PreviewWrapper {
         ReviewDashboardCard(
-            item = ReviewDashboardCardItem(
-                onReview = {},
-                onDismiss = {},
-            ),
+            item =
+                ReviewDashboardCardItem(
+                    onReview = {},
+                    onDismiss = {},
+                ),
         )
     }
 }

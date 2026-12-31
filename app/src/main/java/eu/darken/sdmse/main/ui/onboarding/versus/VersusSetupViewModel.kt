@@ -9,15 +9,17 @@ import eu.darken.sdmse.main.ui.navigation.OnboardingPrivacyRoute
 import javax.inject.Inject
 
 @HiltViewModel
-class VersusSetupViewModel @Inject constructor(
-    @Suppress("unused") private val handle: SavedStateHandle,
-    dispatcherProvider: DispatcherProvider,
-) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-    fun onContinue() {
-        navTo(OnboardingPrivacyRoute)
-    }
+class VersusSetupViewModel
+    @Inject
+    constructor(
+        @Suppress("unused") private val handle: SavedStateHandle,
+        dispatcherProvider: DispatcherProvider,
+    ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
+        fun onContinue() {
+            navTo(OnboardingPrivacyRoute)
+        }
 
-    companion object {
-        private val TAG = logTag("Onboarding", "Versus", "ViewModel")
+        companion object {
+            private val TAG = logTag("Onboarding", "Versus", "ViewModel")
+        }
     }
-}

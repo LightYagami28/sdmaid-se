@@ -18,29 +18,31 @@ class ThumbnailsFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = ThumbnailsFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        ThumbnailsFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
 
-        create().targetAreas().forEach {
-            neg(it, "folder", Flag.Dir)
-            pos(it, ".thumbnails", Flag.Dir)
-            pos(it, "folder/.thumbnails", Flag.Dir)
-            pos(it, "folder/.thumbnails/subfolder", Flag.Dir)
-            pos(it, "folder/.thumbnails/subfolder/file", Flag.File)
+            create().targetAreas().forEach {
+                neg(it, "folder", Flag.Dir)
+                pos(it, ".thumbnails", Flag.Dir)
+                pos(it, "folder/.thumbnails", Flag.Dir)
+                pos(it, "folder/.thumbnails/subfolder", Flag.Dir)
+                pos(it, "folder/.thumbnails/subfolder/file", Flag.File)
 
-            neg(it, "thumbnails", Flag.Dir)
-            neg(it, "my.thumbnails", Flag.Dir)
-            neg(it, ".thumbnails-db", Flag.Dir)
+                neg(it, "thumbnails", Flag.Dir)
+                neg(it, "my.thumbnails", Flag.Dir)
+                neg(it, ".thumbnails-db", Flag.Dir)
+            }
+
+            confirm(create())
         }
-
-        confirm(create())
-    }
 }

@@ -32,10 +32,11 @@ fun AppActionInfoApkHashRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (state is ApkHash.State.Ready) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(if (state is ApkHash.State.Ready) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -53,24 +54,27 @@ fun AppActionInfoApkHashRow(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             when (state) {
-                is ApkHash.State.Ready -> Text(
-                    text = state.sha256,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                is ApkHash.State.Ready ->
+                    Text(
+                        text = state.sha256,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
 
-                ApkHash.State.Loading -> Text(
-                    text = stringResource(R.string.appcontrol_apk_hash_loading_label),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                ApkHash.State.Loading ->
+                    Text(
+                        text = stringResource(R.string.appcontrol_apk_hash_loading_label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
 
-                ApkHash.State.Failed -> Text(
-                    text = stringResource(R.string.appcontrol_apk_hash_unavailable_label),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                ApkHash.State.Failed ->
+                    Text(
+                        text = stringResource(R.string.appcontrol_apk_hash_unavailable_label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
             }
             if (isSplitInstall) {
                 Text(
@@ -89,9 +93,10 @@ private fun AppActionInfoApkHashRowPreview() {
     PreviewWrapper {
         Column {
             AppActionInfoApkHashRow(
-                state = ApkHash.State.Ready(
-                    sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
-                ),
+                state =
+                    ApkHash.State.Ready(
+                        sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                    ),
                 isSplitInstall = true,
                 onClick = {},
             )

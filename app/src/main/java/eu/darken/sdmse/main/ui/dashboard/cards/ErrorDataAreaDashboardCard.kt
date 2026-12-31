@@ -21,7 +21,6 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 import eu.darken.sdmse.common.R as CommonR
 
-
 data class ErrorDataAreaDashboardCardItem(
     val buildFailed: Boolean,
     val onReload: () -> Unit,
@@ -38,11 +37,12 @@ internal fun ErrorDataAreaDashboardCard(item: ErrorDataAreaDashboardCardItem) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = if (item.buildFailed) {
-                stringResource(CommonR.string.general_data_areas_unavailable_message)
-            } else {
-                stringResource(R.string.dataarea_warningcard_empty_message)
-            },
+            text =
+                if (item.buildFailed) {
+                    stringResource(CommonR.string.general_data_areas_unavailable_message)
+                } else {
+                    stringResource(R.string.dataarea_warningcard_empty_message)
+                },
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -65,10 +65,11 @@ internal fun ErrorDataAreaDashboardCard(item: ErrorDataAreaDashboardCardItem) {
 private fun ErrorDataAreaDashboardCardPreview() {
     PreviewWrapper {
         ErrorDataAreaDashboardCard(
-            item = ErrorDataAreaDashboardCardItem(
-                buildFailed = false,
-                onReload = {},
-            ),
+            item =
+                ErrorDataAreaDashboardCardItem(
+                    buildFailed = false,
+                    onReload = {},
+                ),
         )
     }
 }
@@ -78,10 +79,11 @@ private fun ErrorDataAreaDashboardCardPreview() {
 private fun ErrorDataAreaDashboardCardBuildFailedPreview() {
     PreviewWrapper {
         ErrorDataAreaDashboardCard(
-            item = ErrorDataAreaDashboardCardItem(
-                buildFailed = true,
-                onReload = {},
-            ),
+            item =
+                ErrorDataAreaDashboardCardItem(
+                    buildFailed = true,
+                    onReload = {},
+                ),
         )
     }
 }

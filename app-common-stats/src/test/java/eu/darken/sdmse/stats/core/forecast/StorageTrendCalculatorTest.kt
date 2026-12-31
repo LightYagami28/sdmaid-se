@@ -23,7 +23,12 @@ class StorageTrendCalculatorTest : BaseTest() {
     ) = SpaceSnapshotEntity(
         id = id,
         storageId = "a",
-        recordedAt = base.plusDays(day).atStartOfDay(ZoneOffset.UTC).toInstant().plus(Duration.ofHours(hour)),
+        recordedAt =
+            base
+                .plusDays(day)
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant()
+                .plus(Duration.ofHours(hour)),
         spaceFree = free,
         spaceCapacity = capacity,
     )
@@ -36,7 +41,10 @@ class StorageTrendCalculatorTest : BaseTest() {
         hour: Long = 12L,
     ) = raw(day = day, free = capacity - used, capacity = capacity, id = id, hour = hour)
 
-    private fun series(days: LongRange, used: (Long) -> Long) = days.map { snap(day = it, used = used(it)) }
+    private fun series(
+        days: LongRange,
+        used: (Long) -> Long,
+    ) = days.map { snap(day = it, used = used(it)) }
 
     @Test
     fun `a steady fill yields its own rate`() {
@@ -80,21 +88,23 @@ class StorageTrendCalculatorTest : BaseTest() {
 
     @Test
     fun `equal timestamps are broken by id, highest wins the bucket`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 100, id = 2),
-            snap(day = 0, used = 300, id = 7),
-            snap(day = 1, used = 400, id = 9),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 100, id = 2),
+                snap(day = 0, used = 300, id = 7),
+                snap(day = 1, used = 400, id = 9),
+            )
         StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull().bytesPerDay shouldBe 100L
         StorageTrendCalculator.windowTotal(snapshots) shouldBe 100L
     }
 
     @Test
     fun `a missing intermediate day still totals the true span`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 100),
-            snap(day = 2, used = 300),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 100),
+                snap(day = 2, used = 300),
+            )
         val trend = StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull()
         trend.bytesPerDay shouldBe 100L
         trend.observedDays shouldBe 2
@@ -107,11 +117,12 @@ class StorageTrendCalculatorTest : BaseTest() {
         val oneDay = listOf(snap(day = 0, used = 100), snap(day = 1, used = 200))
         StorageTrendCalculator.dailyTrend(oneDay).shouldNotBeNull().maxGapDays shouldBe 1L
 
-        val twoDays = listOf(
-            snap(day = 0, used = 100),
-            snap(day = 1, used = 200),
-            snap(day = 3, used = 400),
-        )
+        val twoDays =
+            listOf(
+                snap(day = 0, used = 100),
+                snap(day = 1, used = 200),
+                snap(day = 3, used = 400),
+            )
         val trend = StorageTrendCalculator.dailyTrend(twoDays).shouldNotBeNull()
         trend.maxGapDays shouldBe 2L
         trend.observedDays shouldBe 3
@@ -120,10 +131,11 @@ class StorageTrendCalculatorTest : BaseTest() {
 
     @Test
     fun `same-day snapshots have no daily trend but keep a raw window total`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 100, hour = 1),
-            snap(day = 0, used = 200, hour = 2),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 100, hour = 1),
+                snap(day = 0, used = 200, hour = 2),
+            )
         StorageTrendCalculator.dailyTrend(snapshots).shouldBeNull()
         StorageTrendCalculator.windowTotal(snapshots) shouldBe 100L
     }
@@ -143,12 +155,13 @@ class StorageTrendCalculatorTest : BaseTest() {
 
     @Test
     fun `a capacity change skips the pair it spans`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 100, capacity = 1000),
-            snap(day = 1, used = 200, capacity = 1000),
-            snap(day = 2, used = 1200, capacity = 2000),
-            snap(day = 3, used = 1300, capacity = 2000),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 100, capacity = 1000),
+                snap(day = 1, used = 200, capacity = 1000),
+                snap(day = 2, used = 1200, capacity = 2000),
+                snap(day = 3, used = 1300, capacity = 2000),
+            )
         val trend = StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull()
         trend.bytesPerDay shouldBe 100L
         trend.spreadBytes shouldBe 0L
@@ -160,13 +173,14 @@ class StorageTrendCalculatorTest : BaseTest() {
     fun `alternating capacities leave only the surviving pairs as usable rates`() {
         // A ROM whose capacity flips between the StorageStatsManager and the File fallback still
         // fills every day bucket, but almost every pair is unusable.
-        val snapshots = listOf(
-            snap(day = 0, used = 100, capacity = 1000),
-            snap(day = 1, used = 1100, capacity = 2000),
-            snap(day = 2, used = 200, capacity = 1000),
-            snap(day = 3, used = 1200, capacity = 2000),
-            snap(day = 4, used = 1300, capacity = 2000),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 100, capacity = 1000),
+                snap(day = 1, used = 1100, capacity = 2000),
+                snap(day = 2, used = 200, capacity = 1000),
+                snap(day = 3, used = 1200, capacity = 2000),
+                snap(day = 4, used = 1300, capacity = 2000),
+            )
         val trend = StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull()
         trend.observedDays shouldBe 5
         trend.usableRateCount shouldBe 1
@@ -176,23 +190,25 @@ class StorageTrendCalculatorTest : BaseTest() {
 
     @Test
     fun `a capacity change on every pair leaves no rate at all`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 100, capacity = 1000),
-            snap(day = 1, used = 200, capacity = 2000),
-            snap(day = 2, used = 300, capacity = 3000),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 100, capacity = 1000),
+                snap(day = 1, used = 200, capacity = 2000),
+                snap(day = 2, used = 300, capacity = 3000),
+            )
         StorageTrendCalculator.dailyTrend(snapshots).shouldBeNull()
     }
 
     @Test
     fun `invalid rows are dropped before anything else`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 100),
-            raw(day = 1, free = -5, capacity = capacity),
-            raw(day = 2, free = capacity + 1, capacity = capacity),
-            raw(day = 3, free = 0, capacity = 0),
-            snap(day = 4, used = 500),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 100),
+                raw(day = 1, free = -5, capacity = capacity),
+                raw(day = 2, free = capacity + 1, capacity = capacity),
+                raw(day = 3, free = 0, capacity = 0),
+                snap(day = 4, used = 500),
+            )
         val trend = StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull()
         trend.observedDays shouldBe 2
         trend.elapsedDays shouldBe 4L
@@ -205,13 +221,14 @@ class StorageTrendCalculatorTest : BaseTest() {
     fun `a cleanup outlier at the minimum length leaves the spread at zero`() {
         // Four rates of [1, 1, 1, -100]: the interquartile range would call this erratic, the
         // median absolute deviation correctly reports no spread at all.
-        val snapshots = listOf(
-            snap(day = 0, used = 1000),
-            snap(day = 1, used = 1001),
-            snap(day = 2, used = 1002),
-            snap(day = 3, used = 1003),
-            snap(day = 4, used = 903),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 1000),
+                snap(day = 1, used = 1001),
+                snap(day = 2, used = 1002),
+                snap(day = 3, used = 1003),
+                snap(day = 4, used = 903),
+            )
         val trend = StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull()
         trend.observedDays shouldBe 5
         trend.bytesPerDay shouldBe 1L
@@ -220,13 +237,14 @@ class StorageTrendCalculatorTest : BaseTest() {
 
     @Test
     fun `an install outlier at the minimum length leaves the spread at zero`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 1000),
-            snap(day = 1, used = 1001),
-            snap(day = 2, used = 1002),
-            snap(day = 3, used = 1003),
-            snap(day = 4, used = 1103),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 1000),
+                snap(day = 1, used = 1001),
+                snap(day = 2, used = 1002),
+                snap(day = 3, used = 1003),
+                snap(day = 4, used = 1103),
+            )
         val trend = StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull()
         trend.bytesPerDay shouldBe 1L
         trend.spreadBytes shouldBe 0L
@@ -234,13 +252,14 @@ class StorageTrendCalculatorTest : BaseTest() {
 
     @Test
     fun `a genuinely erratic series has a spread larger than its rate`() {
-        val snapshots = listOf(
-            snap(day = 0, used = 1000),
-            snap(day = 1, used = 1100),
-            snap(day = 2, used = 800),
-            snap(day = 3, used = 1300),
-            snap(day = 4, used = 1100),
-        )
+        val snapshots =
+            listOf(
+                snap(day = 0, used = 1000),
+                snap(day = 1, used = 1100),
+                snap(day = 2, used = 800),
+                snap(day = 3, used = 1300),
+                snap(day = 4, used = 1100),
+            )
         val trend = StorageTrendCalculator.dailyTrend(snapshots).shouldNotBeNull()
         trend.bytesPerDay shouldBe -50L
         trend.spreadBytes shouldBe 200L

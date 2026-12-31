@@ -24,10 +24,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-
-suspend fun StepContext.findNode(
-    predicate: suspend (ACSNodeInfo) -> Boolean
-): ACSNodeInfo? = host.waitForWindowRoot().crawl().map { it.node }.firstOrNull { predicate(it) }
+suspend fun StepContext.findNode(predicate: suspend (ACSNodeInfo) -> Boolean): ACSNodeInfo? =
+    host
+        .waitForWindowRoot()
+        .crawl()
+        .map { it.node }
+        .firstOrNull { predicate(it) }
 
 /**
  * Finds a node by iterating through labels in priority order.
@@ -40,7 +42,12 @@ suspend fun StepContext.findNodeByLabel(
     labels: Collection<String>,
     predicate: (ACSNodeInfo) -> Boolean = { true },
 ): ACSNodeInfo? {
-    val tree = host.waitForWindowRoot().crawl().map { it.node }.toList()
+    val tree =
+        host
+            .waitForWindowRoot()
+            .crawl()
+            .map { it.node }
+            .toList()
     return labels.firstNotNullOfOrNull { label ->
         tree.find { it.textMatches(label) && predicate(it) }
     }
@@ -56,7 +63,12 @@ suspend fun StepContext.findNodeByContentDesc(
     labels: Collection<String>,
     predicate: (ACSNodeInfo) -> Boolean = { true },
 ): ACSNodeInfo? {
-    val tree = host.waitForWindowRoot().crawl().map { it.node }.toList()
+    val tree =
+        host
+            .waitForWindowRoot()
+            .crawl()
+            .map { it.node }
+            .toList()
     return labels.firstNotNullOfOrNull { label ->
         tree.find { it.contentDescMatches(label) && predicate(it) }
     }
@@ -93,8 +105,11 @@ suspend fun StepContext.waitForLayoutStability(
     var lastBounds: ACSNodeInfo.ScreenBounds? = null
     for (i in 1..maxChecks) {
         val root = host.windowRoot()
-        val node = root?.crawl()?.map { it.node }
-            ?.firstOrNull { it.viewIdResourceName == anchorId }
+        val node =
+            root
+                ?.crawl()
+                ?.map { it.node }
+                ?.firstOrNull { it.viewIdResourceName == anchorId }
         when {
             root == null || node == null -> {
                 log(tag, INFO) { "Stabilize check #$i: anchor '$anchorId' not found yet" }
@@ -137,22 +152,23 @@ suspend fun StepContext.awaitEnabled(
     require(intervalMs > 0 && timeoutMs >= 0)
     var reads = 0
     var lastRead: ACSNodeInfo? = null
-    val enabled = withTimeoutOrNull(timeoutMs) {
-        var node: ACSNodeInfo? = null
-        var isEnabled = false
-        do {
-            delay(intervalMs)
-            node = host.windowRoot()?.let { finder(it) }
-            reads++
-            lastRead = node
-            isEnabled = node != null && isReady(node)
-            when {
-                node == null -> log(tag, WARN) { "awaitEnabled(): no node on re-read #$reads" }
-                !isEnabled -> log(tag) { "awaitEnabled(): still disabled after re-read #$reads" }
-            }
-        } while (!isEnabled)
-        node
-    }
+    val enabled =
+        withTimeoutOrNull(timeoutMs) {
+            var node: ACSNodeInfo? = null
+            var isEnabled = false
+            do {
+                delay(intervalMs)
+                node = host.windowRoot()?.let { finder(it) }
+                reads++
+                lastRead = node
+                isEnabled = node != null && isReady(node)
+                when {
+                    node == null -> log(tag, WARN) { "awaitEnabled(): no node on re-read #$reads" }
+                    !isEnabled -> log(tag) { "awaitEnabled(): still disabled after re-read #$reads" }
+                }
+            } while (!isEnabled)
+            node
+        }
     if (enabled != null) {
         log(tag, INFO) { "awaitEnabled(): enabled after re-read #$reads" }
         return enabled
@@ -165,14 +181,15 @@ suspend fun StepContext.findClickableParent(
     maxNesting: Int = 6,
     includeSelf: Boolean = false,
     node: ACSNodeInfo,
-): ACSNodeInfo? = if (includeSelf && node.isClickable) {
-    node
-} else {
-    node.findParentOrNull(maxNesting = maxNesting) {
-        log(tag, VERBOSE) { "isClickable? $it" }
-        it.isClickable
+): ACSNodeInfo? =
+    if (includeSelf && node.isClickable) {
+        node
+    } else {
+        node.findParentOrNull(maxNesting = maxNesting) {
+            log(tag, VERBOSE) { "isClickable? $it" }
+            it.isClickable
+        }
     }
-}
 
 suspend fun StepContext.findClickableSibling(
     maxNesting: Int = 1,
@@ -186,14 +203,15 @@ suspend fun StepContext.findClickableSibling(
     var currentParent = node.parent ?: return null
 
     repeat(maxNesting) {
-        val clickableSibling = currentParent.children().firstOrNull { sibling ->
-            if (sibling == node) {
-                false
-            } else {
-                log(tag, VERBOSE) { "isClickable sibling? $sibling" }
-                sibling.isClickable
+        val clickableSibling =
+            currentParent.children().firstOrNull { sibling ->
+                if (sibling == node) {
+                    false
+                } else {
+                    log(tag, VERBOSE) { "isClickable sibling? $sibling" }
+                    sibling.isClickable
+                }
             }
-        }
 
         if (clickableSibling != null) return clickableSibling
 
@@ -207,15 +225,16 @@ suspend fun StepContext.findNearestTo(
     maxNesting: Int = 1,
     includeSelf: Boolean = false,
     node: ACSNodeInfo,
-    predicate: suspend (ACSNodeInfo) -> Boolean = { true }
+    predicate: suspend (ACSNodeInfo) -> Boolean = { true },
 ): ACSNodeInfo? {
     log(tag, VERBOSE) { "findNearestTo(max=$maxNesting, self=$includeSelf, node=$node): Searching..." }
     if (includeSelf && predicate(node)) return node
 
-    var currentParent = node.parent ?: run {
-        log(tag, WARN) { "findNearestTo: Node has no parent, cannot find siblings: $node" }
-        return null
-    }
+    var currentParent =
+        node.parent ?: run {
+            log(tag, WARN) { "findNearestTo: Node has no parent, cannot find siblings: $node" }
+            return null
+        }
     var nearestNode: ACSNodeInfo? = null
     var minDistance = Double.MAX_VALUE
     val ancestors = mutableSetOf(node)
@@ -268,11 +287,14 @@ suspend fun StepContext.findColumnAlignedClickable(
     val labelHeight = labelBounds.bottom - labelBounds.top
     // A single action cell is well under half the row width; reject a full-width clickable that
     // would span several columns (and thus horizontally contain multiple action labels).
-    val maxTargetWidth = host.windowRoot()?.getScreenBounds()
-        ?.let { it.right - it.left }
-        ?.takeIf { it > 0 }
-        ?.let { it / 2 }
-        ?: Int.MAX_VALUE
+    val maxTargetWidth =
+        host
+            .windowRoot()
+            ?.getScreenBounds()
+            ?.let { it.right - it.left }
+            ?.takeIf { it > 0 }
+            ?.let { it / 2 }
+            ?: Int.MAX_VALUE
 
     return findNearestTo(maxNesting = maxNesting, node = label) { candidate ->
         if (!candidate.isClickable) return@findNearestTo false
@@ -342,13 +364,17 @@ suspend fun StepContext.clickGestureAtCoords(
         }
     }
 
-    val path = Path().apply {
-        moveTo(x, y)
-        lineTo(x + 1f, y + 1f)
-    }
-    val gesture = GestureDescription.Builder().apply {
-        addStroke(GestureDescription.StrokeDescription(path, 0, ViewConfiguration.getTapTimeout().toLong()))
-    }.build()
+    val path =
+        Path().apply {
+            moveTo(x, y)
+            lineTo(x + 1f, y + 1f)
+        }
+    val gesture =
+        GestureDescription
+            .Builder()
+            .apply {
+                addStroke(GestureDescription.StrokeDescription(path, 0, ViewConfiguration.getTapTimeout().toLong()))
+            }.build()
 
     return try {
         log(tag, VERBOSE) { "clickGesture(): Waiting for passthrough..." }

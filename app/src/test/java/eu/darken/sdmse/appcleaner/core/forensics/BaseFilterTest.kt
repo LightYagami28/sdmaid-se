@@ -39,188 +39,225 @@ import java.time.Instant
 
 abstract class BaseFilterTest : BaseTest() {
     @MockK lateinit var pkgOps: PkgOps
+
     @MockK lateinit var pkgRepo: PkgRepo
+
     @MockK lateinit var areaManager: DataAreaManager
+
     @MockK lateinit var fileForensics: FileForensics
+
     @MockK lateinit var gatewaySwitch: GatewaySwitch
+
     @MockK lateinit var storageEnvironment: StorageEnvironment
+
     @MockK lateinit var systemCleanerSettings: SystemCleanerSettings
+
     @MockK lateinit var context: Context
+
     @MockK lateinit var assetManager: AssetManager
 
-    val storageData1 = mockk<DataArea>().apply {
-        every { flags } returns setOf(DataArea.Flag.PRIMARY)
-        every { type } returns Type.DATA
-        every { path } returns LocalPath.build("/data")
-    }
+    val storageData1 =
+        mockk<DataArea>().apply {
+            every { flags } returns setOf(DataArea.Flag.PRIMARY)
+            every { type } returns Type.DATA
+            every { path } returns LocalPath.build("/data")
+        }
 
-    val storageData2 = mockk<DataArea>().apply {
-        every { flags } returns emptySet()
-        every { type } returns Type.DATA
-        every { path } returns LocalPath.build("/mnt/expand", rngString)
-    }
+    val storageData2 =
+        mockk<DataArea>().apply {
+            every { flags } returns emptySet()
+            every { type } returns Type.DATA
+            every { path } returns LocalPath.build("/mnt/expand", rngString)
+        }
 
-    val storageDataApp1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.APP_APP
-        every { path } returns storageData1.path.child("app")
-    }
+    val storageDataApp1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.APP_APP
+            every { path } returns storageData1.path.child("app")
+        }
 
-    val storageDataApp2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.APP_APP
-        every { path } returns storageData2.path.child("app")
-    }
+    val storageDataApp2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.APP_APP
+            every { path } returns storageData2.path.child("app")
+        }
 
-    val storageDataAppAsec1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.APP_ASEC
-        every { path } returns storageData1.path.child("app-asec")
-    }
+    val storageDataAppAsec1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.APP_ASEC
+            every { path } returns storageData1.path.child("app-asec")
+        }
 
-    val storageDataAppAsec2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.APP_ASEC
-        every { path } returns storageData2.path.child("app-asec")
-    }
+    val storageDataAppAsec2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.APP_ASEC
+            every { path } returns storageData2.path.child("app-asec")
+        }
 
-    val storageDataAppPrivate1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.APP_APP_PRIVATE
-        every { path } returns storageData1.path.child("app-private")
-    }
+    val storageDataAppPrivate1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.APP_APP_PRIVATE
+            every { path } returns storageData1.path.child("app-private")
+        }
 
-    val storageDataAppPrivate2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.APP_APP_PRIVATE
-        every { path } returns storageData2.path.child("app-private")
-    }
+    val storageDataAppPrivate2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.APP_APP_PRIVATE
+            every { path } returns storageData2.path.child("app-private")
+        }
 
-    val storageDataAppLib1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.APP_LIB
-        every { path } returns storageData1.path.child("app-lib")
-    }
+    val storageDataAppLib1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.APP_LIB
+            every { path } returns storageData1.path.child("app-lib")
+        }
 
-    val storageDataAppLib2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.APP_LIB
-        every { path } returns storageData2.path.child("app-lib")
-    }
+    val storageDataAppLib2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.APP_LIB
+            every { path } returns storageData2.path.child("app-lib")
+        }
 
-    val storageDataSystem1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.DATA_SYSTEM
-        every { path } returns storageData1.path.child("system")
-    }
+    val storageDataSystem1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.DATA_SYSTEM
+            every { path } returns storageData1.path.child("system")
+        }
 
-    val storageDataSystem2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.DATA_SYSTEM
-        every { path } returns storageData2.path.child("system")
-    }
+    val storageDataSystem2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.DATA_SYSTEM
+            every { path } returns storageData2.path.child("system")
+        }
 
-    val storageDataSystemCE1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.DATA_SYSTEM_CE
-        every { path } returns storageData1.path.child("system_ce")
-    }
+    val storageDataSystemCE1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.DATA_SYSTEM_CE
+            every { path } returns storageData1.path.child("system_ce")
+        }
 
-    val storageDataSystemCE2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.DATA_SYSTEM_CE
-        every { path } returns storageData2.path.child("system_ce")
-    }
+    val storageDataSystemCE2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.DATA_SYSTEM_CE
+            every { path } returns storageData2.path.child("system_ce")
+        }
 
-    val storageDataSystemDE1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.DATA_SYSTEM_DE
-        every { path } returns storageData1.path.child("system_de")
-    }
+    val storageDataSystemDE1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.DATA_SYSTEM_DE
+            every { path } returns storageData1.path.child("system_de")
+        }
 
-    val storageDataSystemDE2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.DATA_SYSTEM_DE
-        every { path } returns storageData2.path.child("system_de")
-    }
+    val storageDataSystemDE2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.DATA_SYSTEM_DE
+            every { path } returns storageData2.path.child("system_de")
+        }
 
-    val storageDalvikDex1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.DALVIK_DEX
-        every { path } returns storageData1.path.child("dalvik-cache", "arm64")
-    }
+    val storageDalvikDex1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.DALVIK_DEX
+            every { path } returns storageData1.path.child("dalvik-cache", "arm64")
+        }
 
-    val storageDalvikDex2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.DALVIK_DEX
-        every { path } returns storageData2.path.child("dalvik-cache", "arm64")
-    }
+    val storageDalvikDex2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.DALVIK_DEX
+            every { path } returns storageData2.path.child("dalvik-cache", "arm64")
+        }
 
-    val storageDalvikProfile1 = mockk<DataArea>().apply {
-        every { flags } returns storageData1.flags
-        every { type } returns Type.DALVIK_PROFILE
-        every { path } returns storageData1.path.child("dalvik-cache", "profiles")
-    }
+    val storageDalvikProfile1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData1.flags
+            every { type } returns Type.DALVIK_PROFILE
+            every { path } returns storageData1.path.child("dalvik-cache", "profiles")
+        }
 
-    val storageDalvikProfile2 = mockk<DataArea>().apply {
-        every { flags } returns storageData2.flags
-        every { type } returns Type.DALVIK_PROFILE
-        every { path } returns storageData2.path.child("dalvik-cache", "profiles")
-    }
+    val storageDalvikProfile2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageData2.flags
+            every { type } returns Type.DALVIK_PROFILE
+            every { path } returns storageData2.path.child("dalvik-cache", "profiles")
+        }
 
-    val storageSdcard1 = mockk<DataArea>().apply {
-        every { flags } returns setOf(DataArea.Flag.PRIMARY)
-        every { type } returns Type.SDCARD
-        every { path } returns LocalPath.build("/storage", "emulated", "0")
-    }
+    val storageSdcard1 =
+        mockk<DataArea>().apply {
+            every { flags } returns setOf(DataArea.Flag.PRIMARY)
+            every { type } returns Type.SDCARD
+            every { path } returns LocalPath.build("/storage", "emulated", "0")
+        }
 
-    val storageSdcard2 = mockk<DataArea>().apply {
-        every { flags } returns emptySet()
-        every { type } returns Type.SDCARD
-        every { path } returns LocalPath.build("/storage", "ABCD-EFGH")
-    }
+    val storageSdcard2 =
+        mockk<DataArea>().apply {
+            every { flags } returns emptySet()
+            every { type } returns Type.SDCARD
+            every { path } returns LocalPath.build("/storage", "ABCD-EFGH")
+        }
 
-    val storageAndroidData1 = mockk<DataArea>().apply {
-        every { flags } returns storageSdcard1.flags
-        every { type } returns Type.PUBLIC_DATA
-        every { path } returns storageSdcard1.path.child("Android", "data")
-    }
+    val storageAndroidData1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageSdcard1.flags
+            every { type } returns Type.PUBLIC_DATA
+            every { path } returns storageSdcard1.path.child("Android", "data")
+        }
 
-    val storageAndroidData2 = mockk<DataArea>().apply {
-        every { flags } returns storageSdcard2.flags
-        every { type } returns Type.PUBLIC_DATA
-        every { path } returns storageSdcard2.path.child("Android", "data")
-    }
+    val storageAndroidData2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageSdcard2.flags
+            every { type } returns Type.PUBLIC_DATA
+            every { path } returns storageSdcard2.path.child("Android", "data")
+        }
 
-    val storageAndroidObb1 = mockk<DataArea>().apply {
-        every { flags } returns storageSdcard1.flags
-        every { type } returns Type.PUBLIC_OBB
-        every { path } returns storageSdcard1.path.child("Android", "obb")
-    }
+    val storageAndroidObb1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageSdcard1.flags
+            every { type } returns Type.PUBLIC_OBB
+            every { path } returns storageSdcard1.path.child("Android", "obb")
+        }
 
-    val storageAndroidObb2 = mockk<DataArea>().apply {
-        every { flags } returns storageSdcard2.flags
-        every { type } returns Type.PUBLIC_OBB
-        every { path } returns storageSdcard2.path.child("Android", "obb")
-    }
+    val storageAndroidObb2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageSdcard2.flags
+            every { type } returns Type.PUBLIC_OBB
+            every { path } returns storageSdcard2.path.child("Android", "obb")
+        }
 
-    val storageAndroidMedia1 = mockk<DataArea>().apply {
-        every { flags } returns storageSdcard1.flags
-        every { type } returns Type.PUBLIC_MEDIA
-        every { path } returns storageSdcard1.path.child("Android", "media")
-    }
+    val storageAndroidMedia1 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageSdcard1.flags
+            every { type } returns Type.PUBLIC_MEDIA
+            every { path } returns storageSdcard1.path.child("Android", "media")
+        }
 
-    val storageAndroidMedia2 = mockk<DataArea>().apply {
-        every { flags } returns storageSdcard2.flags
-        every { type } returns Type.PUBLIC_MEDIA
-        every { path } returns storageSdcard2.path.child("Android", "media")
-    }
+    val storageAndroidMedia2 =
+        mockk<DataArea>().apply {
+            every { flags } returns storageSdcard2.flags
+            every { type } returns Type.PUBLIC_MEDIA
+            every { path } returns storageSdcard2.path.child("Android", "media")
+        }
 
-    val storageCachePartition = mockk<DataArea>().apply {
-        every { flags } returns emptySet()
-        every { type } returns Type.DOWNLOAD_CACHE
-        every { path } returns LocalPath.build("cache")
-    }
+    val storageCachePartition =
+        mockk<DataArea>().apply {
+            every { flags } returns emptySet()
+            every { type } returns Type.DOWNLOAD_CACHE
+            every { path } returns LocalPath.build("cache")
+        }
 
     private val candidates = mutableListOf<Candidate>()
 
@@ -235,41 +272,43 @@ abstract class BaseFilterTest : BaseTest() {
             BaseFilterTest::class.java.classLoader.getResourceAsStream(arg(0))
         }
 
-        every { areaManager.state } returns flowOf(
-            DataAreaManager.State(
-                areas = setOf(
-                    storageData1,
-                    storageData2,
-                    storageDataApp1,
-                    storageDataApp2,
-                    storageDataAppAsec1,
-                    storageDataAppAsec2,
-                    storageDataAppPrivate1,
-                    storageDataAppPrivate2,
-                    storageDataAppLib1,
-                    storageDataAppLib2,
-                    storageDataSystem1,
-                    storageDataSystem2,
-                    storageDataSystemCE1,
-                    storageDataSystemCE2,
-                    storageDataSystemDE1,
-                    storageDataSystemDE2,
-                    storageDalvikDex1,
-                    storageDalvikDex2,
-                    storageDalvikProfile1,
-                    storageDalvikProfile2,
-                    storageSdcard1,
-                    storageSdcard2,
-                    storageAndroidData1,
-                    storageAndroidData2,
-                    storageAndroidObb1,
-                    storageAndroidObb2,
-                    storageAndroidMedia1,
-                    storageAndroidMedia2,
-                    storageCachePartition,
-                )
+        every { areaManager.state } returns
+            flowOf(
+                DataAreaManager.State(
+                    areas =
+                        setOf(
+                            storageData1,
+                            storageData2,
+                            storageDataApp1,
+                            storageDataApp2,
+                            storageDataAppAsec1,
+                            storageDataAppAsec2,
+                            storageDataAppPrivate1,
+                            storageDataAppPrivate2,
+                            storageDataAppLib1,
+                            storageDataAppLib2,
+                            storageDataSystem1,
+                            storageDataSystem2,
+                            storageDataSystemCE1,
+                            storageDataSystemCE2,
+                            storageDataSystemDE1,
+                            storageDataSystemDE2,
+                            storageDalvikDex1,
+                            storageDalvikDex2,
+                            storageDalvikProfile1,
+                            storageDalvikProfile2,
+                            storageSdcard1,
+                            storageSdcard2,
+                            storageAndroidData1,
+                            storageAndroidData2,
+                            storageAndroidObb1,
+                            storageAndroidObb2,
+                            storageAndroidMedia1,
+                            storageAndroidMedia2,
+                            storageCachePartition,
+                        ),
+                ),
             )
-        )
 
         coEvery { gatewaySwitch.listFiles(any()) } returns emptyFlow()
         coEvery { gatewaySwitch.exists(any()) } returns false
@@ -280,16 +319,19 @@ abstract class BaseFilterTest : BaseTest() {
         }
         storageEnvironment.apply {
             every { dataDir } returns LocalPath.build("/data")
-            every { ourCacheDirs } returns listOf(
-                LocalPath.build("/data/data/eu.darken.sdmse/cache")
-            )
-            every { ourExternalCacheDirs } returns listOf(
-                LocalPath.build("/storage/emulated/0/Android/data/eu.darken.sdmse/cache"),
-                LocalPath.build("/storage/ABCD-1234/Android/data/eu.darken.sdmse/cache"),
-            )
-            every { ourCodeCacheDirs } returns listOf(
-                LocalPath.build("/data/data/eu.darken.sdmse/code_cache")
-            )
+            every { ourCacheDirs } returns
+                listOf(
+                    LocalPath.build("/data/data/eu.darken.sdmse/cache"),
+                )
+            every { ourExternalCacheDirs } returns
+                listOf(
+                    LocalPath.build("/storage/emulated/0/Android/data/eu.darken.sdmse/cache"),
+                    LocalPath.build("/storage/ABCD-1234/Android/data/eu.darken.sdmse/cache"),
+                )
+            every { ourCodeCacheDirs } returns
+                listOf(
+                    LocalPath.build("/data/data/eu.darken.sdmse/code_cache"),
+                )
         }
 
         coEvery { pkgOps.viewArchive(any(), any()) } returns null
@@ -337,12 +379,13 @@ abstract class BaseFilterTest : BaseTest() {
         filter.initialize()
 
         for (c in candidates) {
-            val target: APathLookup<APath> = mockk<APathLookup<APath>>().apply {
-                c.lastModified?.let {
-                    every { modifiedAt } returns it
+            val target: APathLookup<APath> =
+                mockk<APathLookup<APath>>().apply {
+                    c.lastModified?.let {
+                        every { modifiedAt } returns it
+                    }
+                    every { name } returns c.pfpSegs.last()
                 }
-                every { name } returns c.pfpSegs.last()
-            }
 
             when (c.matchType) {
                 Candidate.Type.POSITIVE -> {
@@ -373,29 +416,29 @@ abstract class BaseFilterTest : BaseTest() {
         val areaTypes: Collection<DataArea.Type>,
         val pkgs: Collection<Pkg.Id>,
         val pfpSegs: Segments,
-        val lastModified: Instant? = null
+        val lastModified: Instant? = null,
     ) {
         enum class Type {
-            POSITIVE, NEGATIVE
-        }
-
-    }
-
-    fun createJsonSieveFactory() = object : JsonAppSieve.Factory {
-        override fun create(assetPath: String): JsonAppSieve {
-            return JsonAppSieve(
-                context = context,
-                assetPath = assetPath,
-                json = SerializationAppModule().json(),
-            )
+            POSITIVE,
+            NEGATIVE,
         }
     }
 
-    fun createDynamicSieve2Factory() = object : DynamicAppSieve2.Factory {
-        override fun create(configs: Set<DynamicAppSieve2.MatchConfig>): DynamicAppSieve2 {
-            return DynamicAppSieve2(
-                configs = configs,
-            )
+    fun createJsonSieveFactory() =
+        object : JsonAppSieve.Factory {
+            override fun create(assetPath: String): JsonAppSieve =
+                JsonAppSieve(
+                    context = context,
+                    assetPath = assetPath,
+                    json = SerializationAppModule().json(),
+                )
         }
-    }
+
+    fun createDynamicSieve2Factory() =
+        object : DynamicAppSieve2.Factory {
+            override fun create(configs: Set<DynamicAppSieve2.MatchConfig>): DynamicAppSieve2 =
+                DynamicAppSieve2(
+                    configs = configs,
+                )
+        }
 }

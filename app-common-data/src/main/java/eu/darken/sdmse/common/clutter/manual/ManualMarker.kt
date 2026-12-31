@@ -17,7 +17,7 @@ data class ManualMarker(
     private val path: List<String>?,
     private val contains: String?,
     private val regex: String?,
-    override val flags: Set<Marker.Flag> = emptySet()
+    override val flags: Set<Marker.Flag> = emptySet(),
 ) : Marker {
     private val ignoreCase: Boolean
         get() = areaType.restrictedCharset
@@ -38,28 +38,32 @@ data class ManualMarker(
     override val isDirectMatch: Boolean
         get() = regex == null
 
-    override fun match(otherAreaType: DataArea.Type, otherSegments: Segments): Marker.Match? {
+    override fun match(
+        otherAreaType: DataArea.Type,
+        otherSegments: Segments,
+    ): Marker.Match? {
         if (this.areaType !== otherAreaType) return null
         if (otherSegments.isEmpty()) return null
         require(otherSegments[0] != "") { "Not prefixFree: $otherSegments" }
 
-        val match = when {
-            path != null && regex == null -> {
-                otherSegments.matches(path, ignoreCase)
-            }
-
-            regex != null -> {
-                // TODO improve clutter conditions, can we use "ancestor" or "descendent" criteria here
-                if (path != null && !otherSegments.startsWith(path, ignoreCase, allowPartial = true)) {
-                    false
-                } else if (contains != null && !otherSegments.joinSegments().contains(contains, ignoreCase)) {
-                    false
-                } else {
-                    pattern!!.matches(otherSegments.joinSegments())
+        val match =
+            when {
+                path != null && regex == null -> {
+                    otherSegments.matches(path, ignoreCase)
                 }
+
+                regex != null -> {
+                    // TODO improve clutter conditions, can we use "ancestor" or "descendent" criteria here
+                    if (path != null && !otherSegments.startsWith(path, ignoreCase, allowPartial = true)) {
+                        false
+                    } else if (contains != null && !otherSegments.joinSegments().contains(contains, ignoreCase)) {
+                        false
+                    } else {
+                        pattern!!.matches(otherSegments.joinSegments())
+                    }
+                }
+                else -> false
             }
-            else -> false
-        }
 
         return if (match) Marker.Match(pkgs, flags) else null
     }
@@ -85,7 +89,13 @@ data class ManualMarker(
         return result
     }
 
-    override fun toString(): String = String.format(
-        "ManualMarker(location=%s, path=%s, regex=%s, flags=%s, pkgs=%s)", areaType, path, regex, flags, pkgs
-    )
+    override fun toString(): String =
+        String.format(
+            "ManualMarker(location=%s, path=%s, regex=%s, flags=%s, pkgs=%s)",
+            areaType,
+            path,
+            regex,
+            flags,
+            pkgs,
+        )
 }

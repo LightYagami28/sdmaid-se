@@ -11,6 +11,11 @@ import kotlinx.serialization.encoding.Encoder
 
 object UriSerializer : KSerializer<Uri> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("android.net.Uri", PrimitiveKind.STRING)
-    override fun serialize(encoder: Encoder, value: Uri) = encoder.encodeString(value.toString())
+
+    override fun serialize(
+        encoder: Encoder,
+        value: Uri,
+    ) = encoder.encodeString(value.toString())
+
     override fun deserialize(decoder: Decoder): Uri = decoder.decodeString().toUri()
 }

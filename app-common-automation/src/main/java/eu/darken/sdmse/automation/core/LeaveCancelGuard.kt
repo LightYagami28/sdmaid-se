@@ -33,16 +33,17 @@ internal fun leaveSignals(
     foregroundPkgs: Flow<Pkg.Id?>,
     homePkgs: Set<String>,
     graceMs: Long,
-): Flow<Unit> = foregroundPkgs
-    // A single Home press can produce several window events for the launcher; they are one
-    // sighting, not several (a suppressed first firing must not leave a queued duplicate behind
-    // that then cancels without a second Home press).
-    .distinctUntilChanged()
-    .filter { it != null && it.name in homePkgs }
-    // Sightings arriving while a grace delay is running collapse into at most one pending
-    // emission — also keeps this slow collector from backpressuring the shared event stream.
-    .conflate()
-    .transform {
-        delay(graceMs)
-        emit(Unit)
-    }
+): Flow<Unit> =
+    foregroundPkgs
+        // A single Home press can produce several window events for the launcher; they are one
+        // sighting, not several (a suppressed first firing must not leave a queued duplicate behind
+        // that then cancels without a second Home press).
+        .distinctUntilChanged()
+        .filter { it != null && it.name in homePkgs }
+        // Sightings arriving while a grace delay is running collapse into at most one pending
+        // emission — also keeps this slow collector from backpressuring the shared event stream.
+        .conflate()
+        .transform {
+            delay(graceMs)
+            emit(Unit)
+        }

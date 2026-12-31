@@ -4,7 +4,10 @@ package eu.darken.sdmse.deduplicator.core.scanner.phash.phash
  * Variable-length perceptual hash stored as packed bits in a [LongArray].
  * Bits are packed MSB-first: bit 0 is the highest bit of words[0].
  */
-class PHashBits(words: LongArray, val size: Int) {
+class PHashBits(
+    words: LongArray,
+    val size: Int,
+) {
     private val words: LongArray
 
     init {
@@ -41,7 +44,9 @@ class PHashBits(words: LongArray, val size: Int) {
 
     override fun hashCode(): Int = words.contentHashCode() * 31 + size
 
-    override fun toString(): String = words.joinToString("") {
-        it.toULong().toString(2).padStart(Long.SIZE_BITS, '0')
-    }.take(size)
+    override fun toString(): String =
+        words
+            .joinToString("") {
+                it.toULong().toString(2).padStart(Long.SIZE_BITS, '0')
+            }.take(size)
 }

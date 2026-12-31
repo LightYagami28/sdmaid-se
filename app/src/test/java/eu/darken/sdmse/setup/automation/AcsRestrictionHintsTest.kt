@@ -54,12 +54,13 @@ class AcsRestrictionHintsTest : BaseTest() {
 
     @Test
     fun `advanced protection takes precedence over the sideload appops hint`() {
-        val hints = decideAcsRestrictionHints(
-            advancedProtectionBlocksAcs = true,
-            hasConsent = true,
-            isServiceRunning = false,
-            appOpsRestrictionApplies = true,
-        )
+        val hints =
+            decideAcsRestrictionHints(
+                advancedProtectionBlocksAcs = true,
+                hasConsent = true,
+                isServiceRunning = false,
+                appOpsRestrictionApplies = true,
+            )
         hints.showAdvancedProtectionHint shouldBe true
         hints.showAppOpsRestrictionHint shouldBe false
     }
@@ -68,12 +69,13 @@ class AcsRestrictionHintsTest : BaseTest() {
     fun `AAPM suppresses the appops hint even when the advanced hint itself is not shown`() {
         // Privileged user without consent: advanced hint off, but appops must still be suppressed
         // because its remedy cannot lift an Advanced Protection block.
-        val hints = decideAcsRestrictionHints(
-            advancedProtectionBlocksAcs = true,
-            hasConsent = null,
-            isServiceRunning = false,
-            appOpsRestrictionApplies = true,
-        )
+        val hints =
+            decideAcsRestrictionHints(
+                advancedProtectionBlocksAcs = true,
+                hasConsent = null,
+                isServiceRunning = false,
+                appOpsRestrictionApplies = true,
+            )
         hints.showAdvancedProtectionHint shouldBe false
         hints.showAppOpsRestrictionHint shouldBe false
     }

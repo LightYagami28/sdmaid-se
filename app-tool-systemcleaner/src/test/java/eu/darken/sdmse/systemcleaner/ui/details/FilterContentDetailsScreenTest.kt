@@ -39,11 +39,12 @@ class FilterContentDetailsScreenTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `populated state renders the filter content body and tab label`() {
-        val fc = previewFilterContent(
-            identifier = "fc-target",
-            label = "Empty directories",
-            description = "Folders that contain no files.",
-        )
+        val fc =
+            previewFilterContent(
+                identifier = "fc-target",
+                label = "Empty directories",
+                description = "Folders that contain no files.",
+            )
         composeRule.setDetailsScreen(
             FilterContentDetailsViewModel.State(
                 items = listOf(fc),
@@ -64,11 +65,12 @@ class FilterContentDetailsScreenTest : BaseComposeRobolectricTest() {
     fun `populated state renders the filter description in the header card`() {
         // Filter description text comes from FilterContent.description and renders in the
         // header card above the file list.
-        val fc = previewFilterContent(
-            identifier = "fc-with-desc",
-            label = "Sample",
-            description = "Custom description text in header.",
-        )
+        val fc =
+            previewFilterContent(
+                identifier = "fc-with-desc",
+                label = "Sample",
+                description = "Custom description text in header.",
+            )
         composeRule.setDetailsScreen(
             FilterContentDetailsViewModel.State(
                 items = listOf(fc),
@@ -93,7 +95,12 @@ class FilterContentDetailsScreenTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithText("Exclude").assertIsEnabled()
         composeRule.onNodeWithText("Delete").assertIsEnabled()
 
-        composeRule.onNodeWithText(fc.items.first().path.path).performTouchInput { longClick() }
+        composeRule
+            .onNodeWithText(
+                fc.items
+                    .first()
+                    .path.path,
+            ).performTouchInput { longClick() }
 
         composeRule.onNodeWithText("Exclude").assertIsNotEnabled()
         composeRule.onNodeWithText("Delete").assertIsNotEnabled()
@@ -105,11 +112,12 @@ class FilterContentDetailsScreenTest : BaseComposeRobolectricTest() {
         // spanCount is (screenWidthDp / 390 + 0.5).toInt(), so 720dp yields two pages side by side
         // and the neighbour's header card is on screen while the first page owns the selection.
         val focused = previewFilterContent(identifier = "fc-focused", label = "Focused")
-        val neighbour = previewFilterContent(
-            identifier = "fc-neighbour",
-            label = "Neighbour",
-            items = previewFilterItems(itemCount = 2, totalSize = 4L * 1024 * 1024),
-        )
+        val neighbour =
+            previewFilterContent(
+                identifier = "fc-neighbour",
+                label = "Neighbour",
+                items = previewFilterItems(itemCount = 2, totalSize = 4L * 1024 * 1024),
+            )
         composeRule.setDetailsScreen(
             FilterContentDetailsViewModel.State(
                 items = listOf(focused, neighbour),
@@ -120,7 +128,12 @@ class FilterContentDetailsScreenTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodesWithText("Exclude").assertCountEquals(2)
         composeRule.onAllNodesWithText("Delete").assertCountEquals(2)
 
-        composeRule.onNodeWithText(focused.items.first().path.path).performTouchInput { longClick() }
+        composeRule
+            .onNodeWithText(
+                focused.items
+                    .first()
+                    .path.path,
+            ).performTouchInput { longClick() }
 
         // Both header cards must gate, not just the selection owner's: a page-scoped gate would
         // leave the neighbour's whole-filter Delete/Exclude live.

@@ -28,13 +28,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.debug.recorder.core.SessionId
 import eu.darken.sdmse.main.ui.settings.support.contactform.SupportContactFormViewModel.LogPickerState
 import eu.darken.sdmse.main.ui.settings.support.contactform.SupportContactFormViewModel.LogSessionItem
 import java.io.File
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun ContactFormDebugLogCard(
@@ -46,12 +46,14 @@ fun ContactFormDebugLogCard(
     onStopRecording: () -> Unit,
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        ),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -95,9 +97,10 @@ fun ContactFormDebugLogCard(
             }
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
                 Button(
@@ -106,14 +109,18 @@ fun ContactFormDebugLogCard(
                     Icon(
                         imageVector = if (pickerState.isRecording) Icons.TwoTone.Cancel else Icons.TwoTone.BugReport,
                         contentDescription = null,
-                        modifier = Modifier
-                            .size(18.dp)
-                            .padding(end = 4.dp),
+                        modifier =
+                            Modifier
+                                .size(18.dp)
+                                .padding(end = 4.dp),
                     )
                     Text(
                         stringResource(
-                            if (pickerState.isRecording) R.string.debug_debuglog_stop_action
-                            else R.string.debug_debuglog_record_action,
+                            if (pickerState.isRecording) {
+                                R.string.debug_debuglog_stop_action
+                            } else {
+                                R.string.debug_debuglog_record_action
+                            },
                         ),
                     )
                 }
@@ -131,24 +138,28 @@ private fun LogSessionRow(
 ) {
     val context = LocalContext.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = onClick)
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 8.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
         ) {
             Text(
-                text = DateUtils.getRelativeTimeSpanString(
-                    session.lastModified,
-                    System.currentTimeMillis(),
-                    DateUtils.MINUTE_IN_MILLIS,
-                ).toString(),
+                text =
+                    DateUtils
+                        .getRelativeTimeSpanString(
+                            session.lastModified,
+                            System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS,
+                        ).toString(),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
@@ -171,17 +182,19 @@ private fun LogSessionRow(
 private fun ContactFormDebugLogCardPreview() {
     PreviewWrapper {
         ContactFormDebugLogCard(
-            pickerState = LogPickerState(
-                sessions = listOf(
-                    LogSessionItem(
-                        sessionId = SessionId("ext:sample"),
-                        zipFile = File("/tmp/sample.zip"),
-                        size = 1_024_000L,
-                        lastModified = System.currentTimeMillis() - 3600_000L,
-                    ),
+            pickerState =
+                LogPickerState(
+                    sessions =
+                        listOf(
+                            LogSessionItem(
+                                sessionId = SessionId("ext:sample"),
+                                zipFile = File("/tmp/sample.zip"),
+                                size = 1_024_000L,
+                                lastModified = System.currentTimeMillis() - 3600_000L,
+                            ),
+                        ),
+                    selectedSessionId = SessionId("ext:sample"),
                 ),
-                selectedSessionId = SessionId("ext:sample"),
-            ),
             onSelectSession = {},
             onDeleteSession = {},
             onStartRecording = {},

@@ -6,5 +6,4 @@ import androidx.annotation.Keep
 enum class TypeCriterium {
     FILE,
     DIRECTORY,
-    ;
 }

@@ -27,47 +27,56 @@ class ANRFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = AnrFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        areaManager = areaManager,
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        AnrFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
-        neg(Type.DATA, "anr", Flag.Dir)
-        neg(Type.DATA, "anr/something.txt", Flag.File, Flag.Area.Secondary)
-        neg(Type.DATA, "anr/something.bugreports", Flag.File, Flag.Area.Secondary)
-        pos(Type.DATA, "anr/something.txt", Flag.File, Flag.Area.Primary)
-        pos(Type.DATA, "anr/something.bugreports", Flag.File, Flag.Area.Primary)
-        pos(Type.DATA, "anr/trace_00", Flag.File, Flag.Area.Primary)
-        pos(Type.DATA, "anr/anr_2021-11-05-07-26-10-770", Flag.File, Flag.Area.Primary)
-        pos(Type.DATA, "anr/anr_2021-11-05-12-43-35-418", Flag.File, Flag.Area.Primary)
-        confirm(create())
-    }
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
+            neg(Type.DATA, "anr", Flag.Dir)
+            neg(Type.DATA, "anr/something.txt", Flag.File, Flag.Area.Secondary)
+            neg(Type.DATA, "anr/something.bugreports", Flag.File, Flag.Area.Secondary)
+            pos(Type.DATA, "anr/something.txt", Flag.File, Flag.Area.Primary)
+            pos(Type.DATA, "anr/something.bugreports", Flag.File, Flag.Area.Primary)
+            pos(Type.DATA, "anr/trace_00", Flag.File, Flag.Area.Primary)
+            pos(Type.DATA, "anr/anr_2021-11-05-07-26-10-770", Flag.File, Flag.Area.Primary)
+            pos(Type.DATA, "anr/anr_2021-11-05-12-43-35-418", Flag.File, Flag.Area.Primary)
+            confirm(create())
+        }
 
-    @Test fun `only with root`() = runTest {
-        AnrFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterAnrEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(true)
-            }
-        ).isEnabled() shouldBe true
+    @Test fun `only with root`() =
+        runTest {
+            AnrFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterAnrEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(true)
+                        },
+                ).isEnabled() shouldBe true
 
-        AnrFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterAnrEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(false)
-            }
-        ).isEnabled() shouldBe false
-    }
+            AnrFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterAnrEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(false)
+                        },
+                ).isEnabled() shouldBe false
+        }
 }

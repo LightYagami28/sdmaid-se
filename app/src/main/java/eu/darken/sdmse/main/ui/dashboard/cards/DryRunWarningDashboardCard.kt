@@ -20,7 +20,6 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 
-
 data class DryRunWarningDashboardCardItem(
     val onDisable: () -> Unit,
 ) : DashboardItem {
@@ -59,9 +58,10 @@ internal fun DryRunWarningDashboardCard(item: DryRunWarningDashboardCardItem) {
 private fun DryRunWarningDashboardCardPreview() {
     PreviewWrapper {
         DryRunWarningDashboardCard(
-            item = DryRunWarningDashboardCardItem(
-                onDisable = {},
-            ),
+            item =
+                DryRunWarningDashboardCardItem(
+                    onDisable = {},
+                ),
         )
     }
 }

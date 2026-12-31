@@ -28,18 +28,22 @@ import testhelpers.TestApplication
 private const val STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 
 private fun Context.registerFolderHandler(documentUri: Uri) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(documentUri, DocumentsContract.Document.MIME_TYPE_DIR)
-    }
-    val resolveInfo = ResolveInfo().apply {
-        activityInfo = ActivityInfo().apply {
-            packageName = "com.example.filemanager"
-            name = "com.example.filemanager.BrowseActivity"
-            applicationInfo = ApplicationInfo().apply {
-                packageName = "com.example.filemanager"
-            }
+    val intent =
+        Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(documentUri, DocumentsContract.Document.MIME_TYPE_DIR)
         }
-    }
+    val resolveInfo =
+        ResolveInfo().apply {
+            activityInfo =
+                ActivityInfo().apply {
+                    packageName = "com.example.filemanager"
+                    name = "com.example.filemanager.BrowseActivity"
+                    applicationInfo =
+                        ApplicationInfo().apply {
+                            packageName = "com.example.filemanager"
+                        }
+                }
+        }
     shadowOf(packageManager).addResolveInfoForIntent(intent, resolveInfo)
 }
 
@@ -51,21 +55,23 @@ private fun Intent.targetIntent(): Intent = getParcelableExtra<Intent>(Intent.EX
 class ViewIntentToolTest : BaseTest() {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val pathMapper = mockk<PathMapper>()
-    private val subject = ViewIntentTool(
-        context = context,
-        mimeTypeTool = MimeTypeTool(),
-        pathMapper = pathMapper,
-    )
+    private val subject =
+        ViewIntentTool(
+            context = context,
+            mimeTypeTool = MimeTypeTool(),
+            pathMapper = pathMapper,
+        )
 
     @Test
     fun `nested folder maps to a document uri`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0", "DCIM", "Camera")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary",
-                "DCIM",
-                "Camera",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary",
+                    "DCIM",
+                    "Camera",
+                )
             val expected = "content://$STORAGE_AUTHORITY/document/primary%3ADCIM%2FCamera".toUri()
             context.registerFolderHandler(expected)
 
@@ -86,11 +92,12 @@ class ViewIntentToolTest : BaseTest() {
     fun `tree root with a trailing colon yields the same document uri`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0", "DCIM", "Camera")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary%3A",
-                "DCIM",
-                "Camera",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary%3A",
+                    "DCIM",
+                    "Camera",
+                )
             val expected = "content://$STORAGE_AUTHORITY/document/primary%3ADCIM%2FCamera".toUri()
             context.registerFolderHandler(expected)
 
@@ -103,10 +110,11 @@ class ViewIntentToolTest : BaseTest() {
     fun `secondary volumes use their volume id as document root`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "1A2B-3C4D", "DCIM")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/1A2B-3C4D",
-                "DCIM",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/1A2B-3C4D",
+                    "DCIM",
+                )
             val expected = "content://$STORAGE_AUTHORITY/document/1A2B-3C4D%3ADCIM".toUri()
             context.registerFolderHandler(expected)
 
@@ -119,9 +127,10 @@ class ViewIntentToolTest : BaseTest() {
     fun `the volume root maps to a document uri without segments`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary",
+                )
             val expected = "content://$STORAGE_AUTHORITY/document/primary%3A".toUri()
             context.registerFolderHandler(expected)
 
@@ -138,12 +147,13 @@ class ViewIntentToolTest : BaseTest() {
     fun `Android data is provider restricted on API 30 and up`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0", "Android", "data", "com.example.app")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary",
-                "Android",
-                "data",
-                "com.example.app",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary",
+                    "Android",
+                    "data",
+                    "com.example.app",
+                )
             context.registerFolderHandler(
                 "content://$STORAGE_AUTHORITY/document/primary%3AAndroid%2Fdata%2Fcom.example.app".toUri(),
             )
@@ -157,12 +167,13 @@ class ViewIntentToolTest : BaseTest() {
     fun `Android obb is provider restricted on API 30 and up`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0", "Android", "obb", "com.example.app")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary",
-                "Android",
-                "obb",
-                "com.example.app",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary",
+                    "Android",
+                    "obb",
+                    "com.example.app",
+                )
             context.registerFolderHandler(
                 "content://$STORAGE_AUTHORITY/document/primary%3AAndroid%2Fobb%2Fcom.example.app".toUri(),
             )
@@ -197,10 +208,11 @@ class ViewIntentToolTest : BaseTest() {
     fun `without a handling activity there is no intent`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0", "Documents")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary",
-                "Documents",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary",
+                    "Documents",
+                )
 
             subject.createForFolder(localPath) shouldBe null
             subject.canOpenFolder(localPath) shouldBe false
@@ -211,25 +223,26 @@ class ViewIntentToolTest : BaseTest() {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], application = TestApplication::class)
 class ViewIntentToolLegacyApiTest : BaseTest() {
-
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val pathMapper = mockk<PathMapper>()
-    private val subject = ViewIntentTool(
-        context = context,
-        mimeTypeTool = MimeTypeTool(),
-        pathMapper = pathMapper,
-    )
+    private val subject =
+        ViewIntentTool(
+            context = context,
+            mimeTypeTool = MimeTypeTool(),
+            pathMapper = pathMapper,
+        )
 
     @Test
     fun `Android data is not restricted below API 30`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0", "Android", "data", "com.example.app")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary",
-                "Android",
-                "data",
-                "com.example.app",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary",
+                    "Android",
+                    "data",
+                    "com.example.app",
+                )
             val expected = "content://$STORAGE_AUTHORITY/document/primary%3AAndroid%2Fdata%2Fcom.example.app".toUri()
             context.registerFolderHandler(expected)
 
@@ -244,12 +257,13 @@ class ViewIntentToolLegacyApiTest : BaseTest() {
     fun `Android obb is not restricted below API 30`() {
         runBlocking {
             val localPath = LocalPath.build("storage", "emulated", "0", "Android", "obb", "com.example.app")
-            coEvery { pathMapper.toSAFPath(localPath) } returns SAFPath.build(
-                "content://$STORAGE_AUTHORITY/tree/primary",
-                "Android",
-                "obb",
-                "com.example.app",
-            )
+            coEvery { pathMapper.toSAFPath(localPath) } returns
+                SAFPath.build(
+                    "content://$STORAGE_AUTHORITY/tree/primary",
+                    "Android",
+                    "obb",
+                    "com.example.app",
+                )
             val expected = "content://$STORAGE_AUTHORITY/document/primary%3AAndroid%2Fobb%2Fcom.example.app".toUri()
             context.registerFolderHandler(expected)
 

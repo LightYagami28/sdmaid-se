@@ -11,9 +11,9 @@ import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.main.ui.MainActivity
 import eu.darken.sdmse.stats.core.forecast.StorageForecast
-import io.kotest.matchers.shouldBe
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.Called
 import io.mockk.mockk
@@ -45,16 +45,18 @@ class LowSpaceNotificationsTest : BaseTest() {
         return LowSpaceNotifications(context = context, notificationManager = notificationManager)
     }
 
-    private fun lastPosted(): Notification = Shadows
-        .shadowOf(notificationManager)
-        .getNotification(LowSpaceNotifications.NOTIFICATION_ID)
+    private fun lastPosted(): Notification =
+        Shadows
+            .shadowOf(notificationManager)
+            .getNotification(LowSpaceNotifications.NOTIFICATION_ID)
 
-    private fun existingContentPendingIntent(): PendingIntent? = PendingIntent.getActivity(
-        context,
-        LowSpaceNotifications.REQUEST_CODE,
-        lowSpaceContentIntent(context),
-        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
-    )
+    private fun existingContentPendingIntent(): PendingIntent? =
+        PendingIntent.getActivity(
+            context,
+            LowSpaceNotifications.REQUEST_CODE,
+            lowSpaceContentIntent(context),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
 
     private fun Notification.title(): String = extras.getCharSequence(Notification.EXTRA_TITLE).toString()
 

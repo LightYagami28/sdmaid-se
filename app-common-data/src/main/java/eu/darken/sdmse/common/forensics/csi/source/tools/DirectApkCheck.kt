@@ -13,25 +13,30 @@ import eu.darken.sdmse.common.pkgs.pkgops.PkgOps
 import javax.inject.Inject
 
 @Reusable
-class DirectApkCheck @Inject constructor(
-    private val pkgOps: PkgOps,
-) : AppSourceCheck {
-    override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
-        if (!areaInfo.file.name.endsWith(".apk")) return AppSourceCheck.Result()
+class DirectApkCheck
+    @Inject
+    constructor(
+        private val pkgOps: PkgOps,
+    ) : AppSourceCheck {
+        override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
+            if (!areaInfo.file.name.endsWith(".apk")) return AppSourceCheck.Result()
 
-        val info = pkgOps.viewArchive(areaInfo.file, 0)
-        val userHandle = areaInfo.userHandle
+            val info = pkgOps.viewArchive(areaInfo.file, 0)
+            val userHandle = areaInfo.userHandle
 
-        val owners = if (info != null) {
-            setOf(Owner(info.id, userHandle))
-        } else {
-            emptySet()
+            val owners =
+                if (info != null) {
+                    setOf(Owner(info.id, userHandle))
+                } else {
+                    emptySet()
+                }
+            return AppSourceCheck.Result(owners)
         }
-        return AppSourceCheck.Result(owners)
-    }
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: DirectApkCheck): AppSourceCheck
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: DirectApkCheck): AppSourceCheck
+        }
     }
-}

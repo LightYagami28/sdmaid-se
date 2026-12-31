@@ -11,11 +11,12 @@ class SessionStateConverterTest : BaseTest() {
 
     // Changing any string below is a breaking DB schema change.
     // See "Intentional rename workflow" before editing.
-    private val golden = mapOf(
-        SessionState.CREATED to "CREATED",
-        SessionState.READY to "READY",
-        SessionState.COMPLETED to "COMPLETED",
-    )
+    private val golden =
+        mapOf(
+            SessionState.CREATED to "CREATED",
+            SessionState.READY to "READY",
+            SessionState.COMPLETED to "COMPLETED",
+        )
 
     @Test
     fun `golden mappings cover every enum value`() {

@@ -46,46 +46,54 @@ class FilterContentDetailsViewModelTest : BaseTest() {
         val taskStateFlow: MutableStateFlow<TaskSubmitter.State>,
     )
 
-    private class CollectedEvents<T>(val list: MutableList<T>, val job: Job) {
+    private class CollectedEvents<T>(
+        val list: MutableList<T>,
+        val job: Job,
+    ) {
         fun cancel() = job.cancel()
     }
 
-    private fun CoroutineScope.collectEvents(
-        vm: FilterContentDetailsViewModel,
-    ): CollectedEvents<FilterContentDetailsViewModel.Event> {
+    private fun CoroutineScope.collectEvents(vm: FilterContentDetailsViewModel): CollectedEvents<FilterContentDetailsViewModel.Event> {
         val list = mutableListOf<FilterContentDetailsViewModel.Event>()
-        val job = launch(start = CoroutineStart.UNDISPATCHED) {
-            vm.events.collect { list.add(it) }
-        }
+        val job =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                vm.events.collect { list.add(it) }
+            }
         return CollectedEvents(list, job)
     }
 
-    private fun CoroutineScope.collectNavEvents(
-        vm: FilterContentDetailsViewModel,
-    ): CollectedEvents<NavEvent> {
+    private fun CoroutineScope.collectNavEvents(vm: FilterContentDetailsViewModel): CollectedEvents<NavEvent> {
         val list = mutableListOf<NavEvent>()
-        val job = launch(start = CoroutineStart.UNDISPATCHED) {
-            vm.navEvents.collect { list.add(it) }
-        }
+        val job =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                vm.navEvents.collect { list.add(it) }
+            }
         return CollectedEvents(list, job)
     }
 
-    private fun scState(data: SystemCleaner.Data? = null, progress: Progress.Data? = null) =
-        SystemCleaner.State(
-            data = data,
-            progress = progress,
-            areSystemFilterAvailable = true,
-        )
+    private fun scState(
+        data: SystemCleaner.Data? = null,
+        progress: Progress.Data? = null,
+    ) = SystemCleaner.State(
+        data = data,
+        progress = progress,
+        areSystemFilterAvailable = true,
+    )
 
-    private fun match(name: String, parent: String = "f", size: Long = 1024L): SystemCleanerFilter.Match.Deletion =
+    private fun match(
+        name: String,
+        parent: String = "f",
+        size: Long = 1024L,
+    ): SystemCleanerFilter.Match.Deletion =
         SystemCleanerFilter.Match.Deletion(
-            lookup = LocalPathLookup(
-                lookedUp = LocalPath.build("storage", "emulated", "0", parent, name),
-                fileType = FileType.FILE,
-                size = size,
-                modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
-                target = null,
-            ),
+            lookup =
+                LocalPathLookup(
+                    lookedUp = LocalPath.build("storage", "emulated", "0", parent, name),
+                    fileType = FileType.FILE,
+                    size = size,
+                    modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
+                    target = null,
+                ),
         )
 
     private fun fakeUndo(count: Int): SystemCleaner.ExclusionUndo =
@@ -101,304 +109,334 @@ class FilterContentDetailsViewModelTest : BaseTest() {
         val stateFlow = MutableStateFlow(scState(data = data))
         val progressFlow = MutableStateFlow<Progress.Data?>(null)
         val taskStateFlow = MutableStateFlow(TaskSubmitter.State(tasks = emptySet()))
-        val systemCleaner = mockk<SystemCleaner>(relaxed = true).apply {
-            every { this@apply.state } returns stateFlow
-            every { this@apply.progress } returns progressFlow
-        }
-        val taskSubmitter = mockk<TaskSubmitter>(relaxed = true).apply {
-            every { this@apply.state } returns taskStateFlow
-        }
-        val vm = FilterContentDetailsViewModel(
-            handle = savedHandle,
-            dispatcherProvider = TestDispatcherProvider(),
-            systemCleaner = systemCleaner,
-            taskSubmitter = taskSubmitter,
-        )
+        val systemCleaner =
+            mockk<SystemCleaner>(relaxed = true).apply {
+                every { this@apply.state } returns stateFlow
+                every { this@apply.progress } returns progressFlow
+            }
+        val taskSubmitter =
+            mockk<TaskSubmitter>(relaxed = true).apply {
+                every { this@apply.state } returns taskStateFlow
+            }
+        val vm =
+            FilterContentDetailsViewModel(
+                handle = savedHandle,
+                dispatcherProvider = TestDispatcherProvider(),
+                systemCleaner = systemCleaner,
+                taskSubmitter = taskSubmitter,
+            )
         return Harness(vm, systemCleaner, taskSubmitter, stateFlow, taskStateFlow)
     }
 
     // ──────────────────────────── route + state ────────────────────────────
 
     @Test
-    fun `bindRoute sets initial target from route filterIdentifier`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f1", items = listOf(match("a")))
-        val h = harness(listOf(fc))
+    fun `bindRoute sets initial target from route filterIdentifier`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f1", items = listOf(match("a")))
+            val h = harness(listOf(fc))
 
-        h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "f1"))
+            h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "f1"))
 
-        h.vm.state.first().target shouldBe "f1"
-    }
-
-    @Test
-    fun `bindRoute is idempotent`() = runTest2 {
-        val a = previewFilterContent(identifier = "a", items = listOf(match("a1")))
-        val b = previewFilterContent(identifier = "b", items = listOf(match("b1")))
-        val h = harness(listOf(a, b))
-
-        h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "a"))
-        h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "b"))
-
-        h.vm.state.first().target shouldBe "a"
-    }
+            h.vm.state
+                .first()
+                .target shouldBe "f1"
+        }
 
     @Test
-    fun `state items are sorted by size descending`() = runTest2 {
-        val small = previewFilterContent(identifier = "small", items = listOf(match("s", size = 100L)))
-        val large = previewFilterContent(identifier = "large", items = listOf(match("l", size = 10_000L)))
-        val medium = previewFilterContent(identifier = "medium", items = listOf(match("m", size = 1_000L)))
-        val h = harness(listOf(small, large, medium))
-        h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "large"))
+    fun `bindRoute is idempotent`() =
+        runTest2 {
+            val a = previewFilterContent(identifier = "a", items = listOf(match("a1")))
+            val b = previewFilterContent(identifier = "b", items = listOf(match("b1")))
+            val h = harness(listOf(a, b))
 
-        h.vm.state.first().items.map { it.identifier } shouldBe listOf("large", "medium", "small")
-    }
+            h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "a"))
+            h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "b"))
+
+            h.vm.state
+                .first()
+                .target shouldBe "a"
+        }
+
+    @Test
+    fun `state items are sorted by size descending`() =
+        runTest2 {
+            val small = previewFilterContent(identifier = "small", items = listOf(match("s", size = 100L)))
+            val large = previewFilterContent(identifier = "large", items = listOf(match("l", size = 10_000L)))
+            val medium = previewFilterContent(identifier = "medium", items = listOf(match("m", size = 1_000L)))
+            val h = harness(listOf(small, large, medium))
+            h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "large"))
+
+            h.vm.state
+                .first()
+                .items
+                .map { it.identifier } shouldBe listOf("large", "medium", "small")
+        }
 
     // ──────────────────────────── auto-navUp behaviour ────────────────────────────
 
     @Test
-    fun `autoNavUpOnEmpty fires navUp when data drains to empty filterContents`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
-        h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "f"))
+    fun `autoNavUpOnEmpty fires navUp when data drains to empty filterContents`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
+            h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "f"))
 
-        h.stateFlow.value = scState(data = SystemCleaner.Data(filterContents = emptyList()))
-        advanceUntilIdle()
+            h.stateFlow.value = scState(data = SystemCleaner.Data(filterContents = emptyList()))
+            advanceUntilIdle()
 
-        h.vm.navEvents.first() shouldBe NavEvent.Up
-    }
+            h.vm.navEvents.first() shouldBe NavEvent.Up
+        }
 
     @Test
-    fun `autoNavUpOnEmpty does NOT fire when data transitions to null - mapNotNull fix`() = runTest2 {
-        // Regression test: FilterContentDetailsViewModel uses
-        // `systemCleaner.state.mapNotNull { it.data }` so a null emission during scan-restart
-        // does NOT trigger navUp. Verifies the fix at FilterContentDetailsViewModel.kt:53.
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
-        h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "f"))
-        val collected = collectNavEvents(h.vm)
+    fun `autoNavUpOnEmpty does NOT fire when data transitions to null - mapNotNull fix`() =
+        runTest2 {
+            // Regression test: FilterContentDetailsViewModel uses
+            // `systemCleaner.state.mapNotNull { it.data }` so a null emission during scan-restart
+            // does NOT trigger navUp. Verifies the fix at FilterContentDetailsViewModel.kt:53.
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
+            h.vm.bindRoute(FilterContentDetailsRoute(filterIdentifier = "f"))
+            val collected = collectNavEvents(h.vm)
 
-        h.stateFlow.value = scState(data = null)
-        advanceUntilIdle()
+            h.stateFlow.value = scState(data = null)
+            advanceUntilIdle()
 
-        collected.list shouldBe emptyList()
-        collected.cancel()
-    }
+            collected.list shouldBe emptyList()
+            collected.cancel()
+        }
 
     // ──────────────────────────── delete actions ────────────────────────────
 
     @Test
-    fun `onConfirmDeleteFilter stale id does not submit`() = runTest2 {
-        val fc = previewFilterContent(identifier = "real", items = listOf(match("r")))
-        val h = harness(listOf(fc))
+    fun `onConfirmDeleteFilter stale id does not submit`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "real", items = listOf(match("r")))
+            val h = harness(listOf(fc))
 
-        h.vm.onConfirmDeleteFilter("ghost")
-        advanceUntilIdle()
+            h.vm.onConfirmDeleteFilter("ghost")
+            advanceUntilIdle()
 
-        coVerify(exactly = 0) { h.taskSubmitter.submit(any()) }
-    }
-
-    @Test
-    fun `onConfirmDeleteFilter valid id submits ProcessingTask scoped to that filter`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
-
-        h.vm.onConfirmDeleteFilter("f")
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) {
-            h.taskSubmitter.submit(SystemCleanerProcessingTask(targetFilters = setOf("f")))
+            coVerify(exactly = 0) { h.taskSubmitter.submit(any()) }
         }
-    }
 
     @Test
-    fun `onConfirmDeleteFiles empty paths does not submit`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
+    fun `onConfirmDeleteFilter valid id submits ProcessingTask scoped to that filter`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
 
-        h.vm.onConfirmDeleteFiles("f", emptySet())
-        advanceUntilIdle()
+            h.vm.onConfirmDeleteFilter("f")
+            advanceUntilIdle()
 
-        coVerify(exactly = 0) { h.taskSubmitter.submit(any()) }
-    }
-
-    @Test
-    fun `onConfirmDeleteFiles intersects paths with live content`() = runTest2 {
-        val live = match("live")
-        val stalePath = LocalPath.build("storage", "emulated", "0", "f", "stale")
-        val fc = previewFilterContent(identifier = "f", items = listOf(live))
-        val h = harness(listOf(fc))
-
-        h.vm.onConfirmDeleteFiles("f", setOf(live.path, stalePath))
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) {
-            h.taskSubmitter.submit(
-                SystemCleanerProcessingTask(
-                    targetFilters = setOf("f"),
-                    targetContent = setOf(live.path),
-                ),
-            )
+            coVerify(exactly = 1) {
+                h.taskSubmitter.submit(SystemCleanerProcessingTask(targetFilters = setOf("f")))
+            }
         }
-    }
 
     @Test
-    fun `onConfirmDeleteFiles all-stale paths does not submit`() = runTest2 {
-        val live = match("live")
-        val fc = previewFilterContent(identifier = "f", items = listOf(live))
-        val h = harness(listOf(fc))
-        val stalePath = LocalPath.build("storage", "emulated", "0", "f", "stale")
+    fun `onConfirmDeleteFiles empty paths does not submit`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
 
-        h.vm.onConfirmDeleteFiles("f", setOf(stalePath))
-        advanceUntilIdle()
+            h.vm.onConfirmDeleteFiles("f", emptySet())
+            advanceUntilIdle()
 
-        coVerify(exactly = 0) { h.taskSubmitter.submit(any()) }
-    }
+            coVerify(exactly = 0) { h.taskSubmitter.submit(any()) }
+        }
+
+    @Test
+    fun `onConfirmDeleteFiles intersects paths with live content`() =
+        runTest2 {
+            val live = match("live")
+            val stalePath = LocalPath.build("storage", "emulated", "0", "f", "stale")
+            val fc = previewFilterContent(identifier = "f", items = listOf(live))
+            val h = harness(listOf(fc))
+
+            h.vm.onConfirmDeleteFiles("f", setOf(live.path, stalePath))
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                h.taskSubmitter.submit(
+                    SystemCleanerProcessingTask(
+                        targetFilters = setOf("f"),
+                        targetContent = setOf(live.path),
+                    ),
+                )
+            }
+        }
+
+    @Test
+    fun `onConfirmDeleteFiles all-stale paths does not submit`() =
+        runTest2 {
+            val live = match("live")
+            val fc = previewFilterContent(identifier = "f", items = listOf(live))
+            val h = harness(listOf(fc))
+            val stalePath = LocalPath.build("storage", "emulated", "0", "f", "stale")
+
+            h.vm.onConfirmDeleteFiles("f", setOf(stalePath))
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { h.taskSubmitter.submit(any()) }
+        }
 
     // ──────────────────────────── exclude actions ────────────────────────────
 
     @Test
-    fun `onExcludeFilter stale id does nothing`() = runTest2 {
-        val fc = previewFilterContent(identifier = "real", items = listOf(match("r")))
-        val h = harness(listOf(fc))
+    fun `onExcludeFilter stale id does nothing`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "real", items = listOf(match("r")))
+            val h = harness(listOf(fc))
 
-        h.vm.onExcludeFilter("ghost")
-        advanceUntilIdle()
+            h.vm.onExcludeFilter("ghost")
+            advanceUntilIdle()
 
-        coVerify(exactly = 0) { h.systemCleaner.exclude(any(), any()) }
-    }
-
-    @Test
-    fun `onExcludeFilter empty items does nothing`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f", items = emptyList())
-        val h = harness(listOf(fc))
-
-        h.vm.onExcludeFilter("f")
-        advanceUntilIdle()
-
-        coVerify(exactly = 0) { h.systemCleaner.exclude(any(), any()) }
-    }
+            coVerify(exactly = 0) { h.systemCleaner.exclude(any(), any()) }
+        }
 
     @Test
-    fun `onExcludeFilter emits ExclusionsCreated with count from undo not from input set size`() = runTest2 {
-        // Mirrors the CorpseFinder fix: count comes from undo.exclusionIds.size, not the
-        // count of input paths. ExclusionManager.save() may coalesce duplicates.
-        val a = match("a")
-        val b = match("b")
-        val fc = previewFilterContent(identifier = "f", items = listOf(a, b))
-        val h = harness(listOf(fc))
-        coEvery { h.systemCleaner.exclude(eq("f"), any()) } returns fakeUndo(1)
+    fun `onExcludeFilter empty items does nothing`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f", items = emptyList())
+            val h = harness(listOf(fc))
 
-        h.vm.onExcludeFilter("f")
-        advanceUntilIdle()
+            h.vm.onExcludeFilter("f")
+            advanceUntilIdle()
 
-        val event = h.vm.events.first()
-        event.shouldBeInstanceOf<FilterContentDetailsViewModel.Event.ExclusionsCreated>()
-        event.count shouldBe 1 // not 2 even though we exclude 2 paths
-        event.restoreTarget shouldBe "f"
-    }
+            coVerify(exactly = 0) { h.systemCleaner.exclude(any(), any()) }
+        }
 
     @Test
-    fun `onExcludeFilter suppresses ExclusionsCreated when save returns empty (no 0-count snackbar)`() = runTest2 {
-        // Fixed: details VM now guards `if (undo.exclusionIds.isEmpty()) return`, so an
-        // all-already-excluded selection no longer emits a "0 exclusions created" snackbar,
-        // matching the list VM. (was BUG-FIXME-4)
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
-        coEvery { h.systemCleaner.exclude(eq("f"), any()) } returns fakeUndo(0)
-        val collected = collectEvents(h.vm)
+    fun `onExcludeFilter emits ExclusionsCreated with count from undo not from input set size`() =
+        runTest2 {
+            // Mirrors the CorpseFinder fix: count comes from undo.exclusionIds.size, not the
+            // count of input paths. ExclusionManager.save() may coalesce duplicates.
+            val a = match("a")
+            val b = match("b")
+            val fc = previewFilterContent(identifier = "f", items = listOf(a, b))
+            val h = harness(listOf(fc))
+            coEvery { h.systemCleaner.exclude(eq("f"), any()) } returns fakeUndo(1)
 
-        h.vm.onExcludeFilter("f")
-        advanceUntilIdle()
+            h.vm.onExcludeFilter("f")
+            advanceUntilIdle()
 
-        collected.list shouldBe emptyList()
-        collected.cancel()
-    }
-
-    @Test
-    fun `onExcludeFiles empty paths does nothing`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
-
-        h.vm.onExcludeFiles("f", emptySet())
-        advanceUntilIdle()
-
-        coVerify(exactly = 0) { h.systemCleaner.exclude(any(), any()) }
-    }
+            val event = h.vm.events.first()
+            event.shouldBeInstanceOf<FilterContentDetailsViewModel.Event.ExclusionsCreated>()
+            event.count shouldBe 1 // not 2 even though we exclude 2 paths
+            event.restoreTarget shouldBe "f"
+        }
 
     @Test
-    fun `onExcludeFiles intersects with live paths and emits SelectionExclusionsCreated`() = runTest2 {
-        val live = match("live")
-        val stalePath = LocalPath.build("storage", "emulated", "0", "f", "stale")
-        val fc = previewFilterContent(identifier = "f", items = listOf(live))
-        val h = harness(listOf(fc))
-        coEvery { h.systemCleaner.exclude(eq("f"), eq(setOf(live.path))) } returns fakeUndo(1)
+    fun `onExcludeFilter suppresses ExclusionsCreated when save returns empty (no 0-count snackbar)`() =
+        runTest2 {
+            // Fixed: details VM now guards `if (undo.exclusionIds.isEmpty()) return`, so an
+            // all-already-excluded selection no longer emits a "0 exclusions created" snackbar,
+            // matching the list VM. (was BUG-FIXME-4)
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
+            coEvery { h.systemCleaner.exclude(eq("f"), any()) } returns fakeUndo(0)
+            val collected = collectEvents(h.vm)
 
-        h.vm.onExcludeFiles("f", setOf(live.path, stalePath))
-        advanceUntilIdle()
+            h.vm.onExcludeFilter("f")
+            advanceUntilIdle()
 
-        val event = h.vm.events.first()
-        event.shouldBeInstanceOf<FilterContentDetailsViewModel.Event.SelectionExclusionsCreated>()
-        event.count shouldBe 1
-        coVerify(exactly = 1) { h.systemCleaner.exclude(eq("f"), eq(setOf(live.path))) }
-    }
+            collected.list shouldBe emptyList()
+            collected.cancel()
+        }
 
     @Test
-    fun `onUndoExclude calls systemCleaner undoExclude with the handle`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
-        val undo = fakeUndo(2)
+    fun `onExcludeFiles empty paths does nothing`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
 
-        h.vm.onUndoExclude(undo, restoreTarget = "f")
-        advanceUntilIdle()
+            h.vm.onExcludeFiles("f", emptySet())
+            advanceUntilIdle()
 
-        coVerify(exactly = 1) { h.systemCleaner.undoExclude(undo) }
-    }
+            coVerify(exactly = 0) { h.systemCleaner.exclude(any(), any()) }
+        }
+
+    @Test
+    fun `onExcludeFiles intersects with live paths and emits SelectionExclusionsCreated`() =
+        runTest2 {
+            val live = match("live")
+            val stalePath = LocalPath.build("storage", "emulated", "0", "f", "stale")
+            val fc = previewFilterContent(identifier = "f", items = listOf(live))
+            val h = harness(listOf(fc))
+            coEvery { h.systemCleaner.exclude(eq("f"), eq(setOf(live.path))) } returns fakeUndo(1)
+
+            h.vm.onExcludeFiles("f", setOf(live.path, stalePath))
+            advanceUntilIdle()
+
+            val event = h.vm.events.first()
+            event.shouldBeInstanceOf<FilterContentDetailsViewModel.Event.SelectionExclusionsCreated>()
+            event.count shouldBe 1
+            coVerify(exactly = 1) { h.systemCleaner.exclude(eq("f"), eq(setOf(live.path))) }
+        }
+
+    @Test
+    fun `onUndoExclude calls systemCleaner undoExclude with the handle`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
+            val undo = fakeUndo(2)
+
+            h.vm.onUndoExclude(undo, restoreTarget = "f")
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { h.systemCleaner.undoExclude(undo) }
+        }
 
     // ──────────────────────────── preview navigation gating ────────────────────────────
 
     @Test
-    fun `onPreviewFile navigates only for TrashedFilter and ScreenshotsFilter identifiers`() = runTest2 {
-        val trashedId = TrashedFilter::class.filterIdentifier
-        val screenshotsId = ScreenshotsFilter::class.filterIdentifier
-        val otherId = "some.other.filter"
-        val fc = previewFilterContent(identifier = otherId, items = listOf(match("a")))
-        val h = harness(listOf(fc))
-        val collected = collectNavEvents(h.vm)
+    fun `onPreviewFile navigates only for TrashedFilter and ScreenshotsFilter identifiers`() =
+        runTest2 {
+            val trashedId = TrashedFilter::class.filterIdentifier
+            val screenshotsId = ScreenshotsFilter::class.filterIdentifier
+            val otherId = "some.other.filter"
+            val fc = previewFilterContent(identifier = otherId, items = listOf(match("a")))
+            val h = harness(listOf(fc))
+            val collected = collectNavEvents(h.vm)
 
-        h.vm.onPreviewFile(otherId, match("ignored").path)
-        advanceUntilIdle()
-        // No nav event for non-preview filters.
-        collected.list.any { it is NavEvent.GoTo && it.destination is PreviewRoute } shouldBe false
+            h.vm.onPreviewFile(otherId, match("ignored").path)
+            advanceUntilIdle()
+            // No nav event for non-preview filters.
+            collected.list.any { it is NavEvent.GoTo && it.destination is PreviewRoute } shouldBe false
 
-        h.vm.onPreviewFile(trashedId, match("trashed").path)
-        h.vm.onPreviewFile(screenshotsId, match("screenshot").path)
-        advanceUntilIdle()
+            h.vm.onPreviewFile(trashedId, match("trashed").path)
+            h.vm.onPreviewFile(screenshotsId, match("screenshot").path)
+            advanceUntilIdle()
 
-        val previewNavs = collected.list.count { it is NavEvent.GoTo && it.destination is PreviewRoute }
-        previewNavs shouldBe 2
-        collected.cancel()
-    }
+            val previewNavs = collected.list.count { it is NavEvent.GoTo && it.destination is PreviewRoute }
+            previewNavs shouldBe 2
+            collected.cancel()
+        }
 
     // ──────────────────────────── TaskResult emission ────────────────────────────
 
     @Test
-    fun `TaskResult event fires when a SYSTEMCLEANER task completes after init`() = runTest2 {
-        val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
-        val h = harness(listOf(fc))
-        val collected = collectEvents(h.vm)
-        advanceUntilIdle()
-        val success = SystemCleanerProcessingTask.Success(affectedSpace = 10L, affectedPaths = emptySet())
-        val completed = TaskSubmitter.ManagedTask(
-            id = "t1",
-            toolType = SDMTool.Type.SYSTEMCLEANER,
-            task = SystemCleanerProcessingTask(),
-            completedAt = Instant.now().plusSeconds(1),
-            result = success,
-        )
-        h.taskStateFlow.value = TaskSubmitter.State(tasks = setOf(completed))
-        advanceUntilIdle()
+    fun `TaskResult event fires when a SYSTEMCLEANER task completes after init`() =
+        runTest2 {
+            val fc = previewFilterContent(identifier = "f", items = listOf(match("a")))
+            val h = harness(listOf(fc))
+            val collected = collectEvents(h.vm)
+            advanceUntilIdle()
+            val success = SystemCleanerProcessingTask.Success(affectedSpace = 10L, affectedPaths = emptySet())
+            val completed =
+                TaskSubmitter.ManagedTask(
+                    id = "t1",
+                    toolType = SDMTool.Type.SYSTEMCLEANER,
+                    task = SystemCleanerProcessingTask(),
+                    completedAt = Instant.now().plusSeconds(1),
+                    result = success,
+                )
+            h.taskStateFlow.value = TaskSubmitter.State(tasks = setOf(completed))
+            advanceUntilIdle()
 
-        val taskEvent = collected.list.filterIsInstance<FilterContentDetailsViewModel.Event.TaskResult>().single()
-        taskEvent.result shouldBe success
-        collected.cancel()
-    }
+            val taskEvent = collected.list.filterIsInstance<FilterContentDetailsViewModel.Event.TaskResult>().single()
+            taskEvent.result shouldBe success
+            collected.cancel()
+        }
 }

@@ -9,7 +9,10 @@ import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.features.PkgInfo
 
 class AppIconKeyer : Keyer<Pkg> {
-    override fun key(data: Pkg, options: Options): String {
+    override fun key(
+        data: Pkg,
+        options: Options,
+    ): String {
         val configuration = options.context.resources.configuration
         val (width, height) = options.resolveAppIconSize()
         val pkgInfo = data as? PkgInfo
@@ -40,9 +43,10 @@ class AppIconKeyer : Keyer<Pkg> {
 internal fun Options.resolveAppIconSize(): Pair<Int, Int> {
     val requestedWidth = (size.width as? Dimension.Pixels)?.px
     val requestedHeight = (size.height as? Dimension.Pixels)?.px
-    val fallbackSize = (DEFAULT_SIZE_DP * context.resources.displayMetrics.density)
-        .toInt()
-        .coerceAtLeast(1)
+    val fallbackSize =
+        (DEFAULT_SIZE_DP * context.resources.displayMetrics.density)
+            .toInt()
+            .coerceAtLeast(1)
 
     val inferredSize = requestedWidth ?: requestedHeight ?: fallbackSize
     return (requestedWidth ?: inferredSize).coerceIn(1, MAX_SIZE_PX) to

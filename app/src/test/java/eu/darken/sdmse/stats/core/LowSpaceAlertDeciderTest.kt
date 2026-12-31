@@ -68,7 +68,7 @@ class LowSpaceAlertDeciderTest : BaseTest() {
     @Test
     fun `InsufficientData cancels and re-arms`() {
         decide(forecast = StorageForecast.InsufficientData) shouldBe
-                LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
+            LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
     }
 
     @Test
@@ -93,13 +93,13 @@ class LowSpaceAlertDeciderTest : BaseTest() {
         // Latch already spent, feature switched off, storage recovered: the next crossing must
         // still be able to speak.
         decide(enabled = false, armed = false, forecast = StorageForecast.Stable) shouldBe
-                LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
+            LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
     }
 
     @Test
     fun `recovery while non-Pro re-arms`() {
         decide(isPro = false, armed = false, forecast = StorageForecast.Stable) shouldBe
-                LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
+            LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
     }
 
     // ─────────────────────────── latch ───────────────────────────

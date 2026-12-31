@@ -34,10 +34,11 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `populated edit-existing state surfaces the label as toolbar subtitle`() {
-        val state = CustomFilterEditorViewModel.State(
-            original = CustomFilterConfig(identifier = "abc", label = "Old downloads"),
-            current = CustomFilterConfig(identifier = "abc", label = "Old downloads"),
-        )
+        val state =
+            CustomFilterEditorViewModel.State(
+                original = CustomFilterConfig(identifier = "abc", label = "Old downloads"),
+                current = CustomFilterConfig(identifier = "abc", label = "Old downloads"),
+            )
         composeRule.setEditorContent {
             CustomFilterEditorScreen(stateSource = MutableStateFlow(state))
         }
@@ -50,22 +51,26 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
     fun `canSave true exposes Save action and canRemove true exposes Remove action`() {
         // canSave requires (a) original != current, (b) !current.isUnderdefined (path or name criteria),
         // (c) current.label.isNotEmpty(). Give the current config one path criterium and a label edit.
-        val basePath = SegmentCriterium(
-            segments = listOf("Downloads"),
-            mode = SegmentCriterium.Mode.Contain(allowPartial = true),
-        )
-        val state = CustomFilterEditorViewModel.State(
-            original = CustomFilterConfig(
-                identifier = "abc",
-                label = "name",
-                pathCriteria = setOf(basePath),
-            ),
-            current = CustomFilterConfig(
-                identifier = "abc",
-                label = "edited",
-                pathCriteria = setOf(basePath),
-            ),
-        )
+        val basePath =
+            SegmentCriterium(
+                segments = listOf("Downloads"),
+                mode = SegmentCriterium.Mode.Contain(allowPartial = true),
+            )
+        val state =
+            CustomFilterEditorViewModel.State(
+                original =
+                    CustomFilterConfig(
+                        identifier = "abc",
+                        label = "name",
+                        pathCriteria = setOf(basePath),
+                    ),
+                current =
+                    CustomFilterConfig(
+                        identifier = "abc",
+                        label = "edited",
+                        pathCriteria = setOf(basePath),
+                    ),
+            )
         composeRule.setEditorContent {
             CustomFilterEditorScreen(stateSource = MutableStateFlow(state))
         }
@@ -77,10 +82,11 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
     @Test
     fun `new-filter state hides Remove action and gates Save until label is set`() {
         // Empty label ⇒ canSave = false ⇒ no Save action.
-        val emptyState = CustomFilterEditorViewModel.State(
-            original = null,
-            current = CustomFilterConfig(identifier = "abc", label = ""),
-        )
+        val emptyState =
+            CustomFilterEditorViewModel.State(
+                original = null,
+                current = CustomFilterConfig(identifier = "abc", label = ""),
+            )
         composeRule.setEditorContent {
             CustomFilterEditorScreen(stateSource = MutableStateFlow(emptyState))
         }
@@ -91,14 +97,16 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
     @Test
     fun `tapping Save invokes onSave when canSave is true`() {
         var saveClicks = 0
-        val basePath = SegmentCriterium(
-            segments = listOf("Downloads"),
-            mode = SegmentCriterium.Mode.Contain(allowPartial = true),
-        )
-        val state = CustomFilterEditorViewModel.State(
-            original = CustomFilterConfig(identifier = "abc", label = "old", pathCriteria = setOf(basePath)),
-            current = CustomFilterConfig(identifier = "abc", label = "new", pathCriteria = setOf(basePath)),
-        )
+        val basePath =
+            SegmentCriterium(
+                segments = listOf("Downloads"),
+                mode = SegmentCriterium.Mode.Contain(allowPartial = true),
+            )
+        val state =
+            CustomFilterEditorViewModel.State(
+                original = CustomFilterConfig(identifier = "abc", label = "old", pathCriteria = setOf(basePath)),
+                current = CustomFilterConfig(identifier = "abc", label = "new", pathCriteria = setOf(basePath)),
+            )
         composeRule.setEditorContent {
             CustomFilterEditorScreen(
                 stateSource = MutableStateFlow(state),
@@ -114,14 +122,16 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
     @Test
     fun `tapping Remove invokes onRemove when canRemove is true`() {
         var removeClicks = 0
-        val basePath = SegmentCriterium(
-            segments = listOf("Downloads"),
-            mode = SegmentCriterium.Mode.Contain(allowPartial = true),
-        )
-        val state = CustomFilterEditorViewModel.State(
-            original = CustomFilterConfig(identifier = "abc", label = "old", pathCriteria = setOf(basePath)),
-            current = CustomFilterConfig(identifier = "abc", label = "old", pathCriteria = setOf(basePath)),
-        )
+        val basePath =
+            SegmentCriterium(
+                segments = listOf("Downloads"),
+                mode = SegmentCriterium.Mode.Contain(allowPartial = true),
+            )
+        val state =
+            CustomFilterEditorViewModel.State(
+                original = CustomFilterConfig(identifier = "abc", label = "old", pathCriteria = setOf(basePath)),
+                current = CustomFilterConfig(identifier = "abc", label = "old", pathCriteria = setOf(basePath)),
+            )
         composeRule.setEditorContent {
             CustomFilterEditorScreen(
                 stateSource = MutableStateFlow(state),
@@ -138,10 +148,11 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
     fun `current config label renders as toolbar subtitle when non-blank for new filter too`() {
         // Documents that the subtitle gating is on `current.label.isNotBlank()`, regardless
         // of whether this is an edit-existing (original != null) or new (original == null) flow.
-        val state = CustomFilterEditorViewModel.State(
-            original = null,
-            current = CustomFilterConfig(identifier = "new-filter", label = "Typed name"),
-        )
+        val state =
+            CustomFilterEditorViewModel.State(
+                original = null,
+                current = CustomFilterConfig(identifier = "new-filter", label = "Typed name"),
+            )
         composeRule.setEditorContent {
             CustomFilterEditorScreen(stateSource = MutableStateFlow(state))
         }
@@ -154,16 +165,18 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `collapsed sheet peek exposes the whole live-search summary`() {
-        val state = CustomFilterEditorViewModel.State(
-            original = null,
-            current = CustomFilterConfig(identifier = "abc", label = "Test"),
-        )
+        val state =
+            CustomFilterEditorViewModel.State(
+                original = null,
+                current = CustomFilterConfig(identifier = "abc", label = "Test"),
+            )
         composeRule.setEditorContent {
             CustomFilterEditorScreen(
                 stateSource = MutableStateFlow(state),
-                liveSearchSource = MutableStateFlow(
-                    CustomFilterEditorViewModel.LiveSearchState(firstInit = true),
-                ),
+                liveSearchSource =
+                    MutableStateFlow(
+                        CustomFilterEditorViewModel.LiveSearchState(firstInit = true),
+                    ),
             )
         }
 
@@ -234,10 +247,11 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
         // A single chip's height is not usable here: the semantics coordinator sits inside the
         // minimumInteractiveComponentSize layout modifier, so it reads ~32dp before and after.
         // The row pitch is what actually changes.
-        val rowTops = areaLabels
-            .map { composeRule.onNodeWithText(it).getUnclippedBoundsInRoot().top }
-            .distinct()
-            .sorted()
+        val rowTops =
+            areaLabels
+                .map { composeRule.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+                .distinct()
+                .sorted()
 
         if (rowTops.size < 2) {
             throw AssertionError("Expected the area chips to wrap over multiple rows, found ${rowTops.size} row(s)")
@@ -254,10 +268,11 @@ class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
     }
 }
 
-private fun editorState() = CustomFilterEditorViewModel.State(
-    original = null,
-    current = CustomFilterConfig(identifier = "abc", label = "Test"),
-)
+private fun editorState() =
+    CustomFilterEditorViewModel.State(
+        original = null,
+        current = CustomFilterConfig(identifier = "abc", label = "Test"),
+    )
 
 private fun ComposeContentTestRule.setEditorContent(content: @Composable () -> Unit) {
     setContent { PreviewWrapper { content() } }

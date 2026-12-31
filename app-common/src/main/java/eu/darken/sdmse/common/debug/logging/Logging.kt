@@ -16,14 +16,15 @@ import java.io.StringWriter
 object Logging {
     enum class Priority(
         val intValue: Int,
-        val shortLabel: String
+        val shortLabel: String,
     ) {
         VERBOSE(2, "V"),
         DEBUG(3, "D"),
         INFO(4, "I"),
         WARN(5, "W"),
         ERROR(6, "E"),
-        ASSERT(7, "WTF");
+        ASSERT(7, "WTF"),
+        ;
 
         companion object {
             fun fromAndroid(value: Int): Priority = values().firstOrNull { it.intValue == value } ?: ERROR
@@ -37,7 +38,7 @@ object Logging {
             priority: Priority,
             tag: String,
             message: String,
-            metaData: Map<String, Any>?
+            metaData: Map<String, Any>?,
         )
     }
 
@@ -47,9 +48,10 @@ object Logging {
         get() = synchronized(internalLoggers) { internalLoggers.toList() }
 
     val hasReceivers: Boolean
-        get() = synchronized(internalLoggers) {
-            internalLoggers.isNotEmpty()
-        }
+        get() =
+            synchronized(internalLoggers) {
+                internalLoggers.isNotEmpty()
+            }
 
     fun install(logger: Logger) {
         synchronized(internalLoggers) {
@@ -71,7 +73,7 @@ object Logging {
         tag: String,
         priority: Priority,
         metaData: Map<String, Any>?,
-        message: String
+        message: String,
     ) {
         val snapshot = synchronized(internalLoggers) { internalLoggers.toList() }
         snapshot
@@ -81,7 +83,7 @@ object Logging {
                     priority = priority,
                     tag = tag,
                     metaData = metaData,
-                    message = message
+                    message = message,
                 )
             }
     }

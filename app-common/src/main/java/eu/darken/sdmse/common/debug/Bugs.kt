@@ -8,18 +8,18 @@ import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 
 object Bugs {
-    var reporter: AutomaticBugReporter? = object : AutomaticBugReporter {
-        override fun setup(application: Application) {
-            log(TAG, INFO) { "Bug reporting is NOOP." }
-        }
+    var reporter: AutomaticBugReporter? =
+        object : AutomaticBugReporter {
+            override fun setup(application: Application) {
+                log(TAG, INFO) { "Bug reporting is NOOP." }
+            }
 
-        override fun leaveBreadCrumb(crumb: String) { /* NOOP */
-        }
+            override fun leaveBreadCrumb(crumb: String) { // NOOP
+            }
 
-        override fun notify(throwable: Throwable) { /* NOOP */
+            override fun notify(throwable: Throwable) { // NOOP
+            }
         }
-
-    }
 
     fun report(exception: Exception) {
         log(TAG, VERBOSE) { "Reporting $exception" }

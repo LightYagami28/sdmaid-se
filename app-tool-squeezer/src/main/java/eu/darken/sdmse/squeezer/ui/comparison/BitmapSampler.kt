@@ -12,28 +12,37 @@ object BitmapSampler {
     private val TAG = logTag("Squeezer", "BitmapSampler")
     private const val MAX_DIMENSION = 2048
 
-    fun decodeSampledBitmap(file: File, maxDimension: Int = MAX_DIMENSION): Bitmap? = try {
-        val options = BitmapFactory.Options().apply {
-            inJustDecodeBounds = true
-        }
-        file.inputStream().use { input ->
-            BitmapFactory.decodeStream(input, null, options)
+    fun decodeSampledBitmap(
+        file: File,
+        maxDimension: Int = MAX_DIMENSION,
+    ): Bitmap? =
+        try {
+            val options =
+                BitmapFactory.Options().apply {
+                    inJustDecodeBounds = true
+                }
+            file.inputStream().use { input ->
+                BitmapFactory.decodeStream(input, null, options)
+            }
+
+            options.apply {
+                inJustDecodeBounds = false
+                inSampleSize = calculateInSampleSize(outWidth, outHeight, maxDimension)
+            }
+
+            file.inputStream().use { input ->
+                BitmapFactory.decodeStream(input, null, options)
+            }
+        } catch (e: IOException) {
+            log(TAG, WARN) { "Failed to decode bitmap from ${file.path}: ${e.message}" }
+            null
         }
 
-        options.apply {
-            inJustDecodeBounds = false
-            inSampleSize = calculateInSampleSize(outWidth, outHeight, maxDimension)
-        }
-
-        file.inputStream().use { input ->
-            BitmapFactory.decodeStream(input, null, options)
-        }
-    } catch (e: IOException) {
-        log(TAG, WARN) { "Failed to decode bitmap from ${file.path}: ${e.message}" }
-        null
-    }
-
-    private fun calculateInSampleSize(width: Int, height: Int, maxDimension: Int): Int {
+    private fun calculateInSampleSize(
+        width: Int,
+        height: Int,
+        maxDimension: Int,
+    ): Int {
         var inSampleSize = 1
         if (width > maxDimension || height > maxDimension) {
             val halfWidth = width / 2

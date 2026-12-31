@@ -15,17 +15,19 @@ import javax.inject.Singleton
 
 /** Backs up cleanup history + space snapshots (the stats database). */
 @Singleton
-class StatsDbBackupContributor @Inject constructor(
-    @ApplicationContext context: Context,
-    db: ReportsDatabase,
-) : RoomDbBackupContributor(
-    sqliteProvider = { db.roomDb.openHelper.writableDatabase },
-    dbFileProvider = { context.getDatabasePath("reports") },
-    tables = listOf("reports", "affected_paths", "affected_pkgs", "space_snapshots"),
-    onRestored = { db.roomDb.invalidationTracker.refreshAsync() },
-) {
-    override val key = "stats.db"
-}
+class StatsDbBackupContributor
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        db: ReportsDatabase,
+    ) : RoomDbBackupContributor(
+            sqliteProvider = { db.roomDb.openHelper.writableDatabase },
+            dbFileProvider = { context.getDatabasePath("reports") },
+            tables = listOf("reports", "affected_paths", "affected_pkgs", "space_snapshots"),
+            onRestored = { db.roomDb.invalidationTracker.refreshAsync() },
+        ) {
+        override val key = "stats.db"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

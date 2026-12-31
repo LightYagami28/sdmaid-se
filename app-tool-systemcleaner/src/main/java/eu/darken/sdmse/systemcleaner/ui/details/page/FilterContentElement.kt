@@ -16,24 +16,27 @@ internal sealed interface FilterContentElement {
 }
 
 internal fun buildFilterContentElements(content: FilterContent): List<FilterContentElement.FileRow> {
-    val sorted = when (content.identifier) {
-        EmptyDirectoryFilter::class.filterIdentifier -> content.items.sortedBy { it.path.path }
-        TrashedFilter::class.filterIdentifier -> content.items.sortedByDescending { it.lookup.modifiedAt }
-        ScreenshotsFilter::class.filterIdentifier -> content.items.sortedBy { it.lookup.modifiedAt }
-        else -> content.items.sortedByDescending { it.expectedGain }
-    }
+    val sorted =
+        when (content.identifier) {
+            EmptyDirectoryFilter::class.filterIdentifier -> content.items.sortedBy { it.path.path }
+            TrashedFilter::class.filterIdentifier -> content.items.sortedByDescending { it.lookup.modifiedAt }
+            ScreenshotsFilter::class.filterIdentifier -> content.items.sortedBy { it.lookup.modifiedAt }
+            else -> content.items.sortedByDescending { it.expectedGain }
+        }
 
-    val showDate = when (content.identifier) {
-        TrashedFilter::class.filterIdentifier -> true
-        ScreenshotsFilter::class.filterIdentifier -> true
-        else -> false
-    }
+    val showDate =
+        when (content.identifier) {
+            TrashedFilter::class.filterIdentifier -> true
+            ScreenshotsFilter::class.filterIdentifier -> true
+            else -> false
+        }
 
-    val showThumbnailPreview = when (content.identifier) {
-        TrashedFilter::class.filterIdentifier -> true
-        ScreenshotsFilter::class.filterIdentifier -> true
-        else -> false
-    }
+    val showThumbnailPreview =
+        when (content.identifier) {
+            TrashedFilter::class.filterIdentifier -> true
+            ScreenshotsFilter::class.filterIdentifier -> true
+            else -> false
+        }
 
     return sorted.map { match ->
         FilterContentElement.FileRow(

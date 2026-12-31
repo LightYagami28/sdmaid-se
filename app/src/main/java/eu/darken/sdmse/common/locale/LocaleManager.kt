@@ -31,93 +31,103 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class LocaleManager @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @AppScope private val appScope: CoroutineScope,
-) {
-    private suspend fun getCurrentLocales() = context.resources.configuration.locales
+class LocaleManager
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        @AppScope private val appScope: CoroutineScope,
+    ) {
+        private suspend fun getCurrentLocales() = context.resources.configuration.locales
 
-    val currentLocales: Flow<LocaleList> = callbackFlow {
-        fun updateLocales() = launch {
-            val locales = getCurrentLocales()
-            log(TAG) { "updateLocales(): $locales" }
-            send(locales)
-        }
+        val currentLocales: Flow<LocaleList> =
+            callbackFlow {
+                fun updateLocales() =
+                    launch {
+                        val locales = getCurrentLocales()
+                        log(TAG) { "updateLocales(): $locales" }
+                        send(locales)
+                    }
 
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                log(TAG) { "onReceive(context=$context, intent=$intent)" }
+                val receiver =
+                    object : BroadcastReceiver() {
+                        override fun onReceive(
+                            context: Context,
+                            intent: Intent,
+                        ) {
+                            log(TAG) { "onReceive(context=$context, intent=$intent)" }
 
-                when (intent.action) {
-                    Intent.ACTION_LOCALE_CHANGED -> updateLocales()
+                            when (intent.action) {
+                                Intent.ACTION_LOCALE_CHANGED -> updateLocales()
 
-                    else -> log(TAG, ERROR) { "Unknown intent: $intent" }
+                                else -> log(TAG, ERROR) { "Unknown intent: $intent" }
+                            }
+                        }
+                    }
+
+                ContextCompat.registerReceiver(
+                    context,
+                    receiver,
+                    IntentFilter(Intent.ACTION_LOCALE_CHANGED),
+                    RECEIVER_NOT_EXPORTED,
+                )
+
+                updateLocales()
+
+                awaitClose {
+                    log(TAG) { "unregisterReceiver($receiver)" }
+                    context.unregisterReceiver(receiver)
                 }
+            }.setupCommonEventHandlers(TAG) { "currentLocales" }
+                .shareLatest(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 3000))
+
+        @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+        suspend fun showLanguagePicker() {
+            fun startPicker(intent: Intent) {
+                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            try {
+                startPicker(defaultIntent)
+                return
+            } catch (e: ActivityNotFoundException) {
+                log(TAG, ERROR) { "Failed to open ACTION_APP_LOCALE_SETTINGS: ${e.asLog()}" }
+            }
+            try {
+                startPicker(directIntent)
+                return
+            } catch (e: ActivityNotFoundException) {
+                log(TAG, ERROR) { "Failed to open AppLocalePickerActivity: ${e.asLog()}" }
             }
 
+            // This always works, well it should, otherwise let the caller handle the exception
+            startPicker(fallbackIntent)
         }
 
-        ContextCompat.registerReceiver(
-            context,
-            receiver,
-            IntentFilter(Intent.ACTION_LOCALE_CHANGED),
-            RECEIVER_NOT_EXPORTED
-        )
+        @get:RequiresApi(Build.VERSION_CODES.TIRAMISU)
+        private val defaultIntent: Intent
+            get() =
+                Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
 
-        updateLocales()
+        @get:RequiresApi(Build.VERSION_CODES.TIRAMISU)
+        private val directIntent: Intent
+            get() =
+                Intent().apply {
+                    component =
+                        ComponentName(
+                            "com.android.settings",
+                            "com.android.settings.localepicker.AppLocalePickerActivity",
+                        )
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
 
-        awaitClose {
-            log(TAG) { "unregisterReceiver($receiver)" }
-            context.unregisterReceiver(receiver)
+        private val fallbackIntent: Intent
+            get() =
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+
+        companion object {
+            private val TAG = logTag("Locale", "Manager")
         }
     }
-        .setupCommonEventHandlers(TAG) { "currentLocales" }
-        .shareLatest(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 3000))
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    suspend fun showLanguagePicker() {
-        fun startPicker(intent: Intent) {
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-        try {
-            startPicker(defaultIntent)
-            return
-        } catch (e: ActivityNotFoundException) {
-            log(TAG, ERROR) { "Failed to open ACTION_APP_LOCALE_SETTINGS: ${e.asLog()}" }
-        }
-        try {
-            startPicker(directIntent)
-            return
-        } catch (e: ActivityNotFoundException) {
-            log(TAG, ERROR) { "Failed to open AppLocalePickerActivity: ${e.asLog()}" }
-        }
-
-        // This always works, well it should, otherwise let the caller handle the exception
-        startPicker(fallbackIntent)
-    }
-
-    @get:RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private val defaultIntent: Intent
-        get() = Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
-            data = Uri.fromParts("package", context.packageName, null)
-        }
-
-    @get:RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private val directIntent: Intent
-        get() = Intent().apply {
-            component = ComponentName(
-                "com.android.settings",
-                "com.android.settings.localepicker.AppLocalePickerActivity",
-            )
-            data = Uri.fromParts("package", context.packageName, null)
-        }
-
-    private val fallbackIntent: Intent
-        get() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.fromParts("package", context.packageName, null)
-        }
-
-    companion object {
-        private val TAG = logTag("Locale", "Manager")
-    }
-}

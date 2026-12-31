@@ -41,9 +41,10 @@ internal fun ChipModeSwitcherDialog(
     unavailableModes: Set<SieveCriterium.Mode> = emptySet(),
 ) {
     val modes = remember(type) { availableModesFor(type) }
-    val selectedIndex = remember(type, selectedMode) {
-        modes.indexOfFirst { it.first::class.isInstance(selectedMode) }.coerceAtLeast(0)
-    }
+    val selectedIndex =
+        remember(type, selectedMode) {
+            modes.indexOfFirst { it.first::class.isInstance(selectedMode) }.coerceAtLeast(0)
+        }
 
     SdmAlertDialog(
         onDismissRequest = onDismiss,
@@ -53,16 +54,17 @@ internal fun ChipModeSwitcherDialog(
                 modes.forEachIndexed { index, (mode, labelRes) ->
                     val enabled = !unavailableModes.contains(mode)
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = index == selectedIndex,
-                                enabled = enabled,
-                                role = Role.RadioButton,
-                                onClick = { onModeSelected(mode) },
-                            )
-                            // RadioButton has onClick = null, so no 48dp minimum applies implicitly.
-                            .heightIn(min = 48.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = index == selectedIndex,
+                                    enabled = enabled,
+                                    role = Role.RadioButton,
+                                    onClick = { onModeSelected(mode) },
+                                )
+                                // RadioButton has onClick = null, so no 48dp minimum applies implicitly.
+                                .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -73,17 +75,19 @@ internal fun ChipModeSwitcherDialog(
                         Column(modifier = Modifier.padding(start = 8.dp)) {
                             Text(
                                 text = stringResource(labelRes),
-                                color = if (enabled) {
-                                    MaterialTheme.colorScheme.onSurface
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
+                                color =
+                                    if (enabled) {
+                                        MaterialTheme.colorScheme.onSurface
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                             )
                             if (!enabled) {
                                 Text(
-                                    text = stringResource(
-                                        SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_taken_label,
-                                    ),
+                                    text =
+                                        stringResource(
+                                            SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_taken_label,
+                                        ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

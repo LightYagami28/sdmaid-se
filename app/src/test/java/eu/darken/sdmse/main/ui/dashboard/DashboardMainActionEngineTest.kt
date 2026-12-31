@@ -78,46 +78,54 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         /** State-flow failures the engine reported — in production these reach `errorEvents`. */
         val stateErrors: List<Throwable>,
     ) {
-        fun barState(): BottomBarState = runBlocking {
-            engine.bottomBarState(listIsReady = MutableStateFlow(true)).first()!!
-        }
+        fun barState(): BottomBarState =
+            runBlocking {
+                engine.bottomBarState(listIsReady = MutableStateFlow(true)).first()!!
+            }
     }
 
-    private fun mockBool(value: Boolean): DataStoreValue<Boolean> = mockk(relaxed = true) {
-        every { flow } returns MutableStateFlow(value)
-    }
+    private fun mockBool(value: Boolean): DataStoreValue<Boolean> =
+        mockk(relaxed = true) {
+            every { flow } returns MutableStateFlow(value)
+        }
 
     /** Backed by the caller's flow so a test can change the setting after the engine was built. */
-    private fun mockBool(source: Flow<Boolean>): DataStoreValue<Boolean> = mockk(relaxed = true) {
-        every { flow } returns source
-    }
+    private fun mockBool(source: Flow<Boolean>): DataStoreValue<Boolean> =
+        mockk(relaxed = true) {
+            every { flow } returns source
+        }
 
-    private fun upgradeInfoMock(isPro: Boolean): UpgradeRepo.Info = mockk(relaxed = true) {
-        every { this@mockk.isPro } returns isPro
-        every { isSettled } returns true
-        every { error } returns null
-    }
+    private fun upgradeInfoMock(isPro: Boolean): UpgradeRepo.Info =
+        mockk(relaxed = true) {
+            every { this@mockk.isPro } returns isPro
+            every { isSettled } returns true
+            every { error } returns null
+        }
 
-    private fun corpseToolState(data: CorpseFinder.Data?): CorpseFinder.State = mockk(relaxed = true) {
-        every { this@mockk.data } returns data
-    }
+    private fun corpseToolState(data: CorpseFinder.Data?): CorpseFinder.State =
+        mockk(relaxed = true) {
+            every { this@mockk.data } returns data
+        }
 
     /** Real [CorpseFinder.Data] so `hasData` and the hero's tool slice behave like production. */
-    private fun corpseData(count: Int = 1): CorpseFinder.Data = CorpseFinder.Data(
-        corpses = (0 until count).map { mockk<Corpse>(relaxed = true) },
-    )
+    private fun corpseData(count: Int = 1): CorpseFinder.Data =
+        CorpseFinder.Data(
+            corpses = (0 until count).map { mockk<Corpse>(relaxed = true) },
+        )
 
-    private fun completedScanState(at: Instant): TaskSubmitter.State = TaskSubmitter.State(
-        tasks = listOf(
-            TaskSubmitter.ManagedTask(
-                id = "scan-$at",
-                toolType = SDMTool.Type.CORPSEFINDER,
-                task = mockk(relaxed = true),
-                completedAt = at,
-                result = CorpseFinderScanTask.Success(itemCount = 1, recoverableSpace = 1L),
-            ),
-        ),
-    )
+    private fun completedScanState(at: Instant): TaskSubmitter.State =
+        TaskSubmitter.State(
+            tasks =
+                listOf(
+                    TaskSubmitter.ManagedTask(
+                        id = "scan-$at",
+                        toolType = SDMTool.Type.CORPSEFINDER,
+                        task = mockk(relaxed = true),
+                        completedAt = at,
+                        result = CorpseFinderScanTask.Success(itemCount = 1, recoverableSpace = 1L),
+                    ),
+                ),
+        )
 
     /**
      * A completed *delete* on record for [toolType]. [task] is the instance the task manager hands back;
@@ -129,17 +137,19 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         // A real instance, not a mock: CorpseFinderDeleteTask is a data class, so this is `==` to the
         // one a cleanup submits and only differs by identity. That is what pins the `===` check.
         task: SDMTool.Task = CorpseFinderDeleteTask(),
-    ): TaskSubmitter.State = TaskSubmitter.State(
-        tasks = listOf(
-            TaskSubmitter.ManagedTask(
-                id = "delete-${System.identityHashCode(task)}",
-                toolType = toolType,
-                task = task,
-                completedAt = Instant.now(),
-                result = CorpseFinderDeleteTask.Success(affectedSpace = 1L, affectedPaths = emptySet()),
-            ),
-        ),
-    )
+    ): TaskSubmitter.State =
+        TaskSubmitter.State(
+            tasks =
+                listOf(
+                    TaskSubmitter.ManagedTask(
+                        id = "delete-${System.identityHashCode(task)}",
+                        toolType = toolType,
+                        task = task,
+                        completedAt = Instant.now(),
+                        result = CorpseFinderDeleteTask.Success(affectedSpace = 1L, affectedPaths = emptySet()),
+                    ),
+                ),
+        )
 
     private fun harness(
         taskState: TaskSubmitter.State = TaskSubmitter.State(),
@@ -171,31 +181,37 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         scope: CoroutineScope? = null,
     ): Harness {
         val taskStateFlow = MutableStateFlow(taskState)
-        val taskManager = mockk<TaskManager>(relaxed = true).apply {
-            every { state } returns taskStateFlow
-        }
+        val taskManager =
+            mockk<TaskManager>(relaxed = true).apply {
+                every { state } returns taskStateFlow
+            }
         val corpseStateFlow = MutableStateFlow(corpseToolState(corpseData))
-        val corpseFinder = mockk<CorpseFinder>(relaxed = true).apply {
-            every { state } returns (corpseStateSource ?: corpseStateFlow)
-        }
-        val systemCleaner = mockk<SystemCleaner>(relaxed = true).apply {
-            every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
-        }
-        val appCleaner = mockk<AppCleaner>(relaxed = true).apply {
-            every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns appData })
-        }
-        val deduplicator = mockk<Deduplicator>(relaxed = true).apply {
-            every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns dedupeData })
-        }
+        val corpseFinder =
+            mockk<CorpseFinder>(relaxed = true).apply {
+                every { state } returns (corpseStateSource ?: corpseStateFlow)
+            }
+        val systemCleaner =
+            mockk<SystemCleaner>(relaxed = true).apply {
+                every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
+            }
+        val appCleaner =
+            mockk<AppCleaner>(relaxed = true).apply {
+                every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns appData })
+            }
+        val deduplicator =
+            mockk<Deduplicator>(relaxed = true).apply {
+                every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns dedupeData })
+            }
         val heroAutoShowFlow = MutableStateFlow(heroAutoShow)
-        val generalSettings = mockk<GeneralSettings>(relaxed = true).apply {
-            every { oneClickCorpseFinderEnabled } returns mockBool(corpseFinderOneClick)
-            every { oneClickSystemCleanerEnabled } returns mockBool(otherToolsOneClick)
-            every { oneClickAppCleanerEnabled } returns mockBool(appCleanerOneClick)
-            every { oneClickDeduplicatorEnabled } returns mockBool(deduplicatorOneClick)
-            every { enableDashboardOneClick } returns mockBool(false)
-            every { dashboardHeroAutoShow } returns mockBool(heroAutoShowSource ?: heroAutoShowFlow)
-        }
+        val generalSettings =
+            mockk<GeneralSettings>(relaxed = true).apply {
+                every { oneClickCorpseFinderEnabled } returns mockBool(corpseFinderOneClick)
+                every { oneClickSystemCleanerEnabled } returns mockBool(otherToolsOneClick)
+                every { oneClickAppCleanerEnabled } returns mockBool(appCleanerOneClick)
+                every { oneClickDeduplicatorEnabled } returns mockBool(deduplicatorOneClick)
+                every { enableDashboardOneClick } returns mockBool(false)
+                every { dashboardHeroAutoShow } returns mockBool(heroAutoShowSource ?: heroAutoShowFlow)
+            }
         val submittedTasks = mutableListOf<SDMTool.Task>()
         val branchErrors = mutableListOf<Throwable>()
         val stateErrors = mutableListOf<Throwable>()
@@ -203,37 +219,40 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         // Unconfined; cancelled per test so the engine's internal collectors don't leak. The
         // handler mirrors vmScope's — without it a branch failure escapes to the JVM's default
         // handler, which kotlinx-coroutines-test then blames on whichever test runs next.
-        val engineScope = scope ?: CoroutineScope(
-            SupervisorJob() + Dispatchers.Unconfined + CoroutineExceptionHandler { _, e -> branchErrors.add(e) },
-        )
-        val engine = DashboardMainActionEngine(
-            scope = engineScope,
-            taskManager = taskManager,
-            corpseFinder = corpseFinder,
-            systemCleaner = systemCleaner,
-            appCleaner = appCleaner,
-            deduplicator = deduplicator,
-            generalSettings = generalSettings,
-            upgradeRepo = mockk<UpgradeRepo>(relaxed = true) {
-                // isProForUi() reads isPro and isSettled off the same Info; an unsettled mock would
-                // make it wait out its timeout and then fail open to Pro.
-                every { upgradeInfo } returns flowOf(upgradeInfoMock(repoIsPro))
-            },
-            upgradeInfo = flowOf(upgradeInfoMock(isPro)),
-            submitTask = { task ->
-                submittedTasks.add(task)
-                // Mirrors TaskManager.submit rethrowing a recorded task error.
-                if (failingTaskType?.isInstance(task) == true) {
-                    onFailedSubmit(task)
-                    throw IllegalStateException("task failed")
-                }
-                // Stands in for the tool's resource lock, holding a branch in flight.
-                gate?.await()
-                mockk(relaxed = true)
-            },
-            onUpgradeRequired = onUpgradeRequired,
-            onStateError = { stateErrors.add(it) },
-        )
+        val engineScope =
+            scope ?: CoroutineScope(
+                SupervisorJob() + Dispatchers.Unconfined + CoroutineExceptionHandler { _, e -> branchErrors.add(e) },
+            )
+        val engine =
+            DashboardMainActionEngine(
+                scope = engineScope,
+                taskManager = taskManager,
+                corpseFinder = corpseFinder,
+                systemCleaner = systemCleaner,
+                appCleaner = appCleaner,
+                deduplicator = deduplicator,
+                generalSettings = generalSettings,
+                upgradeRepo =
+                    mockk<UpgradeRepo>(relaxed = true) {
+                        // isProForUi() reads isPro and isSettled off the same Info; an unsettled mock would
+                        // make it wait out its timeout and then fail open to Pro.
+                        every { upgradeInfo } returns flowOf(upgradeInfoMock(repoIsPro))
+                    },
+                upgradeInfo = flowOf(upgradeInfoMock(isPro)),
+                submitTask = { task ->
+                    submittedTasks.add(task)
+                    // Mirrors TaskManager.submit rethrowing a recorded task error.
+                    if (failingTaskType?.isInstance(task) == true) {
+                        onFailedSubmit(task)
+                        throw IllegalStateException("task failed")
+                    }
+                    // Stands in for the tool's resource lock, holding a branch in flight.
+                    gate?.await()
+                    mockk(relaxed = true)
+                },
+                onUpgradeRequired = onUpgradeRequired,
+                onStateError = { stateErrors.add(it) },
+            )
         return Harness(
             engine,
             engineScope,
@@ -251,7 +270,10 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         )
     }
 
-    private inline fun withHarness(taskState: TaskSubmitter.State = TaskSubmitter.State(), block: (Harness) -> Unit) {
+    private inline fun withHarness(
+        taskState: TaskSubmitter.State = TaskSubmitter.State(),
+        block: (Harness) -> Unit,
+    ) {
         val h = harness(taskState = taskState)
         try {
             block(h)
@@ -261,18 +283,19 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     }
 
     @Test
-    fun `discardResults clears tool data and forgets completed tasks`() = withHarness { h ->
-        h.engine.discardResults()
+    fun `discardResults clears tool data and forgets completed tasks`() =
+        withHarness { h ->
+            h.engine.discardResults()
 
-        coVerify(exactly = 1) { h.corpseFinder.discardScanData() }
-        coVerify(exactly = 1) { h.systemCleaner.discardScanData() }
-        coVerify(exactly = 1) { h.appCleaner.discardScanData() }
-        coVerify(exactly = 1) { h.deduplicator.discardScanData() }
-        coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.CORPSEFINDER) }
-        coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.SYSTEMCLEANER) }
-        coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.APPCLEANER) }
-        coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.DEDUPLICATOR) }
-    }
+            coVerify(exactly = 1) { h.corpseFinder.discardScanData() }
+            coVerify(exactly = 1) { h.systemCleaner.discardScanData() }
+            coVerify(exactly = 1) { h.appCleaner.discardScanData() }
+            coVerify(exactly = 1) { h.deduplicator.discardScanData() }
+            coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.CORPSEFINDER) }
+            coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.SYSTEMCLEANER) }
+            coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.APPCLEANER) }
+            coVerify(exactly = 1) { h.taskManager.forgetCompleted(SDMTool.Type.DEDUPLICATOR) }
+        }
 
     @Test
     fun `discardResults aborts while tasks are running`() =
@@ -284,23 +307,25 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         }
 
     @Test
-    fun `cleanup actions stamp freedResultSince for this batch`() = withHarness { h ->
-        h.engine.freedResultSince shouldBe Instant.EPOCH
+    fun `cleanup actions stamp freedResultSince for this batch`() =
+        withHarness { h ->
+            h.engine.freedResultSince shouldBe Instant.EPOCH
 
-        val beforeCleanup = Instant.now()
-        h.engine.mainAction(BottomBarState.Action.ONECLICK)
+            val beforeCleanup = Instant.now()
+            h.engine.mainAction(BottomBarState.Action.ONECLICK)
 
-        (h.engine.freedResultSince >= beforeCleanup).shouldBeTrue()
-        h.submittedTasks.size shouldBe 1
-    }
+            (h.engine.freedResultSince >= beforeCleanup).shouldBeTrue()
+            h.submittedTasks.size shouldBe 1
+        }
 
     @Test
-    fun `scans do not restamp freedResultSince`() = withHarness { h ->
-        h.engine.mainAction(BottomBarState.Action.SCAN)
+    fun `scans do not restamp freedResultSince`() =
+        withHarness { h ->
+            h.engine.mainAction(BottomBarState.Action.SCAN)
 
-        h.engine.freedResultSince shouldBe Instant.EPOCH
-        h.submittedTasks.size shouldBe 1
-    }
+            h.engine.freedResultSince shouldBe Instant.EPOCH
+            h.submittedTasks.size shouldBe 1
+        }
 
     @Test
     fun `a cleanup that frees nothing says so instead of re-showing the freeable card`() {
@@ -330,33 +355,39 @@ internal class DashboardMainActionEngineTest : BaseTest() {
      * Stages the task manager entry a tool leaves behind when it fails after freeing something:
      * both [result] and error on the very task instance the engine submitted.
      */
-    private fun partiallyFailedState(task: SDMTool.Task, result: SDMTool.Task.Result?): TaskSubmitter.State =
+    private fun partiallyFailedState(
+        task: SDMTool.Task,
+        result: SDMTool.Task.Result?,
+    ): TaskSubmitter.State =
         TaskSubmitter.State(
-            tasks = listOf(
-                TaskSubmitter.ManagedTask(
-                    id = "delete-partial",
-                    toolType = SDMTool.Type.CORPSEFINDER,
-                    task = task,
-                    completedAt = Instant.now(),
-                    result = result,
-                    error = IOException("screen went off"),
+            tasks =
+                listOf(
+                    TaskSubmitter.ManagedTask(
+                        id = "delete-partial",
+                        toolType = SDMTool.Type.CORPSEFINDER,
+                        task = task,
+                        completedAt = Instant.now(),
+                        result = result,
+                        error = IOException("screen went off"),
+                    ),
                 ),
-            ),
         )
 
     @Test
     fun `a cleanup that failed after freeing something still credits what it freed`() {
         val harnessRef = AtomicReference<Harness?>()
-        val h = harness(
-            corpseData = corpseData(),
-            failingTaskType = CorpseFinderDeleteTask::class.java,
-            onFailedSubmit = { task ->
-                harnessRef.get()!!.taskState.value = partiallyFailedState(
-                    task,
-                    CorpseFinderDeleteTask.Success(affectedSpace = 512L, affectedPaths = emptySet()),
-                )
-            },
-        )
+        val h =
+            harness(
+                corpseData = corpseData(),
+                failingTaskType = CorpseFinderDeleteTask::class.java,
+                onFailedSubmit = { task ->
+                    harnessRef.get()!!.taskState.value =
+                        partiallyFailedState(
+                            task,
+                            CorpseFinderDeleteTask.Success(affectedSpace = 512L, affectedPaths = emptySet()),
+                        )
+                },
+            )
         harnessRef.set(h)
 
         try {
@@ -375,11 +406,12 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     @Test
     fun `a cleanup that failed with nothing on record credits nothing`() {
         val harnessRef = AtomicReference<Harness?>()
-        val h = harness(
-            corpseData = corpseData(),
-            failingTaskType = CorpseFinderDeleteTask::class.java,
-            onFailedSubmit = { task -> harnessRef.get()!!.taskState.value = partiallyFailedState(task, result = null) },
-        )
+        val h =
+            harness(
+                corpseData = corpseData(),
+                failingTaskType = CorpseFinderDeleteTask::class.java,
+                onFailedSubmit = { task -> harnessRef.get()!!.taskState.value = partiallyFailedState(task, result = null) },
+            )
         harnessRef.set(h)
 
         try {
@@ -495,11 +527,12 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         // claiming the cleanup "finished" on top of it would contradict it. The findings survived
         // the failure, so the freeable card legitimately stays — it just must not be the
         // NOTHING_FREED one.
-        val h = harness(
-            corpseData = corpseData(),
-            otherToolsOneClick = true,
-            failingTaskType = SystemCleanerOneClickTask::class.java,
-        )
+        val h =
+            harness(
+                corpseData = corpseData(),
+                otherToolsOneClick = true,
+                failingTaskType = SystemCleanerOneClickTask::class.java,
+            )
 
         try {
             h.engine.mainAction(BottomBarState.Action.ONECLICK)
@@ -516,18 +549,20 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     fun `a non-Pro AppCleaner upsell fires even when an opted-out free tool has data`() {
         // The upsell guard used to test raw CorpseFinder/SystemCleaner data, so an opted-out tool
         // with findings silently blocked it — the DELETE branch then did nothing whatsoever.
-        val appData = mockk<AppCleaner.Data>(relaxed = true) {
-            every { junks } returns setOf(mockk(relaxed = true))
-        }
+        val appData =
+            mockk<AppCleaner.Data>(relaxed = true) {
+                every { junks } returns setOf(mockk(relaxed = true))
+            }
         var upgradeRequired = 0
-        val h = harness(
-            corpseData = corpseData(),
-            appData = appData,
-            corpseFinderOneClick = false,
-            appCleanerOneClick = true,
-            isPro = false,
-            onUpgradeRequired = { upgradeRequired++ },
-        )
+        val h =
+            harness(
+                corpseData = corpseData(),
+                appData = appData,
+                corpseFinderOneClick = false,
+                appCleanerOneClick = true,
+                isPro = false,
+                onUpgradeRequired = { upgradeRequired++ },
+            )
 
         try {
             h.engine.mainAction(BottomBarState.Action.DELETE)
@@ -543,15 +578,17 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     fun `a DELETE armed by another tool skips AppCleaner when its data is unclearable-only`() {
         // Residue whose clearing permanently failed must not be retried by DELETE: it would add
         // a guaranteed "0 deleted" AppCleaner run to every cleanup another tool armed.
-        val appData = mockk<AppCleaner.Data>(relaxed = true) {
-            every { junks } returns setOf(mockk(relaxed = true) { every { isUnclearable } returns true })
-        }
-        val h = harness(
-            corpseData = corpseData(),
-            appData = appData,
-            appCleanerOneClick = true,
-            isPro = true,
-        )
+        val appData =
+            mockk<AppCleaner.Data>(relaxed = true) {
+                every { junks } returns setOf(mockk(relaxed = true) { every { isUnclearable } returns true })
+            }
+        val h =
+            harness(
+                corpseData = corpseData(),
+                appData = appData,
+                appCleanerOneClick = true,
+                isPro = true,
+            )
 
         try {
             h.engine.mainAction(BottomBarState.Action.DELETE)
@@ -567,9 +604,10 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     fun `one-tap still rescans AppCleaner despite unclearable-only data`() {
         // Deliberate: ONECLICK means "scan and clean now". Stale unclearable residue must not
         // suppress discovery of junk that accumulated since; the fresh scan resets it either way.
-        val appData = mockk<AppCleaner.Data>(relaxed = true) {
-            every { junks } returns setOf(mockk(relaxed = true) { every { isUnclearable } returns true })
-        }
+        val appData =
+            mockk<AppCleaner.Data>(relaxed = true) {
+                every { junks } returns setOf(mockk(relaxed = true) { every { isUnclearable } returns true })
+            }
         val h = harness(appData = appData, appCleanerOneClick = true, isPro = true)
 
         try {
@@ -612,13 +650,15 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         // not re-read leaves the hero collapsed.
         val gate = CompletableDeferred<Unit>()
         val corpseHolder = AtomicReference(corpseToolState(null))
-        val h = harness(
-            gate = gate,
-            corpseStateSource = flow {
-                emit(corpseHolder.get())
-                awaitCancellation()
-            },
-        )
+        val h =
+            harness(
+                gate = gate,
+                corpseStateSource =
+                    flow {
+                        emit(corpseHolder.get())
+                        awaitCancellation()
+                    },
+            )
 
         try {
             h.engine.mainAction(BottomBarState.Action.SCAN)
@@ -635,84 +675,93 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     }
 
     @Test
-    fun `a transient derivation failure falls back and then recovers`() = runTest2 {
-        // The share is eager and permanently subscribed, so nothing would ever resubscribe it: a
-        // terminating operator here would cost the dashboard its bottom bar — the app's primary
-        // action — for the ViewModel's lifetime, over one failed settings read.
-        val attempts = AtomicInteger(0)
-        val h = harness(
-            scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler)),
-            corpseStateSource = flow {
-                if (attempts.getAndIncrement() == 0) throw IllegalStateException("upstream blip")
-                emit(corpseToolState(corpseData()))
-                awaitCancellation()
-            },
-        )
+    fun `a transient derivation failure falls back and then recovers`() =
+        runTest2 {
+            // The share is eager and permanently subscribed, so nothing would ever resubscribe it: a
+            // terminating operator here would cost the dashboard its bottom bar — the app's primary
+            // action — for the ViewModel's lifetime, over one failed settings read.
+            val attempts = AtomicInteger(0)
+            val h =
+                harness(
+                    scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler)),
+                    corpseStateSource =
+                        flow {
+                            if (attempts.getAndIncrement() == 0) throw IllegalStateException("upstream blip")
+                            emit(corpseToolState(corpseData()))
+                            awaitCancellation()
+                        },
+                )
 
-        try {
-            runCurrent()
+            try {
+                runCurrent()
 
-            // The outage is visible as the bar's not-ready state, and reported once.
-            h.engine.bottomBarState(listIsReady = MutableStateFlow(true)).first() shouldBe null
-            h.stateErrors.map { it.message } shouldBe listOf("upstream blip")
+                // The outage is visible as the bar's not-ready state, and reported once.
+                h.engine.bottomBarState(listIsReady = MutableStateFlow(true)).first() shouldBe null
+                h.stateErrors.map { it.message } shouldBe listOf("upstream blip")
 
-            // Past the first backoff the derivation resubscribes and the bar comes back.
-            advanceTimeBy(2 * 1_000L)
-            runCurrent()
+                // Past the first backoff the derivation resubscribes and the bar comes back.
+                advanceTimeBy(2 * 1_000L)
+                runCurrent()
 
-            h.engine.bottomBarState(listIsReady = MutableStateFlow(true)).first().shouldNotBeNull()
-            h.stateErrors.size shouldBe 1
-        } finally {
-            h.engineScope.cancel()
+                h.engine
+                    .bottomBarState(listIsReady = MutableStateFlow(true))
+                    .first()
+                    .shouldNotBeNull()
+                h.stateErrors.size shouldBe 1
+            } finally {
+                h.engineScope.cancel()
+            }
         }
-    }
 
     @Test
-    fun `a transient auto-show settings failure still collapses the hero after recovery`() = runTest2 {
-        // Without a retry the collapse-on-disable collector dies on the first failed settings read and
-        // disabling auto-show would never close an open card again for the ViewModel's lifetime.
-        // The outage covers every subscription while [outage] is set, so this does not depend on which
-        // consumer of the setting subscribes first (the hero derivation reads the same flow).
-        val outage = AtomicBoolean(true)
-        val autoShow = MutableStateFlow(true)
-        val h = harness(
-            scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler)),
-            heroAutoShowSource = flow {
-                if (outage.get()) throw IOException("auto-show blip")
-                emitAll(autoShow)
-            },
-        )
+    fun `a transient auto-show settings failure still collapses the hero after recovery`() =
+        runTest2 {
+            // Without a retry the collapse-on-disable collector dies on the first failed settings read and
+            // disabling auto-show would never close an open card again for the ViewModel's lifetime.
+            // The outage covers every subscription while [outage] is set, so this does not depend on which
+            // consumer of the setting subscribes first (the hero derivation reads the same flow).
+            val outage = AtomicBoolean(true)
+            val autoShow = MutableStateFlow(true)
+            val h =
+                harness(
+                    scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler)),
+                    heroAutoShowSource =
+                        flow {
+                            if (outage.get()) throw IOException("auto-show blip")
+                            emitAll(autoShow)
+                        },
+                )
 
-        try {
-            runCurrent()
+            try {
+                runCurrent()
 
-            // Both consumers of the setting reported their own outage; nothing else yet.
-            h.stateErrors.map { it.message } shouldBe listOf("auto-show blip", "auto-show blip")
+                // Both consumers of the setting reported their own outage; nothing else yet.
+                h.stateErrors.map { it.message } shouldBe listOf("auto-show blip", "auto-show blip")
 
-            // A second failed attempt one backoff later must not report again — once per outage,
-            // not once per attempt.
-            advanceTimeBy(1_500L)
-            runCurrent()
-            h.stateErrors.size shouldBe 2
+                // A second failed attempt one backoff later must not report again — once per outage,
+                // not once per attempt.
+                advanceTimeBy(1_500L)
+                runCurrent()
+                h.stateErrors.size shouldBe 2
 
-            // Past the second backoff the collector resubscribes; DataStoreValue.flow re-emits the
-            // current value on resubscription, so the collector is live again.
-            outage.set(false)
-            advanceTimeBy(3_000L)
-            runCurrent()
+                // Past the second backoff the collector resubscribes; DataStoreValue.flow re-emits the
+                // current value on resubscription, so the collector is live again.
+                outage.set(false)
+                advanceTimeBy(3_000L)
+                runCurrent()
 
-            h.engine.expandHero()
-            h.engine.isHeroExpanded.value shouldBe true
+                h.engine.expandHero()
+                h.engine.isHeroExpanded.value shouldBe true
 
-            autoShow.value = false
-            runCurrent()
+                autoShow.value = false
+                runCurrent()
 
-            h.engine.isHeroExpanded.value shouldBe false
-            h.stateErrors.size shouldBe 2
-        } finally {
-            h.engineScope.cancel()
+                h.engine.isHeroExpanded.value shouldBe false
+                h.stateErrors.size shouldBe 2
+            } finally {
+                h.engineScope.cancel()
+            }
         }
-    }
 
     @Test
     fun `a one-tap scan that finds nothing does not expand the hero`() {
@@ -989,13 +1038,21 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     fun `residue ignores tools the cleanup never submitted to`() {
         // AppCleaner is switched off for this run, so its leftovers were neither freed nor failed to
         // free. Counting them would make an otherwise complete run look like it fell short.
-        val h = harness(
-            corpseData = corpseData(count = 2),
-            appData = AppCleaner.Data(
-                junks = listOf(mockk(relaxed = true) { every { size } returns 999L; every { itemCount } returns 7 }),
-            ),
-            appCleanerOneClick = false,
-        )
+        val h =
+            harness(
+                corpseData = corpseData(count = 2),
+                appData =
+                    AppCleaner.Data(
+                        junks =
+                            listOf(
+                                mockk(relaxed = true) {
+                                    every { size } returns 999L
+                                    every { itemCount } returns 7
+                                },
+                            ),
+                    ),
+                appCleanerOneClick = false,
+            )
 
         try {
             h.engine.mainAction(BottomBarState.Action.DELETE)
@@ -1068,20 +1125,23 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         // DELETE, so the main action resolves to SCAN and buildHeroSummary was never reached — the
         // findings were invisible with no card at all. A builder unit test cannot catch that.
         val lockedSpace = 42L * 1024 * 1024
-        val dedupeData = Deduplicator.Data(
-            clusters = setOf(
-                mockk<Duplicate.Cluster>(relaxed = true) {
-                    every { redundantSize } returns lockedSpace
-                    every { redundantCount } returns 4
-                },
-            ),
-        )
-        val h = harness(
-            corpseFinderOneClick = false,
-            deduplicatorOneClick = true,
-            dedupeData = dedupeData,
-            isPro = false,
-        )
+        val dedupeData =
+            Deduplicator.Data(
+                clusters =
+                    setOf(
+                        mockk<Duplicate.Cluster>(relaxed = true) {
+                            every { redundantSize } returns lockedSpace
+                            every { redundantCount } returns 4
+                        },
+                    ),
+            )
+        val h =
+            harness(
+                corpseFinderOneClick = false,
+                deduplicatorOneClick = true,
+                dedupeData = dedupeData,
+                isPro = false,
+            )
 
         try {
             val bar = h.barState()
@@ -1101,14 +1161,22 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     fun `a zero-result cleanup still reports what stayed locked`() {
         // The cleanup ran on the free tool and freed nothing, while AppCleaner's findings sat there
         // unclaimed behind Pro — exactly the moment worth surfacing the upsell.
-        val h = harness(
-            corpseData = corpseData(),
-            appData = AppCleaner.Data(
-                junks = listOf(mockk(relaxed = true) { every { size } returns 999L; every { itemCount } returns 7 }),
-            ),
-            appCleanerOneClick = true,
-            isPro = false,
-        )
+        val h =
+            harness(
+                corpseData = corpseData(),
+                appData =
+                    AppCleaner.Data(
+                        junks =
+                            listOf(
+                                mockk(relaxed = true) {
+                                    every { size } returns 999L
+                                    every { itemCount } returns 7
+                                },
+                            ),
+                    ),
+                appCleanerOneClick = true,
+                isPro = false,
+            )
 
         try {
             h.engine.mainAction(BottomBarState.Action.DELETE)
@@ -1128,15 +1196,23 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         // combine's upgrade flow still reports non-Pro. Without the submitted-set filter the same
         // bytes would be counted twice under contradictory framing: "999 B left" next to
         // "unlock 999 B more with Pro".
-        val h = harness(
-            corpseFinderOneClick = false,
-            appData = AppCleaner.Data(
-                junks = listOf(mockk(relaxed = true) { every { size } returns 999L; every { itemCount } returns 7 }),
-            ),
-            appCleanerOneClick = true,
-            isPro = false,
-            repoIsPro = true,
-        )
+        val h =
+            harness(
+                corpseFinderOneClick = false,
+                appData =
+                    AppCleaner.Data(
+                        junks =
+                            listOf(
+                                mockk(relaxed = true) {
+                                    every { size } returns 999L
+                                    every { itemCount } returns 7
+                                },
+                            ),
+                    ),
+                appCleanerOneClick = true,
+                isPro = false,
+                repoIsPro = true,
+            )
 
         try {
             h.engine.mainAction(BottomBarState.Action.DELETE)
@@ -1150,15 +1226,16 @@ internal class DashboardMainActionEngineTest : BaseTest() {
     }
 
     @Test
-    fun `expandHero and dismissHero toggle the flag`() = withHarness { h ->
-        h.engine.isHeroExpanded.value shouldBe false
+    fun `expandHero and dismissHero toggle the flag`() =
+        withHarness { h ->
+            h.engine.isHeroExpanded.value shouldBe false
 
-        h.engine.expandHero()
-        h.engine.isHeroExpanded.value shouldBe true
+            h.engine.expandHero()
+            h.engine.isHeroExpanded.value shouldBe true
 
-        h.engine.dismissHero()
-        h.engine.isHeroExpanded.value shouldBe false
-    }
+            h.engine.dismissHero()
+            h.engine.isHeroExpanded.value shouldBe false
+        }
 
     /**
      * Deduplicator-only post-delete setup. Bespoke rather than [harness] because this path needs both
@@ -1169,78 +1246,92 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         val engineScope: CoroutineScope,
         val dedupState: MutableStateFlow<Deduplicator.State>,
     ) {
-        fun hero(): HeroSummary = runBlocking {
-            engine.bottomBarState(listIsReady = MutableStateFlow(true))
-                .first { it?.heroSummary != null }!!
-                .heroSummary!!
-        }
+        fun hero(): HeroSummary =
+            runBlocking {
+                engine
+                    .bottomBarState(listIsReady = MutableStateFlow(true))
+                    .first { it?.heroSummary != null }!!
+                    .heroSummary!!
+            }
     }
 
     private fun dedupeDeleteSetup(heroAutoShow: Boolean = true): DedupeDeleteSetup {
-        val proInfo = mockk<UpgradeRepo.Info>(relaxed = true) {
-            every { isPro } returns true
-            every { isSettled } returns true
-        }
-        val upgradeRepo = mockk<UpgradeRepo>(relaxed = true) {
-            every { upgradeInfo } returns MutableStateFlow(proInfo)
-        }
-        val taskManager = mockk<TaskManager>(relaxed = true) {
-            every { state } returns MutableStateFlow(TaskSubmitter.State())
-        }
-        val corpseFinder = mockk<CorpseFinder>(relaxed = true) {
-            every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
-        }
-        val systemCleaner = mockk<SystemCleaner>(relaxed = true) {
-            every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
-        }
-        val appCleaner = mockk<AppCleaner>(relaxed = true) {
-            every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
-        }
+        val proInfo =
+            mockk<UpgradeRepo.Info>(relaxed = true) {
+                every { isPro } returns true
+                every { isSettled } returns true
+            }
+        val upgradeRepo =
+            mockk<UpgradeRepo>(relaxed = true) {
+                every { upgradeInfo } returns MutableStateFlow(proInfo)
+            }
+        val taskManager =
+            mockk<TaskManager>(relaxed = true) {
+                every { state } returns MutableStateFlow(TaskSubmitter.State())
+            }
+        val corpseFinder =
+            mockk<CorpseFinder>(relaxed = true) {
+                every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
+            }
+        val systemCleaner =
+            mockk<SystemCleaner>(relaxed = true) {
+                every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
+            }
+        val appCleaner =
+            mockk<AppCleaner>(relaxed = true) {
+                every { state } returns MutableStateFlow(mockk(relaxed = true) { every { data } returns null })
+            }
         // Real Data with a populated cluster, NOT a relaxed mock: `hasData` reads `clusters.isNotEmpty()`,
         // and a relaxed mock answers that with an empty set — which makes the main action resolve to SCAN
         // and no FREEABLE hero gets built at all, so a residue test against a mock would pass vacuously.
-        val dedupData = Deduplicator.Data(
-            clusters = setOf(
-                mockk<Duplicate.Cluster>(relaxed = true) {
-                    // Deliberately different from DEDUPE_FREED_SPACE so a headline sourced from the
-                    // residue instead of the cleanup is distinguishable, not just a mode mismatch.
-                    every { redundantSize } returns DEDUPE_RESIDUE_SPACE
-                    every { redundantCount } returns 1
-                },
-            ),
-        )
+        val dedupData =
+            Deduplicator.Data(
+                clusters =
+                    setOf(
+                        mockk<Duplicate.Cluster>(relaxed = true) {
+                            // Deliberately different from DEDUPE_FREED_SPACE so a headline sourced from the
+                            // residue instead of the cleanup is distinguishable, not just a mode mismatch.
+                            every { redundantSize } returns DEDUPE_RESIDUE_SPACE
+                            every { redundantCount } returns 1
+                        },
+                    ),
+            )
         val dedupState = MutableStateFlow(Deduplicator.State(data = dedupData, progress = null))
-        val deduplicator = mockk<Deduplicator>(relaxed = true) {
-            every { state } returns dedupState
-        }
-        val generalSettings = mockk<GeneralSettings>(relaxed = true) {
-            every { oneClickCorpseFinderEnabled } returns mockBool(false)
-            every { oneClickSystemCleanerEnabled } returns mockBool(false)
-            every { oneClickAppCleanerEnabled } returns mockBool(false)
-            every { oneClickDeduplicatorEnabled } returns mockBool(true)
-            every { enableDashboardOneClick } returns mockBool(false)
-            every { dashboardHeroAutoShow } returns mockBool(heroAutoShow)
-        }
-        val deleteResult = DeduplicatorDeleteTask.Success(
-            affectedSpace = DEDUPE_FREED_SPACE,
-            affectedPaths = setOf(mockk<APath>(relaxed = true), mockk<APath>(relaxed = true)),
-        )
+        val deduplicator =
+            mockk<Deduplicator>(relaxed = true) {
+                every { state } returns dedupState
+            }
+        val generalSettings =
+            mockk<GeneralSettings>(relaxed = true) {
+                every { oneClickCorpseFinderEnabled } returns mockBool(false)
+                every { oneClickSystemCleanerEnabled } returns mockBool(false)
+                every { oneClickAppCleanerEnabled } returns mockBool(false)
+                every { oneClickDeduplicatorEnabled } returns mockBool(true)
+                every { enableDashboardOneClick } returns mockBool(false)
+                every { dashboardHeroAutoShow } returns mockBool(heroAutoShow)
+            }
+        val deleteResult =
+            DeduplicatorDeleteTask.Success(
+                affectedSpace = DEDUPE_FREED_SPACE,
+                affectedPaths = setOf(mockk<APath>(relaxed = true), mockk<APath>(relaxed = true)),
+            )
 
         val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        val engine = DashboardMainActionEngine(
-            scope = engineScope,
-            taskManager = taskManager,
-            corpseFinder = corpseFinder,
-            systemCleaner = systemCleaner,
-            appCleaner = appCleaner,
-            deduplicator = deduplicator,
-            generalSettings = generalSettings,
-            upgradeRepo = upgradeRepo,
-            upgradeInfo = MutableStateFlow(proInfo),
-            submitTask = { task -> if (task is DeduplicatorDeleteTask) deleteResult else mockk(relaxed = true) },
-            onUpgradeRequired = {},
-            onStateError = {},
-        )
+        val engine =
+            DashboardMainActionEngine(
+                scope = engineScope,
+                taskManager = taskManager,
+                corpseFinder = corpseFinder,
+                systemCleaner = systemCleaner,
+                appCleaner = appCleaner,
+                deduplicator = deduplicator,
+                generalSettings = generalSettings,
+                upgradeRepo = upgradeRepo,
+                upgradeInfo = MutableStateFlow(proInfo),
+                submitTask = { task -> if (task is DeduplicatorDeleteTask) deleteResult else mockk(relaxed = true) },
+                onUpgradeRequired = {},
+                onStateError = {},
+            )
         return DedupeDeleteSetup(engine = engine, engineScope = engineScope, dedupState = dedupState)
     }
 

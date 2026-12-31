@@ -16,22 +16,24 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
 class SwiperSessionRowTest : BaseComposeRobolectricTest() {
-    private fun unscannedSession(): Swiper.SessionWithStats = Swiper.SessionWithStats(
-        session = SwipeSession(
-            sessionId = "session-1",
-            sourcePaths = listOf(LocalPath.build("storage", "emulated", "0", "DCIM")),
-            currentIndex = 0,
-            totalItems = 0,
-            createdAt = Instant.parse("2025-01-01T00:00:00Z"),
-            lastModifiedAt = Instant.parse("2025-01-01T00:00:00Z"),
-            state = SessionState.CREATED,
-        ),
-        keepCount = 0,
-        deleteCount = 0,
-        undecidedCount = 0,
-        deletedCount = 0,
-        deleteFailedCount = 0,
-    )
+    private fun unscannedSession(): Swiper.SessionWithStats =
+        Swiper.SessionWithStats(
+            session =
+                SwipeSession(
+                    sessionId = "session-1",
+                    sourcePaths = listOf(LocalPath.build("storage", "emulated", "0", "DCIM")),
+                    currentIndex = 0,
+                    totalItems = 0,
+                    createdAt = Instant.parse("2025-01-01T00:00:00Z"),
+                    lastModifiedAt = Instant.parse("2025-01-01T00:00:00Z"),
+                    state = SessionState.CREATED,
+                ),
+            keepCount = 0,
+            deleteCount = 0,
+            undecidedCount = 0,
+            deletedCount = 0,
+            deleteFailedCount = 0,
+        )
 
     private fun setRow(
         isScanning: Boolean = false,
@@ -57,9 +59,10 @@ class SwiperSessionRowTest : BaseComposeRobolectricTest() {
         }
     }
 
-    private fun spinnerBounds(): DpRect = composeRule
-        .onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate))
-        .getBoundsInRoot()
+    private fun spinnerBounds(): DpRect =
+        composeRule
+            .onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate))
+            .getBoundsInRoot()
 
     // Layout-level overlap check: Robolectric's text metrics are stubs, but node bounds come
     // from Compose's own measure/place pass, so two siblings intersecting is a real layout fact.

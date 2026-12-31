@@ -28,60 +28,69 @@ class UsageStatsFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = UsagestatsFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        UsagestatsFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
 
-        neg(Type.DATA_SYSTEM, "usagestats", Flag.Dir)
-        neg(Type.DATA_SYSTEM, "usagestats", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats", Flag.Dir)
+            neg(Type.DATA_SYSTEM, "usagestats", Flag.File)
 
-        neg(Type.DATA_SYSTEM, "usagestats/0", Flag.Dir)
-        neg(Type.DATA_SYSTEM, "usagestats/0/daily", Flag.Dir)
-        neg(Type.DATA_SYSTEM, "usagestats/0/daily/$rngString", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "usagestats/0/daily/$rngString", Flag.File)
-        neg(Type.DATA_SYSTEM, "usagestats/0/weekly", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "usagestats/0/weekly/$rngString", Flag.File)
-        neg(Type.DATA_SYSTEM, "usagestats/0/yearly", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "usagestats/0/yearly/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats/0", Flag.Dir)
+            neg(Type.DATA_SYSTEM, "usagestats/0/daily", Flag.Dir)
+            neg(Type.DATA_SYSTEM, "usagestats/0/daily/$rngString", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "usagestats/0/daily/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats/0/weekly", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "usagestats/0/weekly/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats/0/yearly", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "usagestats/0/yearly/$rngString", Flag.File)
 
-        neg(Type.DATA_SYSTEM, "usagestats/13", Flag.Dir)
-        neg(Type.DATA_SYSTEM, "usagestats/13/daily", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "usagestats/13/daily/$rngString", Flag.File)
-        neg(Type.DATA_SYSTEM, "usagestats/13/weekly", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "usagestats/13/weekly/$rngString", Flag.File)
-        neg(Type.DATA_SYSTEM, "usagestats/13/yearly", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "usagestats/13/yearly/$rngString", Flag.File)
-        neg(Type.DATA_SYSTEM, "usagestats/usage-$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats/13", Flag.Dir)
+            neg(Type.DATA_SYSTEM, "usagestats/13/daily", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "usagestats/13/daily/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats/13/weekly", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "usagestats/13/weekly/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats/13/yearly", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "usagestats/13/yearly/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM, "usagestats/usage-$rngString", Flag.File)
 
-        confirm(create())
-    }
+            confirm(create())
+        }
 
-    @Test fun `only with root`() = runTest {
-        UsagestatsFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterUsageStatsEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(true)
-            }
-        ).isEnabled() shouldBe true
+    @Test fun `only with root`() =
+        runTest {
+            UsagestatsFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterUsageStatsEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(true)
+                        },
+                ).isEnabled() shouldBe true
 
-        UsagestatsFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterUsageStatsEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(false)
-            }
-        ).isEnabled() shouldBe false
-    }
+            UsagestatsFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterUsageStatsEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(false)
+                        },
+                ).isEnabled() shouldBe false
+        }
 }

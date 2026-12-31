@@ -12,7 +12,9 @@ sealed interface PreviewDeletionMode {
     val count: Int
     val previews: List<APathLookup<*>>
 
-    data class All(val clusters: Collection<Duplicate.Cluster>) : PreviewDeletionMode {
+    data class All(
+        val clusters: Collection<Duplicate.Cluster>,
+    ) : PreviewDeletionMode {
         override val allowDeleteAll: Boolean = false
         override val count: Int get() = clusters.size
         override val previews: List<APathLookup<*>> get() = clusters.map { it.previewFile }

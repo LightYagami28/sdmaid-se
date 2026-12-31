@@ -8,5 +8,4 @@ interface PermissionDetails : PkgInfo {
 
     val declaredPermissions: Collection<PermissionInfo>
         get() = packageInfo.permissions?.toSet() ?: emptySet()
-
 }

@@ -43,9 +43,9 @@ import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.appcontrol.R
 import eu.darken.sdmse.appcontrol.core.FilterSettings
 import eu.darken.sdmse.appcontrol.core.SortSettings
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 internal fun AppControlFilterRow(
@@ -59,9 +59,10 @@ internal fun AppControlFilterRow(
     addTagsModifier: Modifier = Modifier,
     sortModifier: Modifier = Modifier,
 ) {
-    val ordered = remember(activeTags, allowFilterActive) {
-        FilterSettings.Tag.entries.filter { it in activeTags && (it != FilterSettings.Tag.ACTIVE || allowFilterActive) }
-    }
+    val ordered =
+        remember(activeTags, allowFilterActive) {
+            FilterSettings.Tag.entries.filter { it in activeTags && (it != FilterSettings.Tag.ACTIVE || allowFilterActive) }
+        }
     // Full-width tonal band so the filter/sort controls read as a distinct toolbar rather than
     // floating on the app bar's surface color. surfaceContainerHigh sits a tonal step above the
     // app bar and the list (both surface). The offset for collapse-on-scroll is applied to this
@@ -71,10 +72,11 @@ internal fun AppControlFilterRow(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .padding(horizontal = 4.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -83,9 +85,10 @@ internal fun AppControlFilterRow(
                     text = stringResource(CommonR.string.general_filter_empty_row_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 12.dp),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .padding(horizontal = 12.dp),
                 )
             } else {
                 LazyRow(
@@ -157,9 +160,10 @@ internal fun AppControlSortSheetContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 24.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 24.dp),
     ) {
         Text(
             text = stringResource(CommonR.string.general_sort_by_title),
@@ -173,10 +177,11 @@ internal fun AppControlSortSheetContent(
                 // SIZE stays disabled only while the sizing module is turned off in settings
                 // (a user choice). Permission-gated modes stay tappable — the ViewModel shows
                 // the setup-required dialog instead of applying the sort.
-                val enabled = when (entry) {
-                    SortSettings.Mode.SIZE -> sizeSortModuleEnabled
-                    else -> true
-                }
+                val enabled =
+                    when (entry) {
+                        SortSettings.Mode.SIZE -> sizeSortModuleEnabled
+                        else -> true
+                    }
                 SortRow(
                     label = sortLabel(entry),
                     selected = sort.mode == entry,
@@ -190,9 +195,10 @@ internal fun AppControlSortSheetContent(
         }
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.End,
         ) {
             FilledTonalButton(onClick = onSortDirectionToggle) {
@@ -217,14 +223,16 @@ internal fun AppControlTagsSheetContent(
 ) {
     val defaultTags = remember { FilterSettings().tags }
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 24.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 24.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -241,9 +249,10 @@ internal fun AppControlTagsSheetContent(
             }
         }
         FlowRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TagChip(
@@ -295,15 +304,15 @@ private fun SortRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = selected,
-                enabled = enabled,
-                onClick = onClick,
-                role = Role.RadioButton,
-            )
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .selectable(
+                    selected = selected,
+                    enabled = enabled,
+                    onClick = onClick,
+                    role = Role.RadioButton,
+                ).padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(
@@ -315,11 +324,12 @@ private fun SortRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            },
+            color =
+                if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                },
         )
     }
 }
@@ -327,9 +337,10 @@ private fun SortRow(
 @Composable
 private fun SizeSortCaveat(onAck: () -> Unit) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 4.dp),
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
@@ -364,25 +375,27 @@ private fun TagChip(
 }
 
 @Composable
-internal fun tagLabel(tag: FilterSettings.Tag): String = when (tag) {
-    FilterSettings.Tag.USER -> stringResource(R.string.appcontrol_tag_user)
-    FilterSettings.Tag.SYSTEM -> stringResource(CommonR.string.general_tag_system)
-    FilterSettings.Tag.ENABLED -> stringResource(R.string.appcontrol_tag_enabled)
-    FilterSettings.Tag.DISABLED -> stringResource(R.string.appcontrol_tag_disabled)
-    FilterSettings.Tag.ACTIVE -> stringResource(R.string.appcontrol_tag_active)
-    FilterSettings.Tag.NOT_INSTALLED -> stringResource(R.string.appcontrol_tag_not_installed)
-    FilterSettings.Tag.HIDDEN -> stringResource(R.string.appcontrol_tag_hidden)
-}
+internal fun tagLabel(tag: FilterSettings.Tag): String =
+    when (tag) {
+        FilterSettings.Tag.USER -> stringResource(R.string.appcontrol_tag_user)
+        FilterSettings.Tag.SYSTEM -> stringResource(CommonR.string.general_tag_system)
+        FilterSettings.Tag.ENABLED -> stringResource(R.string.appcontrol_tag_enabled)
+        FilterSettings.Tag.DISABLED -> stringResource(R.string.appcontrol_tag_disabled)
+        FilterSettings.Tag.ACTIVE -> stringResource(R.string.appcontrol_tag_active)
+        FilterSettings.Tag.NOT_INSTALLED -> stringResource(R.string.appcontrol_tag_not_installed)
+        FilterSettings.Tag.HIDDEN -> stringResource(R.string.appcontrol_tag_hidden)
+    }
 
 @Composable
-private fun sortLabel(mode: SortSettings.Mode): String = when (mode) {
-    SortSettings.Mode.NAME -> stringResource(R.string.appcontrol_list_sortmode_name_label)
-    SortSettings.Mode.LAST_UPDATE -> stringResource(R.string.appcontrol_list_sortmode_updated_label)
-    SortSettings.Mode.INSTALLED_AT -> stringResource(R.string.appcontrol_list_sortmode_installed_label)
-    SortSettings.Mode.PACKAGENAME -> stringResource(R.string.appcontrol_list_sortmode_packagename_label)
-    SortSettings.Mode.SIZE -> stringResource(R.string.appcontrol_list_sortmode_size_label)
-    SortSettings.Mode.SCREEN_TIME -> stringResource(R.string.appcontrol_list_sortmode_screentime_label)
-}
+private fun sortLabel(mode: SortSettings.Mode): String =
+    when (mode) {
+        SortSettings.Mode.NAME -> stringResource(R.string.appcontrol_list_sortmode_name_label)
+        SortSettings.Mode.LAST_UPDATE -> stringResource(R.string.appcontrol_list_sortmode_updated_label)
+        SortSettings.Mode.INSTALLED_AT -> stringResource(R.string.appcontrol_list_sortmode_installed_label)
+        SortSettings.Mode.PACKAGENAME -> stringResource(R.string.appcontrol_list_sortmode_packagename_label)
+        SortSettings.Mode.SIZE -> stringResource(R.string.appcontrol_list_sortmode_size_label)
+        SortSettings.Mode.SCREEN_TIME -> stringResource(R.string.appcontrol_list_sortmode_screentime_label)
+    }
 
 @Preview2
 @Composable

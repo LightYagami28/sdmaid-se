@@ -5,7 +5,9 @@ package eu.darken.sdmse.common.files
  * path's depth instead of the number of items. Exact matches use their own key, separate from
  * ancestry; see the cross-tree SAF case in `APathAncestorIndexTest`.
  */
-class APathAncestorIndex<T : Any>(private val pathOf: (T) -> APath) {
+class APathAncestorIndex<T : Any>(
+    private val pathOf: (T) -> APath,
+) {
     private val byAncestryKey = mutableMapOf<APath.PathType, MutableMap<String, MutableList<T>>>()
     private val byPath = mutableMapOf<APath.PathType, MutableSet<String>>()
 

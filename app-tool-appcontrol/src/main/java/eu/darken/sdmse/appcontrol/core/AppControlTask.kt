@@ -9,4 +9,3 @@ interface AppControlTask : SDMTool.Task {
         override val type: SDMTool.Type get() = SDMTool.Type.APPCONTROL
     }
 }
-

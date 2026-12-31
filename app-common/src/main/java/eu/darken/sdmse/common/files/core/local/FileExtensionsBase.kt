@@ -97,68 +97,73 @@ fun File.listFiles2(): List<File> {
  *
  * Entry order is unspecified, same as [listFiles2].
  */
-fun File.listFilesStreaming(): Flow<File> = flow {
-    if (!exists()) throw IOException("File does not exist")
-    if (!canRead()) throw IOException("Can't read $path")
-    val stream = try {
-        Files.newDirectoryStream(toPath())
-    } catch (e: IOException) {
-        // NotDirectoryException / NoSuchFileException / AccessDeniedException etc. — match listFiles2's
-        // generic failure so callers and the IPC round-trip see a plain IOException.
-        throw IOException("Failed to listFiles() on $path", e)
-    }
-    stream.use { dirStream ->
-        try {
-            for (entry in dirStream) emit(entry.toFile())
-        } catch (e: DirectoryIteratorException) {
-            throw (e.cause as? IOException) ?: IOException("Failed to listFiles() on $path", e)
+fun File.listFilesStreaming(): Flow<File> =
+    flow {
+        if (!exists()) throw IOException("File does not exist")
+        if (!canRead()) throw IOException("Can't read $path")
+        val stream =
+            try {
+                Files.newDirectoryStream(toPath())
+            } catch (e: IOException) {
+                // NotDirectoryException / NoSuchFileException / AccessDeniedException etc. — match listFiles2's
+                // generic failure so callers and the IPC round-trip see a plain IOException.
+                throw IOException("Failed to listFiles() on $path", e)
+            }
+        stream.use { dirStream ->
+            try {
+                for (entry in dirStream) emit(entry.toFile())
+            } catch (e: DirectoryIteratorException) {
+                throw (e.cause as? IOException) ?: IOException("Failed to listFiles() on $path", e)
+            }
         }
     }
-}
 
 // NOFOLLOW lstat: true for any symlink node, including one whose target is missing/unreadable.
 // Fail-safe to false so an unstattable path (e.g. unreadable parent) is treated as "not a symlink".
-fun File.isSymbolicLink(): Boolean = try {
-    Files.isSymbolicLink(toPath())
-} catch (_: Exception) {
-    false
-}
+fun File.isSymbolicLink(): Boolean =
+    try {
+        Files.isSymbolicLink(toPath())
+    } catch (_: Exception) {
+        false
+    }
 
 fun File.createSymlink(target: File): Boolean {
     Os.symlink(target.path, this.path)
     return this.exists()
 }
 
-fun File.readLink(): String? = try {
-    Os.readlink(this.path)
-} catch (_: Exception) {
-    null
-}
-
-fun File.isReadable(): Boolean = try {
-    if (isDirectory) {
-        canRead()
-    } else {
-        // canRead() may return true, while SELinux blocks open
-        // type=1400 audit(0.0:12576): avc: denied { open } for path="/data/data/alinktests/subdir/symtarget" dev="sda45" ino=2754227 scontext=u:r:untrusted_app_27:s0:c100,c257,c512,c768 tcontext=u:object_r:system_data_file:s0 tclass=file permissive=0
-        reader().use { it.read() }
-        true
+fun File.readLink(): String? =
+    try {
+        Os.readlink(this.path)
+    } catch (_: Exception) {
+        null
     }
-} catch (_: Exception) {
-    false
-}
+
+fun File.isReadable(): Boolean =
+    try {
+        if (isDirectory) {
+            canRead()
+        } else {
+            // canRead() may return true, while SELinux blocks open
+            // type=1400 audit(0.0:12576): avc: denied { open } for path="/data/data/alinktests/subdir/symtarget" dev="sda45" ino=2754227 scontext=u:r:untrusted_app_27:s0:c100,c257,c512,c768 tcontext=u:object_r:system_data_file:s0 tclass=file permissive=0
+            reader().use { it.read() }
+            true
+        }
+    } catch (_: Exception) {
+        false
+    }
 
 val File.parents: Sequence<File>
-    get() = sequence {
-        var parent = parentFile
-        while (parent != null) {
-            yield(parent)
-            parent = parent.parentFile
+    get() =
+        sequence {
+            var parent = parentFile
+            while (parent != null) {
+                yield(parent)
+                parent = parent.parentFile
+            }
         }
-    }
 
 val File.parentsInclusive: Sequence<File>
     get() = sequenceOf(this) + parents
-
 
 private val TAG = logTag("File", "Extensions")

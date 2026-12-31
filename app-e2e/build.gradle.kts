@@ -53,10 +53,11 @@ androidComponents {
 tasks.configureEach {
     when (name) {
         "connectedFossBetaAndroidTest" -> mustRunAfter(":app:connectedFossDebugAndroidTest")
-        "connectedGplayBetaAndroidTest" -> mustRunAfter(
-            ":app:connectedFossDebugAndroidTest",
-            "connectedFossBetaAndroidTest",
-        )
+        "connectedGplayBetaAndroidTest" ->
+            mustRunAfter(
+                ":app:connectedFossDebugAndroidTest",
+                "connectedFossBetaAndroidTest",
+            )
     }
 }
 

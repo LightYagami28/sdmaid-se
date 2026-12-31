@@ -6,10 +6,10 @@ import okio.FileHandle
 import java.time.Instant
 
 interface APathGateway<
-        P : APath,
-        PLU : APathLookup<P>,
-        PLUE : APathLookupExtended<P>,
-        > : HasSharedResource<Any> {
+    P : APath,
+    PLU : APathLookup<P>,
+    PLUE : APathLookupExtended<P>,
+> : HasSharedResource<Any> {
     suspend fun createDir(path: P)
 
     suspend fun createFile(path: P)
@@ -41,7 +41,7 @@ interface APathGateway<
 
     suspend fun walk(
         path: P,
-        options: WalkOptions<P, PLU> = WalkOptions()
+        options: WalkOptions<P, PLU> = WalkOptions(),
     ): Flow<PLU>
 
     data class WalkOptions<P : APath, PLU : APathLookup<P>>(
@@ -60,7 +60,7 @@ interface APathGateway<
 
     suspend fun du(
         path: P,
-        options: DuOptions<P, PLU> = DuOptions()
+        options: DuOptions<P, PLU> = DuOptions(),
     ): Long
 
     data class DuOptions<P : APath, PLU : APathLookup<P>>(
@@ -73,7 +73,10 @@ interface APathGateway<
 
     suspend fun canRead(path: P): Boolean
 
-    suspend fun file(path: P, readWrite: Boolean): FileHandle
+    suspend fun file(
+        path: P,
+        readWrite: Boolean,
+    ): FileHandle
 
     /**
      * Deletes [path]. With [recursive] the whole subtree goes, without it a directory that still has
@@ -83,13 +86,28 @@ interface APathGateway<
      * atomic step, so a child that appears in between can still be taken along (a SAF provider
      * cascades a directory delete). [recursive] = false states intent, it is not a safety interlock.
      */
-    suspend fun delete(path: P, recursive: Boolean)
+    suspend fun delete(
+        path: P,
+        recursive: Boolean,
+    )
 
-    suspend fun createSymlink(linkPath: P, targetPath: P): Boolean
+    suspend fun createSymlink(
+        linkPath: P,
+        targetPath: P,
+    ): Boolean
 
-    suspend fun setModifiedAt(path: P, modifiedAt: Instant): Boolean
+    suspend fun setModifiedAt(
+        path: P,
+        modifiedAt: Instant,
+    ): Boolean
 
-    suspend fun setPermissions(path: P, permissions: Permissions): Boolean
+    suspend fun setPermissions(
+        path: P,
+        permissions: Permissions,
+    ): Boolean
 
-    suspend fun setOwnership(path: P, ownership: Ownership): Boolean
+    suspend fun setOwnership(
+        path: P,
+        ownership: Ownership,
+    ): Boolean
 }

@@ -33,29 +33,32 @@ class AcsWriteReliabilityTest : BaseTest() {
         unmockkObject(BuildWrap)
     }
 
-    @Test fun `fresh state does not avoid the direct write`() = runTest2 {
-        every { BuildWrap.FINGERPRINT } returns "build/fp-1"
-        AcsWriteReliability(settings).shouldAvoidDirectWrite() shouldBe false
-    }
+    @Test fun `fresh state does not avoid the direct write`() =
+        runTest2 {
+            every { BuildWrap.FINGERPRINT } returns "build/fp-1"
+            AcsWriteReliability(settings).shouldAvoidDirectWrite() shouldBe false
+        }
 
-    @Test fun `marking unreliable makes the same build avoid the direct write`() = runTest2 {
-        every { BuildWrap.FINGERPRINT } returns "build/fp-1"
-        val reliability = AcsWriteReliability(settings)
+    @Test fun `marking unreliable makes the same build avoid the direct write`() =
+        runTest2 {
+            every { BuildWrap.FINGERPRINT } returns "build/fp-1"
+            val reliability = AcsWriteReliability(settings)
 
-        reliability.markDirectWriteUnreliable()
+            reliability.markDirectWriteUnreliable()
 
-        reliability.shouldAvoidDirectWrite() shouldBe true
-    }
+            reliability.shouldAvoidDirectWrite() shouldBe true
+        }
 
-    @Test fun `an OTA (changed fingerprint) re-probes the direct write`() = runTest2 {
-        val reliability = AcsWriteReliability(settings)
+    @Test fun `an OTA (changed fingerprint) re-probes the direct write`() =
+        runTest2 {
+            val reliability = AcsWriteReliability(settings)
 
-        every { BuildWrap.FINGERPRINT } returns "build/fp-1"
-        reliability.markDirectWriteUnreliable()
-        reliability.shouldAvoidDirectWrite() shouldBe true
+            every { BuildWrap.FINGERPRINT } returns "build/fp-1"
+            reliability.markDirectWriteUnreliable()
+            reliability.shouldAvoidDirectWrite() shouldBe true
 
-        // OTA: fingerprint changes, so the learned marker no longer applies.
-        every { BuildWrap.FINGERPRINT } returns "build/fp-2"
-        reliability.shouldAvoidDirectWrite() shouldBe false
-    }
+            // OTA: fingerprint changes, so the learned marker no longer applies.
+            every { BuildWrap.FINGERPRINT } returns "build/fp-2"
+            reliability.shouldAvoidDirectWrite() shouldBe false
+        }
 }

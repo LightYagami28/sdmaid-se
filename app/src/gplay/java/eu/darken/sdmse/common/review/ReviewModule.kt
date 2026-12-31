@@ -21,6 +21,8 @@ abstract class ReviewModule {
     companion object {
         @Provides
         @Singleton
-        fun reviewManager(@ApplicationContext context: Context): ReviewManager = ReviewManagerFactory.create(context)
+        fun reviewManager(
+            @ApplicationContext context: Context,
+        ): ReviewManager = ReviewManagerFactory.create(context)
     }
 }

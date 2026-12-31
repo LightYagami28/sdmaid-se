@@ -12,18 +12,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ExclusionSettings @Inject constructor(
-    @ApplicationContext private val context: Context,
-    json: Json,
-) {
-    private val Context.dataStore by preferencesDataStore(name = "settings_exclusion")
+class ExclusionSettings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        json: Json,
+    ) {
+        private val Context.dataStore by preferencesDataStore(name = "settings_exclusion")
 
-    val dataStore: DataStore<Preferences>
-        get() = context.dataStore
+        val dataStore: DataStore<Preferences>
+            get() = context.dataStore
 
-    val removedDefaultExclusions = dataStore.createValue("exclusion.default.removed", emptySet<String>(), json)
+        val removedDefaultExclusions = dataStore.createValue("exclusion.default.removed", emptySet<String>(), json)
 
-    companion object {
-        internal val TAG = logTag("Exclusion", "Settings")
+        companion object {
+            internal val TAG = logTag("Exclusion", "Settings")
+        }
     }
-}

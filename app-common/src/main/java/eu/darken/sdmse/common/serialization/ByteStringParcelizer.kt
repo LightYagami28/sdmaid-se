@@ -8,7 +8,10 @@ import okio.ByteString.Companion.decodeBase64
 object ByteStringParcelizer : Parceler<ByteString> {
     override fun create(parcel: Parcel) = parcel.readString()?.decodeBase64()!!
 
-    override fun ByteString.write(parcel: Parcel, flags: Int) {
+    override fun ByteString.write(
+        parcel: Parcel,
+        flags: Int,
+    ) {
         parcel.writeString(this.base64())
     }
 }

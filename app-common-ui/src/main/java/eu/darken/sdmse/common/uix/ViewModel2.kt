@@ -44,9 +44,10 @@ abstract class ViewModel2(
         }
     }
 
-    open fun <T> Flow<T>.launchInViewModel() = this
-        .setupCommonEventHandlers(tag) { "launchInViewModel()" }
-        .launchIn(vmScope)
+    open fun <T> Flow<T>.launchInViewModel() =
+        this
+            .setupCommonEventHandlers(tag) { "launchInViewModel()" }
+            .launchIn(vmScope)
 
     companion object {
         private fun defaultTag(): String = logTag("ViewModel")

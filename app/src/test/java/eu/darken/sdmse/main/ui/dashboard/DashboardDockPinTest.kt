@@ -42,52 +42,57 @@ class DashboardDockPinTest : BaseComposeRobolectricTest() {
 
     // Tool cards only exist for the four cleaning tools; the setup card on top guarantees the
     // grid overflows the test viewport, so "scrolling hides the dock" can't pass vacuously.
-    private val cardItems: List<DashboardItem> = listOf(
-        SetupDashboardCardItem(
-            setupState = SetupManager.State(
-                moduleStates = emptyList(),
-                isDismissed = false,
-                isHealerWorking = false,
+    private val cardItems: List<DashboardItem> =
+        listOf(
+            SetupDashboardCardItem(
+                setupState =
+                    SetupManager.State(
+                        moduleStates = emptyList(),
+                        isDismissed = false,
+                        isHealerWorking = false,
+                    ),
+                onDismiss = {},
+                onContinue = {},
             ),
-            onDismiss = {},
-            onContinue = {},
-        ),
-        toolItem(SDMTool.Type.CORPSEFINDER),
-        toolItem(SDMTool.Type.SYSTEMCLEANER),
-        toolItem(SDMTool.Type.APPCLEANER),
-        toolItem(SDMTool.Type.DEDUPLICATOR),
-    )
+            toolItem(SDMTool.Type.CORPSEFINDER),
+            toolItem(SDMTool.Type.SYSTEMCLEANER),
+            toolItem(SDMTool.Type.APPCLEANER),
+            toolItem(SDMTool.Type.DEDUPLICATOR),
+        )
 
-    private fun toolItem(type: SDMTool.Type) = ToolDashboardCardItem(
-        toolType = type,
-        isInitializing = false,
-        result = null,
-        progress = null,
-        showProRequirement = false,
-        onScan = {},
-        onDelete = {},
-        onViewTool = {},
-        onViewDetails = {},
-        onCancel = {},
-        onDismissResult = null,
-    )
+    private fun toolItem(type: SDMTool.Type) =
+        ToolDashboardCardItem(
+            toolType = type,
+            isInitializing = false,
+            result = null,
+            progress = null,
+            showProRequirement = false,
+            onScan = {},
+            onDelete = {},
+            onViewTool = {},
+            onViewDetails = {},
+            onCancel = {},
+            onDismissResult = null,
+        )
 
     private fun setDashboard(
         isTv: Boolean,
         items: State<List<DashboardItem>> = mutableStateOf(cardItems),
     ) {
-        val controller = mockk<GuidedTourController>(relaxed = true).also {
-            coEvery { it.shouldStart(any()) } returns false
-            every { it.session } returns MutableStateFlow(null)
-        }
-        val bottomBarState = BottomBarState(
-            isReady = true,
-            actionState = BottomBarState.Action.SCAN,
-            activeTasks = 0,
-            queuedTasks = 0,
-            heroSummary = null,
-            upgradeInfo = null,
-        )
+        val controller =
+            mockk<GuidedTourController>(relaxed = true).also {
+                coEvery { it.shouldStart(any()) } returns false
+                every { it.session } returns MutableStateFlow(null)
+            }
+        val bottomBarState =
+            BottomBarState(
+                isReady = true,
+                actionState = BottomBarState.Action.SCAN,
+                activeTasks = 0,
+                queuedTasks = 0,
+                heroSummary = null,
+                upgradeInfo = null,
+            )
         composeRule.setContent {
             PreviewWrapper {
                 CompositionLocalProvider(
@@ -104,8 +109,7 @@ class DashboardDockPinTest : BaseComposeRobolectricTest() {
         }
     }
 
-    private fun settingsNode() =
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
+    private fun settingsNode() = composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
 
     // Scrolls forward to a MIDDLE card: scrolling to the last card overshoots and the grid clamps
     // back to max scroll, which the hide heuristic correctly reads as an upward scroll and

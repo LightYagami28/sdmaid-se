@@ -17,5 +17,4 @@ data class Owner(
         get() = InstallId(pkgId, userHandle)
 
     fun hasFlag(flag: Marker.Flag): Boolean = flags.contains(flag)
-
 }

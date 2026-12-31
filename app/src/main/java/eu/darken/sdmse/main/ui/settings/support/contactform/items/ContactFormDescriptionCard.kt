@@ -17,11 +17,12 @@ fun ContactFormDescriptionCard(
     category: Category,
     onDescriptionChange: (String) -> Unit,
 ) {
-    val hintRes = when (category) {
-        Category.BUG -> R.string.support_contact_description_bug_hint
-        Category.FEATURE -> R.string.support_contact_description_feature_hint
-        Category.QUESTION -> R.string.support_contact_description_question_hint
-    }
+    val hintRes =
+        when (category) {
+            Category.BUG -> R.string.support_contact_description_bug_hint
+            Category.FEATURE -> R.string.support_contact_description_feature_hint
+            Category.QUESTION -> R.string.support_contact_description_question_hint
+        }
     ContactFormTextFieldCard(
         value = description,
         labelRes = R.string.support_contact_description_label,

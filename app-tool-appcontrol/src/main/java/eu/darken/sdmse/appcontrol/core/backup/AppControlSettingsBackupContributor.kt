@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AppControlSettingsBackupContributor @Inject constructor(
-    settings: AppControlSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "appcontrol"
-}
+class AppControlSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: AppControlSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "appcontrol"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

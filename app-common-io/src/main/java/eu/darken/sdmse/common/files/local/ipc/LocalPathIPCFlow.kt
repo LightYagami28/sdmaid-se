@@ -27,60 +27,63 @@ import java.io.IOException
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
 
-
 private const val CHUNK_COUNT = 100
 private const val PATH_SIZE = 1024
 private const val HOST_PIPE_SIZE = 32 * 1024
 
-fun RemoteInputStream.toLocalPathFlow(): Flow<LocalPath> = flow {
-    if (Bugs.isTrace) log(FileOpsClient.TAG, VERBOSE) { "RemoteInputStream.toLocalPathFlow() starting..." }
+fun RemoteInputStream.toLocalPathFlow(): Flow<LocalPath> =
+    flow {
+        if (Bugs.isTrace) log(FileOpsClient.TAG, VERBOSE) { "RemoteInputStream.toLocalPathFlow() starting..." }
 
-    val buffer = this@toLocalPathFlow.inputStream().reader().buffered(CHUNK_COUNT * PATH_SIZE)
-    var sawTerminal = false
-    try {
-        while (currentCoroutineContext().isActive) {
-            val line = buffer.readLine() ?: break
+        val buffer = this@toLocalPathFlow.inputStream().reader().buffered(CHUNK_COUNT * PATH_SIZE)
+        var sawTerminal = false
+        try {
+            while (currentCoroutineContext().isActive) {
+                val line = buffer.readLine() ?: break
 
-            val decodedChunk = line.decodeBase64()
-                ?: throw IOException("LocalPath stream: invalid base64 frame")
-            val parcel = Parcel.obtain().apply {
-                unmarshall(decodedChunk.toByteArray(), 0, decodedChunk.size)
-                setDataPosition(0)
-            }
-            val wrapper = try {
-                LocalPathResultsIPCWrapper.createFromParcel(parcel)
-            } finally {
-                parcel.recycle()
-            }
+                val decodedChunk =
+                    line.decodeBase64()
+                        ?: throw IOException("LocalPath stream: invalid base64 frame")
+                val parcel =
+                    Parcel.obtain().apply {
+                        unmarshall(decodedChunk.toByteArray(), 0, decodedChunk.size)
+                        setDataPosition(0)
+                    }
+                val wrapper =
+                    try {
+                        LocalPathResultsIPCWrapper.createFromParcel(parcel)
+                    } finally {
+                        parcel.recycle()
+                    }
 
-            if (Bugs.isTrace) {
-                log(FileOpsClient.TAG, VERBOSE) { "READCHUNK: ${decodedChunk.size}B to ${wrapper.payload.size} items" }
-            }
-            for (result in wrapper.payload) {
-                when (result) {
-                    is LocalPathResult.Success -> emit(result.path)
-                    is LocalPathResult.Error -> throw result.toException()
-                    LocalPathResult.Complete -> sawTerminal = true
+                if (Bugs.isTrace) {
+                    log(FileOpsClient.TAG, VERBOSE) { "READCHUNK: ${decodedChunk.size}B to ${wrapper.payload.size} items" }
                 }
-                // Complete is the last thing the host emits; ignore anything after it in this chunk.
+                for (result in wrapper.payload) {
+                    when (result) {
+                        is LocalPathResult.Success -> emit(result.path)
+                        is LocalPathResult.Error -> throw result.toException()
+                        LocalPathResult.Complete -> sawTerminal = true
+                    }
+                    // Complete is the last thing the host emits; ignore anything after it in this chunk.
+                    if (sawTerminal) break
+                }
+                // ...and stop reading further chunks once we've seen it.
                 if (sawTerminal) break
             }
-            // ...and stop reading further chunks once we've seen it.
-            if (sawTerminal) break
-        }
-        // Only a real EOF (context still active) without a terminal marker means truncation.
-        // If the loop exited because the consumer cancelled, let that cancellation stand.
-        if (currentCoroutineContext().isActive && !sawTerminal) {
-            throw IOException("LocalPath stream ended without terminal event")
-        }
-    } finally {
-        try {
-            close()
-        } catch (e: Exception) {
-            log(FileOpsClient.TAG, ERROR) { "Failed to close RemoteInputStream: ${e.asLog()}" }
+            // Only a real EOF (context still active) without a terminal marker means truncation.
+            // If the loop exited because the consumer cancelled, let that cancellation stand.
+            if (currentCoroutineContext().isActive && !sawTerminal) {
+                throw IOException("LocalPath stream ended without terminal event")
+            }
+        } finally {
+            try {
+                close()
+            } catch (e: Exception) {
+                log(FileOpsClient.TAG, ERROR) { "Failed to close RemoteInputStream: ${e.asLog()}" }
+            }
         }
     }
-}
 
 fun Flow<LocalPath>.toRemoteInputStream(scope: CoroutineScope): RemoteInputStream {
     if (Bugs.isTrace) log(FileOpsHost.TAG, VERBOSE) { "Flow<LocalPath>.toRemoteInputStream()..." }
@@ -91,25 +94,27 @@ fun Flow<LocalPath>.toRemoteInputStream(scope: CoroutineScope): RemoteInputStrea
 
     val buffer = outputStream.writer().buffered()
 
-    val resultFlow: Flow<LocalPathResult> = flow {
-        this@toRemoteInputStream.collect { path ->
-            emit(LocalPathResult.Success(path))
+    val resultFlow: Flow<LocalPathResult> =
+        flow {
+            this@toRemoteInputStream.collect { path ->
+                emit(LocalPathResult.Success(path))
+            }
+            // Terminal marker: tells the consumer the stream ended cleanly rather than being
+            // truncated by a dying host process.
+            emit(LocalPathResult.Complete)
+        }.catch { exception ->
+            // Cancellation is not a stream error — let it unwind instead of fabricating an Error frame.
+            if (exception !is Exception || exception is CancellationException) throw exception
+            emit(LocalPathResult.Error(exception))
         }
-        // Terminal marker: tells the consumer the stream ended cleanly rather than being
-        // truncated by a dying host process.
-        emit(LocalPathResult.Complete)
-    }.catch { exception ->
-        // Cancellation is not a stream error — let it unwind instead of fabricating an Error frame.
-        if (exception !is Exception || exception is CancellationException) throw exception
-        emit(LocalPathResult.Error(exception))
-    }
 
     resultFlow
         .chunked(CHUNK_COUNT)
         .onEach { chunk: List<LocalPathResult> ->
-            val parcel = Parcel.obtain().apply {
-                LocalPathResultsIPCWrapper(chunk).writeToParcel(this, 0)
-            }
+            val parcel =
+                Parcel.obtain().apply {
+                    LocalPathResultsIPCWrapper(chunk).writeToParcel(this, 0)
+                }
 
             val encodedChunk = parcel.marshall().toByteString().base64()
             parcel.recycle()
@@ -123,22 +128,19 @@ fun Flow<LocalPath>.toRemoteInputStream(scope: CoroutineScope): RemoteInputStrea
             if (Bugs.isTrace) {
                 log(FileOpsHost.TAG, VERBOSE) { "WRITECHUNK: ${chunk.size} items to ${encodedChunk.length}B" }
             }
-        }
-        .onCompletion {
+        }.onCompletion {
             try {
                 buffer.flush()
             } finally {
                 buffer.close()
             }
-        }
-        .catch { exception ->
+        }.catch { exception ->
             if (exception is CancellationException) throw exception
             // Usually "Pipe closed": the client cancelled and closed its end, nobody is left to
             // report to. Must not rethrow — `scope` is the helper's unsupervised app scope, and an
             // uncaught exception there kills the whole privileged process with it (BaseRootHost).
             log(FileOpsHost.TAG, ERROR) { "Flow<LocalPath>.toRemoteInputStream failed: ${exception.asLog()}" }
-        }
-        .launchIn(scope)
+        }.launchIn(scope)
 
     return inputStream.remoteInputStream()
 }

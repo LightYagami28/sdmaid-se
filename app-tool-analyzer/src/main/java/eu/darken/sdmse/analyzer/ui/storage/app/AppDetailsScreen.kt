@@ -14,8 +14,6 @@ import androidx.compose.material.icons.twotone.Inventory
 import androidx.compose.material.icons.twotone.PermMedia
 import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmListDefaults
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -32,6 +30,8 @@ import eu.darken.sdmse.analyzer.ui.AppDetailsRoute
 import eu.darken.sdmse.analyzer.ui.storage.app.items.AppDetailsGroupRow
 import eu.darken.sdmse.analyzer.ui.storage.app.items.AppDetailsHeaderCard
 import eu.darken.sdmse.common.coil.AppIconExtraSlot
+import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.layout.plusBottom
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -65,7 +65,10 @@ fun AppDetailsScreenHost(
 internal fun AppDetailsScreen(
     stateSource: Flow<AppDetailsViewModel.State> = MutableStateFlow(AppDetailsViewModel.State.Loading),
     onSettingsClick: (eu.darken.sdmse.analyzer.core.storage.categories.AppCategory.PkgStat) -> Unit = {},
-    onGroupClick: (eu.darken.sdmse.analyzer.core.content.ContentGroup, eu.darken.sdmse.analyzer.core.storage.categories.AppCategory.PkgStat) -> Unit = { _, _ -> },
+    onGroupClick: (
+        eu.darken.sdmse.analyzer.core.content.ContentGroup,
+        eu.darken.sdmse.analyzer.core.storage.categories.AppCategory.PkgStat,
+    ) -> Unit = { _, _ -> },
     onRefresh: () -> Unit = {},
     onNavigateUp: () -> Unit = {},
 ) {
@@ -108,9 +111,10 @@ internal fun AppDetailsScreen(
             ) { paddingValues ->
                 ProgressOverlay(
                     data = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
                 ) { }
             }
         }
@@ -149,15 +153,17 @@ internal fun AppDetailsScreen(
             ) { paddingValues ->
                 ProgressOverlay(
                     data = s.progress,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
                     extraSlot = AppIconExtraSlot,
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                            .plusBottom(SdmListDefaults.ContentBottomSpacing),
+                        contentPadding =
+                            PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                                .plusBottom(SdmListDefaults.ContentBottomSpacing),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         item("header") {

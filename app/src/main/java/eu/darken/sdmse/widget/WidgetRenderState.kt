@@ -15,7 +15,6 @@ sealed interface WidgetRenderState {
          */
         val isCancellable: Boolean = false,
     ) : WidgetRenderState {
-
         data class StorageEntry(
             val kind: Kind,
             val usedBytes: Long,
@@ -27,11 +26,12 @@ sealed interface WidgetRenderState {
             val isLow: Boolean = false,
         ) {
             val usedRatio: Float
-                get() = if (totalBytes > 0L) {
-                    (usedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
-                } else {
-                    0f
-                }
+                get() =
+                    if (totalBytes > 0L) {
+                        (usedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
 
             enum class Kind { INTERNAL, EXTERNAL }
         }

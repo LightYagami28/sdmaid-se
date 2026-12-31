@@ -25,7 +25,7 @@ interface Report {
     enum class Status {
         SUCCESS,
         PARTIAL_SUCCESS,
-        FAILURE
+        FAILURE,
     }
 }
 

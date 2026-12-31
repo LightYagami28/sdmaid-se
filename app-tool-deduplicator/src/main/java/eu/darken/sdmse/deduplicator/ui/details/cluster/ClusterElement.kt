@@ -8,7 +8,9 @@ import eu.darken.sdmse.deduplicator.core.scanner.phash.PHashDuplicate
 internal sealed interface ClusterElement {
     val key: String
 
-    data class ClusterHeader(val cluster: Duplicate.Cluster) : ClusterElement {
+    data class ClusterHeader(
+        val cluster: Duplicate.Cluster,
+    ) : ClusterElement {
         override val key: String = "cluster_${cluster.identifier.value}"
     }
 
@@ -101,9 +103,10 @@ private fun addGroupViewElements(
     cluster.groups
         .sortedByDescending { it.totalSize }
         .forEach { group ->
-            val isNonFavoriteGroup = favoriteGroupId != null
-                && cluster.groups.size >= 2
-                && group.identifier != favoriteGroupId
+            val isNonFavoriteGroup =
+                favoriteGroupId != null &&
+                    cluster.groups.size >= 2 &&
+                    group.identifier != favoriteGroupId
 
             when (group.type) {
                 Duplicate.Type.CHECKSUM -> {
@@ -115,7 +118,7 @@ private fun addGroupViewElements(
                                 duplicate = dupe,
                                 willBeDeleted = dupe.identifier in deleteTargetIds,
                                 groupId = group.identifier,
-                            )
+                            ),
                         )
                     }
                 }
@@ -129,7 +132,7 @@ private fun addGroupViewElements(
                                 duplicate = dupe,
                                 willBeDeleted = dupe.identifier in deleteTargetIds,
                                 groupId = group.identifier,
-                            )
+                            ),
                         )
                     }
                 }
@@ -143,7 +146,7 @@ private fun addGroupViewElements(
                                 duplicate = dupe,
                                 willBeDeleted = dupe.identifier in deleteTargetIds,
                                 groupId = group.identifier,
-                            )
+                            ),
                         )
                     }
                 }
@@ -157,20 +160,22 @@ private fun addDirectoryViewElements(
     collapsed: Set<DirectoryGroup.Id>,
     elements: MutableList<ClusterElement>,
 ) {
-    val dupeToGroupId = cluster.groups.flatMap { group ->
-        group.duplicates.map { it.identifier to group.identifier }
-    }.toMap()
+    val dupeToGroupId =
+        cluster.groups
+            .flatMap { group ->
+                group.duplicates.map { it.identifier to group.identifier }
+            }.toMap()
 
     val allDuplicates = cluster.groups.flatMap { it.duplicates }
-    val directoryGroups = allDuplicates
-        .groupBy { it.path.segments.dropLast(1) }
-        .map { (parentSegments, duplicates) ->
-            DirectoryGroup(
-                parentSegments = parentSegments,
-                duplicates = duplicates.sortedBy { it.path.name },
-            )
-        }
-        .sortedByDescending { it.totalSize }
+    val directoryGroups =
+        allDuplicates
+            .groupBy { it.path.segments.dropLast(1) }
+            .map { (parentSegments, duplicates) ->
+                DirectoryGroup(
+                    parentSegments = parentSegments,
+                    duplicates = duplicates.sortedBy { it.path.name },
+                )
+            }.sortedByDescending { it.totalSize }
 
     directoryGroups.forEach { dirGroup ->
         val isCollapsed = collapsed.contains(dirGroup.identifier)
@@ -180,12 +185,13 @@ private fun addDirectoryViewElements(
             dirGroup.duplicates.forEach { dupe ->
                 val willBeDeleted = dupe.identifier in deleteTargetIds
                 val groupId = dupeToGroupId[dupe.identifier] ?: return@forEach
-                val element = when (dupe) {
-                    is ChecksumDuplicate -> ClusterElement.ChecksumDuplicateRow(dupe, willBeDeleted, groupId)
-                    is PHashDuplicate -> ClusterElement.PHashDuplicateRow(dupe, willBeDeleted, groupId)
-                    is MediaDuplicate -> ClusterElement.MediaDuplicateRow(dupe, willBeDeleted, groupId)
-                    else -> return@forEach
-                }
+                val element =
+                    when (dupe) {
+                        is ChecksumDuplicate -> ClusterElement.ChecksumDuplicateRow(dupe, willBeDeleted, groupId)
+                        is PHashDuplicate -> ClusterElement.PHashDuplicateRow(dupe, willBeDeleted, groupId)
+                        is MediaDuplicate -> ClusterElement.MediaDuplicateRow(dupe, willBeDeleted, groupId)
+                        else -> return@forEach
+                    }
                 elements.add(element)
             }
         }

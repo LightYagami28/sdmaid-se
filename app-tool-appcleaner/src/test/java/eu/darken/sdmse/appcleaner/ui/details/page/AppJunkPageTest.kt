@@ -53,7 +53,12 @@ class AppJunkPageTest : BaseComposeRobolectricTest() {
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
     }
 
-    private fun selectedPath(): APath = junk.expendables!!.values.first().first().path
+    private fun selectedPath(): APath =
+        junk.expendables!!
+            .values
+            .first()
+            .first()
+            .path
 
     @Test
     fun `whole-scope affordances are live without a selection`() {

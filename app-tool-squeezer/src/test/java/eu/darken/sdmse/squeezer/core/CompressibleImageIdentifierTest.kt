@@ -16,13 +16,14 @@ class CompressibleImageIdentifierTest : BaseTest() {
         path: String,
         size: Long = 1024 * 1024L,
     ) = CompressibleImage(
-        lookup = LocalPathLookup(
-            lookedUp = LocalPath(File(path)),
-            fileType = FileType.FILE,
-            size = size,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        ),
+        lookup =
+            LocalPathLookup(
+                lookedUp = LocalPath(File(path)),
+                fileType = FileType.FILE,
+                size = size,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            ),
         mimeType = CompressibleImage.MIME_TYPE_JPEG,
     )
 
@@ -78,10 +79,11 @@ class CompressibleImageIdentifierTest : BaseTest() {
         val image1 = createImage("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
         val image2 = createImage("/storage/emulated/0/DCIM/Camera/IMG_002.jpg")
 
-        val map = mapOf(
-            image1.identifier to "first",
-            image2.identifier to "second",
-        )
+        val map =
+            mapOf(
+                image1.identifier to "first",
+                image2.identifier to "second",
+            )
 
         map[image1.identifier] shouldBe "first"
         map[image2.identifier] shouldBe "second"
@@ -120,27 +122,31 @@ class CompressibleImageIdentifierTest : BaseTest() {
     fun `identifier is stable across image property changes`() {
         val path = "/storage/emulated/0/DCIM/Camera/IMG_001.jpg"
 
-        val smallImage = CompressibleImage(
-            lookup = LocalPathLookup(
-                lookedUp = LocalPath(File(path)),
-                fileType = FileType.FILE,
-                size = 100L,
-                modifiedAt = Instant.EPOCH,
-                target = null,
-            ),
-            mimeType = CompressibleImage.MIME_TYPE_JPEG,
-        )
+        val smallImage =
+            CompressibleImage(
+                lookup =
+                    LocalPathLookup(
+                        lookedUp = LocalPath(File(path)),
+                        fileType = FileType.FILE,
+                        size = 100L,
+                        modifiedAt = Instant.EPOCH,
+                        target = null,
+                    ),
+                mimeType = CompressibleImage.MIME_TYPE_JPEG,
+            )
 
-        val largeImage = CompressibleImage(
-            lookup = LocalPathLookup(
-                lookedUp = LocalPath(File(path)),
-                fileType = FileType.FILE,
-                size = 10_000_000L,
-                modifiedAt = Instant.now(),
-                target = null,
-            ),
-            mimeType = CompressibleImage.MIME_TYPE_JPEG,
-        )
+        val largeImage =
+            CompressibleImage(
+                lookup =
+                    LocalPathLookup(
+                        lookedUp = LocalPath(File(path)),
+                        fileType = FileType.FILE,
+                        size = 10_000_000L,
+                        modifiedAt = Instant.now(),
+                        target = null,
+                    ),
+                mimeType = CompressibleImage.MIME_TYPE_JPEG,
+            )
 
         // Same path = same identifier, regardless of other properties
         smallImage.identifier shouldBe largeImage.identifier
@@ -196,27 +202,31 @@ class CompressibleImageIdentifierTest : BaseTest() {
     fun `different MIME types same path have same identifier`() {
         val path = "/storage/emulated/0/DCIM/test"
 
-        val jpegImage = CompressibleImage(
-            lookup = LocalPathLookup(
-                lookedUp = LocalPath(File(path)),
-                fileType = FileType.FILE,
-                size = 1000L,
-                modifiedAt = Instant.EPOCH,
-                target = null,
-            ),
-            mimeType = CompressibleImage.MIME_TYPE_JPEG,
-        )
+        val jpegImage =
+            CompressibleImage(
+                lookup =
+                    LocalPathLookup(
+                        lookedUp = LocalPath(File(path)),
+                        fileType = FileType.FILE,
+                        size = 1000L,
+                        modifiedAt = Instant.EPOCH,
+                        target = null,
+                    ),
+                mimeType = CompressibleImage.MIME_TYPE_JPEG,
+            )
 
-        val webpImage = CompressibleImage(
-            lookup = LocalPathLookup(
-                lookedUp = LocalPath(File(path)),
-                fileType = FileType.FILE,
-                size = 1000L,
-                modifiedAt = Instant.EPOCH,
-                target = null,
-            ),
-            mimeType = CompressibleImage.MIME_TYPE_WEBP,
-        )
+        val webpImage =
+            CompressibleImage(
+                lookup =
+                    LocalPathLookup(
+                        lookedUp = LocalPath(File(path)),
+                        fileType = FileType.FILE,
+                        size = 1000L,
+                        modifiedAt = Instant.EPOCH,
+                        target = null,
+                    ),
+                mimeType = CompressibleImage.MIME_TYPE_WEBP,
+            )
 
         // Identifier is based on path only, not MIME type
         jpegImage.identifier shouldBe webpImage.identifier

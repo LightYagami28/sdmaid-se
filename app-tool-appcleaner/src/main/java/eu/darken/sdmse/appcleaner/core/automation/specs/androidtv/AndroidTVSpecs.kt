@@ -37,130 +37,144 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.debug.toVisualStrings
 import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.device.RomType
+import eu.darken.sdmse.common.device.RomTypeProvider
 import eu.darken.sdmse.common.funnel.IPCFunnel
 import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.progress.withProgress
-import eu.darken.sdmse.common.device.RomTypeProvider
 import javax.inject.Inject
 
 @Reusable
-open class AndroidTVSpecs @Inject constructor(
-    private val ipcFunnel: IPCFunnel,
-    @ApplicationContext private val context: Context,
-    private val deviceDetective: DeviceDetective,
-    private val androidTVLabels: AndroidTVLabels,
-    private val romTypeProvider: RomTypeProvider,
-    private val stepper: Stepper,
-) : AppCleanerSpecGenerator {
-    override val tag: String = TAG
-
-    override suspend fun isResponsible(pkg: Installed): Boolean {
-        val romType = romTypeProvider.getRomType()
-        if (romType == RomType.ANDROID_TV) return true
-        if (romType != RomType.AUTO) return false
-
-        return deviceDetective.getROMType() == RomType.ANDROID_TV
-    }
-
-    override suspend fun getClearCache(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
+open class AndroidTVSpecs
+    @Inject
+    constructor(
+        private val ipcFunnel: IPCFunnel,
+        @ApplicationContext private val context: Context,
+        private val deviceDetective: DeviceDetective,
+        private val androidTVLabels: AndroidTVLabels,
+        private val romTypeProvider: RomTypeProvider,
+        private val stepper: Stepper,
+    ) : AppCleanerSpecGenerator {
         override val tag: String = TAG
-        override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
-            mainPlan(pkg)
-        }
-    }
 
-    private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
-        log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
+        override suspend fun isResponsible(pkg: Installed): Boolean {
+            val romType = romTypeProvider.getRomType()
+            if (romType == RomType.ANDROID_TV) return true
+            if (romType != RomType.AUTO) return false
 
-        run {
-            val clearCacheButtonLabels = androidTVLabels.getClearCacheLabels(this)
-            log(TAG) { "clearCacheButtonLabels=${clearCacheButtonLabels.toVisualStrings()}" }
-
-            if (clearCacheButtonLabels.isEmpty()) {
-                log(TAG, WARN) { "clearCacheButtonLabels was empty" }
-                throw UnsupportedOperationException("This system language is not supported")
-            }
-
-            val action: suspend StepContext.() -> Boolean = action@{
-                val target = findNodeByLabel(clearCacheButtonLabels) {
-                    it.idMatches("android:id/title")
-                } ?: return@action false
-
-                val mapped = findClickableParent(node = target) ?: return@action false
-
-                clickClearCache(isDryRun = false, pkg, node = mapped)
-            }
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Clear cache button for $pkg",
-                label = R.string.appcleaner_automation_progress_find_clear_cache.toCaString(clearCacheButtonLabels),
-                windowLaunch = windowLauncherDefaultSettings(pkg),
-                windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
-                nodeRecovery = { it.scrollNode() },
-                nodeAction = action,
-            )
-            stepper.withProgress(this) { process(this@plan, step) }
+            return deviceDetective.getROMType() == RomType.ANDROID_TV
         }
 
-        run {
-            val clearCacheTexts = androidTVLabels.getClearCacheLabels(this)
-            log(TAG) { "clearCacheTexts=${clearCacheTexts.toVisualStrings()}" }
+        override suspend fun getClearCache(pkg: Installed): AutomationSpec =
+            object : AutomationSpec.Explorer {
+                override val tag: String = TAG
 
-            val windowCheck = windowCheck { _, root ->
-                if (root.pkgId != SETTINGS_PKG) return@windowCheck false
-                root.crawl().map { it.node }.any { subNode ->
-                    when {
-                        subNode.idMatches("com.android.tv.settings:id/guidance_title") -> when {
-                            subNode.textMatchesAny(clearCacheTexts) -> true
-                            subNode.textMatchesAny(clearCacheTexts.map { it.replace("?", "") }) -> true
-                            subNode.textMatchesAny(clearCacheTexts.map { "$it?" }) -> true
-                            else -> false
-                        }
-
-                        subNode.idMatches("com.android.tv.settings:id/guidance_container") -> true
-                        else -> false
+                override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit =
+                    {
+                        mainPlan(pkg)
                     }
-                }
             }
 
-            val buttonLabels = setOf(context.getString(android.R.string.ok))
+        private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
+            log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
 
-            val action = defaultFindAndClick(
-                isDryRun = Bugs.isDryRun,
-                finder = {
-                    findNode { node ->
-                        when {
-                            node.idMatches("com.android.tv.settings:id/guidedactions_item_content") -> true
-                            node.idMatches("com.android.tv.settings:id/guidedactions_item_title") -> {
-                                node.textMatchesAny(buttonLabels)
+            run {
+                val clearCacheButtonLabels = androidTVLabels.getClearCacheLabels(this)
+                log(TAG) { "clearCacheButtonLabels=${clearCacheButtonLabels.toVisualStrings()}" }
+
+                if (clearCacheButtonLabels.isEmpty()) {
+                    log(TAG, WARN) { "clearCacheButtonLabels was empty" }
+                    throw UnsupportedOperationException("This system language is not supported")
+                }
+
+                val action: suspend StepContext.() -> Boolean = action@{
+                    val target =
+                        findNodeByLabel(clearCacheButtonLabels) {
+                            it.idMatches("android:id/title")
+                        } ?: return@action false
+
+                    val mapped = findClickableParent(node = target) ?: return@action false
+
+                    clickClearCache(isDryRun = false, pkg, node = mapped)
+                }
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Clear cache button for $pkg",
+                        label = R.string.appcleaner_automation_progress_find_clear_cache.toCaString(clearCacheButtonLabels),
+                        windowLaunch = windowLauncherDefaultSettings(pkg),
+                        windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
+                        nodeRecovery = { it.scrollNode() },
+                        nodeAction = action,
+                    )
+                stepper.withProgress(this) { process(this@plan, step) }
+            }
+
+            run {
+                val clearCacheTexts = androidTVLabels.getClearCacheLabels(this)
+                log(TAG) { "clearCacheTexts=${clearCacheTexts.toVisualStrings()}" }
+
+                val windowCheck =
+                    windowCheck { _, root ->
+                        if (root.pkgId != SETTINGS_PKG) return@windowCheck false
+                        root.crawl().map { it.node }.any { subNode ->
+                            when {
+                                subNode.idMatches("com.android.tv.settings:id/guidance_title") ->
+                                    when {
+                                        subNode.textMatchesAny(clearCacheTexts) -> true
+                                        subNode.textMatchesAny(clearCacheTexts.map { it.replace("?", "") }) -> true
+                                        subNode.textMatchesAny(clearCacheTexts.map { "$it?" }) -> true
+                                        else -> false
+                                    }
+
+                                subNode.idMatches("com.android.tv.settings:id/guidance_container") -> true
+                                else -> false
                             }
-
-                            else -> false
                         }
                     }
-                }
-            )
 
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Confirm action for $pkg",
-                label = eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation.toCaString(buttonLabels),
-                windowCheck = windowCheck,
-                nodeAction = action,
-            )
-            stepper.withProgress(this) { process(this@plan, step) }
+                val buttonLabels = setOf(context.getString(android.R.string.ok))
+
+                val action =
+                    defaultFindAndClick(
+                        isDryRun = Bugs.isDryRun,
+                        finder = {
+                            findNode { node ->
+                                when {
+                                    node.idMatches("com.android.tv.settings:id/guidedactions_item_content") -> true
+                                    node.idMatches("com.android.tv.settings:id/guidedactions_item_title") -> {
+                                        node.textMatchesAny(buttonLabels)
+                                    }
+
+                                    else -> false
+                                }
+                            }
+                        },
+                    )
+
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Confirm action for $pkg",
+                        label =
+                            eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation
+                                .toCaString(buttonLabels),
+                        windowCheck = windowCheck,
+                        nodeAction = action,
+                    )
+                stepper.withProgress(this) { process(this@plan, step) }
+            }
+        }
+
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: AndroidTVSpecs): AppCleanerSpecGenerator
+        }
+
+        companion object {
+            private val TAG: String = logTag("AppCleaner", "Automation", "AndroidTV", "Specs")
+            val SETTINGS_PKG = "com.android.tv.settings".toPkgId()
         }
     }
-
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: AndroidTVSpecs): AppCleanerSpecGenerator
-    }
-
-    companion object {
-        private val TAG: String = logTag("AppCleaner", "Automation", "AndroidTV", "Specs")
-        val SETTINGS_PKG = "com.android.tv.settings".toPkgId()
-
-    }
-}

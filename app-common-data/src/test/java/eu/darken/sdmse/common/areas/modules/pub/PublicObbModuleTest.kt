@@ -22,18 +22,20 @@ import java.io.IOException
 class PublicObbModuleTest : BaseTest() {
     private val gatewaySwitch: GatewaySwitch = mockk()
 
-    private val failingParent = DataArea(
-        type = DataArea.Type.SDCARD,
-        path = LocalPath.build("/storage/emulated/0"),
-        userHandle = UserHandle2(0),
-        flags = setOf(DataArea.Flag.PRIMARY),
-    )
-    private val readableParent = DataArea(
-        type = DataArea.Type.SDCARD,
-        path = LocalPath.build("/storage/1234-5678"),
-        userHandle = UserHandle2(10),
-        flags = emptySet(),
-    )
+    private val failingParent =
+        DataArea(
+            type = DataArea.Type.SDCARD,
+            path = LocalPath.build("/storage/emulated/0"),
+            userHandle = UserHandle2(0),
+            flags = setOf(DataArea.Flag.PRIMARY),
+        )
+    private val readableParent =
+        DataArea(
+            type = DataArea.Type.SDCARD,
+            path = LocalPath.build("/storage/1234-5678"),
+            userHandle = UserHandle2(10),
+            flags = emptySet(),
+        )
     private val failingPath = LocalPath.build("/storage/emulated/0/Android/obb")
     private val readablePath = LocalPath.build("/storage/1234-5678/Android/obb")
 
@@ -44,39 +46,43 @@ class PublicObbModuleTest : BaseTest() {
         coEvery { gatewaySwitch.listFiles(readablePath) } returns emptyFlow()
     }
 
-    private fun create() = PublicObbModule(
-        gatewaySwitch = gatewaySwitch,
-        pathMapper = mockk(relaxed = true),
-        adbManager = mockk(relaxed = true),
-        rootManager = mockk(relaxed = true),
-    )
-
-    @Test
-    fun `area whose canRead throws an IOException is skipped`() = runTest {
-        coEvery { gatewaySwitch.canRead(failingPath) } throws ReadException(
-            path = failingPath,
-            cause = IOException("adb down"),
+    private fun create() =
+        PublicObbModule(
+            gatewaySwitch = gatewaySwitch,
+            pathMapper = mockk(relaxed = true),
+            adbManager = mockk(relaxed = true),
+            rootManager = mockk(relaxed = true),
         )
 
-        val areas = create().secondPass(listOf(failingParent, readableParent))
+    @Test
+    fun `area whose canRead throws an IOException is skipped`() =
+        runTest {
+            coEvery { gatewaySwitch.canRead(failingPath) } throws
+                ReadException(
+                    path = failingPath,
+                    cause = IOException("adb down"),
+                )
 
-        areas shouldHaveSize 1
-        areas.single().apply {
-            type shouldBe DataArea.Type.PUBLIC_OBB
-            path shouldBe readablePath
-            flags shouldBe readableParent.flags
-            userHandle shouldBe readableParent.userHandle
+            val areas = create().secondPass(listOf(failingParent, readableParent))
+
+            areas shouldHaveSize 1
+            areas.single().apply {
+                type shouldBe DataArea.Type.PUBLIC_OBB
+                path shouldBe readablePath
+                flags shouldBe readableParent.flags
+                userHandle shouldBe readableParent.userHandle
+            }
+            coVerify(exactly = 0) { gatewaySwitch.lookup(failingPath) }
+            coVerify(exactly = 0) { gatewaySwitch.listFiles(failingPath) }
         }
-        coVerify(exactly = 0) { gatewaySwitch.lookup(failingPath) }
-        coVerify(exactly = 0) { gatewaySwitch.listFiles(failingPath) }
-    }
 
     @Test
-    fun `cancellation from canRead propagates`() = runTest {
-        coEvery { gatewaySwitch.canRead(failingPath) } throws CancellationException("cancelled")
+    fun `cancellation from canRead propagates`() =
+        runTest {
+            coEvery { gatewaySwitch.canRead(failingPath) } throws CancellationException("cancelled")
 
-        shouldThrow<CancellationException> {
-            create().secondPass(listOf(failingParent, readableParent))
+            shouldThrow<CancellationException> {
+                create().secondPass(listOf(failingParent, readableParent))
+            }
         }
-    }
 }

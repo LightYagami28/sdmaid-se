@@ -24,9 +24,13 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ShortcutActivity : ComponentActivity() {
     @Inject lateinit var taskManager: TaskManager
+
     @Inject lateinit var generalSettings: GeneralSettings
+
     @Inject lateinit var appScope: AppCoroutineScope
+
     @Inject lateinit var oneTapRunGuard: OneTapRunGuard
+
     @Inject lateinit var oneTapCleaner: OneTapCleaner
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,14 +69,15 @@ class ShortcutActivity : ComponentActivity() {
      * pinned shortcut or an external caller, so we re-check the opt-in at runtime rather than trust
      * that the dynamic shortcut is only registered while enabled. Disabled → just open the app.
      */
-    private fun handleScanDeleteShortcut() = appScope.launch {
-        if (!generalSettings.shortcutOneClickEnabled.value()) {
-            log(TAG, INFO) { "One-tap shortcut disabled, opening app instead of scan+delete" }
-            openMain(null)
-            return@launch
+    private fun handleScanDeleteShortcut() =
+        appScope.launch {
+            if (!generalSettings.shortcutOneClickEnabled.value()) {
+                log(TAG, INFO) { "One-tap shortcut disabled, opening app instead of scan+delete" }
+                openMain(null)
+                return@launch
+            }
+            runOneTap()
         }
-        runOneTap()
-    }
 
     /**
      * Home-screen widget "Clean" button. Never scan+deletes without opt-in:
@@ -80,52 +85,57 @@ class ShortcutActivity : ComponentActivity() {
      * - not yet consented → open the app and show the one-time consent prompt;
      * - consent declined earlier → open the app and run a scan (results shown for a confirmed delete).
      */
-    private fun handleWidgetClean() = appScope.launch {
-        when {
-            generalSettings.widgetOneClickEnabled.value() -> runOneTap()
+    private fun handleWidgetClean() =
+        appScope.launch {
+            when {
+                generalSettings.widgetOneClickEnabled.value() -> runOneTap()
 
-            !generalSettings.widgetOneClickConsentAsked.value() -> {
-                log(TAG, INFO) { "Widget one-tap not consented yet, opening consent prompt" }
-                openMain(ACTION_WIDGET_CONSENT)
-            }
+                !generalSettings.widgetOneClickConsentAsked.value() -> {
+                    log(TAG, INFO) { "Widget one-tap not consented yet, opening consent prompt" }
+                    openMain(ACTION_WIDGET_CONSENT)
+                }
 
-            else -> {
-                log(TAG, INFO) { "Widget one-tap declined earlier, running scan fallback" }
-                // Open the dashboard first — submit() suspends until the scan finishes, and the
-                // dashboard reflects TaskManager state reactively, so it shows progress + results.
-                openMain(ACTION_WIDGET_SCAN)
-                oneTapCleaner.runScanOnly()
+                else -> {
+                    log(TAG, INFO) { "Widget one-tap declined earlier, running scan fallback" }
+                    // Open the dashboard first — submit() suspends until the scan finishes, and the
+                    // dashboard reflects TaskManager state reactively, so it shows progress + results.
+                    openMain(ACTION_WIDGET_SCAN)
+                    oneTapCleaner.runScanOnly()
+                }
             }
         }
-    }
 
     /** Runs the shared guarded one-tap and maps its outcome to the trampoline's UI affordances. */
     private suspend fun runOneTap() {
         log(TAG, INFO) { "Executing scan and delete tasks" }
-        val outcome = oneTapCleaner.runOneClick(shortcutMode = true) {
-            // Show "started" up front: submit() suspends until each task finishes, so a toast after
-            // the submits would land only once everything is already done.
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    this@ShortcutActivity,
-                    getString(R.string.shortcut_onetap_started),
-                    Toast.LENGTH_SHORT,
-                ).show()
+        val outcome =
+            oneTapCleaner.runOneClick(shortcutMode = true) {
+                // Show "started" up front: submit() suspends until each task finishes, so a toast after
+                // the submits would land only once everything is already done.
+                withContext(Dispatchers.Main) {
+                    Toast
+                        .makeText(
+                            this@ShortcutActivity,
+                            getString(R.string.shortcut_onetap_started),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                }
             }
-        }
         when (outcome) {
             OneTapCleaner.Outcome.NotPro -> {
                 log(TAG, INFO) { "One-tap requires Pro, opening upgrade screen" }
                 openMain(ACTION_UPGRADE)
             }
 
-            OneTapCleaner.Outcome.NothingEnabled -> withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    this@ShortcutActivity,
-                    getString(R.string.shortcut_onetap_nothing_enabled),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            }
+            OneTapCleaner.Outcome.NothingEnabled ->
+                withContext(Dispatchers.Main) {
+                    Toast
+                        .makeText(
+                            this@ShortcutActivity,
+                            getString(R.string.shortcut_onetap_nothing_enabled),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                }
 
             // A run is already in progress — open the app so the user can watch progress.
             OneTapCleaner.Outcome.AlreadyRunning -> openMain(null)
@@ -146,9 +156,10 @@ class ShortcutActivity : ComponentActivity() {
     }
 
     /** Launch [MainActivity] on the main thread — these run from the app-scope (Default) coroutines. */
-    private suspend fun openMain(shortcutAction: String?) = withContext(Dispatchers.Main) {
-        startActivity(mainActivityIntent(shortcutAction))
-    }
+    private suspend fun openMain(shortcutAction: String?) =
+        withContext(Dispatchers.Main) {
+            startActivity(mainActivityIntent(shortcutAction))
+        }
 
     private fun mainActivityIntent(shortcutAction: String?): Intent =
         Intent(this, MainActivity::class.java).apply {

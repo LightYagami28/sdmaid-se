@@ -15,7 +15,9 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class WithProgressCancellationTest : BaseTest() {
-    private class FakeHost(override val progress: Flow<Progress.Data?>) : Progress.Host
+    private class FakeHost(
+        override val progress: Flow<Progress.Data?>,
+    ) : Progress.Host
 
     private class RecordingClient : Progress.Client {
         @Volatile
@@ -28,33 +30,35 @@ class WithProgressCancellationTest : BaseTest() {
     }
 
     @Test
-    fun `cancelling the caller still restores the client progress`() = runTest2 {
-        withContext(Dispatchers.Default) {
-            val hostProgress = Progress.Data(extra = "host-progress")
-            val restored = Progress.Data(extra = "restored")
+    fun `cancelling the caller still restores the client progress`() =
+        runTest2 {
+            withContext(Dispatchers.Default) {
+                val hostProgress = Progress.Data(extra = "host-progress")
+                val restored = Progress.Data(extra = "restored")
 
-            val client = RecordingClient()
-            val host = FakeHost(MutableStateFlow(hostProgress))
-            val actionStarted = CompletableDeferred<Unit>()
+                val client = RecordingClient()
+                val host = FakeHost(MutableStateFlow(hostProgress))
+                val actionStarted = CompletableDeferred<Unit>()
 
-            val job = launch {
-                host.withProgress(client, onCompletion = { restored }) {
-                    actionStarted.complete(Unit)
-                    awaitCancellation()
+                val job =
+                    launch {
+                        host.withProgress(client, onCompletion = { restored }) {
+                            actionStarted.complete(Unit)
+                            awaitCancellation()
+                        }
+                    }
+                actionStarted.await()
+
+                job.cancelAndJoin()
+
+                withClue(
+                    "withProgress() did not restore the client after the caller was cancelled, it is left holding " +
+                        "the host's last forwarded progress. The finally block is cancellable, so " +
+                        "forwardingJob.cancelAndJoin() throws CancellationException on an already-cancelled caller " +
+                        "and neither scope.cancel() nor the restoring updateProgress() ever run.",
+                ) {
+                    client.current?.extra shouldBe restored.extra
                 }
             }
-            actionStarted.await()
-
-            job.cancelAndJoin()
-
-            withClue(
-                "withProgress() did not restore the client after the caller was cancelled, it is left holding " +
-                    "the host's last forwarded progress. The finally block is cancellable, so " +
-                    "forwardingJob.cancelAndJoin() throws CancellationException on an already-cancelled caller " +
-                    "and neither scope.cancel() nor the restoring updateProgress() ever run."
-            ) {
-                client.current?.extra shouldBe restored.extra
-            }
         }
-    }
 }

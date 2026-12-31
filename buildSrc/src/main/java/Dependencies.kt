@@ -6,49 +6,49 @@ import org.gradle.kotlin.dsl.DependencyHandlerScope
 import org.gradle.kotlin.dsl.accessors.runtime.addDependencyTo
 import org.gradle.kotlin.dsl.exclude
 
-private fun DependencyHandler.implementation(dependencyNotation: Any): Dependency? =
-    add("implementation", dependencyNotation)
+private fun DependencyHandler.implementation(dependencyNotation: Any): Dependency? = add("implementation", dependencyNotation)
 
-private fun DependencyHandler.testImplementation(dependencyNotation: Any): Dependency? =
-    add("testImplementation", dependencyNotation)
+private fun DependencyHandler.testImplementation(dependencyNotation: Any): Dependency? = add("testImplementation", dependencyNotation)
 
 private fun DependencyHandler.testImplementation(
     dependencyNotation: String,
-    dependencyConfiguration: Action<ExternalModuleDependency>
-): ExternalModuleDependency = addDependencyTo(
-    this, "testImplementation", dependencyNotation, dependencyConfiguration
-)
+    dependencyConfiguration: Action<ExternalModuleDependency>,
+): ExternalModuleDependency =
+    addDependencyTo(
+        this,
+        "testImplementation",
+        dependencyNotation,
+        dependencyConfiguration,
+    )
 
 private fun DependencyHandler.screenshotTestImplementation(dependencyNotation: Any): Dependency? =
     add("screenshotTestImplementation", dependencyNotation)
 
-private fun DependencyHandler.ksp(dependencyNotation: Any): Dependency? =
-    add("ksp", dependencyNotation)
+private fun DependencyHandler.ksp(dependencyNotation: Any): Dependency? = add("ksp", dependencyNotation)
 
-private fun DependencyHandler.kspTest(dependencyNotation: Any): Dependency? =
-    add("kspTest", dependencyNotation)
+private fun DependencyHandler.kspTest(dependencyNotation: Any): Dependency? = add("kspTest", dependencyNotation)
 
 private fun DependencyHandler.androidTestImplementation(dependencyNotation: Any): Dependency? =
     add("androidTestImplementation", dependencyNotation)
 
 private fun DependencyHandler.androidTestImplementation(
     dependencyNotation: String,
-    dependencyConfiguration: Action<ExternalModuleDependency>
-): ExternalModuleDependency = addDependencyTo(
-    this, "androidTestImplementation", dependencyNotation, dependencyConfiguration
-)
+    dependencyConfiguration: Action<ExternalModuleDependency>,
+): ExternalModuleDependency =
+    addDependencyTo(
+        this,
+        "androidTestImplementation",
+        dependencyNotation,
+        dependencyConfiguration,
+    )
 
-private fun DependencyHandler.kspAndroidTest(dependencyNotation: Any): Dependency? =
-    add("kspAndroidTest", dependencyNotation)
+private fun DependencyHandler.kspAndroidTest(dependencyNotation: Any): Dependency? = add("kspAndroidTest", dependencyNotation)
 
-private fun DependencyHandler.testRuntimeOnly(dependencyNotation: Any): Dependency? =
-    add("testRuntimeOnly", dependencyNotation)
+private fun DependencyHandler.testRuntimeOnly(dependencyNotation: Any): Dependency? = add("testRuntimeOnly", dependencyNotation)
 
-private fun DependencyHandler.debugImplementation(dependencyNotation: Any): Dependency? =
-    add("debugImplementation", dependencyNotation)
+private fun DependencyHandler.debugImplementation(dependencyNotation: Any): Dependency? = add("debugImplementation", dependencyNotation)
 
-private fun DependencyHandler.api(dependencyNotation: Any): Dependency? =
-    add("api", dependencyNotation)
+private fun DependencyHandler.api(dependencyNotation: Any): Dependency? = add("api", dependencyNotation)
 
 fun DependencyHandlerScope.addDI() {
     implementation("com.google.dagger:dagger:${Versions.Dagger.core}")
@@ -232,7 +232,6 @@ fun DependencyHandlerScope.addTesting() {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.14.2")
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.14.2")
     testImplementation("org.junit.jupiter:junit-jupiter-params:5.14.2")
-
 
     testImplementation("io.kotest:kotest-runner-junit5:5.9.1")
     testImplementation("io.kotest:kotest-assertions-core-jvm:5.9.1")

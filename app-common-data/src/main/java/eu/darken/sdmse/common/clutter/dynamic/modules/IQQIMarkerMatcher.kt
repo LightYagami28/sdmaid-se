@@ -12,15 +12,20 @@ import eu.darken.sdmse.common.clutter.dynamic.NestedPackageMatcher
 import javax.inject.Inject
 
 @Reusable
-class IQQIMarkerMatcher @Inject constructor() : NestedPackageMatcher(
-    DataArea.Type.SDCARD,
-    listOf("IQQI"),
-    setOf(".nomedia")
-) {
-    override fun toString(): String = "IQQIMarkerSource"
+class IQQIMarkerMatcher
+    @Inject
+    constructor() :
+    NestedPackageMatcher(
+            DataArea.Type.SDCARD,
+            listOf("IQQI"),
+            setOf(".nomedia"),
+        ) {
+        override fun toString(): String = "IQQIMarkerSource"
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun source(source: IQQIMarkerMatcher): MarkerSource
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun source(source: IQQIMarkerMatcher): MarkerSource
+        }
     }
-}

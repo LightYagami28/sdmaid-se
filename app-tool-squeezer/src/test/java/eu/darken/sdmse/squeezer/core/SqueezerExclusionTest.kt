@@ -19,13 +19,14 @@ class SqueezerExclusionTest : BaseTest() {
         path: String,
         size: Long = 1024 * 1024L,
     ) = CompressibleImage(
-        lookup = LocalPathLookup(
-            lookedUp = LocalPath(File(path)),
-            fileType = FileType.FILE,
-            size = size,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        ),
+        lookup =
+            LocalPathLookup(
+                lookedUp = LocalPath(File(path)),
+                fileType = FileType.FILE,
+                size = size,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            ),
         mimeType = CompressibleImage.MIME_TYPE_JPEG,
     )
 
@@ -33,10 +34,11 @@ class SqueezerExclusionTest : BaseTest() {
     fun `PathExclusion with SQUEEZER tag is created correctly`() {
         val path = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
 
-        val exclusion = PathExclusion(
-            path = path,
-            tags = setOf(Exclusion.Tag.SQUEEZER),
-        )
+        val exclusion =
+            PathExclusion(
+                path = path,
+                tags = setOf(Exclusion.Tag.SQUEEZER),
+            )
 
         exclusion.path shouldBe path
         exclusion.tags shouldContain Exclusion.Tag.SQUEEZER
@@ -57,40 +59,44 @@ class SqueezerExclusionTest : BaseTest() {
     }
 
     @Test
-    fun `PathExclusion matches exact path`() = runTest {
-        val targetPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
-        val exclusion = PathExclusion(path = targetPath, tags = setOf(Exclusion.Tag.SQUEEZER))
+    fun `PathExclusion matches exact path`() =
+        runTest {
+            val targetPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
+            val exclusion = PathExclusion(path = targetPath, tags = setOf(Exclusion.Tag.SQUEEZER))
 
-        exclusion.match(targetPath) shouldBe true
-    }
-
-    @Test
-    fun `PathExclusion matches child paths when excluding directory`() = runTest {
-        val dirPath = LocalPath.build("/storage/emulated/0/DCIM/Camera")
-        val childPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
-        val exclusion = PathExclusion(path = dirPath, tags = setOf(Exclusion.Tag.SQUEEZER))
-
-        exclusion.match(childPath) shouldBe true
-    }
+            exclusion.match(targetPath) shouldBe true
+        }
 
     @Test
-    fun `PathExclusion does not match unrelated paths`() = runTest {
-        val targetPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
-        val unrelatedPath = LocalPath.build("/storage/emulated/0/Pictures/photo.jpg")
-        val exclusion = PathExclusion(path = targetPath, tags = setOf(Exclusion.Tag.SQUEEZER))
+    fun `PathExclusion matches child paths when excluding directory`() =
+        runTest {
+            val dirPath = LocalPath.build("/storage/emulated/0/DCIM/Camera")
+            val childPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
+            val exclusion = PathExclusion(path = dirPath, tags = setOf(Exclusion.Tag.SQUEEZER))
 
-        exclusion.match(unrelatedPath) shouldBe false
-    }
+            exclusion.match(childPath) shouldBe true
+        }
 
     @Test
-    fun `PathExclusion does not match parent paths`() = runTest {
-        val childPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
-        val parentPath = LocalPath.build("/storage/emulated/0/DCIM")
-        val exclusion = PathExclusion(path = childPath, tags = setOf(Exclusion.Tag.SQUEEZER))
+    fun `PathExclusion does not match unrelated paths`() =
+        runTest {
+            val targetPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
+            val unrelatedPath = LocalPath.build("/storage/emulated/0/Pictures/photo.jpg")
+            val exclusion = PathExclusion(path = targetPath, tags = setOf(Exclusion.Tag.SQUEEZER))
 
-        // Excluding a file should not exclude its parent directory
-        exclusion.match(parentPath) shouldBe false
-    }
+            exclusion.match(unrelatedPath) shouldBe false
+        }
+
+    @Test
+    fun `PathExclusion does not match parent paths`() =
+        runTest {
+            val childPath = LocalPath.build("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
+            val parentPath = LocalPath.build("/storage/emulated/0/DCIM")
+            val exclusion = PathExclusion(path = childPath, tags = setOf(Exclusion.Tag.SQUEEZER))
+
+            // Excluding a file should not exclude its parent directory
+            exclusion.match(parentPath) shouldBe false
+        }
 
     @Test
     fun `SQUEEZER tag exists in Exclusion Tag enum`() {
@@ -104,10 +110,11 @@ class SqueezerExclusionTest : BaseTest() {
         val image = createImage("/storage/emulated/0/DCIM/Camera/IMG_001.jpg")
 
         // Simulating what Squeezer.exclude() does
-        val exclusion = PathExclusion(
-            path = image.path,
-            tags = setOf(Exclusion.Tag.SQUEEZER),
-        )
+        val exclusion =
+            PathExclusion(
+                path = image.path,
+                tags = setOf(Exclusion.Tag.SQUEEZER),
+            )
 
         exclusion.path.path shouldBe "/storage/emulated/0/DCIM/Camera/IMG_001.jpg"
         exclusion.tags shouldContain Exclusion.Tag.SQUEEZER
@@ -119,19 +126,22 @@ class SqueezerExclusionTest : BaseTest() {
         val image2 = createImage("/storage/emulated/0/DCIM/Camera/IMG_002.jpg")
         val image3 = createImage("/storage/emulated/0/Pictures/photo.jpg")
 
-        val exclusions = listOf(image1, image2, image3).map { image ->
-            PathExclusion(
-                path = image.path,
-                tags = setOf(Exclusion.Tag.SQUEEZER),
-            )
-        }.toSet()
+        val exclusions =
+            listOf(image1, image2, image3)
+                .map { image ->
+                    PathExclusion(
+                        path = image.path,
+                        tags = setOf(Exclusion.Tag.SQUEEZER),
+                    )
+                }.toSet()
 
         exclusions.size shouldBe 3
-        exclusions.map { it.path.path } shouldBe listOf(
-            "/storage/emulated/0/DCIM/Camera/IMG_001.jpg",
-            "/storage/emulated/0/DCIM/Camera/IMG_002.jpg",
-            "/storage/emulated/0/Pictures/photo.jpg",
-        )
+        exclusions.map { it.path.path } shouldBe
+            listOf(
+                "/storage/emulated/0/DCIM/Camera/IMG_001.jpg",
+                "/storage/emulated/0/DCIM/Camera/IMG_002.jpg",
+                "/storage/emulated/0/Pictures/photo.jpg",
+            )
     }
 
     @Test

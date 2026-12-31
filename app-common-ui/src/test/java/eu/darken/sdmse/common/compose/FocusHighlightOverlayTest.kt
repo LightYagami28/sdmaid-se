@@ -31,11 +31,12 @@ class FocusHighlightOverlayTest : BaseComposeRobolectricTest() {
             PreviewWrapper {
                 Box(modifier = Modifier.fillMaxSize()) {
                     Box(
-                        modifier = Modifier
-                            .size(60.dp)
-                            .focusRequester(requester)
-                            .clickable { clicks++ }
-                            .testTag("TARGET"),
+                        modifier =
+                            Modifier
+                                .size(60.dp)
+                                .focusRequester(requester)
+                                .clickable { clicks++ }
+                                .testTag("TARGET"),
                     )
                 }
             }

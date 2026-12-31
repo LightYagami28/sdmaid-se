@@ -10,12 +10,14 @@ import eu.darken.sdmse.common.navigation.modalBottomSheetMetadata
 import eu.darken.sdmse.common.navigation.routes.AppControlListRoute
 import javax.inject.Inject
 
-class AppControlNavigation @Inject constructor() : NavigationEntry {
-    override fun EntryProviderScope<NavKey>.setup() {
-        entry<AppControlSettingsRoute> { AppControlSettingsScreenHost() }
-        entry<AppControlListRoute> { AppControlListScreenHost() }
-        entry<AppActionRoute>(metadata = modalBottomSheetMetadata()) { route ->
-            AppActionSheetHost(installId = route.installId)
+class AppControlNavigation
+    @Inject
+    constructor() : NavigationEntry {
+        override fun EntryProviderScope<NavKey>.setup() {
+            entry<AppControlSettingsRoute> { AppControlSettingsScreenHost() }
+            entry<AppControlListRoute> { AppControlListScreenHost() }
+            entry<AppActionRoute>(metadata = modalBottomSheetMetadata()) { route ->
+                AppActionSheetHost(installId = route.installId)
+            }
         }
     }
-}

@@ -22,13 +22,11 @@ import androidx.compose.material.icons.twotone.FileUpload
 import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material.icons.twotone.Shield
-import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,20 +41,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.SdmModalBottomSheet
+import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
+import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmDeleteAction
 import eu.darken.sdmse.common.compose.layout.SdmEmptyState
-import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
 import eu.darken.sdmse.common.compose.layout.SdmLoadingState
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
@@ -77,13 +75,12 @@ import eu.darken.sdmse.exclusion.ui.list.items.SegmentExclusionRow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 private val TAG = logTag("Exclusions", "List", "Screen")
 
 @Composable
-fun ExclusionListScreenHost(
-    vm: ExclusionListViewModel = hiltViewModel(),
-) {
+fun ExclusionListScreenHost(vm: ExclusionListViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -91,85 +88,96 @@ fun ExclusionListScreenHost(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val importLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        val uris = mutableListOf<Uri>()
-        val clipData = result.data?.clipData
-        if (clipData != null) {
-            (0 until clipData.itemCount).forEach { uris.add(clipData.getItemAt(it).uri) }
-        } else {
-            result.data?.data?.let { uris.add(it) }
+    val importLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+            val uris = mutableListOf<Uri>()
+            val clipData = result.data?.clipData
+            if (clipData != null) {
+                (0 until clipData.itemCount).forEach { uris.add(clipData.getItemAt(it).uri) }
+            } else {
+                result.data?.data?.let { uris.add(it) }
+            }
+            vm.importExclusions(uris)
         }
-        vm.importExclusions(uris)
-    }
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) {
-            vm.onExportAborted()
-            return@rememberLauncherForActivityResult
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode != Activity.RESULT_OK) {
+                vm.onExportAborted()
+                return@rememberLauncherForActivityResult
+            }
+            result.data?.data?.let { vm.performExport(it) }
         }
-        result.data?.data?.let { vm.performExport(it) }
-    }
 
     var pendingTypePicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                is ExclusionListViewModel.Event.ImportEvent -> try {
-                    importLauncher.launch(event.intent)
-                } catch (e: ActivityNotFoundException) {
-                    log(TAG, WARN) { "Import picker unavailable: $e" }
-                    vm.errorEvents.emit(e)
-                }
-
-                is ExclusionListViewModel.Event.ExportEvent -> try {
-                    exportLauncher.launch(event.intent)
-                } catch (e: ActivityNotFoundException) {
-                    vm.onExportAborted(e)
-                }
-
-                is ExclusionListViewModel.Event.UndoRemove -> scope.launch {
-                    val count = event.exclusions.size
-                    val result = snackbarHostState.showSnackbar(
-                        message = context.resources.getQuantityString(
-                            CommonR.plurals.general_remove_success_x_items,
-                            count,
-                            count,
-                        ),
-                        actionLabel = context.getString(CommonR.string.general_undo_action),
-                        // Indefinite (legacy used LENGTH_INDEFINITE): give unlimited time to undo a removal.
-                        duration = SnackbarDuration.Indefinite,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.restore(event.exclusions)
+                is ExclusionListViewModel.Event.ImportEvent ->
+                    try {
+                        importLauncher.launch(event.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        log(TAG, WARN) { "Import picker unavailable: $e" }
+                        vm.errorEvents.emit(e)
                     }
-                }
-                is ExclusionListViewModel.Event.ImportSuccess -> scope.launch {
-                    val count = event.exclusions.size
-                    snackbarHostState.showSnackbar(
-                        message = context.resources.getQuantityString(
-                            R.plurals.exclusion_import_success_x_items,
-                            count,
-                            count,
-                        ),
-                        duration = SnackbarDuration.Long,
-                    )
-                }
-                is ExclusionListViewModel.Event.ExportSuccess -> scope.launch {
-                    val count = event.exclusions.size
-                    snackbarHostState.showSnackbar(
-                        message = context.resources.getQuantityString(
-                            R.plurals.exclusion_export_success_x_items,
-                            count,
-                            count,
-                        ),
-                        duration = SnackbarDuration.Long,
-                    )
-                }
+
+                is ExclusionListViewModel.Event.ExportEvent ->
+                    try {
+                        exportLauncher.launch(event.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        vm.onExportAborted(e)
+                    }
+
+                is ExclusionListViewModel.Event.UndoRemove ->
+                    scope.launch {
+                        val count = event.exclusions.size
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message =
+                                    context.resources.getQuantityString(
+                                        CommonR.plurals.general_remove_success_x_items,
+                                        count,
+                                        count,
+                                    ),
+                                actionLabel = context.getString(CommonR.string.general_undo_action),
+                                // Indefinite (legacy used LENGTH_INDEFINITE): give unlimited time to undo a removal.
+                                duration = SnackbarDuration.Indefinite,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.restore(event.exclusions)
+                        }
+                    }
+                is ExclusionListViewModel.Event.ImportSuccess ->
+                    scope.launch {
+                        val count = event.exclusions.size
+                        snackbarHostState.showSnackbar(
+                            message =
+                                context.resources.getQuantityString(
+                                    R.plurals.exclusion_import_success_x_items,
+                                    count,
+                                    count,
+                                ),
+                            duration = SnackbarDuration.Long,
+                        )
+                    }
+                is ExclusionListViewModel.Event.ExportSuccess ->
+                    scope.launch {
+                        val count = event.exclusions.size
+                        snackbarHostState.showSnackbar(
+                            message =
+                                context.resources.getQuantityString(
+                                    R.plurals.exclusion_export_success_x_items,
+                                    count,
+                                    count,
+                                ),
+                            duration = SnackbarDuration.Long,
+                        )
+                    }
             }
         }
     }
@@ -326,58 +334,64 @@ internal fun ExclusionListScreen(
         },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             when {
                 rows == null -> SdmLoadingState()
 
-                rows.isEmpty() -> ExclusionEmptyState(
-                    modifier = Modifier.fillMaxSize(),
-                )
+                rows.isEmpty() ->
+                    ExclusionEmptyState(
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-                else -> LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = SdmListDefaults.FabClearance),
-                ) {
-                    items(rows, key = { it.stableId }) { row ->
-                        val isSelected = selection.isSelected(row.stableId)
-                        val onRowTap = {
-                            if (selection.isActive) {
+                else ->
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = SdmListDefaults.FabClearance),
+                    ) {
+                        items(rows, key = { it.stableId }) { row ->
+                            val isSelected = selection.isSelected(row.stableId)
+                            val onRowTap = {
+                                if (selection.isActive) {
+                                    selection.toggle(row.stableId)
+                                } else {
+                                    onRowClick(row)
+                                }
+                            }
+                            val onRowLongPress = {
                                 selection.toggle(row.stableId)
-                            } else {
-                                onRowClick(row)
+                            }
+                            when (row) {
+                                is ExclusionListViewModel.Row.Pkg ->
+                                    PkgExclusionRow(
+                                        row = row,
+                                        selected = isSelected,
+                                        onClick = onRowTap,
+                                        onLongClick = onRowLongPress,
+                                    )
+
+                                is ExclusionListViewModel.Row.Path ->
+                                    PathExclusionRow(
+                                        row = row,
+                                        selected = isSelected,
+                                        onClick = onRowTap,
+                                        onLongClick = onRowLongPress,
+                                    )
+
+                                is ExclusionListViewModel.Row.Segment ->
+                                    SegmentExclusionRow(
+                                        row = row,
+                                        selected = isSelected,
+                                        onClick = onRowTap,
+                                        onLongClick = onRowLongPress,
+                                    )
                             }
                         }
-                        val onRowLongPress = {
-                            selection.toggle(row.stableId)
-                        }
-                        when (row) {
-                            is ExclusionListViewModel.Row.Pkg -> PkgExclusionRow(
-                                row = row,
-                                selected = isSelected,
-                                onClick = onRowTap,
-                                onLongClick = onRowLongPress,
-                            )
-
-                            is ExclusionListViewModel.Row.Path -> PathExclusionRow(
-                                row = row,
-                                selected = isSelected,
-                                onClick = onRowTap,
-                                onLongClick = onRowLongPress,
-                            )
-
-                            is ExclusionListViewModel.Row.Segment -> SegmentExclusionRow(
-                                row = row,
-                                selected = isSelected,
-                                onClick = onRowTap,
-                                onLongClick = onRowLongPress,
-                            )
-                        }
                     }
-                }
             }
         }
     }
@@ -423,9 +437,7 @@ private fun ExclusionInfoDialog(
 }
 
 @Composable
-private fun ExclusionEmptyState(
-    modifier: Modifier = Modifier,
-) {
+private fun ExclusionEmptyState(modifier: Modifier = Modifier) {
     SdmEmptyState(
         modifier = modifier,
         title = stringResource(R.string.exclusion_add_new_hint),
@@ -445,9 +457,10 @@ private fun ExclusionEmptyState(
 private fun ExclusionListScreenEmptyPreview() {
     PreviewWrapper {
         ExclusionListScreen(
-            stateSource = MutableStateFlow(
-                ExclusionListViewModel.State(rows = emptyList()),
-            ),
+            stateSource =
+                MutableStateFlow(
+                    ExclusionListViewModel.State(rows = emptyList()),
+                ),
         )
     }
 }
@@ -457,9 +470,10 @@ private fun ExclusionListScreenEmptyPreview() {
 private fun ExclusionListScreenLoadingPreview() {
     PreviewWrapper {
         ExclusionListScreen(
-            stateSource = MutableStateFlow(
-                ExclusionListViewModel.State(rows = null),
-            ),
+            stateSource =
+                MutableStateFlow(
+                    ExclusionListViewModel.State(rows = null),
+                ),
         )
     }
 }

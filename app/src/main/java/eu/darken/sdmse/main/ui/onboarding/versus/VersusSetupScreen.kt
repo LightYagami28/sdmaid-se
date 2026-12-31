@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
@@ -43,9 +43,7 @@ import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.ui.R as UiR
 
 @Composable
-fun VersusSetupScreenHost(
-    vm: VersusSetupViewModel = hiltViewModel(),
-) {
+fun VersusSetupScreenHost(vm: VersusSetupViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -55,33 +53,35 @@ fun VersusSetupScreenHost(
 }
 
 @Composable
-internal fun VersusSetupScreen(
-    onContinue: () -> Unit = {},
-) {
+internal fun VersusSetupScreen(onContinue: () -> Unit = {}) {
     var isVisible by remember { mutableStateOf(false) }
     val continueButtonFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { isVisible = true }
 
     SdmScaffold { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 32.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AnimatedVisibility(
                 visible = isVisible,
-                enter = fadeIn(animationSpec = tween(400)) + slideInVertically(
-                    initialOffsetY = { 30 },
-                    animationSpec = tween(400),
-                ),
+                enter =
+                    fadeIn(animationSpec = tween(400)) +
+                        slideInVertically(
+                            initialOffsetY = { 30 },
+                            animationSpec = tween(400),
+                        ),
                 modifier = Modifier.weight(1f),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Spacer(modifier = Modifier.height(32.dp))
@@ -140,9 +140,10 @@ internal fun VersusSetupScreen(
                     Text(
                         text = stringResource(R.string.onboarding_versus_body4),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 32.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 32.dp),
                     )
                 }
             }
@@ -154,10 +155,11 @@ internal fun VersusSetupScreen(
                 LaunchedEffect(Unit) { continueButtonFocusRequester.requestFocus() }
                 Button(
                     onClick = onContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(continueButtonFocusRequester)
-                        .padding(top = 16.dp, bottom = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .focusRequester(continueButtonFocusRequester)
+                            .padding(top = 16.dp, bottom = 16.dp),
                 ) {
                     Text(stringResource(R.string.onboarding_versus_continue_action))
                 }

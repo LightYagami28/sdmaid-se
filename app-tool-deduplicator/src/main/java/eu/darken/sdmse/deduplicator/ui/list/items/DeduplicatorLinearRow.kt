@@ -65,67 +65,72 @@ internal fun DeduplicatorLinearRow(
     val context = LocalContext.current
     val cluster = row.cluster
 
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val containerColor =
+        if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        }
 
     val deleteLabel = stringResource(DeduplicatorR.string.deduplicator_action_delete_set)
     val previewLabel = stringResource(DeduplicatorR.string.deduplicator_action_open_preview)
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
         // Header tap = delete this cluster's duplicates (confirm dialog); the thumbnail previews; long-press selects.
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .combinedClickable(
-                    role = Role.Button,
-                    onClickLabel = deleteLabel,
-                    onClick = onHeaderClick,
-                    onLongClick = onLongClick,
-                )
-                .padding(12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClickLabel = deleteLabel,
+                        onClick = onHeaderClick,
+                        onLongClick = onLongClick,
+                    ).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FilePreviewImage(
                 lookup = cluster.previewFile,
                 contentDescription = stringResource(DeduplicatorR.string.deduplicator_cluster_preview_image),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .combinedClickable(
-                        role = Role.Button,
-                        onClickLabel = previewLabel,
-                        onClick = onThumbnailClick,
-                        onLongClick = onLongClick,
-                    ),
+                modifier =
+                    Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClickLabel = previewLabel,
+                            onClick = onThumbnailClick,
+                            onLongClick = onLongClick,
+                        ),
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 val totalSize = Formatter.formatShortFileSize(context, cluster.totalSize)
-                val freeable = context.resources.getQuantityString(
-                    CommonR.plurals.x_space_can_be_freed,
-                    1,
-                    Formatter.formatShortFileSize(context, cluster.redundantSize),
-                )
+                val freeable =
+                    context.resources.getQuantityString(
+                        CommonR.plurals.x_space_can_be_freed,
+                        1,
+                        Formatter.formatShortFileSize(context, cluster.redundantSize),
+                    )
                 Text(
                     text = freeable,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val itemCount = pluralStringResource(
-                    CommonR.plurals.result_x_items,
-                    cluster.count,
-                    cluster.count,
-                )
+                val itemCount =
+                    pluralStringResource(
+                        CommonR.plurals.result_x_items,
+                        cluster.count,
+                        cluster.count,
+                    )
                 Text(
                     text = "$itemCount · $totalSize",
                     style = MaterialTheme.typography.bodyMedium,
@@ -202,31 +207,37 @@ private fun DuplicateSubRow(
 ) {
     val context = LocalContext.current
     val name = duplicate.path.userReadableName.get(context)
-    val parentPath = duplicate.path.userReadablePath.get(context).removeSuffix(name)
-    val rowModifier = if (selected) {
-        Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
-    } else {
-        Modifier
-    }
+    val parentPath =
+        duplicate.path.userReadablePath
+            .get(context)
+            .removeSuffix(name)
+    val rowModifier =
+        if (selected) {
+            Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
+        } else {
+            Modifier
+        }
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(rowModifier)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .then(rowModifier)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (duplicate.type != Duplicate.Type.CHECKSUM) {
             FileListThumbnail(
                 lookup = duplicate.lookup,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .combinedClickable(
-                        onClick = if (selectionActive) onClick else onPreviewClick,
-                        onLongClick = onLongClick,
-                    ),
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .combinedClickable(
+                            onClick = if (selectionActive) onClick else onPreviewClick,
+                            onLongClick = onLongClick,
+                        ),
             )
             Spacer(Modifier.width(8.dp))
         }

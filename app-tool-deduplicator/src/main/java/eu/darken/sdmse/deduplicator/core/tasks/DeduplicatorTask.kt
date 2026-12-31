@@ -9,4 +9,3 @@ sealed interface DeduplicatorTask : SDMTool.Task {
         override val type: SDMTool.Type get() = SDMTool.Type.DEDUPLICATOR
     }
 }
-

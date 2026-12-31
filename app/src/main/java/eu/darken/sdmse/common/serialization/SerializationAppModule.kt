@@ -18,14 +18,16 @@ class SerializationAppModule {
     @Singleton
     fun json(
         @SerializationIO ioModule: SerializersModule = SerializationIOModule().serializersModule(),
-    ): Json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-        explicitNulls = false
-        serializersModule = SerializersModule {
-            include(ioModule)
-            contextual(Exclusion::class, Exclusion.serializer())
-            contextual(ArbiterCriterium::class, ArbiterCriterium.serializer())
+    ): Json =
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+            explicitNulls = false
+            serializersModule =
+                SerializersModule {
+                    include(ioModule)
+                    contextual(Exclusion::class, Exclusion.serializer())
+                    contextual(ArbiterCriterium::class, ArbiterCriterium.serializer())
+                }
         }
-    }
 }

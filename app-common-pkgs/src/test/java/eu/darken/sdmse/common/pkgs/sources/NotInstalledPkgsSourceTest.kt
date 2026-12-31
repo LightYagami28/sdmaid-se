@@ -57,44 +57,52 @@ class NotInstalledPkgsSourceTest : BaseTest() {
     }
 
     /** Relaxed for the same reason as in ShellLookUpPkgsSourceTest: `PackageInfo.toString()` is not mocked. */
-    private fun packageInfo(archiveTime: Long) = mockk<PackageInfo>(relaxed = true).apply {
-        packageName = pkgName
-        applicationInfo = ApplicationInfo().apply {
+    private fun packageInfo(archiveTime: Long) =
+        mockk<PackageInfo>(relaxed = true).apply {
             packageName = pkgName
-            sourceDir = apkPath
-            flags = 0 // FLAG_INSTALLED unset: not installed for this user
+            applicationInfo =
+                ApplicationInfo().apply {
+                    packageName = pkgName
+                    sourceDir = apkPath
+                    flags = 0 // FLAG_INSTALLED unset: not installed for this user
+                }
+            every { archiveTimeMillis } returns archiveTime
         }
-        every { archiveTimeMillis } returns archiveTime
-    }
 
     private fun create(secondaryUserPkgs: Collection<PackageInfo>): NotInstalledPkgsSource {
-        val pkgOps = mockk<PkgOps>().apply {
-            // A relaxed mock would swallow the lambda, and with it the entire body of getPkgs().
-            coEvery { useRes<Collection<Installed>>(any()) } coAnswers {
-                firstArg<suspend (Any) -> Collection<Installed>>().invoke(Unit)
+        val pkgOps =
+            mockk<PkgOps>().apply {
+                // A relaxed mock would swallow the lambda, and with it the entire body of getPkgs().
+                coEvery { useRes<Collection<Installed>>(any()) } coAnswers {
+                    firstArg<suspend (Any) -> Collection<Installed>>().invoke(Unit)
+                }
+                // Owner core list and every flags=0 ("normal apps") lookup come back empty.
+                coEvery { queryPkgs(any(), any(), any()) } returns emptySet()
+                coEvery { queryPkgs(neq(0L), eq(secondary), any()) } returns secondaryUserPkgs
+                coEvery { getInstallerData(any()) } returns emptyMap()
             }
-            // Owner core list and every flags=0 ("normal apps") lookup come back empty.
-            coEvery { queryPkgs(any(), any(), any()) } returns emptySet()
-            coEvery { queryPkgs(neq(0L), eq(secondary), any()) } returns secondaryUserPkgs
-            coEvery { getInstallerData(any()) } returns emptyMap()
-        }
-        val pm = mockk<PackageManager>().apply {
-            // Non-null for any archivable app, also while it is still installed in the calling user.
-            every { getArchivedPackage(pkgName) } returns mockk<ArchivedPackageInfo>(relaxed = true)
-        }
-        val context = mockk<Context>().apply {
-            every { packageManager } returns pm
-        }
-        val rootManager = mockk<RootManager>().apply {
-            every { useRoot } returns flowOf(true)
-        }
-        val adbManager = mockk<AdbManager>().apply {
-            every { useAdb } returns flowOf(false)
-        }
-        val userManager = mockk<UserManager2>().apply {
-            coEvery { currentUser() } returns UserProfile2(handle = owner)
-            coEvery { otherUsers() } returns setOf(UserProfile2(handle = secondary))
-        }
+        val pm =
+            mockk<PackageManager>().apply {
+                // Non-null for any archivable app, also while it is still installed in the calling user.
+                every { getArchivedPackage(pkgName) } returns mockk<ArchivedPackageInfo>(relaxed = true)
+            }
+        val context =
+            mockk<Context>().apply {
+                every { packageManager } returns pm
+            }
+        val rootManager =
+            mockk<RootManager>().apply {
+                every { useRoot } returns flowOf(true)
+            }
+        val adbManager =
+            mockk<AdbManager>().apply {
+                every { useAdb } returns flowOf(false)
+            }
+        val userManager =
+            mockk<UserManager2>().apply {
+                coEvery { currentUser() } returns UserProfile2(handle = owner)
+                coEvery { otherUsers() } returns setOf(UserProfile2(handle = secondary))
+            }
         return NotInstalledPkgsSource(
             context = context,
             pkgOps = pkgOps,
@@ -105,20 +113,24 @@ class NotInstalledPkgsSourceTest : BaseTest() {
     }
 
     @Test
-    fun `a package archived in another user while installed in the owner user is an ArchivedPkg`() = runTest {
-        val result = create(listOf(packageInfo(archiveTime = 1_794_120_685_540L))).getPkgs()
+    fun `a package archived in another user while installed in the owner user is an ArchivedPkg`() =
+        runTest {
+            val result = create(listOf(packageInfo(archiveTime = 1_794_120_685_540L))).getPkgs()
 
-        result.singleOrNull { it.userHandle == secondary }
-            .shouldNotBeNull()
-            .shouldBeInstanceOf<ArchivedPkg>()
-    }
+            result
+                .singleOrNull { it.userHandle == secondary }
+                .shouldNotBeNull()
+                .shouldBeInstanceOf<ArchivedPkg>()
+        }
 
     @Test
-    fun `a package with an apk and no archive time is not an ArchivedPkg`() = runTest {
-        val result = create(listOf(packageInfo(archiveTime = 0L))).getPkgs()
+    fun `a package with an apk and no archive time is not an ArchivedPkg`() =
+        runTest {
+            val result = create(listOf(packageInfo(archiveTime = 0L))).getPkgs()
 
-        result.singleOrNull { it.userHandle == secondary }
-            .shouldNotBeNull()
-            .shouldBeInstanceOf<HiddenPkg>()
-    }
+            result
+                .singleOrNull { it.userHandle == secondary }
+                .shouldNotBeNull()
+                .shouldBeInstanceOf<HiddenPkg>()
+        }
 }

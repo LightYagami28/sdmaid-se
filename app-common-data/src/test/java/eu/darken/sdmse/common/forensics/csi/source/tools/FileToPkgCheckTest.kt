@@ -18,6 +18,7 @@ import testhelpers.BaseTest
 
 class FileToPkgCheckTest : BaseTest() {
     @MockK lateinit var pkgRepo: PkgRepo
+
     @BeforeEach fun setup() {
         MockKAnnotations.init(this)
         coEvery { pkgRepo.query(any(), any()) } returns emptySet()
@@ -25,23 +26,31 @@ class FileToPkgCheckTest : BaseTest() {
 
     private fun create() = FileToPkgCheck(pkgRepo)
 
-    @Test fun testNotInstalled() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { file } returns LocalPath.build("com.mxtech.ffmpeg.x86-123.apk")
-            every { userHandle } returns UserHandle2(0)
+    @Test fun testNotInstalled() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { file } returns LocalPath.build("com.mxtech.ffmpeg.x86-123.apk")
+                    every { userHandle } returns UserHandle2(0)
+                }
+
+            create().process(areaInfo).owners.isEmpty() shouldBe true
         }
 
-        create().process(areaInfo).owners.isEmpty() shouldBe true
-    }
+    @Test fun testBaseMatch() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { file } returns LocalPath.build("com.mxtech.ffmpeg.x86-123.apk")
+                    every { userHandle } returns UserHandle2(0)
+                }
+            val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
+            coEvery { pkgRepo.query(testPkg, UserHandle2(0)) } returns setOf(mockk())
 
-    @Test fun testBaseMatch() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { file } returns LocalPath.build("com.mxtech.ffmpeg.x86-123.apk")
-            every { userHandle } returns UserHandle2(0)
+            create()
+                .process(areaInfo)
+                .owners
+                .single()
+                .pkgId shouldBe testPkg
         }
-        val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
-        coEvery { pkgRepo.query(testPkg, UserHandle2(0)) } returns setOf(mockk())
-
-        create().process(areaInfo).owners.single().pkgId shouldBe testPkg
-    }
 }

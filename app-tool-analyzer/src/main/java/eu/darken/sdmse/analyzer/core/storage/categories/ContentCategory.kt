@@ -19,9 +19,10 @@ fun ContentCategory.ownsGroup(groupId: ContentGroup.Id): Boolean = groups.any { 
  * delete guard so the two definitions can't drift.
  */
 val ContentCategory.isContentReadOnly: Boolean
-    get() = when (this) {
-        is SystemCategory -> true
-        is OtherUsersCategory -> true
-        is MediaCategory -> isReadOnly
-        is AppCategory -> false
-    }
+    get() =
+        when (this) {
+            is SystemCategory -> true
+            is OtherUsersCategory -> true
+            is MediaCategory -> isReadOnly
+            is AppCategory -> false
+        }

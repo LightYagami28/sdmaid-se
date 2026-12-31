@@ -21,87 +21,93 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-class AutomationProcessor @AssistedInject constructor(
-    @Assisted private val automationHost: AutomationHost,
-    private val dispatcherProvider: DispatcherProvider,
-    private val moduleFactories: Set<@JvmSuppressWildcards AutomationModule.Factory>,
-    private val animationTool: AnimationTool,
-) {
-    private val execLock = Mutex()
+class AutomationProcessor
+    @AssistedInject
+    constructor(
+        @Assisted private val automationHost: AutomationHost,
+        private val dispatcherProvider: DispatcherProvider,
+        private val moduleFactories: Set<@JvmSuppressWildcards AutomationModule.Factory>,
+        private val animationTool: AnimationTool,
+    ) {
+        private val execLock = Mutex()
 
-    var hasTask: Boolean = false
-        private set
+        var hasTask: Boolean = false
+            private set
 
-    suspend fun process(task: AutomationTask): AutomationTask.Result = execLock.withLock {
-        hasTask = true
+        suspend fun process(task: AutomationTask): AutomationTask.Result =
+            execLock.withLock {
+                hasTask = true
 
-        var moduleScope: CoroutineScope? = null
+                var moduleScope: CoroutineScope? = null
 
-        try {
-            log(TAG) { "process(): $task" }
-            automationHost.updateProgressPrimary(eu.darken.sdmse.common.R.string.general_progress_loading)
+                try {
+                    log(TAG) { "process(): $task" }
+                    automationHost.updateProgressPrimary(eu.darken.sdmse.common.R.string.general_progress_loading)
 
-            val factory: AutomationModule.Factory = moduleFactories.singleOrNull { it.isResponsible(task) }
-                ?: throw IllegalStateException("No module found for $task")
+                    val factory: AutomationModule.Factory =
+                        moduleFactories.singleOrNull { it.isResponsible(task) }
+                            ?: throw IllegalStateException("No module found for $task")
 
-            val scope = CoroutineScope(dispatcherProvider.IO + SupervisorJob())
-            moduleScope = scope
+                    val scope = CoroutineScope(dispatcherProvider.IO + SupervisorJob())
+                    moduleScope = scope
 
-            val module = factory.create(automationHost, scope)
+                    val module = factory.create(automationHost, scope)
 
-            val restoreResult = try {
-                animationTool.restorePendingState()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log(TAG, WARN) { "process(): Failed to restore pending animation state: ${e.asLog()}" }
-                AnimationTool.RestoreResult.FAILED
-            }
+                    val restoreResult =
+                        try {
+                            animationTool.restorePendingState()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            log(TAG, WARN) { "process(): Failed to restore pending animation state: ${e.asLog()}" }
+                            AnimationTool.RestoreResult.FAILED
+                        }
 
-            val runModule: suspend () -> AutomationTask.Result = {
-                log(TAG, INFO) { "process(): Current animation state: ${animationTool.getState()}" }
-                log(TAG, VERBOSE) { "process(): Processing $task via $module" }
-                withContext(dispatcherProvider.IO) { module.process(task) }
-            }
-
-            val result = try {
-                when {
-                    restoreResult == AnimationTool.RestoreResult.FAILED -> {
-                        log(TAG, WARN) { "process(): Not touching animations, a pending restore is still outstanding" }
-                        runModule()
+                    val runModule: suspend () -> AutomationTask.Result = {
+                        log(TAG, INFO) { "process(): Current animation state: ${animationTool.getState()}" }
+                        log(TAG, VERBOSE) { "process(): Processing $task via $module" }
+                        withContext(dispatcherProvider.IO) { module.process(task) }
                     }
 
-                    animationTool.canChangeState() -> {
-                        log(TAG) { "process(): Disabling animations" }
-                        animationTool.withAnimationsDisabled { runModule() }
-                    }
+                    val result =
+                        try {
+                            when {
+                                restoreResult == AnimationTool.RestoreResult.FAILED -> {
+                                    log(TAG, WARN) { "process(): Not touching animations, a pending restore is still outstanding" }
+                                    runModule()
+                                }
 
-                    else -> runModule()
+                                animationTool.canChangeState() -> {
+                                    log(TAG) { "process(): Disabling animations" }
+                                    animationTool.withAnimationsDisabled { runModule() }
+                                }
+
+                                else -> runModule()
+                            }
+                        } catch (e: CancellationException) {
+                            log(TAG, INFO) { "process(): Task cancelled: $task ($e)" }
+                            throw e
+                        } catch (e: Exception) {
+                            log(TAG, ERROR) { "process(): Task failed: $task\n${e.asLog()}" }
+                            throw e
+                        }
+
+                    log(TAG) { "process(): Result is $result" }
+
+                    result
+                } finally {
+                    log(TAG, VERBOSE) { "process(): Canceling module scope..." }
+                    moduleScope?.cancel()
+                    hasTask = false
                 }
-            } catch (e: CancellationException) {
-                log(TAG, INFO) { "process(): Task cancelled: $task ($e)" }
-                throw e
-            } catch (e: Exception) {
-                log(TAG, ERROR) { "process(): Task failed: $task\n${e.asLog()}" }
-                throw e
             }
 
-            log(TAG) { "process(): Result is $result" }
+        @AssistedFactory
+        interface Factory {
+            fun create(host: AutomationHost): AutomationProcessor
+        }
 
-            result
-        } finally {
-            log(TAG, VERBOSE) { "process(): Canceling module scope..." }
-            moduleScope?.cancel()
-            hasTask = false
+        companion object {
+            val TAG: String = logTag("Automation", "Service", "Processor")
         }
     }
-
-    @AssistedFactory
-    interface Factory {
-        fun create(host: AutomationHost): AutomationProcessor
-    }
-
-    companion object {
-        val TAG: String = logTag("Automation", "Service", "Processor")
-    }
-}

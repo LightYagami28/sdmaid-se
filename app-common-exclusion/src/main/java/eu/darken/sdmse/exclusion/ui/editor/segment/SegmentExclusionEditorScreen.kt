@@ -27,7 +27,6 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,13 +45,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
-import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.icons.Asterisk
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.icon
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
+import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
@@ -66,6 +65,7 @@ import eu.darken.sdmse.exclusion.ui.SegmentExclusionEditorRoute
 import eu.darken.sdmse.main.core.SDMTool
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun SegmentExclusionEditorScreenHost(
@@ -106,17 +106,19 @@ fun SegmentExclusionEditorScreenHost(
         SdmConfirmDialog(
             message = stringResource(R.string.exclusion_editor_remove_confirmation_message),
             onDismissRequest = { pendingRemove = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_remove_action),
-                onClick = {
-                    pendingRemove = false
-                    vm.remove(confirmed = true)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingRemove = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_remove_action),
+                    onClick = {
+                        pendingRemove = false
+                        vm.remove(confirmed = true)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingRemove = false },
+                ),
         )
     }
 
@@ -124,17 +126,19 @@ fun SegmentExclusionEditorScreenHost(
         SdmConfirmDialog(
             message = stringResource(CommonR.string.general_unsaved_confirmation_message),
             onDismissRequest = { pendingCancel = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_discard_action),
-                onClick = {
-                    pendingCancel = false
-                    vm.cancel(confirmed = true)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingCancel = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_discard_action),
+                    onClick = {
+                        pendingCancel = false
+                        vm.cancel(confirmed = true)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingCancel = false },
+                ),
         )
     }
 }
@@ -184,41 +188,47 @@ internal fun SegmentExclusionEditorScreen(
         },
     ) { paddingValues ->
         when (val s = state) {
-            SegmentExclusionViewModel.State.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            SegmentExclusionViewModel.State.Loading ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
 
-            SegmentExclusionViewModel.State.NotFound -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(CommonR.string.general_empty_label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            SegmentExclusionViewModel.State.NotFound ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(CommonR.string.general_empty_label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+            is SegmentExclusionViewModel.State.Ready ->
+                ReadyContent(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .consumeWindowInsets(paddingValues)
+                            .imePadding(),
+                    ready = s,
+                    onUpdateSegments = onUpdateSegments,
+                    onToggleAllowPartial = onToggleAllowPartial,
+                    onToggleIgnoreCase = onToggleIgnoreCase,
+                    onToggleTag = onToggleTag,
                 )
-            }
-
-            is SegmentExclusionViewModel.State.Ready -> ReadyContent(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .consumeWindowInsets(paddingValues)
-                    .imePadding(),
-                ready = s,
-                onUpdateSegments = onUpdateSegments,
-                onToggleAllowPartial = onToggleAllowPartial,
-                onToggleIgnoreCase = onToggleIgnoreCase,
-                onToggleTag = onToggleTag,
-            )
         }
     }
 }
@@ -236,18 +246,20 @@ private fun ReadyContent(
     val allowPartial = ready.current.allowPartial
     val ignoreCase = ready.current.ignoreCase
 
-    val demoText = run {
-        var demo = ready.current.segments.joinSegments()
-        if (allowPartial) demo = "*$demo*"
-        if (ignoreCase) demo = demo.lowercase()
-        demo
-    }
+    val demoText =
+        run {
+            var demo = ready.current.segments.joinSegments()
+            if (allowPartial) demo = "*$demo*"
+            if (ignoreCase) demo = demo.lowercase()
+            demo
+        }
     val hasContent = ready.current.segments.any { it.isNotEmpty() }
 
     Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
     ) {
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -386,14 +398,14 @@ private fun TagToggle(
     onToggle: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                onValueChange = { onToggle() },
-                role = Role.Checkbox,
-            )
-            .padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = checked,
+                    onValueChange = { onToggle() },
+                    role = Role.Checkbox,
+                ).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
@@ -413,18 +425,20 @@ private fun TagToggle(
 private fun SegmentExclusionEditorScreenPreview() {
     PreviewWrapper {
         SegmentExclusionEditorScreen(
-            stateSource = MutableStateFlow(
-                SegmentExclusionViewModel.State.Ready(
-                    current = SegmentExclusion(
-                        segments = segs("cache"),
-                        allowPartial = true,
-                        ignoreCase = true,
-                        tags = setOf(Exclusion.Tag.GENERAL),
+            stateSource =
+                MutableStateFlow(
+                    SegmentExclusionViewModel.State.Ready(
+                        current =
+                            SegmentExclusion(
+                                segments = segs("cache"),
+                                allowPartial = true,
+                                ignoreCase = true,
+                                tags = setOf(Exclusion.Tag.GENERAL),
+                            ),
+                        canSave = true,
+                        canRemove = false,
                     ),
-                    canSave = true,
-                    canRemove = false,
                 ),
-            ),
         )
     }
 }

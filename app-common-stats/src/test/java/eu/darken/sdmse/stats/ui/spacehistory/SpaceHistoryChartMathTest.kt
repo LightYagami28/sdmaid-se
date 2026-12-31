@@ -11,11 +11,16 @@ import java.time.LocalDate
 import kotlin.math.floor
 
 class SpaceHistoryChartMathTest : BaseTest() {
-    private fun downsample(xs: List<Float>, values: List<Long>): List<Int> =
-        SpaceHistoryChartMath.downsampleIndices(xs.toFloatArray(), values.toLongArray()).toList()
+    private fun downsample(
+        xs: List<Float>,
+        values: List<Long>,
+    ): List<Int> = SpaceHistoryChartMath.downsampleIndices(xs.toFloatArray(), values.toLongArray()).toList()
 
-    private fun interpolate(times: List<Long>, used: List<Long>, t: Long): Double? =
-        SpaceHistoryChartMath.interpolateUsed(times.toLongArray(), used.toLongArray(), t)
+    private fun interpolate(
+        times: List<Long>,
+        used: List<Long>,
+        t: Long,
+    ): Double? = SpaceHistoryChartMath.interpolateUsed(times.toLongArray(), used.toLongArray(), t)
 
     @Test
     fun `downsampling keeps everything when no column holds more than 4 points`() {
@@ -34,10 +39,11 @@ class SpaceHistoryChartMathTest : BaseTest() {
     @Test
     fun `dense column keeps first, min, max and last`() {
         val xs = (0 until 100).map { 10f + it / 100f }
-        val values = (0 until 100).map { 1_000L + it }.toMutableList().apply {
-            this[30] = 5L
-            this[70] = 9_999L
-        }
+        val values =
+            (0 until 100).map { 1_000L + it }.toMutableList().apply {
+                this[30] = 5L
+                this[70] = 9_999L
+            }
 
         downsample(xs, values) shouldBe listOf(0, 30, 70, 99)
     }
@@ -45,10 +51,11 @@ class SpaceHistoryChartMathTest : BaseTest() {
     @Test
     fun `dense column keeps max before min in original order`() {
         val xs = (0 until 100).map { 10f + it / 100f }
-        val values = (0 until 100).map { 1_000L }.toMutableList().apply {
-            this[20] = 9_999L
-            this[60] = 5L
-        }
+        val values =
+            (0 until 100).map { 1_000L }.toMutableList().apply {
+                this[20] = 9_999L
+                this[60] = 5L
+            }
 
         downsample(xs, values) shouldBe listOf(0, 20, 60, 99)
     }
@@ -64,14 +71,15 @@ class SpaceHistoryChartMathTest : BaseTest() {
 
     @Test
     fun `mixed density keeps bounds, stays ascending and within 4 per column`() {
-        val xs = buildList {
-            add(0f)
-            repeat(50) { add(1f + it / 50f) }
-            add(2.5f)
-            repeat(200) { add(5f + it / 200f) }
-            add(7f)
-            add(7.5f)
-        }
+        val xs =
+            buildList {
+                add(0f)
+                repeat(50) { add(1f + it / 50f) }
+                add(2.5f)
+                repeat(200) { add(5f + it / 200f) }
+                add(7f)
+                add(7.5f)
+            }
         val values = xs.indices.map { ((it * 7919L) % 1_000L) }
 
         val kept = downsample(xs, values)
@@ -214,7 +222,10 @@ class SpaceHistoryChartMathTest : BaseTest() {
         ) shouldBe true
     }
 
-    private fun nearest(xs: List<Float>, x: Float): Int = SpaceHistoryChartMath.nearestIndex(xs.toFloatArray(), x)
+    private fun nearest(
+        xs: List<Float>,
+        x: Float,
+    ): Int = SpaceHistoryChartMath.nearestIndex(xs.toFloatArray(), x)
 
     @Test
     fun `nearestIndex picks the closest x`() {

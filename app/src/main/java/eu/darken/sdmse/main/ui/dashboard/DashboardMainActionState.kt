@@ -19,7 +19,7 @@ data class BottomBarState(
         DELETE,
         ONECLICK,
         WORKING,
-        WORKING_CANCELABLE
+        WORKING_CANCELABLE,
     }
 }
 

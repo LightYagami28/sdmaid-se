@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SourceAvailableTest : BaseTest() {
-    private class TestPkg(override val packageInfo: PackageInfo) : SourceAvailable {
+    private class TestPkg(
+        override val packageInfo: PackageInfo,
+    ) : SourceAvailable {
         override val userHandle: UserHandle2 = UserHandle2(0)
         override val label: CaString? = null
         override val icon: ((Context) -> Drawable)? = null
@@ -26,40 +28,45 @@ class SourceAvailableTest : BaseTest() {
     ) = TestPkg(
         PackageInfo().apply {
             packageName = "test.pkg"
-            applicationInfo = ApplicationInfo().apply {
-                this.packageName = "test.pkg"
-                this.sourceDir = sourceDir
-                this.splitNames = splitNames
-                this.splitSourceDirs = splitSourceDirs
-            }
-        }
+            applicationInfo =
+                ApplicationInfo().apply {
+                    this.packageName = "test.pkg"
+                    this.sourceDir = sourceDir
+                    this.splitNames = splitNames
+                    this.splitSourceDirs = splitSourceDirs
+                }
+        },
     )
 
     @Test
     fun `splits are paired with their names by index`() {
-        val target = pkg(
-            splitNames = arrayOf("config.arm64_v8a", "config.xxhdpi"),
-            splitSourceDirs = arrayOf(
-                "/data/app/test.pkg/split_config.arm64_v8a.apk",
-                "/data/app/test.pkg/split_config.xxhdpi.apk",
-            ),
-        )
+        val target =
+            pkg(
+                splitNames = arrayOf("config.arm64_v8a", "config.xxhdpi"),
+                splitSourceDirs =
+                    arrayOf(
+                        "/data/app/test.pkg/split_config.arm64_v8a.apk",
+                        "/data/app/test.pkg/split_config.xxhdpi.apk",
+                    ),
+            )
 
-        target.splitSourcesNamed!! shouldContainExactly listOf(
-            SourceAvailable.SplitSource(
-                id = "config.arm64_v8a",
-                path = LocalPath.build("/data/app/test.pkg/split_config.arm64_v8a.apk"),
-            ),
-            SourceAvailable.SplitSource(
-                id = "config.xxhdpi",
-                path = LocalPath.build("/data/app/test.pkg/split_config.xxhdpi.apk"),
-            ),
-        )
+        target.splitSourcesNamed!! shouldContainExactly
+            listOf(
+                SourceAvailable.SplitSource(
+                    id = "config.arm64_v8a",
+                    path = LocalPath.build("/data/app/test.pkg/split_config.arm64_v8a.apk"),
+                ),
+                SourceAvailable.SplitSource(
+                    id = "config.xxhdpi",
+                    path = LocalPath.build("/data/app/test.pkg/split_config.xxhdpi.apk"),
+                ),
+            )
         // The unordered view stays what it was, both of its callers rely on it.
-        target.splitSources shouldBe setOf(
-            LocalPath.build("/data/app/test.pkg/split_config.arm64_v8a.apk"),
-            LocalPath.build("/data/app/test.pkg/split_config.xxhdpi.apk"),
-        )
+        target.splitSources shouldBe
+            setOf(
+                LocalPath.build("/data/app/test.pkg/split_config.arm64_v8a.apk"),
+                LocalPath.build("/data/app/test.pkg/split_config.xxhdpi.apk"),
+            )
     }
 
     @Test
@@ -69,10 +76,11 @@ class SourceAvailableTest : BaseTest() {
 
     @Test
     fun `missing split names are a failure, not an empty result`() {
-        val target = pkg(
-            splitNames = null,
-            splitSourceDirs = arrayOf("/data/app/test.pkg/split_config.xxhdpi.apk"),
-        )
+        val target =
+            pkg(
+                splitNames = null,
+                splitSourceDirs = arrayOf("/data/app/test.pkg/split_config.xxhdpi.apk"),
+            )
 
         target.splitSourcesNamed shouldBe null
         target.splitSources!!.size shouldBe 1
@@ -80,26 +88,30 @@ class SourceAvailableTest : BaseTest() {
 
     @Test
     fun `differing lengths are a failure instead of a truncated pairing`() {
-        val target = pkg(
-            splitNames = arrayOf("config.arm64_v8a"),
-            splitSourceDirs = arrayOf(
-                "/data/app/test.pkg/split_config.arm64_v8a.apk",
-                "/data/app/test.pkg/split_config.xxhdpi.apk",
-            ),
-        )
+        val target =
+            pkg(
+                splitNames = arrayOf("config.arm64_v8a"),
+                splitSourceDirs =
+                    arrayOf(
+                        "/data/app/test.pkg/split_config.arm64_v8a.apk",
+                        "/data/app/test.pkg/split_config.xxhdpi.apk",
+                    ),
+            )
 
         target.splitSourcesNamed shouldBe null
     }
 
     @Test
     fun `a null entry is a failure`() {
-        val target = pkg(
-            splitNames = arrayOf("config.arm64_v8a", null),
-            splitSourceDirs = arrayOf(
-                "/data/app/test.pkg/split_config.arm64_v8a.apk",
-                "/data/app/test.pkg/split_config.xxhdpi.apk",
-            ),
-        )
+        val target =
+            pkg(
+                splitNames = arrayOf("config.arm64_v8a", null),
+                splitSourceDirs =
+                    arrayOf(
+                        "/data/app/test.pkg/split_config.arm64_v8a.apk",
+                        "/data/app/test.pkg/split_config.xxhdpi.apk",
+                    ),
+            )
 
         target.splitSourcesNamed shouldBe null
     }

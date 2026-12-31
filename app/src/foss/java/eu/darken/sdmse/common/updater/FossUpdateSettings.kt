@@ -15,32 +15,31 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FossUpdateSettings @Inject constructor(
-    @ApplicationContext private val context: Context,
-    json: Json,
-) {
-    private val Context.dataStore by preferencesDataStore(name = "settings_updater_foss")
+class FossUpdateSettings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        json: Json,
+    ) {
+        private val Context.dataStore by preferencesDataStore(name = "settings_updater_foss")
 
-    val dataStore: DataStore<Preferences>
-        get() = context.dataStore
+        val dataStore: DataStore<Preferences>
+            get() = context.dataStore
 
-    private fun FossUpdateChecker.Update.getSetting(): DataStoreValue<Boolean> {
-        return dataStore.createValue("update.${this.versionName}.dismissed", false)
+        private fun FossUpdateChecker.Update.getSetting(): DataStoreValue<Boolean> =
+            dataStore.createValue("update.${this.versionName}.dismissed", false)
+
+        suspend fun dismiss(update: FossUpdateChecker.Update) {
+            update.getSetting().value(true)
+        }
+
+        suspend fun isDismissed(update: FossUpdateChecker.Update): Boolean = update.getSetting().value()
+
+        val lastReleaseCheck = dataStore.createValue("check.last", Instant.EPOCH, json)
+        val lastReleaseProd = dataStore.createValue<GithubApi.ReleaseInfo?>("check.last.prod", null, json)
+        val lastReleaseBeta = dataStore.createValue<GithubApi.ReleaseInfo?>("check.last.beta", null, json)
+
+        companion object {
+            private val TAG = logTag("Updater", "Checker", "FOSS", "Settings")
+        }
     }
-
-    suspend fun dismiss(update: FossUpdateChecker.Update) {
-        update.getSetting().value(true)
-    }
-
-    suspend fun isDismissed(update: FossUpdateChecker.Update): Boolean {
-        return update.getSetting().value()
-    }
-
-    val lastReleaseCheck = dataStore.createValue("check.last", Instant.EPOCH, json)
-    val lastReleaseProd = dataStore.createValue<GithubApi.ReleaseInfo?>("check.last.prod", null, json)
-    val lastReleaseBeta = dataStore.createValue<GithubApi.ReleaseInfo?>("check.last.beta", null, json)
-
-    companion object {
-        private val TAG = logTag("Updater", "Checker", "FOSS", "Settings")
-    }
-}

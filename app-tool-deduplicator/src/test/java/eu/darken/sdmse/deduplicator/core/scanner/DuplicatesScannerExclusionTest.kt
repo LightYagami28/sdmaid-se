@@ -51,26 +51,29 @@ class DuplicatesScannerExclusionTest : BaseTest() {
     private val commonFilesCheck: CommonFilesCheck = mockk(relaxed = true)
     private val fileForensics: FileForensics = mockk(relaxed = true)
     private val arbiter: DuplicatesArbiter = mockk(relaxed = true)
-    private val checksumSleuth: ChecksumSleuth = mockk<ChecksumSleuth>(relaxed = true).apply {
-        every { progress } returns MutableStateFlow<Progress.Data?>(null)
-    }
+    private val checksumSleuth: ChecksumSleuth =
+        mockk<ChecksumSleuth>(relaxed = true).apply {
+            every { progress } returns MutableStateFlow<Progress.Data?>(null)
+        }
 
-    private val sdcard = DataArea(
-        path = LocalPath.build("/storage/emulated/0"),
-        type = DataArea.Type.SDCARD,
-        userHandle = UserHandle2(handleId = 0),
-    )
+    private val sdcard =
+        DataArea(
+            path = LocalPath.build("/storage/emulated/0"),
+            type = DataArea.Type.SDCARD,
+            userHandle = UserHandle2(handleId = 0),
+        )
 
     private val keeper = lookup("/storage/emulated/0/photos/keeper.jpg")
     private val excluded = lookup("/storage/emulated/0/excluded/dupe.jpg")
 
-    private fun lookup(path: String) = LocalPathLookup(
-        lookedUp = LocalPath.build(path),
-        fileType = FileType.FILE,
-        size = 16L,
-        modifiedAt = Instant.EPOCH,
-        target = null,
-    )
+    private fun lookup(path: String) =
+        LocalPathLookup(
+            lookedUp = LocalPath.build(path),
+            fileType = FileType.FILE,
+            size = 16L,
+            modifiedAt = Instant.EPOCH,
+            target = null,
+        )
 
     private fun scanner(vararg exclusions: Exclusion): DuplicatesScanner {
         val holders: Collection<ExclusionHolder> = exclusions.map { UserExclusion(it) }
@@ -98,14 +101,15 @@ class DuplicatesScannerExclusionTest : BaseTest() {
         )
     }
 
-    private fun options() = DuplicatesScanner.Options(
-        paths = emptySet(),
-        minimumSize = 0L,
-        skipUncommon = false,
-        useSleuthChecksum = true,
-        useSleuthPHash = false,
-        useSleuthMedia = false,
-    )
+    private fun options() =
+        DuplicatesScanner.Options(
+            paths = emptySet(),
+            minimumSize = 0L,
+            skipUncommon = false,
+            useSleuthChecksum = true,
+            useSleuthPHash = false,
+            useSleuthMedia = false,
+        )
 
     private suspend fun candidatesOf(scanner: DuplicatesScanner): List<String> {
         val candidates = mutableListOf<String>()
@@ -120,31 +124,36 @@ class DuplicatesScannerExclusionTest : BaseTest() {
     }
 
     @Test
-    fun `a DEDUPLICATOR path exclusion keeps the matching path out of the scan`() = runTest {
-        val scanner = scanner(
-            PathExclusion(
-                path = LocalPath.build("/storage/emulated/0/excluded"),
-                tags = setOf(Exclusion.Tag.DEDUPLICATOR),
-            ),
-        )
+    fun `a DEDUPLICATOR path exclusion keeps the matching path out of the scan`() =
+        runTest {
+            val scanner =
+                scanner(
+                    PathExclusion(
+                        path = LocalPath.build("/storage/emulated/0/excluded"),
+                        tags = setOf(Exclusion.Tag.DEDUPLICATOR),
+                    ),
+                )
 
-        candidatesOf(scanner) shouldContainExactly listOf(keeper.path)
-    }
-
-    @Test
-    fun `a path exclusion tagged for another tool does not affect the scan`() = runTest {
-        val scanner = scanner(
-            PathExclusion(
-                path = LocalPath.build("/storage/emulated/0/excluded"),
-                tags = setOf(Exclusion.Tag.SYSTEMCLEANER),
-            ),
-        )
-
-        candidatesOf(scanner).sorted() shouldContainExactly listOf(excluded.path, keeper.path).sorted()
-    }
+            candidatesOf(scanner) shouldContainExactly listOf(keeper.path)
+        }
 
     @Test
-    fun `without exclusions both paths are candidates`() = runTest {
-        candidatesOf(scanner()).sorted() shouldContainExactly listOf(excluded.path, keeper.path).sorted()
-    }
+    fun `a path exclusion tagged for another tool does not affect the scan`() =
+        runTest {
+            val scanner =
+                scanner(
+                    PathExclusion(
+                        path = LocalPath.build("/storage/emulated/0/excluded"),
+                        tags = setOf(Exclusion.Tag.SYSTEMCLEANER),
+                    ),
+                )
+
+            candidatesOf(scanner).sorted() shouldContainExactly listOf(excluded.path, keeper.path).sorted()
+        }
+
+    @Test
+    fun `without exclusions both paths are candidates`() =
+        runTest {
+            candidatesOf(scanner()).sorted() shouldContainExactly listOf(excluded.path, keeper.path).sorted()
+        }
 }

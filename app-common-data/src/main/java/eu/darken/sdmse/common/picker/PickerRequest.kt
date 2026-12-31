@@ -21,10 +21,14 @@ data class PickerRequest(
 ) : Parcelable {
     @Serializable
     enum class PickMode {
-        @SerialName("DIR") DIR,
-        @SerialName("DIRS") DIRS,
+        @SerialName("DIR")
+        DIR,
+
+        @SerialName("DIRS")
+        DIRS,
 
         /** Multi-select like [DIRS], but files are also listed and selectable (folders + files). */
-        @SerialName("FILES_AND_DIRS") FILES_AND_DIRS,
+        @SerialName("FILES_AND_DIRS")
+        FILES_AND_DIRS,
     }
 }

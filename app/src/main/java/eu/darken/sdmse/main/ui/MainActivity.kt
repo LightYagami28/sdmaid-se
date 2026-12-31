@@ -5,13 +5,13 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,26 +38,28 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
-import eu.darken.sdmse.common.navigation.ModalBottomSheetSceneStrategy
 import dagger.hilt.android.AndroidEntryPoint
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
+import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.settings.LocalUpgradeBadgeLabel
+import eu.darken.sdmse.common.compose.tour.GuidedTourController
+import eu.darken.sdmse.common.compose.tour.GuidedTourHost
+import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
 import eu.darken.sdmse.common.debug.Bugs
-import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.VERBOSE
-import eu.darken.sdmse.common.debug.logviewer.ui.FloatingLogPanelHost
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
+import eu.darken.sdmse.common.debug.logviewer.ui.FloatingLogPanelHost
+import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.LocalNavigationController
+import eu.darken.sdmse.common.navigation.ModalBottomSheetSceneStrategy
 import eu.darken.sdmse.common.navigation.NavigationController
 import eu.darken.sdmse.common.navigation.NavigationDestination
 import eu.darken.sdmse.common.navigation.NavigationEntry
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.navigation.UnknownDestinationScreen
-import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
-import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
-import eu.darken.sdmse.common.compose.settings.LocalUpgradeBadgeLabel
-import eu.darken.sdmse.common.compose.tour.GuidedTourHost
 import eu.darken.sdmse.common.navigation.routes.AppControlListRoute
 import eu.darken.sdmse.common.navigation.routes.DashboardRoute
 import eu.darken.sdmse.common.navigation.routes.DeviceStorageRoute
@@ -66,8 +68,6 @@ import eu.darken.sdmse.common.theming.SdmSeTheme
 import eu.darken.sdmse.main.core.CurriculumVitae
 import eu.darken.sdmse.main.core.shortcuts.ShortcutManager
 import eu.darken.sdmse.main.ui.shortcuts.ShortcutActivity
-import eu.darken.sdmse.common.compose.tour.GuidedTourController
-import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -76,10 +76,15 @@ class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
 
     @Inject lateinit var curriculumVitae: CurriculumVitae
+
     @Inject lateinit var shortcutManager: ShortcutManager
+
     @Inject lateinit var navCtrl: NavigationController
+
     @Inject lateinit var navigationEntries: Set<@JvmSuppressWildcards NavigationEntry>
+
     @Inject lateinit var guidedTourController: GuidedTourController
+
     @Inject lateinit var deviceDetective: DeviceDetective
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -91,7 +96,7 @@ class MainActivity : ComponentActivity() {
                 0xFF0F1510.toInt() // Dark background matching SdmSeColorsGreen
             } else {
                 0xFFF5FBF3.toInt() // Light background matching SdmSeColorsGreen
-            }
+            },
         )
 
         enableEdgeToEdge()
@@ -106,11 +111,12 @@ class MainActivity : ComponentActivity() {
         // savedInstanceState avoids re-consuming the same intent after a config change. onNewIntent
         // deliveries to an already-live instance still route via onResume → handleShortcutAction.
         // Deep links are ignored while onboarding is incomplete — they must not skip consent.
-        launchRoute = if (savedInstanceState == null && vm.startRoute == DashboardRoute) {
-            shortcutRoute(intent)
-        } else {
-            null
-        }
+        launchRoute =
+            if (savedInstanceState == null && vm.startRoute == DashboardRoute) {
+                shortcutRoute(intent)
+            } else {
+                null
+            }
 
         // Widget "Clean" that opens the app (consent prompt / scan fallback). Gated on a fresh
         // start so a config change doesn't re-trigger it; the CLEAR_TASK widget intents recreate
@@ -170,14 +176,16 @@ class MainActivity : ComponentActivity() {
                             title = stringResource(R.string.widget_oneclick_consent_title),
                             message = stringResource(R.string.widget_oneclick_consent_message),
                             onDismissRequest = vm::onWidgetConsentDecline,
-                            positive = SdmDialogAction(
-                                label = stringResource(R.string.widget_oneclick_consent_enable_action),
-                                onClick = vm::onWidgetConsentEnable,
-                            ),
-                            negative = SdmDialogAction(
-                                label = stringResource(R.string.widget_oneclick_consent_decline_action),
-                                onClick = vm::onWidgetConsentDecline,
-                            ),
+                            positive =
+                                SdmDialogAction(
+                                    label = stringResource(R.string.widget_oneclick_consent_enable_action),
+                                    onClick = vm::onWidgetConsentEnable,
+                                ),
+                            negative =
+                                SdmDialogAction(
+                                    label = stringResource(R.string.widget_oneclick_consent_decline_action),
+                                    onClick = vm::onWidgetConsentDecline,
+                                ),
                         )
                     }
                 }
@@ -238,9 +246,10 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val isTv = remember { deviceDetective.isTvLikeDevice() }
-                val sceneStrategy = remember(isTv) {
-                    ModalBottomSheetSceneStrategy<NavKey>(isTv = isTv).then(SinglePaneSceneStrategy())
-                }
+                val sceneStrategy =
+                    remember(isTv) {
+                        ModalBottomSheetSceneStrategy<NavKey>(isTv = isTv).then(SinglePaneSceneStrategy())
+                    }
                 NavDisplay(
                     backStack = backStack,
                     onBack = { navCtrl.up() },
@@ -248,27 +257,29 @@ class MainActivity : ComponentActivity() {
                     transitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(400)) },
                     popTransitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(400)) },
                     predictivePopTransitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(400)) },
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                    entryProvider = entryProvider<NavKey>(
-                        fallback = { unknownKey ->
-                            // Safety net: render UnknownDestinationScreen instead of letting
-                            // NavDisplay throw IllegalStateException if a route is ever navigated
-                            // to without a matching NavigationEntry registered.
-                            NavEntry(key = unknownKey) {
-                                UnknownDestinationScreen(
-                                    routeLabel = unknownKey::class.simpleName ?: unknownKey.toString(),
-                                    onNavigateUp = { navCtrl.up() },
-                                )
+                    entryDecorators =
+                        listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                    entryProvider =
+                        entryProvider<NavKey>(
+                            fallback = { unknownKey ->
+                                // Safety net: render UnknownDestinationScreen instead of letting
+                                // NavDisplay throw IllegalStateException if a route is ever navigated
+                                // to without a matching NavigationEntry registered.
+                                NavEntry(key = unknownKey) {
+                                    UnknownDestinationScreen(
+                                        routeLabel = unknownKey::class.simpleName ?: unknownKey.toString(),
+                                        onNavigateUp = { navCtrl.up() },
+                                    )
+                                }
+                            },
+                        ) {
+                            navigationEntries.forEach { entry ->
+                                entry.apply { setup() }
                             }
                         },
-                    ) {
-                        navigationEntries.forEach { entry ->
-                            entry.apply { setup() }
-                        }
-                    },
                 )
             }
         }

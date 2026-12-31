@@ -2,17 +2,17 @@ package eu.darken.sdmse.squeezer.ui.list
 
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.gestures.ScrollableState
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -25,12 +25,10 @@ import androidx.compose.material.icons.automirrored.twotone.ListAlt
 import androidx.compose.material.icons.twotone.Compress
 import androidx.compose.material.icons.twotone.GridView
 import androidx.compose.material.icons.twotone.Info
-import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -48,18 +46,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.dialog.SdmDialogButtonBar
+import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmEmptyState
 import eu.darken.sdmse.common.compose.layout.SdmExcludeAction
-import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
-import eu.darken.sdmse.common.compose.layout.plusBottom
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.layout.SdmTopAppBar
+import eu.darken.sdmse.common.compose.layout.plusBottom
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.progress.ProgressOverlay
@@ -72,15 +71,16 @@ import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.ui.LayoutMode
 import eu.darken.sdmse.squeezer.R
-import eu.darken.sdmse.squeezer.ui.list.tour.SqueezerListTour
 import eu.darken.sdmse.squeezer.core.CompressibleImage
 import eu.darken.sdmse.squeezer.core.CompressibleMedia
 import eu.darken.sdmse.squeezer.core.CompressibleVideo
 import eu.darken.sdmse.squeezer.ui.comparison.SqueezerComparisonDialog
 import eu.darken.sdmse.squeezer.ui.list.items.SqueezerListGridCard
 import eu.darken.sdmse.squeezer.ui.list.items.SqueezerListLinearRow
+import eu.darken.sdmse.squeezer.ui.list.tour.SqueezerListTour
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 private data class PendingConfirmation(
     val items: List<CompressibleMedia>,
@@ -93,9 +93,7 @@ private data class ComparisonRequest(
 )
 
 @Composable
-fun SqueezerListScreenHost(
-    vm: SqueezerListViewModel = hiltViewModel(),
-) {
+fun SqueezerListScreenHost(vm: SqueezerListViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -110,10 +108,11 @@ fun SqueezerListScreenHost(
         onShowExclusions = vm::openExclusionsList,
     ) { event ->
         if (event is SqueezerListViewModel.Event.ConfirmCompression) {
-            pendingConfirmation = PendingConfirmation(
-                items = event.items,
-                quality = event.quality,
-            )
+            pendingConfirmation =
+                PendingConfirmation(
+                    items = event.items,
+                    quality = event.quality,
+                )
         }
     }
 
@@ -204,16 +203,18 @@ internal fun SqueezerListScreen(
     // remember keyed on the stable inputs so these O(n) passes don't re-run on unrelated
     // recompositions (media ref is stable across progress ticks now that progress is decoupled).
     val totalSavings = remember(media) { media.sumOf { it.estimatedSavings ?: 0L } }
-    val subtitle = if (state.progress == null && media.isNotEmpty()) {
-        val countText = pluralStringResource(
-            CommonR.plurals.result_x_items,
-            media.size,
-            media.size,
-        )
-        if (totalSavings > 0) "$countText • ~" + Formatter.formatShortFileSize(context, totalSavings) else countText
-    } else {
-        null
-    }
+    val subtitle =
+        if (state.progress == null && media.isNotEmpty()) {
+            val countText =
+                pluralStringResource(
+                    CommonR.plurals.result_x_items,
+                    media.size,
+                    media.size,
+                )
+            if (totalSavings > 0) "$countText • ~" + Formatter.formatShortFileSize(context, totalSavings) else countText
+        } else {
+            null
+        }
 
     SdmScaffold(
         topBar = {
@@ -225,10 +226,11 @@ internal fun SqueezerListScreen(
                     actions = {
                         if (state.progress == null && media.isNotEmpty()) {
                             SdmTooltipIconButton(
-                                icon = when (state.layoutMode) {
-                                    LayoutMode.LINEAR -> Icons.TwoTone.GridView
-                                    LayoutMode.GRID -> Icons.AutoMirrored.TwoTone.ListAlt
-                                },
+                                icon =
+                                    when (state.layoutMode) {
+                                        LayoutMode.LINEAR -> Icons.TwoTone.GridView
+                                        LayoutMode.GRID -> Icons.AutoMirrored.TwoTone.ListAlt
+                                    },
                                 label = stringResource(CommonR.string.general_toggle_layout_mode),
                                 onClick = onToggleLayoutMode,
                             )
@@ -273,9 +275,10 @@ internal fun SqueezerListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
@@ -286,58 +289,60 @@ internal fun SqueezerListScreen(
 
                     media.isEmpty() -> SdmEmptyState()
 
-                    state.layoutMode == LayoutMode.LINEAR -> LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = SdmListDefaults.FabClearance),
-                    ) {
-                        items(media, key = { it.identifier.value }) { item ->
-                            SqueezerListLinearRow(
-                                media = item,
-                                isSelected = selection.isSelected(item.identifier),
-                                onTap = {
-                                    if (!selection.isActive) {
-                                        onCompressIds(setOf(item.identifier))
-                                    } else {
-                                        selection.toggle(item.identifier)
-                                    }
-                                },
-                                onLongPress = {
-                                    selection.select(item.identifier)
-                                },
-                                onPreviewTap = {
-                                    if (!selection.isActive) onPreviewMedia(item)
-                                },
-                            )
+                    state.layoutMode == LayoutMode.LINEAR ->
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(bottom = SdmListDefaults.FabClearance),
+                        ) {
+                            items(media, key = { it.identifier.value }) { item ->
+                                SqueezerListLinearRow(
+                                    media = item,
+                                    isSelected = selection.isSelected(item.identifier),
+                                    onTap = {
+                                        if (!selection.isActive) {
+                                            onCompressIds(setOf(item.identifier))
+                                        } else {
+                                            selection.toggle(item.identifier)
+                                        }
+                                    },
+                                    onLongPress = {
+                                        selection.select(item.identifier)
+                                    },
+                                    onPreviewTap = {
+                                        if (!selection.isActive) onPreviewMedia(item)
+                                    },
+                                )
+                            }
                         }
-                    }
 
-                    state.layoutMode == LayoutMode.GRID -> LazyVerticalGrid(
-                        columns = GridCells.Adaptive(144.dp),
-                        state = gridState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = SdmListDefaults.GridTileContentPadding.plusBottom(SdmListDefaults.FabClearance),
-                    ) {
-                        items(media, key = { it.identifier.value }) { item ->
-                            SqueezerListGridCard(
-                                media = item,
-                                isSelected = selection.isSelected(item.identifier),
-                                onTap = {
-                                    if (!selection.isActive) {
-                                        onCompressIds(setOf(item.identifier))
-                                    } else {
-                                        selection.toggle(item.identifier)
-                                    }
-                                },
-                                onLongPress = {
-                                    selection.select(item.identifier)
-                                },
-                                onPreviewTap = {
-                                    if (!selection.isActive) onPreviewMedia(item)
-                                },
-                            )
+                    state.layoutMode == LayoutMode.GRID ->
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(144.dp),
+                            state = gridState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = SdmListDefaults.GridTileContentPadding.plusBottom(SdmListDefaults.FabClearance),
+                        ) {
+                            items(media, key = { it.identifier.value }) { item ->
+                                SqueezerListGridCard(
+                                    media = item,
+                                    isSelected = selection.isSelected(item.identifier),
+                                    onTap = {
+                                        if (!selection.isActive) {
+                                            onCompressIds(setOf(item.identifier))
+                                        } else {
+                                            selection.toggle(item.identifier)
+                                        }
+                                    },
+                                    onLongPress = {
+                                        selection.select(item.identifier)
+                                    },
+                                    onPreviewTap = {
+                                        if (!selection.isActive) onPreviewMedia(item)
+                                    },
+                                )
+                            }
                         }
-                    }
                 }
             }
         }
@@ -360,12 +365,14 @@ private fun SqueezerSelectionTopAppBar(
     // Aggregate over the WHOLE selection — isolated to this small composable so a toggle only
     // recomposes the top bar, not the lazy list (Rule 3).
     val selected = selection.selected
-    val selectedSavings = remember(media, selected) {
-        media.filter { it.identifier in selected }.sumOf { it.estimatedSavings ?: 0L }
-    }
-    val selectionSubtitle = selectedSavings
-        .takeIf { it > 0 }
-        ?.let { "~" + Formatter.formatShortFileSize(context, it) }
+    val selectedSavings =
+        remember(media, selected) {
+            media.filter { it.identifier in selected }.sumOf { it.estimatedSavings ?: 0L }
+        }
+    val selectionSubtitle =
+        selectedSavings
+            .takeIf { it > 0 }
+            ?.let { "~" + Formatter.formatShortFileSize(context, it) }
 
     SdmSelectionTopAppBar(
         selectedCount = selection.count,
@@ -404,9 +411,11 @@ private fun SqueezerPreviewCompressionDialog(
     // Comparison only makes sense when all items share a media type — JPEG/WebP go through the
     // image pipeline; videos through frame extraction. A mixed selection has no single sample
     // representative of "what compression will look like".
-    val canCompare = items.isNotEmpty() && (
-        items.all { it is CompressibleImage } || items.all { it is CompressibleVideo }
-        )
+    val canCompare =
+        items.isNotEmpty() &&
+            (
+                items.all { it is CompressibleImage } || items.all { it is CompressibleVideo }
+            )
 
     SdmAlertDialog(
         onDismissRequest = onDismiss,
@@ -414,11 +423,12 @@ private fun SqueezerPreviewCompressionDialog(
         text = {
             Column {
                 Text(
-                    text = pluralStringResource(
-                        R.plurals.squeezer_preview_x_images,
-                        items.size,
-                        items.size,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.squeezer_preview_x_images,
+                            items.size,
+                            items.size,
+                        ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(16.dp))
@@ -452,22 +462,25 @@ private fun SqueezerPreviewCompressionDialog(
         },
         confirmButton = {
             SdmDialogButtonBar(
-                positive = SdmDialogAction(
-                    label = stringResource(R.string.squeezer_compress_action),
-                    onClick = { onCompress(quality) },
-                ),
-                negative = SdmDialogAction(
-                    label = stringResource(CommonR.string.general_cancel_action),
-                    onClick = onDismiss,
-                ),
-                neutral = if (canCompare) {
+                positive =
                     SdmDialogAction(
-                        label = stringResource(R.string.squeezer_compare_action),
-                        onClick = onViewComparison,
-                    )
-                } else {
-                    null
-                },
+                        label = stringResource(R.string.squeezer_compress_action),
+                        onClick = { onCompress(quality) },
+                    ),
+                negative =
+                    SdmDialogAction(
+                        label = stringResource(CommonR.string.general_cancel_action),
+                        onClick = onDismiss,
+                    ),
+                neutral =
+                    if (canCompare) {
+                        SdmDialogAction(
+                            label = stringResource(R.string.squeezer_compare_action),
+                            onClick = onViewComparison,
+                        )
+                    } else {
+                        null
+                    },
             )
         },
     )

@@ -59,8 +59,7 @@ class IndirectLocalWalker(
                     if (e !is Exception || e is CancellationException) throw e
                     log(TAG, ERROR) { "Failed to read $lookUp: $e" }
                     if (!onError(lookUp, e)) throw e
-                }
-                .collect { child ->
+                }.collect { child ->
                     val allowed = onFilter(child)
                     if (!allowed) {
                         if (Bugs.isTrace) log(tag, VERBOSE) { "Skipping (filter): $child" }

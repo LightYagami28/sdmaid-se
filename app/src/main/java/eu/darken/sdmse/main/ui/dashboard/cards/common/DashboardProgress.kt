@@ -50,20 +50,22 @@ internal fun ProgressContainer(
         // one sitting on the result itself can only mean "clear this result".
         val dismiss = onDismissResult?.takeIf { progress == null }
         Row(
-            modifier = Modifier.padding(
-                start = 12.dp,
-                // The icon button carries its own touch-target padding, so keep the block from
-                // growing a second inset on that side.
-                end = if (dismiss != null) 4.dp else 12.dp,
-            ),
+            modifier =
+                Modifier.padding(
+                    start = 12.dp,
+                    // The icon button carries its own touch-target padding, so keep the block from
+                    // growing a second inset on that side.
+                    end = if (dismiss != null) 4.dp else 12.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Vertical padding sits on the text, not the Row: on the Row it would stack on top of the
             // icon button's 48dp touch target and pad the whole block out to 68dp.
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 10.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(vertical = 10.dp),
             ) {
                 when {
                     progress != null -> DashboardProgress(progress)
@@ -110,15 +112,19 @@ internal fun ProgressContainer(
  * always rendered a real arc for it (Analyzer, CorpseFinder deletion), and dropping it would make
  * those cards spin forever.
  */
-internal fun dashboardFraction(count: Progress.Count, subCount: Progress.Count?): Float? {
-    val base: Float? = when (count) {
-        is Progress.Count.Counter,
-        is Progress.Count.Percent,
-        is Progress.Count.Size,
-        -> if (count.max > 0L) (count.current.toFloat() / count.max.toFloat()).coerceIn(0f, 1f) else null
+internal fun dashboardFraction(
+    count: Progress.Count,
+    subCount: Progress.Count?,
+): Float? {
+    val base: Float? =
+        when (count) {
+            is Progress.Count.Counter,
+            is Progress.Count.Percent,
+            is Progress.Count.Size,
+            -> if (count.max > 0L) (count.current.toFloat() / count.max.toFloat()).coerceIn(0f, 1f) else null
 
-        else -> null
-    }
+            else -> null
+        }
     val subFraction = subCount.determinateFraction() ?: return base
     if (count.max <= 0L) return base
     return ((count.current + subFraction) / count.max).coerceIn(0f, 1f)
@@ -135,23 +141,30 @@ internal fun dashboardFraction(count: Progress.Count, subCount: Progress.Count?)
  * times a sub-count max of 100 times 100 is ~1e17, an order of magnitude below Long.MAX_VALUE
  * (9.2e18).
  */
-internal fun dashboardPercent(count: Progress.Count, subCount: Progress.Count?): Int {
+internal fun dashboardPercent(
+    count: Progress.Count,
+    subCount: Progress.Count?,
+): Int {
     val max = count.max
     if (max <= 0L) return 0
     val current = count.current.coerceIn(0L, max)
     // A determinate sub-count implies subCount.max > 0, so the divisor below can't be zero.
     val determinateSub = subCount?.takeIf { it.determinateFraction() != null }
-    val percent = if (determinateSub != null) {
-        val subMax = determinateSub.max
-        val subCurrent = determinateSub.current.coerceIn(0L, subMax)
-        ceilDiv(100L * (current * subMax + subCurrent), max * subMax)
-    } else {
-        ceilDiv(100L * current, max)
-    }
+    val percent =
+        if (determinateSub != null) {
+            val subMax = determinateSub.max
+            val subCurrent = determinateSub.current.coerceIn(0L, subMax)
+            ceilDiv(100L * (current * subMax + subCurrent), max * subMax)
+        } else {
+            ceilDiv(100L * current, max)
+        }
     return percent.coerceIn(0L, 100L).toInt()
 }
 
-private fun ceilDiv(a: Long, b: Long): Long = (a + b - 1) / b
+private fun ceilDiv(
+    a: Long,
+    b: Long,
+): Long = (a + b - 1) / b
 
 @Composable
 internal fun DashboardProgress(progress: Progress.Data) {
@@ -189,7 +202,8 @@ internal fun DashboardProgress(progress: Progress.Data) {
 
             is Progress.Count.Percent,
             is Progress.Count.Counter,
-            is Progress.Count.Size -> {
+            is Progress.Count.Size,
+            -> {
                 Spacer(modifier = Modifier.width(12.dp))
                 val subCount = progress.subCount
                 val fraction = dashboardFraction(count, subCount)
@@ -215,11 +229,12 @@ internal fun DashboardProgress(progress: Progress.Data) {
                         // (sub-count present) is computed from the raw counts, rounded up to match
                         // Percent; the float fraction only drives the arc.
                         Text(
-                            text = when {
-                                subCount != null -> "${dashboardPercent(count, subCount)}%"
-                                count is Progress.Count.Percent -> count.displayValue(context)
-                                else -> "${(count.current * 100 / count.max).toInt()}%"
-                            },
+                            text =
+                                when {
+                                    subCount != null -> "${dashboardPercent(count, subCount)}%"
+                                    count is Progress.Count.Percent -> count.displayValue(context)
+                                    else -> "${(count.current * 100 / count.max).toInt()}%"
+                                },
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                             modifier = Modifier.align(Alignment.Center),
                         )
@@ -241,11 +256,12 @@ private fun ProgressContainerIndeterminatePreview() {
     PreviewWrapper {
         ProgressContainer(
             modifier = Modifier.width(280.dp),
-            progress = Progress.Data(
-                primary = "Scanning…".toCaString(),
-                secondary = "".toCaString(),
-                count = Progress.Count.Indeterminate(),
-            ),
+            progress =
+                Progress.Data(
+                    primary = "Scanning…".toCaString(),
+                    secondary = "".toCaString(),
+                    count = Progress.Count.Indeterminate(),
+                ),
             resultPrimary = null,
             resultSecondary = null,
         )
@@ -258,11 +274,12 @@ private fun ProgressContainerPercentPreview() {
     PreviewWrapper {
         ProgressContainer(
             modifier = Modifier.width(280.dp),
-            progress = Progress.Data(
-                primary = "Scanning files…".toCaString(),
-                secondary = "Checking app caches".toCaString(),
-                count = Progress.Count.Percent(current = 42L, max = 100L),
-            ),
+            progress =
+                Progress.Data(
+                    primary = "Scanning files…".toCaString(),
+                    secondary = "Checking app caches".toCaString(),
+                    count = Progress.Count.Percent(current = 42L, max = 100L),
+                ),
             resultPrimary = null,
             resultSecondary = null,
         )
@@ -275,11 +292,12 @@ private fun ProgressContainerCounterZeroPreview() {
     PreviewWrapper {
         ProgressContainer(
             modifier = Modifier.width(280.dp),
-            progress = Progress.Data(
-                primary = "Starting scan…".toCaString(),
-                secondary = "".toCaString(),
-                count = Progress.Count.Counter(current = 0, max = 100),
-            ),
+            progress =
+                Progress.Data(
+                    primary = "Starting scan…".toCaString(),
+                    secondary = "".toCaString(),
+                    count = Progress.Count.Counter(current = 0, max = 100),
+                ),
             resultPrimary = null,
             resultSecondary = null,
         )
@@ -292,11 +310,14 @@ private fun ProgressContainerLongPathPreview() {
     PreviewWrapper {
         ProgressContainer(
             modifier = Modifier.width(280.dp),
-            progress = Progress.Data(
-                primary = "Looking for orphaned data with a primary line that is also way too long to fit".toCaString(),
-                secondary = "/storage/emulated/0/Android/data/com.example.someapp/files/cache/very/deeply/nested/path/that/wraps".toCaString(),
-                count = Progress.Count.Counter(current = 18L, max = 250L),
-            ),
+            progress =
+                Progress.Data(
+                    primary = "Looking for orphaned data with a primary line that is also way too long to fit".toCaString(),
+                    secondary =
+                        "/storage/emulated/0/Android/data/com.example.someapp/files/cache/very/deeply/nested/path/that/wraps"
+                            .toCaString(),
+                    count = Progress.Count.Counter(current = 18L, max = 250L),
+                ),
             resultPrimary = null,
             resultSecondary = null,
         )

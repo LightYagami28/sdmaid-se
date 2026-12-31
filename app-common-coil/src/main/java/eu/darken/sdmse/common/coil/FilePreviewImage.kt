@@ -75,12 +75,13 @@ fun FilePreviewImage(
     val fallbackContent: @Composable (Modifier) -> Unit = { boxModifier ->
         when (fallback) {
             FilePreviewFallback.Tile -> {
-                val fallbackRes = when (lookup.fileType) {
-                    FileType.DIRECTORY -> CommonR.drawable.ic_folder
-                    FileType.SYMBOLIC_LINK -> CommonR.drawable.ic_file_link
-                    FileType.FILE -> CommonR.drawable.ic_file
-                    FileType.UNKNOWN -> CommonR.drawable.file_question
-                }
+                val fallbackRes =
+                    when (lookup.fileType) {
+                        FileType.DIRECTORY -> CommonR.drawable.ic_folder
+                        FileType.SYMBOLIC_LINK -> CommonR.drawable.ic_file_link
+                        FileType.FILE -> CommonR.drawable.ic_file
+                        FileType.UNKNOWN -> CommonR.drawable.file_question
+                    }
                 Box(
                     modifier = boxModifier.background(fallbackBackground),
                     contentAlignment = Alignment.Center,
@@ -94,17 +95,18 @@ fun FilePreviewImage(
                 }
             }
 
-            FilePreviewFallback.ListIcon -> Box(
-                modifier = boxModifier,
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = lookup.fileType.icon,
-                    contentDescription = contentDescription,
-                    modifier = Modifier.fillMaxSize(),
-                    tint = fallbackTint,
-                )
-            }
+            FilePreviewFallback.ListIcon ->
+                Box(
+                    modifier = boxModifier,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = lookup.fileType.icon,
+                        contentDescription = contentDescription,
+                        modifier = Modifier.fillMaxSize(),
+                        tint = fallbackTint,
+                    )
+                }
         }
     }
 
@@ -113,11 +115,12 @@ fun FilePreviewImage(
     // screenshot-provided sample (if one is installed and this item could hold a real preview) or the
     // placeholder, so previews stay side-effect free.
     if (LocalInspectionMode.current) {
-        val sample = if (lookup.canAttemptFilePreview()) {
-            LocalPreviewImageProvider.current?.fileImage(lookup)
-        } else {
-            null
-        }
+        val sample =
+            if (lookup.canAttemptFilePreview()) {
+                LocalPreviewImageProvider.current?.fileImage(lookup)
+            } else {
+                null
+            }
         if (sample != null) {
             Image(
                 painter = sample,
@@ -139,16 +142,17 @@ fun FilePreviewImage(
     val context = LocalContext.current
     // remember the request per-lookup so row recompositions (e.g. a selection toggle elsewhere in
     // the row) don't rebuild it and re-trigger Coil's loading slot, which would flash the thumbnail.
-    val request = remember(lookup, fallback) {
-        ImageRequest.Builder(context)
-            .data(lookup)
-            .apply {
-                if (fallback == FilePreviewFallback.ListIcon) {
-                    setParameter(PathPreviewFetcher.PARAM_NO_DRAWABLE_FALLBACK, true)
-                }
-            }
-            .build()
-    }
+    val request =
+        remember(lookup, fallback) {
+            ImageRequest
+                .Builder(context)
+                .data(lookup)
+                .apply {
+                    if (fallback == FilePreviewFallback.ListIcon) {
+                        setParameter(PathPreviewFetcher.PARAM_NO_DRAWABLE_FALLBACK, true)
+                    }
+                }.build()
+        }
 
     SubcomposeAsyncImage(
         model = request,

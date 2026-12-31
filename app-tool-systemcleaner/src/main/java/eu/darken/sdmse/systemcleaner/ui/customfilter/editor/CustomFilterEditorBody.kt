@@ -38,29 +38,30 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.areas.DataArea
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.settings.dialogs.AgeInputDialog
 import eu.darken.sdmse.common.compose.settings.dialogs.SizeInputDialog
 import eu.darken.sdmse.common.files.FileType
-import eu.darken.sdmse.common.ui.formatAge
 import eu.darken.sdmse.common.sieve.NameCriterium
 import eu.darken.sdmse.common.sieve.SegmentCriterium
 import eu.darken.sdmse.common.sieve.SieveCriterium
-import eu.darken.sdmse.systemcleaner.R as SystemCleanerR
+import eu.darken.sdmse.common.ui.formatAge
 import eu.darken.sdmse.systemcleaner.core.filter.custom.CustomFilterConfig
 import java.time.Duration
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.systemcleaner.R as SystemCleanerR
 
-private val AREA_TYPES = listOf(
-    DataArea.Type.SDCARD,
-    DataArea.Type.PUBLIC_DATA,
-    DataArea.Type.PUBLIC_MEDIA,
-    DataArea.Type.PUBLIC_OBB,
-    DataArea.Type.PRIVATE_DATA,
-    DataArea.Type.PORTABLE,
-)
+private val AREA_TYPES =
+    listOf(
+        DataArea.Type.SDCARD,
+        DataArea.Type.PUBLIC_DATA,
+        DataArea.Type.PUBLIC_MEDIA,
+        DataArea.Type.PUBLIC_OBB,
+        DataArea.Type.PRIVATE_DATA,
+        DataArea.Type.PORTABLE,
+    )
 
 @Composable
 internal fun CustomFilterEditorBody(
@@ -93,19 +94,21 @@ internal fun CustomFilterEditorBody(
     var showAgeMax by remember { mutableStateOf(false) }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = contentBottomPadding),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = contentBottomPadding),
     ) {
         OutlinedTextField(
             value = config.label,
             onValueChange = onLabelChange,
             label = { Text(stringResource(SystemCleanerR.string.systemcleaner_customfilter_editor_label_label)) },
             singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
         )
 
         TaggedSection(
@@ -225,14 +228,16 @@ internal fun CustomFilterEditorBody(
             )
             ValueRow(
                 label = stringResource(SystemCleanerR.string.systemcleaner_customfilter_editor_size_minimum_label),
-                value = config.sizeMinimum?.let { Formatter.formatShortFileSize(context, it) }
-                    ?: stringResource(CommonR.string.general_na_label),
+                value =
+                    config.sizeMinimum?.let { Formatter.formatShortFileSize(context, it) }
+                        ?: stringResource(CommonR.string.general_na_label),
                 onClick = { showSizeMin = true },
             )
             ValueRow(
                 label = stringResource(SystemCleanerR.string.systemcleaner_customfilter_editor_size_maximum_label),
-                value = config.sizeMaximum?.let { Formatter.formatShortFileSize(context, it) }
-                    ?: stringResource(CommonR.string.general_na_label),
+                value =
+                    config.sizeMaximum?.let { Formatter.formatShortFileSize(context, it) }
+                        ?: stringResource(CommonR.string.general_na_label),
                 onClick = { showSizeMax = true },
             )
             Spacer(Modifier.height(4.dp))
@@ -250,14 +255,16 @@ internal fun CustomFilterEditorBody(
             )
             ValueRow(
                 label = stringResource(SystemCleanerR.string.systemcleaner_customfilter_editor_age_minimum_label),
-                value = config.ageMinimum?.let { formatAge(context, it) }
-                    ?: stringResource(CommonR.string.general_na_label),
+                value =
+                    config.ageMinimum?.let { formatAge(context, it) }
+                        ?: stringResource(CommonR.string.general_na_label),
                 onClick = { showAgeMin = true },
             )
             ValueRow(
                 label = stringResource(SystemCleanerR.string.systemcleaner_customfilter_editor_age_maximum_label),
-                value = config.ageMaximum?.let { formatAge(context, it) }
-                    ?: stringResource(CommonR.string.general_na_label),
+                value =
+                    config.ageMaximum?.let { formatAge(context, it) }
+                        ?: stringResource(CommonR.string.general_na_label),
                 onClick = { showAgeMax = true },
             )
             Spacer(Modifier.height(4.dp))
@@ -336,7 +343,10 @@ internal fun CustomFilterEditorBody(
 }
 
 @Composable
-private fun TaggedSection(taggedField: @Composable () -> Unit, explanation: String) {
+private fun TaggedSection(
+    taggedField: @Composable () -> Unit,
+    explanation: String,
+) {
     SectionCard {
         taggedField()
         Spacer(Modifier.height(8.dp))
@@ -352,9 +362,10 @@ private fun TaggedSection(taggedField: @Composable () -> Unit, explanation: Stri
 private fun SectionCard(content: @Composable () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             content()
@@ -363,12 +374,17 @@ private fun SectionCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun CheckboxRow(label: String, checked: Boolean, onClick: () -> Unit) {
+private fun CheckboxRow(
+    label: String,
+    checked: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, onValueChange = { onClick() }, role = Role.Checkbox)
-            .padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = checked, onValueChange = { onClick() }, role = Role.Checkbox)
+                .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // onCheckedChange = null hands the gesture to the row, so the merged semantics stay a single
@@ -383,10 +399,11 @@ private fun CheckboxRow(label: String, checked: Boolean, onClick: () -> Unit) {
 private fun EditorWarningCard(modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            ),
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -415,12 +432,17 @@ private fun EditorWarningCardPreview() {
 }
 
 @Composable
-private fun ValueRow(label: String, value: String, onClick: () -> Unit) {
+private fun ValueRow(
+    label: String,
+    value: String,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = label, modifier = Modifier.weight(1f))

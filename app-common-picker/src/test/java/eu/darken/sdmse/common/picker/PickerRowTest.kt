@@ -10,16 +10,22 @@ import testhelpers.BaseTest
 class PickerRowTest : BaseTest() {
     private val area = previewDataArea()
 
-    private fun item(fileType: FileType, isRoot: Boolean): PickerItem = PickerItem(
-        lookup = previewLocalPathLookup(fileType = fileType),
-        parent = if (isRoot) null else item(FileType.DIRECTORY, isRoot = true),
-        dataArea = area,
-        selected = false,
-        selectable = true,
-    )
+    private fun item(
+        fileType: FileType,
+        isRoot: Boolean,
+    ): PickerItem =
+        PickerItem(
+            lookup = previewLocalPathLookup(fileType = fileType),
+            parent = if (isRoot) null else item(FileType.DIRECTORY, isRoot = true),
+            dataArea = area,
+            selected = false,
+            selectable = true,
+        )
 
-    private fun row(fileType: FileType, isRoot: Boolean): PickerViewModel.PickerRow =
-        PickerViewModel.PickerRow(item(fileType, isRoot))
+    private fun row(
+        fileType: FileType,
+        isRoot: Boolean,
+    ): PickerViewModel.PickerRow = PickerViewModel.PickerRow(item(fileType, isRoot))
 
     @Test
     fun `area roots are navigable`() {

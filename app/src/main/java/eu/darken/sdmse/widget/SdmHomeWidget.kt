@@ -26,12 +26,16 @@ import eu.darken.sdmse.widget.ui.WidgetPreviewContent
 class SdmHomeWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
+    override suspend fun provideGlance(
+        context: Context,
+        id: GlanceId,
+    ) {
         log(TAG, VERBOSE) { "provideGlance(id=$id)" }
-        val entryPoint = EntryPointAccessors.fromApplication(
-            context.applicationContext,
-            WidgetEntryPoint::class.java,
-        )
+        val entryPoint =
+            EntryPointAccessors.fromApplication(
+                context.applicationContext,
+                WidgetEntryPoint::class.java,
+            )
         val provider = entryPoint.widgetDataProvider()
         val initial = provider.snapshot()
         log(TAG) { "provideGlance(id=$id): rendering $initial" }
@@ -51,7 +55,10 @@ class SdmHomeWidget : GlanceAppWidget() {
      * the real composable with representative mock data, so the picker always matches the live widget.
      * Below A15 the static `previewImage` drawable in `sdm_home_widget_info.xml` is shown instead.
      */
-    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+    override suspend fun providePreview(
+        context: Context,
+        widgetCategory: Int,
+    ) {
         log(TAG, VERBOSE) { "providePreview(widgetCategory=$widgetCategory)" }
         provideContent {
             WidgetPreviewContent(PREVIEW_STATE)
@@ -62,15 +69,17 @@ class SdmHomeWidget : GlanceAppWidget() {
         private val TAG = logTag("Widget", "Home")
 
         private const val GB = 1_000_000_000L
-        private val PREVIEW_STATE = WidgetRenderState.Data(
-            storages = listOf(
-                WidgetRenderState.Data.StorageEntry(
-                    kind = WidgetRenderState.Data.StorageEntry.Kind.INTERNAL,
-                    usedBytes = 45 * GB,
-                    totalBytes = 128 * GB,
-                ),
-            ),
-            freedBytes = 12 * GB,
-        )
+        private val PREVIEW_STATE =
+            WidgetRenderState.Data(
+                storages =
+                    listOf(
+                        WidgetRenderState.Data.StorageEntry(
+                            kind = WidgetRenderState.Data.StorageEntry.Kind.INTERNAL,
+                            usedBytes = 45 * GB,
+                            totalBytes = 128 * GB,
+                        ),
+                    ),
+                freedBytes = 12 * GB,
+            )
     }
 }

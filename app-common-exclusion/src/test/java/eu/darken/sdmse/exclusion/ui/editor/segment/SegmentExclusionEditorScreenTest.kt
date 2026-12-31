@@ -18,16 +18,18 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SegmentExclusionEditorScreenTest : BaseComposeRobolectricTest() {
-    private fun readyState(tags: Set<Exclusion.Tag>) = SegmentExclusionViewModel.State.Ready(
-        current = SegmentExclusion(
-            segments = segs("cache"),
-            allowPartial = true,
-            ignoreCase = true,
-            tags = tags,
-        ),
-        canSave = true,
-        canRemove = false,
-    )
+    private fun readyState(tags: Set<Exclusion.Tag>) =
+        SegmentExclusionViewModel.State.Ready(
+            current =
+                SegmentExclusion(
+                    segments = segs("cache"),
+                    allowPartial = true,
+                    ignoreCase = true,
+                    tags = tags,
+                ),
+            canSave = true,
+            canRemove = false,
+        )
 
     private fun ComposeContentTestRule.setEditorScreen(
         stateSource: MutableStateFlow<SegmentExclusionViewModel.State>,
@@ -43,8 +45,7 @@ class SegmentExclusionEditorScreenTest : BaseComposeRobolectricTest() {
         }
     }
 
-    private fun ComposeContentTestRule.squeezerToggle() =
-        onNode(hasText("Media Squeeze") and isToggleable())
+    private fun ComposeContentTestRule.squeezerToggle() = onNode(hasText("Media Squeeze") and isToggleable())
 
     @Test
     fun `clicking the Media Squeeze toggle reports the SQUEEZER tag`() {
@@ -72,9 +73,10 @@ class SegmentExclusionEditorScreenTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `Media Squeeze toggle follows state updates`() {
-        val stateSource = MutableStateFlow<SegmentExclusionViewModel.State>(
-            readyState(setOf(Exclusion.Tag.DEDUPLICATOR)),
-        )
+        val stateSource =
+            MutableStateFlow<SegmentExclusionViewModel.State>(
+                readyState(setOf(Exclusion.Tag.DEDUPLICATOR)),
+            )
         composeRule.setEditorScreen(stateSource = stateSource)
 
         composeRule.squeezerToggle().performScrollTo().assertIsOff()

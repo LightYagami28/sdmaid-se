@@ -15,17 +15,19 @@ import javax.inject.Singleton
 
 /** Backs up the compression history (hashes of already-compressed media) to avoid recompression after a restore. */
 @Singleton
-class CompressionHistoryDbBackupContributor @Inject constructor(
-    @ApplicationContext context: Context,
-    db: CompressionHistoryDatabase,
-) : RoomDbBackupContributor(
-    sqliteProvider = { db.roomDb.openHelper.writableDatabase },
-    dbFileProvider = { context.getDatabasePath("compression_history") },
-    tables = listOf("compression_history"),
-    onRestored = { db.roomDb.invalidationTracker.refreshAsync() },
-) {
-    override val key = "squeezer.db"
-}
+class CompressionHistoryDbBackupContributor
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        db: CompressionHistoryDatabase,
+    ) : RoomDbBackupContributor(
+            sqliteProvider = { db.roomDb.openHelper.writableDatabase },
+            dbFileProvider = { context.getDatabasePath("compression_history") },
+            tables = listOf("compression_history"),
+            onRestored = { db.roomDb.invalidationTracker.refreshAsync() },
+        ) {
+        override val key = "squeezer.db"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

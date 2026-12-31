@@ -11,63 +11,73 @@ class PublicObbCorpseFilterTest : StandardCorpseFilterTest() {
     // PublicObbCSI has no dirname fallback: an obb dir nobody claims stays ownerless.
     override val defaultPreset = Preset.BlacklistOrphan
 
-    override fun create() = PublicObbCorpseFilter(
-        areaManager = areaManager,
-        gatewaySwitch = gatewaySwitch,
-        fileForensics = fileForensics,
-        corpseFinderSettings = corpseFinderSettings,
-        exclusionManager = exclusionManager,
-    )
+    override fun create() =
+        PublicObbCorpseFilter(
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        )
 
-    @Test fun `an item with a stale clutter owner is a corpse`() = runTest2 {
-        // PublicObbCSI resolves owners from the clutter DB without verifying they are installed.
-        assertStaleOwnerIsCorpse()
-    }
+    @Test fun `an item with a stale clutter owner is a corpse`() =
+        runTest2 {
+            // PublicObbCSI resolves owners from the clutter DB without verifying they are installed.
+            assertStaleOwnerIsCorpse()
+        }
 
-    @Test fun `an item with an unknown owner is not a corpse`() = runTest2 {
-        // PublicObbCSI reports an unknown owner when the obb is currently mounted.
-        assertUnknownOwnerIsNotCorpse()
-    }
+    @Test fun `an item with an unknown owner is not a corpse`() =
+        runTest2 {
+            // PublicObbCSI reports an unknown owner when the obb is currently mounted.
+            assertUnknownOwnerIsNotCorpse()
+        }
 
-    @Test fun `keeper risk gating`() = runTest2 {
-        assertKeeperGating()
-    }
+    @Test fun `keeper risk gating`() =
+        runTest2 {
+            assertKeeperGating()
+        }
 
-    @Test fun `common risk gating`() = runTest2 {
-        assertCommonGating()
-    }
+    @Test fun `common risk gating`() =
+        runTest2 {
+            assertCommonGating()
+        }
 
-    @Test fun `scans without root below API 33`() = runTest2 {
-        fakeSdk(32)
-        hasRoot(false)
-        hasAdb(false)
+    @Test fun `scans without root below API 33`() =
+        runTest2 {
+            fakeSdk(32)
+            hasRoot(false)
+            hasAdb(false)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `scans with root on API 33`() = runTest2 {
-        fakeSdk(33)
-        hasRoot(true)
-        hasAdb(false)
+    @Test fun `scans with root on API 33`() =
+        runTest2 {
+            fakeSdk(33)
+            hasRoot(true)
+            hasAdb(false)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `skips without root on API 33 even with adb`() = runTest2 {
-        fakeSdk(33)
-        hasRoot(false)
-        hasAdb(true)
+    @Test fun `skips without root on API 33 even with adb`() =
+        runTest2 {
+            fakeSdk(33)
+            hasRoot(false)
+            hasAdb(true)
 
-        assertSkipsScan()
-    }
+            assertSkipsScan()
+        }
 
-    @Test fun `still scans on untested API levels`() = runTest2 {
-        fakeSdk(37)
+    @Test fun `still scans on untested API levels`() =
+        runTest2 {
+            fakeSdk(37)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `nomedia is excluded by name`() = runTest2 {
-        assertNameExcluded(".nomedia")
-    }
+    @Test fun `nomedia is excluded by name`() =
+        runTest2 {
+            assertNameExcluded(".nomedia")
+        }
 }

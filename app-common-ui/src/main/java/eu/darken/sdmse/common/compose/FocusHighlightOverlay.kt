@@ -85,22 +85,24 @@ internal fun supportsFocusHighlightInput(
     keyboard: Int,
     uiMode: Int,
     isTvLike: Boolean,
-): Boolean = isTvLike ||
-    navigation == Configuration.NAVIGATION_DPAD ||
-    keyboard == Configuration.KEYBOARD_QWERTY ||
-    (uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+): Boolean =
+    isTvLike ||
+        navigation == Configuration.NAVIGATION_DPAD ||
+        keyboard == Configuration.KEYBOARD_QWERTY ||
+        (uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
 
 @Composable
 private fun supportsFocusHighlightInput(): Boolean {
     val config = LocalConfiguration.current
     val context = LocalContext.current
     // Fixed for the process lifetime, unlike the Configuration signals.
-    val isTvLike = remember(context) {
-        val pm = context.packageManager
-        @Suppress("DEPRECATION")
-        pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
-            pm.hasSystemFeature(PackageManager.FEATURE_TELEVISION)
-    }
+    val isTvLike =
+        remember(context) {
+            val pm = context.packageManager
+            @Suppress("DEPRECATION")
+            pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+                pm.hasSystemFeature(PackageManager.FEATURE_TELEVISION)
+        }
     return supportsFocusHighlightInput(config.navigation, config.keyboard, config.uiMode, isTvLike)
 }
 
@@ -119,62 +121,61 @@ private fun supportsFocusHighlightInput(): Boolean {
  * Apply to a window-root container: [FocusHighlightOverlay] does this for the main content via
  * SdmSeTheme; dialogs need their own application (separate windows) — see SdmAlertDialog.
  */
-fun Modifier.focusHighlightRing(
-    controller: FocusHighlightController? = null,
-): Modifier = composed {
-    val inputModeManager = LocalInputModeManager.current
-    val supportsFocusHighlight = supportsFocusHighlightInput()
-    var selfCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var focusedCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    // The same LayoutCoordinates instance can be reported again after a reposition; bump a
-    // counter so the draw pass re-reads bounds even when the state reference doesn't change.
-    var positionTick by remember { mutableIntStateOf(0) }
-    val ringColor = MaterialTheme.colorScheme.tertiary
+fun Modifier.focusHighlightRing(controller: FocusHighlightController? = null): Modifier =
+    composed {
+        val inputModeManager = LocalInputModeManager.current
+        val supportsFocusHighlight = supportsFocusHighlightInput()
+        var selfCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+        var focusedCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+        // The same LayoutCoordinates instance can be reported again after a reposition; bump a
+        // counter so the draw pass re-reads bounds even when the state reference doesn't change.
+        var positionTick by remember { mutableIntStateOf(0) }
+        val ringColor = MaterialTheme.colorScheme.tertiary
 
-    this
-        .onGloballyPositioned { selfCoords = it }
-        .onFocusedBoundsChanged {
-            focusedCoords = it
-            positionTick++
-        }
-        .drawWithContent {
-            drawContent()
+        this
+            .onGloballyPositioned { selfCoords = it }
+            .onFocusedBoundsChanged {
+                focusedCoords = it
+                positionTick++
+            }.drawWithContent {
+                drawContent()
 
-            if (inputModeManager.inputMode != InputMode.Keyboard) return@drawWithContent
-            if (!supportsFocusHighlight) return@drawWithContent
-            if (controller?.suppressed == true) return@drawWithContent
-            @Suppress("UNUSED_EXPRESSION") positionTick
-            val self = selfCoords?.takeIf { it.isAttached } ?: return@drawWithContent
-            val focused = focusedCoords?.takeIf { it.isAttached } ?: return@drawWithContent
-            // clipBounds=true: a focused item half-scrolled out of its container gets its
-            // ring confined to the visible part instead of floating over other content.
-            val bounds = self.localBoundingBoxOf(focused, clipBounds = true)
-            if (bounds.isEmpty) return@drawWithContent
+                if (inputModeManager.inputMode != InputMode.Keyboard) return@drawWithContent
+                if (!supportsFocusHighlight) return@drawWithContent
+                if (controller?.suppressed == true) return@drawWithContent
+                @Suppress("UNUSED_EXPRESSION")
+                positionTick
+                val self = selfCoords?.takeIf { it.isAttached } ?: return@drawWithContent
+                val focused = focusedCoords?.takeIf { it.isAttached } ?: return@drawWithContent
+                // clipBounds=true: a focused item half-scrolled out of its container gets its
+                // ring confined to the visible part instead of floating over other content.
+                val bounds = self.localBoundingBoxOf(focused, clipBounds = true)
+                if (bounds.isEmpty) return@drawWithContent
 
-            val pad = RING_PADDING.toPx()
-            val stroke = RING_WIDTH.toPx()
-            val glow = GLOW_WIDTH.toPx()
-            val topLeft = Offset(bounds.left - pad, bounds.top - pad)
-            val ringSize = Size(bounds.width + 2 * pad, bounds.height + 2 * pad)
-            val corner = CornerRadius(RING_CORNER_RADIUS.toPx())
+                val pad = RING_PADDING.toPx()
+                val stroke = RING_WIDTH.toPx()
+                val glow = GLOW_WIDTH.toPx()
+                val topLeft = Offset(bounds.left - pad, bounds.top - pad)
+                val ringSize = Size(bounds.width + 2 * pad, bounds.height + 2 * pad)
+                val corner = CornerRadius(RING_CORNER_RADIUS.toPx())
 
-            // Soft halo behind the ring for 10-foot visibility, then the crisp ring itself.
-            drawRoundRect(
-                color = ringColor.copy(alpha = 0.35f),
-                topLeft = topLeft,
-                size = ringSize,
-                cornerRadius = corner,
-                style = Stroke(width = glow),
-            )
-            drawRoundRect(
-                color = ringColor,
-                topLeft = topLeft,
-                size = ringSize,
-                cornerRadius = corner,
-                style = Stroke(width = stroke),
-            )
-        }
-}
+                // Soft halo behind the ring for 10-foot visibility, then the crisp ring itself.
+                drawRoundRect(
+                    color = ringColor.copy(alpha = 0.35f),
+                    topLeft = topLeft,
+                    size = ringSize,
+                    cornerRadius = corner,
+                    style = Stroke(width = glow),
+                )
+                drawRoundRect(
+                    color = ringColor,
+                    topLeft = topLeft,
+                    size = ringSize,
+                    cornerRadius = corner,
+                    style = Stroke(width = stroke),
+                )
+            }
+    }
 
 /**
  * Mounted once in SdmSeTheme around the app content: applies [focusHighlightRing] to the main
@@ -204,16 +205,18 @@ private fun FocusHighlightOverlayPreview() {
     PreviewWrapper {
         FocusHighlightOverlay {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(32.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(32.dp),
             ) {
                 Box(
-                    modifier = Modifier
-                        .size(120.dp, 48.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                        .clickable {},
+                    modifier =
+                        Modifier
+                            .size(120.dp, 48.dp)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable {},
                 ) {
                     Text(
                         text = "Focusable",

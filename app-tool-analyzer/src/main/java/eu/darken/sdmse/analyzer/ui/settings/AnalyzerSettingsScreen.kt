@@ -36,9 +36,7 @@ import eu.darken.sdmse.stats.core.LowStorage
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun AnalyzerSettingsScreenHost(
-    vm: AnalyzerSettingsViewModel = hiltViewModel(),
-) {
+fun AnalyzerSettingsScreenHost(vm: AnalyzerSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -65,21 +63,24 @@ internal fun AnalyzerSettingsScreen(
     var showThresholdDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
-    val thresholdValue = when {
-        state.customThresholdBytes != null -> Formatter.formatShortFileSize(context, state.customThresholdBytes)
-        state.effectiveThresholdBytes != null -> stringResource(
-            R.string.analyzer_settings_lowstorage_value_auto,
-            Formatter.formatShortFileSize(context, state.effectiveThresholdBytes),
-        )
-        else -> stringResource(R.string.analyzer_settings_lowstorage_value_auto_unknown)
-    }
+    val thresholdValue =
+        when {
+            state.customThresholdBytes != null -> Formatter.formatShortFileSize(context, state.customThresholdBytes)
+            state.effectiveThresholdBytes != null ->
+                stringResource(
+                    R.string.analyzer_settings_lowstorage_value_auto,
+                    Formatter.formatShortFileSize(context, state.effectiveThresholdBytes),
+                )
+            else -> stringResource(R.string.analyzer_settings_lowstorage_value_auto_unknown)
+        }
 
     if (showThresholdDialog) {
         SizeInputDialog(
             titleRes = R.string.analyzer_settings_lowstorage_title,
-            currentSize = state.customThresholdBytes
-                ?: state.effectiveThresholdBytes
-                ?: LowStorage.AUTO_MAX_BYTES,
+            currentSize =
+                state.customThresholdBytes
+                    ?: state.effectiveThresholdBytes
+                    ?: LowStorage.AUTO_MAX_BYTES,
             minimumSize = AnalyzerSettings.LOW_STORAGE_THRESHOLD_MIN,
             // Deliberately a fixed ceiling, not one derived from this device's capacity: a
             // capacity-derived maximum would silently rewrite a restored custom value on Save,
@@ -154,11 +155,12 @@ internal fun AnalyzerSettingsScreen(
 private fun AnalyzerSettingsScreenAutomaticPreview() {
     PreviewWrapper {
         AnalyzerSettingsScreen(
-            state = AnalyzerSettingsViewModel.State(
-                customThresholdBytes = null,
-                primaryCapacityBytes = 128L * 1000 * 1000 * 1000,
-                effectiveThresholdBytes = LowStorage.AUTO_MAX_BYTES,
-            ),
+            state =
+                AnalyzerSettingsViewModel.State(
+                    customThresholdBytes = null,
+                    primaryCapacityBytes = 128L * 1000 * 1000 * 1000,
+                    effectiveThresholdBytes = LowStorage.AUTO_MAX_BYTES,
+                ),
         )
     }
 }
@@ -168,11 +170,12 @@ private fun AnalyzerSettingsScreenAutomaticPreview() {
 private fun AnalyzerSettingsScreenCustomPreview() {
     PreviewWrapper {
         AnalyzerSettingsScreen(
-            state = AnalyzerSettingsViewModel.State(
-                customThresholdBytes = 10L * 1000 * 1000 * 1000,
-                primaryCapacityBytes = 128L * 1000 * 1000 * 1000,
-                effectiveThresholdBytes = 10L * 1000 * 1000 * 1000,
-            ),
+            state =
+                AnalyzerSettingsViewModel.State(
+                    customThresholdBytes = 10L * 1000 * 1000 * 1000,
+                    primaryCapacityBytes = 128L * 1000 * 1000 * 1000,
+                    effectiveThresholdBytes = 10L * 1000 * 1000 * 1000,
+                ),
         )
     }
 }
@@ -182,13 +185,14 @@ private fun AnalyzerSettingsScreenCustomPreview() {
 private fun AnalyzerSettingsScreenProPreview() {
     PreviewWrapper {
         AnalyzerSettingsScreen(
-            state = AnalyzerSettingsViewModel.State(
-                customThresholdBytes = null,
-                primaryCapacityBytes = 128L * 1000 * 1000 * 1000,
-                effectiveThresholdBytes = LowStorage.AUTO_MAX_BYTES,
-                notificationEnabled = true,
-                isPro = true,
-            ),
+            state =
+                AnalyzerSettingsViewModel.State(
+                    customThresholdBytes = null,
+                    primaryCapacityBytes = 128L * 1000 * 1000 * 1000,
+                    effectiveThresholdBytes = LowStorage.AUTO_MAX_BYTES,
+                    notificationEnabled = true,
+                    isPro = true,
+                ),
         )
     }
 }

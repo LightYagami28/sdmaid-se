@@ -10,11 +10,13 @@ import eu.darken.sdmse.swiper.ui.status.SwiperStatusScreenHost
 import eu.darken.sdmse.swiper.ui.swipe.SwiperSwipeScreenHost
 import javax.inject.Inject
 
-class SwiperNavigation @Inject constructor() : NavigationEntry {
-    override fun EntryProviderScope<NavKey>.setup() {
-        entry<SwiperSettingsRoute> { SwiperSettingsScreenHost() }
-        entry<SwiperStatusRoute> { route -> SwiperStatusScreenHost(route = route) }
-        entry<SwiperSessionsRoute> { SwiperSessionsScreenHost() }
-        entry<SwiperSwipeRoute> { route -> SwiperSwipeScreenHost(route = route) }
+class SwiperNavigation
+    @Inject
+    constructor() : NavigationEntry {
+        override fun EntryProviderScope<NavKey>.setup() {
+            entry<SwiperSettingsRoute> { SwiperSettingsScreenHost() }
+            entry<SwiperStatusRoute> { route -> SwiperStatusScreenHost(route = route) }
+            entry<SwiperSessionsRoute> { SwiperSessionsScreenHost() }
+            entry<SwiperSwipeRoute> { route -> SwiperSwipeScreenHost(route = route) }
+        }
     }
-}

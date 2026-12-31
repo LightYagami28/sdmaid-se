@@ -19,7 +19,7 @@ data class SegmentExclusion(
     @SerialName("segments") val segments: Segments,
     @SerialName("allowPartial") val allowPartial: Boolean,
     @SerialName("ignoreCase") val ignoreCase: Boolean,
-    @SerialName("tags") override val tags: Set<Exclusion.Tag> = setOf(Exclusion.Tag.GENERAL)
+    @SerialName("tags") override val tags: Set<Exclusion.Tag> = setOf(Exclusion.Tag.GENERAL),
 ) : Exclusion.Path {
     override val id: ExclusionId
         get() = createId(segments)
@@ -28,18 +28,18 @@ data class SegmentExclusion(
         get() = caString { segments.joinSegments() }
 
     override suspend fun match(candidate: APath): Boolean {
-        val match = candidate.segments.containsSegments(
-            other = this.segments,
-            allowPartial = allowPartial,
-            ignoreCase = ignoreCase,
-        )
+        val match =
+            candidate.segments.containsSegments(
+                other = this.segments,
+                allowPartial = allowPartial,
+                ignoreCase = ignoreCase,
+            )
         if (match) log(TAG, VERBOSE) { "Exclusion match: $candidate <- $this " }
         return match
     }
 
     companion object {
-        fun createId(segments: Segments): ExclusionId =
-            "${SegmentExclusion::class.simpleName}-${segments.joinToString("/")}"
+        fun createId(segments: Segments): ExclusionId = "${SegmentExclusion::class.simpleName}-${segments.joinToString("/")}"
 
         private val TAG = logTag("Exclusion", "Segment")
     }

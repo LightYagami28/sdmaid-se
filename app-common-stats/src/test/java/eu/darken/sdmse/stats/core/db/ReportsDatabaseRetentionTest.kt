@@ -37,25 +37,32 @@ class ReportsDatabaseRetentionTest : BaseTest() {
     private lateinit var appScope: CoroutineScope
     private lateinit var database: ReportsDatabase
 
-    private val statsSettings: StatsSettings = mockk {
-        every { retentionReports } returns mockDataStoreValue(Duration.ofDays(30))
-        every { retentionPaths } returns mockDataStoreValue(Duration.ofDays(7))
-        every { retentionSnapshots } returns mockDataStoreValue(Duration.ofDays(90))
-    }
+    private val statsSettings: StatsSettings =
+        mockk {
+            every { retentionReports } returns mockDataStoreValue(Duration.ofDays(30))
+            every { retentionPaths } returns mockDataStoreValue(Duration.ofDays(7))
+            every { retentionSnapshots } returns mockDataStoreValue(Duration.ofDays(90))
+        }
 
     @Before
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
         appScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        database = ReportsDatabase(
-            appScope = appScope,
-            context = context,
-            statsSettings = statsSettings,
-            aPathTypeConverter = APathTypeConverter(Json),
-            dispatcherProvider = TestDispatcherProvider(),
-        )
+        database =
+            ReportsDatabase(
+                appScope = appScope,
+                context = context,
+                statsSettings = statsSettings,
+                aPathTypeConverter = APathTypeConverter(Json),
+                dispatcherProvider = TestDispatcherProvider(),
+            )
         // The retention flows emit once and complete, so the init-time prunes finish here.
-        runBlocking { appScope.coroutineContext[Job]!!.children.toList().joinAll() }
+        runBlocking {
+            appScope.coroutineContext[Job]!!
+                .children
+                .toList()
+                .joinAll()
+        }
     }
 
     @After
@@ -65,23 +72,28 @@ class ReportsDatabaseRetentionTest : BaseTest() {
         context.deleteDatabase("reports")
     }
 
-    private fun snapshot(recordedAt: Instant) = SpaceSnapshotEntity(
-        storageId = "storage-a",
-        recordedAt = recordedAt,
-        spaceFree = 1L,
-        spaceCapacity = 2L,
-    )
+    private fun snapshot(recordedAt: Instant) =
+        SpaceSnapshotEntity(
+            storageId = "storage-a",
+            recordedAt = recordedAt,
+            spaceFree = 1L,
+            spaceCapacity = 2L,
+        )
 
     @Test
-    fun `applyRetention prunes snapshots older than the snapshot retention`() = runBlocking<Unit> {
-        val now = Instant.now().truncatedTo(ChronoUnit.MILLIS)
-        val expired = now - Duration.ofDays(100)
-        val recent = now - Duration.ofDays(10)
-        database.spaceSnapshotDao.insert(snapshot(expired))
-        database.spaceSnapshotDao.insert(snapshot(recent))
+    fun `applyRetention prunes snapshots older than the snapshot retention`() =
+        runBlocking<Unit> {
+            val now = Instant.now().truncatedTo(ChronoUnit.MILLIS)
+            val expired = now - Duration.ofDays(100)
+            val recent = now - Duration.ofDays(10)
+            database.spaceSnapshotDao.insert(snapshot(expired))
+            database.spaceSnapshotDao.insert(snapshot(recent))
 
-        database.applyRetention()
+            database.applyRetention()
 
-        database.spaceSnapshotDao.getAll(Instant.EPOCH).first().map { it.recordedAt } shouldBe listOf(recent)
-    }
+            database.spaceSnapshotDao
+                .getAll(Instant.EPOCH)
+                .first()
+                .map { it.recordedAt } shouldBe listOf(recent)
+        }
 }

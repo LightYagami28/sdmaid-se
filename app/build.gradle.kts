@@ -152,7 +152,6 @@ android {
             excludes.add("attach_hotspot_windows.dll")
         }
     }
-
 }
 
 androidComponents {
@@ -160,18 +159,23 @@ androidComponents {
         val buildType = variant.buildType ?: return@onVariants
         if (buildType != "release" && buildType != "beta") return@onVariants
 
-        val formattedVariantName = variant.name
-            .replace(Regex("([a-z])([A-Z])"), "$1-$2")
-            .uppercase()
+        val formattedVariantName =
+            variant.name
+                .replace(Regex("([a-z])([A-Z])"), "$1-$2")
+                .uppercase()
         val isGplay = variant.flavorName == "gplay"
         // The gplay variant APK carries the upload key, not the Play app signing key; mark it
         // so it can't be confused with the installable re-signed APK produced below.
         val suffix = if (isGplay) "-UPLOAD" else ""
 
-        val apkFileName = "${projectConfig.packageName}" +
-            "-v${projectConfig.version.name}-${projectConfig.version.code}" +
-            "-$formattedVariantName$suffix.apk"
-        variant.outputs.single().outputFileName.set(apkFileName)
+        val apkFileName =
+            "${projectConfig.packageName}" +
+                "-v${projectConfig.version.name}-${projectConfig.version.code}" +
+                "-$formattedVariantName$suffix.apk"
+        variant.outputs
+            .single()
+            .outputFileName
+            .set(apkFileName)
 
         // The gplay variant is signed with the upload key so the AAB passes Play's upload check.
         // For a directly installable Play-signed APK, re-sign the assembled APK with the app
@@ -271,9 +275,6 @@ dependencies {
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.0")
     androidTestUtil("androidx.test:orchestrator:1.6.1")
     androidTestUtil("androidx.test.services:test-services:1.6.0")
-
-
-
 
     testImplementation("androidx.test.ext:junit:1.3.0")
 

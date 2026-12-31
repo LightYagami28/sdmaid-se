@@ -15,10 +15,11 @@ data class AffectedPkgEntity(
     @ColumnInfo(name = "pkg_id") override val pkgId: Pkg.Id,
 ) : AffectedPkg {
     companion object {
-        fun from(report: AffectedPkg) = AffectedPkgEntity(
-            reportId = report.reportId,
-            action = report.action,
-            pkgId = report.pkgId,
-        )
+        fun from(report: AffectedPkg) =
+            AffectedPkgEntity(
+                reportId = report.reportId,
+                action = report.action,
+                pkgId = report.pkgId,
+            )
     }
 }

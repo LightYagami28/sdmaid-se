@@ -25,14 +25,13 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.minimumInteractiveComponentSize
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,9 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -64,6 +63,7 @@ import eu.darken.sdmse.stats.ui.SpaceHistoryRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.absoluteValue
+import eu.darken.sdmse.common.R as CommonR
 
 internal object SpaceHistoryScreenTags {
     const val CURRENT_FREE_ROW = "space_history_current_free_row"
@@ -116,17 +116,19 @@ internal fun SpaceHistoryScreen(
         },
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SpaceHistoryChart(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(250.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(250.dp),
                 snapshots = state.snapshots,
                 reports = state.reportMarkers,
             )
@@ -179,17 +181,19 @@ internal fun SpaceHistoryScreen(
             title = stringResource(R.string.stats_space_history_delete_storage_title),
             message = stringResource(R.string.stats_space_history_delete_storage_desc),
             onDismissRequest = { pendingDeleteStorageId = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    onDeleteStorage(storageId)
-                    pendingDeleteStorageId = null
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDeleteStorageId = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        onDeleteStorage(storageId)
+                        pendingDeleteStorageId = null
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDeleteStorageId = null },
+                ),
         )
     }
 }
@@ -228,32 +232,34 @@ private fun StorageChip(
     // FilterChipTokens (selected: secondaryContainer; unselected: transparent + outlineVariant border).
     val shape = MaterialTheme.shapes.small
     val containerColor = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-    val labelColor = if (isSelected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val borderModifier = if (isSelected) {
-        Modifier
-    } else {
-        Modifier.border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape)
-    }
+    val labelColor =
+        if (isSelected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    val borderModifier =
+        if (isSelected) {
+            Modifier
+        } else {
+            Modifier.border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape)
+        }
     val deleteLabel = stringResource(R.string.stats_space_history_delete_storage_title)
     Box(
-        modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .clip(shape)
-            .then(borderModifier)
-            .background(containerColor)
-            .combinedClickable(
-                role = Role.RadioButton,
-                onLongClickLabel = deleteLabel,
-                onLongClick = onLongClick,
-                onClick = onClick,
-            )
-            .semantics { selected = isSelected }
-            .heightIn(min = 32.dp)
-            .padding(horizontal = 16.dp),
+        modifier =
+            Modifier
+                .minimumInteractiveComponentSize()
+                .clip(shape)
+                .then(borderModifier)
+                .background(containerColor)
+                .combinedClickable(
+                    role = Role.RadioButton,
+                    onLongClickLabel = deleteLabel,
+                    onLongClick = onLongClick,
+                    onClick = onClick,
+                ).semantics { selected = isSelected }
+                .heightIn(min = 32.dp)
+                .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -280,6 +286,7 @@ private fun SpaceHistoryChart(
             activePopup.value = null
         }
     }
+
     // The replaced popup's dismiss listener would clear the selection the new popup was opened for.
     fun replacePopup(next: PopupWindow) {
         activePopup.value?.apply {
@@ -341,9 +348,10 @@ private fun StatsCard(state: SpaceHistoryViewModel.State) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 StatsRow(
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .testTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW),
                     label = stringResource(R.string.stats_space_history_current_free_label),
                     value = state.currentFree?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
                 )
@@ -365,25 +373,28 @@ private fun StatsCard(state: SpaceHistoryViewModel.State) {
                     value = state.maxUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
                 )
             }
-            val deltaText = state.deltaUsed?.let { delta ->
-                val absDelta = Formatter.formatShortFileSize(context, delta.absoluteValue)
-                val signed = when {
-                    delta > 0 -> "+$absDelta"
-                    delta < 0 -> "-$absDelta"
-                    else -> absDelta
+            val deltaText =
+                state.deltaUsed?.let { delta ->
+                    val absDelta = Formatter.formatShortFileSize(context, delta.absoluteValue)
+                    val signed =
+                        when {
+                            delta > 0 -> "+$absDelta"
+                            delta < 0 -> "-$absDelta"
+                            else -> absDelta
+                        }
+                    stringResource(
+                        R.string.stats_space_history_delta_in_x,
+                        signed,
+                        stringResource(state.selectedRange.labelRes),
+                    )
+                } ?: "-"
+            val deltaColor =
+                when {
+                    state.deltaUsed == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                    state.deltaUsed!! > 0 -> MaterialTheme.colorScheme.error
+                    state.deltaUsed!! < 0 -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                stringResource(
-                    R.string.stats_space_history_delta_in_x,
-                    signed,
-                    stringResource(state.selectedRange.labelRes),
-                )
-            } ?: "-"
-            val deltaColor = when {
-                state.deltaUsed == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                state.deltaUsed!! > 0 -> MaterialTheme.colorScheme.error
-                state.deltaUsed!! < 0 -> MaterialTheme.colorScheme.primary
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
             StatsRow(
                 label = stringResource(R.string.stats_space_history_delta_label),
                 value = deltaText,
@@ -438,26 +449,28 @@ private fun UpgradeCard(onUpgradeClick: () -> Unit) {
 }
 
 private val SpaceHistoryViewModel.Range.labelRes: Int
-    get() = when (this) {
-        SpaceHistoryViewModel.Range.DAYS_7 -> R.string.stats_space_history_range_7d
-        SpaceHistoryViewModel.Range.DAYS_30 -> R.string.stats_space_history_range_30d
-        SpaceHistoryViewModel.Range.DAYS_90 -> R.string.stats_space_history_range_90d
-        SpaceHistoryViewModel.Range.DAYS_180 -> R.string.stats_space_history_range_180d
-        SpaceHistoryViewModel.Range.DAYS_365 -> R.string.stats_space_history_range_365d
-    }
+    get() =
+        when (this) {
+            SpaceHistoryViewModel.Range.DAYS_7 -> R.string.stats_space_history_range_7d
+            SpaceHistoryViewModel.Range.DAYS_30 -> R.string.stats_space_history_range_30d
+            SpaceHistoryViewModel.Range.DAYS_90 -> R.string.stats_space_history_range_90d
+            SpaceHistoryViewModel.Range.DAYS_180 -> R.string.stats_space_history_range_180d
+            SpaceHistoryViewModel.Range.DAYS_365 -> R.string.stats_space_history_range_365d
+        }
 
 @Preview2
 @Composable
 private fun SpaceHistoryScreenFreePreview() {
     PreviewWrapper {
         SpaceHistoryScreen(
-            stateSource = MutableStateFlow(
-                SpaceHistoryViewModel.State(
-                    isPro = false,
-                    showUpgradePrompt = true,
-                    selectedRange = SpaceHistoryViewModel.Range.DAYS_7,
+            stateSource =
+                MutableStateFlow(
+                    SpaceHistoryViewModel.State(
+                        isPro = false,
+                        showUpgradePrompt = true,
+                        selectedRange = SpaceHistoryViewModel.Range.DAYS_7,
+                    ),
                 ),
-            ),
         )
     }
 }
@@ -467,18 +480,19 @@ private fun SpaceHistoryScreenFreePreview() {
 private fun SpaceHistoryScreenProPreview() {
     PreviewWrapper {
         SpaceHistoryScreen(
-            stateSource = MutableStateFlow(
-                SpaceHistoryViewModel.State(
-                    isPro = true,
-                    showUpgradePrompt = false,
-                    selectedRange = SpaceHistoryViewModel.Range.DAYS_30,
-                    currentUsed = 44_000_000_000L,
-                    currentFree = 20_000_000_000L,
-                    minUsed = 40_000_000_000L,
-                    maxUsed = 45_000_000_000L,
-                    deltaUsed = 1_200_000_000L,
+            stateSource =
+                MutableStateFlow(
+                    SpaceHistoryViewModel.State(
+                        isPro = true,
+                        showUpgradePrompt = false,
+                        selectedRange = SpaceHistoryViewModel.Range.DAYS_30,
+                        currentUsed = 44_000_000_000L,
+                        currentFree = 20_000_000_000L,
+                        minUsed = 40_000_000_000L,
+                        maxUsed = 45_000_000_000L,
+                        deltaUsed = 1_200_000_000L,
+                    ),
                 ),
-            ),
         )
     }
 }

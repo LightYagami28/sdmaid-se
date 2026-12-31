@@ -36,7 +36,7 @@ internal class CombinedDeltaCalculationTest : BaseTest() {
             listOf(
                 snapshot("a", t0, used = 100),
                 snapshot("b", t0, used = 200),
-            )
+            ),
         ).shouldBeNull()
     }
 
@@ -46,7 +46,7 @@ internal class CombinedDeltaCalculationTest : BaseTest() {
             listOf(
                 snapshot("a", t0, used = 100),
                 snapshot("a", t1, used = 250),
-            )
+            ),
         ) shouldBe 150L
     }
 
@@ -56,7 +56,7 @@ internal class CombinedDeltaCalculationTest : BaseTest() {
             listOf(
                 snapshot("a", t0, used = 250),
                 snapshot("a", t1, used = 100),
-            )
+            ),
         ) shouldBe -150L
     }
 
@@ -66,7 +66,7 @@ internal class CombinedDeltaCalculationTest : BaseTest() {
             listOf(
                 snapshot("a", t0, used = 100),
                 snapshot("a", t1, used = 100),
-            )
+            ),
         ) shouldBe 0L
     }
 
@@ -79,7 +79,7 @@ internal class CombinedDeltaCalculationTest : BaseTest() {
                 snapshot("b", t0, used = 500),
                 snapshot("b", t1, used = 450),
                 snapshot("c", t0, used = 999),
-            )
+            ),
         ) shouldBe 150L
     }
 
@@ -90,7 +90,7 @@ internal class CombinedDeltaCalculationTest : BaseTest() {
                 snapshot("a", t2, used = 300),
                 snapshot("a", t0, used = 100),
                 snapshot("a", t1, used = 700),
-            )
+            ),
         ) shouldBe 200L
     }
 
@@ -99,14 +99,15 @@ internal class CombinedDeltaCalculationTest : BaseTest() {
         // A task forces a snapshot, so a window that ends right after a cleanup shows sharply more
         // free space. First-to-last read that as -50, i.e. "usage shrinking", on a device that had
         // gained 100 per day all week.
-        val filling = (0L..6L).map { day ->
-            snapshot(
-                storageId = "a",
-                recordedAt = t0.plus(Duration.ofDays(day)),
-                used = if (day == 6L) 19_950L else 20_000L + 100L * day,
-                capacity = 100_000L,
-            )
-        }
+        val filling =
+            (0L..6L).map { day ->
+                snapshot(
+                    storageId = "a",
+                    recordedAt = t0.plus(Duration.ofDays(day)),
+                    used = if (day == 6L) 19_950L else 20_000L + 100L * day,
+                    capacity = 100_000L,
+                )
+            }
         calculateCombinedDelta(filling) shouldBe 600L
     }
 }

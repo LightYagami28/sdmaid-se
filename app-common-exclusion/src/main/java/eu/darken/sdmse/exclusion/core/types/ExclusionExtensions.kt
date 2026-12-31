@@ -10,19 +10,17 @@ suspend fun Exclusion.Path.match(candidate: APathLookup<*>): Boolean = match(can
 
 suspend fun PathExclusionIndex.matches(candidate: APathLookup<*>): Boolean = matches(candidate.lookedUp)
 
-fun Exclusion.hasTags(vararg tags: Exclusion.Tag) = this.tags.contains(Exclusion.Tag.GENERAL)
-        || tags.any { this.tags.contains(it) }
+fun Exclusion.hasTags(vararg tags: Exclusion.Tag) =
+    this.tags.contains(Exclusion.Tag.GENERAL) ||
+        tags.any { this.tags.contains(it) }
 
 suspend fun <P : APath, PL : APathLookup<P>> Exclusion.Path.excludeNestedLookups(paths: Collection<PL>): Set<PL> =
     listOf(this).excludeNestedLookups(paths)
 
-suspend fun <P : APath, PL : APathLookup<P>> Collection<Exclusion.Path>.excludeNestedLookups(
-    paths: Collection<PL>,
-): Set<PL> = PathExclusionIndex(this).excludeNestedLookups(paths)
+suspend fun <P : APath, PL : APathLookup<P>> Collection<Exclusion.Path>.excludeNestedLookups(paths: Collection<PL>): Set<PL> =
+    PathExclusionIndex(this).excludeNestedLookups(paths)
 
-suspend fun <P : APath, PL : APathLookup<P>> PathExclusionIndex.excludeNestedLookups(
-    paths: Collection<PL>,
-): Set<PL> {
+suspend fun <P : APath, PL : APathLookup<P>> PathExclusionIndex.excludeNestedLookups(paths: Collection<PL>): Set<PL> {
     val pathMap = paths.associateBy { it.lookedUp }
 
     val result = this.excludeNested(pathMap.keys)
@@ -30,8 +28,7 @@ suspend fun <P : APath, PL : APathLookup<P>> PathExclusionIndex.excludeNestedLoo
     return result.map { pathMap[it]!! }.toSet()
 }
 
-suspend fun <T : APath> Exclusion.Path.excludeNested(paths: Collection<T>): Set<T> =
-    listOf(this).excludeNested(paths)
+suspend fun <T : APath> Exclusion.Path.excludeNested(paths: Collection<T>): Set<T> = listOf(this).excludeNested(paths)
 
 suspend fun <T : APath> Collection<Exclusion.Path>.excludeNested(paths: Collection<T>): Set<T> =
     PathExclusionIndex(this).excludeNested(paths)
@@ -50,11 +47,12 @@ suspend fun <T : APath> PathExclusionIndex.excludeNested(paths: Collection<T>): 
     if (paths.isEmpty()) return emptySet()
 
     val excluded = mutableListOf<T>()
-    val survivors = paths.filter { path ->
-        val isExcluded = matches(path)
-        if (isExcluded) excluded.add(path)
-        !isExcluded
-    }
+    val survivors =
+        paths.filter { path ->
+            val isExcluded = matches(path)
+            if (isExcluded) excluded.add(path)
+            !isExcluded
+        }
     if (excluded.isEmpty()) return survivors.toSet()
 
     val ancestorIndex = StrictAncestorIndex(excluded)
@@ -64,8 +62,7 @@ suspend fun <T : APath> PathExclusionIndex.excludeNested(paths: Collection<T>): 
             val isAncestor = ancestorIndex.isStrictAncestorOfIndexed(path)
             if (isAncestor) log(TAG, VERBOSE) { "Nested exclusion match: $path" }
             isAncestor
-        }
-        .toSet()
+        }.toSet()
 }
 
 private val TAG = logTag("Exclusion", "Extensions")

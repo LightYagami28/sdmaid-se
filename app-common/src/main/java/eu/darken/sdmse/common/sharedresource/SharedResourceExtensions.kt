@@ -23,33 +23,32 @@ suspend inline fun <T : SharedResource<*>, R> Collection<T>.useRes(block: (Colle
     }
 }
 
-suspend inline fun <T : HasSharedResource<*>, R> List<T>.useRes(block: (Collection<*>) -> R): R {
-    return map { it.sharedResource }.useRes(block)
-}
+suspend inline fun <T : HasSharedResource<*>, R> List<T>.useRes(block: (Collection<*>) -> R): R = map { it.sharedResource }.useRes(block)
 
-suspend inline fun <C : HasSharedResource<Any>> C.adoptChildResource(child: HasSharedResource<*>) = apply {
-    adoptChildResource(child.sharedResource)
-}
+suspend inline fun <C : HasSharedResource<Any>> C.adoptChildResource(child: HasSharedResource<*>) =
+    apply {
+        adoptChildResource(child.sharedResource)
+    }
 
-suspend inline fun <C : HasSharedResource<*>> C.adoptChildResource(child: SharedResource<*>) = apply {
-    sharedResource.addChild(child)
-}
+suspend inline fun <C : HasSharedResource<*>> C.adoptChildResource(child: SharedResource<*>) =
+    apply {
+        sharedResource.addChild(child)
+    }
 
 fun Collection<KeepAlive>.closeAll() = forEach { it.close() }
 
 suspend inline fun <C : HasSharedResource<*>, R> C.keepResourceHoldersAlive(
     vararg children: HasSharedResource<*>,
-    block: () -> R
-): R {
-    return keepResourcesAlive(
+    block: () -> R,
+): R =
+    keepResourcesAlive(
         children = children.map { it.sharedResource }.toTypedArray(),
         block = block,
     )
-}
 
 suspend inline fun <C : HasSharedResource<*>, R> C.keepResourcesAlive(
     vararg children: SharedResource<*>,
-    block: () -> R
+    block: () -> R,
 ): R {
     contract {
         callsInPlace(block, InvocationKind.EXACTLY_ONCE)
@@ -62,14 +61,14 @@ suspend inline fun <C : HasSharedResource<*>, R> C.keepResourcesAlive(
                 adoptChildResource(it)
                 // If we are not alive, then we still want to keep a lease until the end of this operation
                 it.get()
-            }
-            .run { keepAlives.addAll(this) }
+            }.run { keepAlives.addAll(this) }
         block()
     } finally {
         keepAlives.closeAll()
     }
 }
 
-suspend fun <T, A : Any> SharedResource<A>.runSessionAction(action: suspend (A) -> T): T = get().use {
-    action(it.item)
-}
+suspend fun <T, A : Any> SharedResource<A>.runSessionAction(action: suspend (A) -> T): T =
+    get().use {
+        action(it.item)
+    }

@@ -20,15 +20,17 @@ class CodeCacheFilterTest : BaseFilterTest() {
         super.teardown()
     }
 
-    private fun create() = CodeCacheFilter(
-        environment = storageEnvironment,
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        CodeCacheFilter(
+            environment = storageEnvironment,
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun `test code cache filter`() = runTest {
-        neg(testPkg, Type.PRIVATE_DATA, "com.tumblr", "code_cache")
-        pos(testPkg, Type.PRIVATE_DATA, "com.tumblr", "code_cache", "test")
+    @Test fun `test code cache filter`() =
+        runTest {
+            neg(testPkg, Type.PRIVATE_DATA, "com.tumblr", "code_cache")
+            pos(testPkg, Type.PRIVATE_DATA, "com.tumblr", "code_cache", "test")
 
-        confirm(create())
-    }
+            confirm(create())
+        }
 }

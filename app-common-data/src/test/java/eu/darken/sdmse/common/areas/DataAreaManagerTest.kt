@@ -37,114 +37,119 @@ class DataAreaManagerTest : BaseTest() {
     }
 
     @Test
-    fun `reloadAndAwait completes after refreshed state is emitted`() = runTest2(autoCancel = true) {
-        val reloadBuildStarted = CompletableDeferred<Unit>()
-        val reloadBuildAllowed = CompletableDeferred<Unit>()
-        var buildCount = 0
-        coEvery { areaFactory.build() } coAnswers {
-            buildCount += 1
-            if (buildCount == 2) {
-                reloadBuildStarted.complete(Unit)
-                reloadBuildAllowed.await()
-            }
-            emptySet()
-        }
-
-        val manager = DataAreaManager(
-            appScope = this,
-            areaFactory = areaFactory,
-        )
-
-        manager.state.first().refreshGeneration shouldBe 0L
-
-        val reloadedState = async { manager.reloadAndAwait() }
-        reloadBuildStarted.await()
-
-        reloadedState.isActive shouldBe true
-
-        reloadBuildAllowed.complete(Unit)
-        reloadedState.await().refreshGeneration shouldBe 1L
-
-        coVerify(exactly = 2) { areaFactory.build() }
-    }
-
-    @Test
-    fun `reading areas while a reload is still building waits for it`() = runTest2(autoCancel = true) {
-        val reloadBuildAllowed = CompletableDeferred<Unit>()
-        var buildCount = 0
-        coEvery { areaFactory.build() } coAnswers {
-            buildCount += 1
-            if (buildCount == 2) {
-                reloadBuildAllowed.await()
-                setOf(areaAfter)
-            } else {
-                setOf(areaBefore)
-            }
-        }
-        val manager = DataAreaManager(appScope = this, areaFactory = areaFactory)
-        manager.currentAreas() shouldBe setOf(areaBefore)
-
-        manager.reload()
-        val reading = async { manager.currentAreas() }
-        testScheduler.runCurrent()
-        reading.isCompleted shouldBe false
-
-        reloadBuildAllowed.complete(Unit)
-        reading.await() shouldBe setOf(areaAfter)
-    }
-
-    @Test
-    fun `a reload during the initial build replaces it`() = runTest2(autoCancel = true) {
-        val initialBuildAllowed = CompletableDeferred<Unit>()
-        var buildCount = 0
-        coEvery { areaFactory.build() } coAnswers {
-            buildCount += 1
-            if (buildCount == 1) {
-                initialBuildAllowed.await()
-                setOf(areaBefore)
-            } else {
-                setOf(areaAfter)
-            }
-        }
-        val manager = DataAreaManager(appScope = this, areaFactory = areaFactory)
-        val initialRead = async { manager.currentAreas() }
-        testScheduler.runCurrent()
-
-        manager.reload()
-        initialBuildAllowed.complete(Unit)
-
-        initialRead.await() shouldBe setOf(areaAfter)
-        manager.currentAreas() shouldBe setOf(areaAfter)
-    }
-
-    @Test
-    fun `a collector gets the newest areas after a superseded reload`() = runTest2(autoCancel = true) {
-        val secondBuildStarted = CompletableDeferred<Unit>()
-        var buildCount = 0
-        coEvery { areaFactory.build() } coAnswers {
-            buildCount += 1
-            when (buildCount) {
-                1 -> setOf(areaBefore)
-                2 -> {
-                    secondBuildStarted.complete(Unit)
-                    awaitCancellation()
+    fun `reloadAndAwait completes after refreshed state is emitted`() =
+        runTest2(autoCancel = true) {
+            val reloadBuildStarted = CompletableDeferred<Unit>()
+            val reloadBuildAllowed = CompletableDeferred<Unit>()
+            var buildCount = 0
+            coEvery { areaFactory.build() } coAnswers {
+                buildCount += 1
+                if (buildCount == 2) {
+                    reloadBuildStarted.complete(Unit)
+                    reloadBuildAllowed.await()
                 }
-
-                else -> setOf(areaAfter)
+                emptySet()
             }
+
+            val manager =
+                DataAreaManager(
+                    appScope = this,
+                    areaFactory = areaFactory,
+                )
+
+            manager.state.first().refreshGeneration shouldBe 0L
+
+            val reloadedState = async { manager.reloadAndAwait() }
+            reloadBuildStarted.await()
+
+            reloadedState.isActive shouldBe true
+
+            reloadBuildAllowed.complete(Unit)
+            reloadedState.await().refreshGeneration shouldBe 1L
+
+            coVerify(exactly = 2) { areaFactory.build() }
         }
-        val manager = DataAreaManager(appScope = this, areaFactory = areaFactory)
-        val seen = mutableListOf<Set<DataArea>>()
-        backgroundScope.launch { manager.state.collect { seen.add(it.areas) } }
-        testScheduler.runCurrent()
 
-        manager.reload()
-        secondBuildStarted.await()
-        manager.reload()
-        testScheduler.runCurrent()
+    @Test
+    fun `reading areas while a reload is still building waits for it`() =
+        runTest2(autoCancel = true) {
+            val reloadBuildAllowed = CompletableDeferred<Unit>()
+            var buildCount = 0
+            coEvery { areaFactory.build() } coAnswers {
+                buildCount += 1
+                if (buildCount == 2) {
+                    reloadBuildAllowed.await()
+                    setOf(areaAfter)
+                } else {
+                    setOf(areaBefore)
+                }
+            }
+            val manager = DataAreaManager(appScope = this, areaFactory = areaFactory)
+            manager.currentAreas() shouldBe setOf(areaBefore)
 
-        seen shouldBe listOf(setOf(areaBefore), setOf(areaAfter))
-    }
+            manager.reload()
+            val reading = async { manager.currentAreas() }
+            testScheduler.runCurrent()
+            reading.isCompleted shouldBe false
+
+            reloadBuildAllowed.complete(Unit)
+            reading.await() shouldBe setOf(areaAfter)
+        }
+
+    @Test
+    fun `a reload during the initial build replaces it`() =
+        runTest2(autoCancel = true) {
+            val initialBuildAllowed = CompletableDeferred<Unit>()
+            var buildCount = 0
+            coEvery { areaFactory.build() } coAnswers {
+                buildCount += 1
+                if (buildCount == 1) {
+                    initialBuildAllowed.await()
+                    setOf(areaBefore)
+                } else {
+                    setOf(areaAfter)
+                }
+            }
+            val manager = DataAreaManager(appScope = this, areaFactory = areaFactory)
+            val initialRead = async { manager.currentAreas() }
+            testScheduler.runCurrent()
+
+            manager.reload()
+            initialBuildAllowed.complete(Unit)
+
+            initialRead.await() shouldBe setOf(areaAfter)
+            manager.currentAreas() shouldBe setOf(areaAfter)
+        }
+
+    @Test
+    fun `a collector gets the newest areas after a superseded reload`() =
+        runTest2(autoCancel = true) {
+            val secondBuildStarted = CompletableDeferred<Unit>()
+            var buildCount = 0
+            coEvery { areaFactory.build() } coAnswers {
+                buildCount += 1
+                when (buildCount) {
+                    1 -> setOf(areaBefore)
+                    2 -> {
+                        secondBuildStarted.complete(Unit)
+                        awaitCancellation()
+                    }
+
+                    else -> setOf(areaAfter)
+                }
+            }
+            val manager = DataAreaManager(appScope = this, areaFactory = areaFactory)
+            val seen = mutableListOf<Set<DataArea>>()
+            backgroundScope.launch { manager.state.collect { seen.add(it.areas) } }
+            testScheduler.runCurrent()
+
+            manager.reload()
+            secondBuildStarted.await()
+            manager.reload()
+            testScheduler.runCurrent()
+
+            seen shouldBe listOf(setOf(areaBefore), setOf(areaAfter))
+        }
 
     @Test
     fun `a build failing from a cancellation reaches its readers`() =
@@ -189,7 +194,10 @@ class DataAreaManagerTest : BaseTest() {
 
             manager.reload()
             manager.currentAreas()
-            manager.latestResult.first()!!.getOrNull()!!.areas shouldBe setOf(areaBefore)
+            manager.latestResult
+                .first()!!
+                .getOrNull()!!
+                .areas shouldBe setOf(areaBefore)
         }
 
     @Test
@@ -210,37 +218,41 @@ class DataAreaManagerTest : BaseTest() {
         }
 
     @Test
-    fun `an ordinary build failure still escapes to the app scope`() = runTest2(timeout = 10.seconds) {
-        val escaped = CompletableDeferred<Throwable>()
-        val appScope = CoroutineScope(
-            SupervisorJob() +
-                StandardTestDispatcher(testScheduler) +
-                CoroutineExceptionHandler { _, e -> escaped.complete(e) },
-        )
-        var buildCount = 0
-        coEvery { areaFactory.build() } coAnswers {
-            buildCount += 1
-            if (buildCount == 2) throw IllegalArgumentException("boom") else setOf(areaBefore)
+    fun `an ordinary build failure still escapes to the app scope`() =
+        runTest2(timeout = 10.seconds) {
+            val escaped = CompletableDeferred<Throwable>()
+            val appScope =
+                CoroutineScope(
+                    SupervisorJob() +
+                        StandardTestDispatcher(testScheduler) +
+                        CoroutineExceptionHandler { _, e -> escaped.complete(e) },
+                )
+            var buildCount = 0
+            coEvery { areaFactory.build() } coAnswers {
+                buildCount += 1
+                if (buildCount == 2) throw IllegalArgumentException("boom") else setOf(areaBefore)
+            }
+            val manager = DataAreaManager(appScope = appScope, areaFactory = areaFactory)
+            manager.currentAreas()
+
+            manager.reload()
+
+            escaped.await().message shouldBe "boom"
+            appScope.cancel()
         }
-        val manager = DataAreaManager(appScope = appScope, areaFactory = areaFactory)
-        manager.currentAreas()
-
-        manager.reload()
-
-        escaped.await().message shouldBe "boom"
-        appScope.cancel()
-    }
 
     companion object {
-        private val areaBefore = DataArea(
-            type = DataArea.Type.PRIVATE_DATA,
-            path = LocalPath.build("data", "data"),
-            userHandle = UserHandle2(0),
-        )
-        private val areaAfter = DataArea(
-            type = DataArea.Type.SDCARD,
-            path = LocalPath.build("storage", "emulated", "0"),
-            userHandle = UserHandle2(0),
-        )
+        private val areaBefore =
+            DataArea(
+                type = DataArea.Type.PRIVATE_DATA,
+                path = LocalPath.build("data", "data"),
+                userHandle = UserHandle2(0),
+            )
+        private val areaAfter =
+            DataArea(
+                type = DataArea.Type.SDCARD,
+                path = LocalPath.build("storage", "emulated", "0"),
+                userHandle = UserHandle2(0),
+            )
     }
 }

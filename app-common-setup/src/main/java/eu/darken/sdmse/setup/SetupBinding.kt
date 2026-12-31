@@ -11,4 +11,6 @@ import javax.inject.Qualifier
     AnnotationTarget.PROPERTY_GETTER,
 )
 @Retention(AnnotationRetention.RUNTIME)
-annotation class SetupBinding(val type: SetupModule.Type)
+annotation class SetupBinding(
+    val type: SetupModule.Type,
+)

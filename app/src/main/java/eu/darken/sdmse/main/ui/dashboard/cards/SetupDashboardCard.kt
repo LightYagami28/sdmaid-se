@@ -2,12 +2,12 @@ package eu.darken.sdmse.main.ui.dashboard.cards
 
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.SettingsSuggest
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,16 +28,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
-
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 import eu.darken.sdmse.setup.SetupManager
 import eu.darken.sdmse.setup.SetupModule
+import eu.darken.sdmse.common.R as CommonR
 
 data class SetupDashboardCardItem(
     val setupState: SetupManager.State,
@@ -58,13 +57,14 @@ internal fun SetupDashboardCard(
     // button that happens to come first in the row. Only wired while Continue is composed —
     // an unattached requester would swallow the focus enter.
     val continueFocusRequester = remember { FocusRequester() }
-    val enterOnContinue = if (showContinue) {
-        Modifier
-            .focusProperties { onEnter = { continueFocusRequester.requestFocus() } }
-            .focusGroup()
-    } else {
-        Modifier
-    }
+    val enterOnContinue =
+        if (showContinue) {
+            Modifier
+                .focusProperties { onEnter = { continueFocusRequester.requestFocus() } }
+                .focusGroup()
+        } else {
+            Modifier
+        }
     DashboardCard(
         modifier = modifier.then(enterOnContinue),
         containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -78,9 +78,10 @@ internal fun SetupDashboardCard(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(
-                    if (state.isIncomplete) R.string.setup_incomplete_card_title else R.string.setup_label,
-                ),
+                text =
+                    stringResource(
+                        if (state.isIncomplete) R.string.setup_incomplete_card_title else R.string.setup_label,
+                    ),
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -95,13 +96,14 @@ internal fun SetupDashboardCard(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = stringResource(
-                when {
-                    state.isHealerWorking -> R.string.setup_incomplete_card_healing_in_progress_body
-                    state.isLoading -> R.string.setup_checking_card_body
-                    else -> R.string.setup_incomplete_card_body
-                },
-            ),
+            text =
+                stringResource(
+                    when {
+                        state.isHealerWorking -> R.string.setup_incomplete_card_healing_in_progress_body
+                        state.isLoading -> R.string.setup_checking_card_body
+                        else -> R.string.setup_incomplete_card_body
+                    },
+                ),
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -118,9 +120,10 @@ internal fun SetupDashboardCard(
             }
             if (showContinue) {
                 DashboardFilledActionButton(
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRequester(continueFocusRequester),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .focusRequester(continueFocusRequester),
                     onClick = item.onContinue,
                 ) {
                     Icon(
@@ -132,20 +135,22 @@ internal fun SetupDashboardCard(
                     // button taller than Dismiss: shrink the font to fit instead, with ellipsis
                     // as the backstop below the minimum size.
                     Text(
-                        text = stringResource(
-                            if (state.isIncomplete) {
-                                R.string.setup_incomplete_card_continue_action
-                            } else {
-                                CommonR.string.general_view_action
-                            },
-                        ),
+                        text =
+                            stringResource(
+                                if (state.isIncomplete) {
+                                    R.string.setup_incomplete_card_continue_action
+                                } else {
+                                    CommonR.string.general_view_action
+                                },
+                            ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = 10.sp,
-                            maxFontSize = 14.sp,
-                            stepSize = 0.25.sp,
-                        ),
+                        autoSize =
+                            TextAutoSize.StepBased(
+                                minFontSize = 10.sp,
+                                maxFontSize = 14.sp,
+                                stepSize = 0.25.sp,
+                            ),
                     )
                 }
             }
@@ -156,22 +161,25 @@ internal fun SetupDashboardCard(
 @Preview2
 @Composable
 private fun SetupDashboardCardPreview() {
-    val incompleteModule = object : SetupModule.State.Current {
-        override val type: SetupModule.Type = SetupModule.Type.STORAGE
-        override val isComplete: Boolean = false
-    }
+    val incompleteModule =
+        object : SetupModule.State.Current {
+            override val type: SetupModule.Type = SetupModule.Type.STORAGE
+            override val isComplete: Boolean = false
+        }
 
     PreviewWrapper {
         SetupDashboardCard(
-            item = SetupDashboardCardItem(
-                setupState = SetupManager.State(
-                    moduleStates = listOf(incompleteModule),
-                    isDismissed = false,
-                    isHealerWorking = false,
+            item =
+                SetupDashboardCardItem(
+                    setupState =
+                        SetupManager.State(
+                            moduleStates = listOf(incompleteModule),
+                            isDismissed = false,
+                            isHealerWorking = false,
+                        ),
+                    onDismiss = {},
+                    onContinue = {},
                 ),
-                onDismiss = {},
-                onContinue = {},
-            ),
         )
     }
 }

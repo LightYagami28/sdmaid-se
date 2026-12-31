@@ -25,11 +25,12 @@ fun SpecGenerator.defaultFindAndClickClearCache(
     isDryRun: Boolean,
     pkg: Installed,
     predicate: suspend (ACSNodeInfo) -> Boolean,
-): suspend StepContext.() -> Boolean = scope@{
-    val target = findNode(predicate) ?: return@scope false
-    log(tag, VERBOSE) { "Clicking on $target for $pkg:" }
-    clickClearCache(isDryRun = isDryRun, pkg = pkg, node = target)
-}
+): suspend StepContext.() -> Boolean =
+    scope@{
+        val target = findNode(predicate) ?: return@scope false
+        log(tag, VERBOSE) { "Clicking on $target for $pkg:" }
+        clickClearCache(isDryRun = isDryRun, pkg = pkg, node = target)
+    }
 
 suspend fun StepContext.clickClearCache(
     isDryRun: Boolean,
@@ -51,12 +52,17 @@ suspend fun StepContext.clickClearCache(
             return true
         }
 
-        val allButtonsAreDisabled = try {
-            node.getRoot(maxNesting = 4).crawl().map { it.node }.all { !it.isClickyButton() || !it.isEnabled }
-        } catch (e: Exception) {
-            log(tag, WARN) { "Error while trying to determine why the clear cache button is not enabled: ${e.asLog()}" }
-            false
-        }
+        val allButtonsAreDisabled =
+            try {
+                node
+                    .getRoot(maxNesting = 4)
+                    .crawl()
+                    .map { it.node }
+                    .all { !it.isClickyButton() || !it.isEnabled }
+            } catch (e: Exception) {
+                log(tag, WARN) { "Error while trying to determine why the clear cache button is not enabled: ${e.asLog()}" }
+                false
+            }
 
         when {
             hasApiLevel(30) && pkg.isSystemApp -> {

@@ -12,15 +12,20 @@ import eu.darken.sdmse.common.clutter.dynamic.NestedPackageMatcher
 import javax.inject.Inject
 
 @Reusable
-class TencentEncryptedLogsMarkerMatcher @Inject constructor() : NestedPackageMatcher(
-    DataArea.Type.SDCARD,
-    listOf("tencent", "wns", "EncryptLogs"),
-    setOf(".nomedia")
-) {
-    override fun toString(): String = "TencentMsflogsMarkerMatcher"
+class TencentEncryptedLogsMarkerMatcher
+    @Inject
+    constructor() :
+    NestedPackageMatcher(
+            DataArea.Type.SDCARD,
+            listOf("tencent", "wns", "EncryptLogs"),
+            setOf(".nomedia"),
+        ) {
+        override fun toString(): String = "TencentMsflogsMarkerMatcher"
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun source(source: TencentEncryptedLogsMarkerMatcher): MarkerSource
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun source(source: TencentEncryptedLogsMarkerMatcher): MarkerSource
+        }
     }
-}

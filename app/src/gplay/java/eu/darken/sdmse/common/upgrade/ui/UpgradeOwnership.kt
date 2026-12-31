@@ -62,10 +62,14 @@ internal fun UpgradeOwnershipContent(
             modifier = Modifier.testTag(UpgradeScreenTags.GPLAY_OWNED_SUB),
         ) {
             UpgradeSectionBody(
-                text = stringResource(
-                    if (subscription.isAutoRenewing) R.string.upgrade_screen_owned_sub_renewing_body
-                    else R.string.upgrade_screen_owned_sub_not_renewing_body
-                ),
+                text =
+                    stringResource(
+                        if (subscription.isAutoRenewing) {
+                            R.string.upgrade_screen_owned_sub_renewing_body
+                        } else {
+                            R.string.upgrade_screen_owned_sub_not_renewing_body
+                        },
+                    ),
             )
             if (subscription.isAutoRenewing && ownership.hasIap) {
                 Text(
@@ -76,9 +80,10 @@ internal fun UpgradeOwnershipContent(
             }
             OutlinedButton(
                 onClick = onManageSubscription,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(UpgradeScreenTags.GPLAY_MANAGE_SUB),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(UpgradeScreenTags.GPLAY_MANAGE_SUB),
             ) {
                 Text(stringResource(R.string.upgrade_screen_manage_subscription_action))
             }
@@ -94,10 +99,14 @@ internal fun UpgradeOwnershipContent(
             UpgradeOfferRow(
                 title = stringResource(R.string.upgrade_screen_iap_offer_title),
                 price = uiState.iapPrice,
-                hint = stringResource(
-                    if (switchUnlocked) R.string.upgrade_screen_owned_iap_purchase_note
-                    else R.string.upgrade_screen_owned_iap_locked_note
-                ),
+                hint =
+                    stringResource(
+                        if (switchUnlocked) {
+                            R.string.upgrade_screen_owned_iap_purchase_note
+                        } else {
+                            R.string.upgrade_screen_owned_iap_locked_note
+                        },
+                    ),
             ) {
                 Button(
                     onClick = onIap,
@@ -106,9 +115,10 @@ internal fun UpgradeOwnershipContent(
                     // payment does lock it — Play would reject the purchase, and the pending card
                     // above carries the explanation.
                     enabled = switchUnlocked && uiState.busy == null && !uiState.hasPendingPurchase,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(UpgradeScreenTags.GPLAY_IAP),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag(UpgradeScreenTags.GPLAY_IAP),
                 ) {
                     if (uiState.busy == BusyOp.IAP) {
                         CircularProgressIndicator(
@@ -141,18 +151,21 @@ private fun UpgradeOwnedHero(
     modifier: Modifier = Modifier,
 ) {
     ElevatedCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag(UpgradeScreenTags.GPLAY_OWNED_HERO),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag(UpgradeScreenTags.GPLAY_OWNED_HERO),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -167,11 +180,15 @@ private fun UpgradeOwnedHero(
                 )
                 Text(
                     // The permanent purchase is the meaningful one when both are owned.
-                    text = stringResource(
-                        if (ownership.hasIap) R.string.upgrade_screen_owned_hero_iap_body
-                        else R.string.upgrade_screen_owned_hero_sub_body,
-                        brandTitleText(includeQualifier = true),
-                    ),
+                    text =
+                        stringResource(
+                            if (ownership.hasIap) {
+                                R.string.upgrade_screen_owned_hero_iap_body
+                            } else {
+                                R.string.upgrade_screen_owned_hero_sub_body
+                            },
+                            brandTitleText(includeQualifier = true),
+                        ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -194,29 +211,38 @@ internal fun UpgradeGraceCard(
         title = stringResource(R.string.upgrade_screen_grace_title),
         icon = Icons.TwoTone.Verified,
         modifier = modifier.testTag(UpgradeScreenTags.GPLAY_GRACE),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
         // While the episode is young the title says "Confirming…", so the header shows motion to
         // match. Once diagnostics appear the copy asks the user to act — a spinner would say
         // "still working, wait" and undercut the restore button, so the static icon returns.
-        leading = if (showDiagnostics) null else {
-            {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .testTag(UpgradeScreenTags.GPLAY_GRACE_SPINNER),
-                    strokeWidth = 2.5.dp,
-                )
-            }
-        },
+        leading =
+            if (showDiagnostics) {
+                null
+            } else {
+                {
+                    CircularProgressIndicator(
+                        modifier =
+                            Modifier
+                                .size(24.dp)
+                                .testTag(UpgradeScreenTags.GPLAY_GRACE_SPINNER),
+                        strokeWidth = 2.5.dp,
+                    )
+                }
+            },
     ) {
         Text(
-            text = stringResource(
-                if (showDiagnostics) R.string.upgrade_screen_grace_body
-                else R.string.upgrade_screen_grace_body_short
-            ),
+            text =
+                stringResource(
+                    if (showDiagnostics) {
+                        R.string.upgrade_screen_grace_body
+                    } else {
+                        R.string.upgrade_screen_grace_body_short
+                    },
+                ),
             style = MaterialTheme.typography.bodyMedium,
         )
         if (showDiagnostics) {
@@ -224,9 +250,10 @@ internal fun UpgradeGraceCard(
                 onClick = onRestore,
                 // Any running entitlement action blocks a restore; only a running RESTORE spins.
                 enabled = busy == null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(UpgradeScreenTags.GPLAY_GRACE_RESTORE),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(UpgradeScreenTags.GPLAY_GRACE_RESTORE),
             ) {
                 if (restoreInProgress) {
                     CircularProgressIndicator(
@@ -246,17 +273,16 @@ internal fun UpgradeGraceCard(
 // three have purchase actions locked and need the same explanation. Calm reassurance styling like
 // the grace card: nothing is wrong, the payment just isn't done.
 @Composable
-internal fun PendingPurchaseCard(
-    modifier: Modifier = Modifier,
-) {
+internal fun PendingPurchaseCard(modifier: Modifier = Modifier) {
     UpgradeSectionCard(
         title = stringResource(R.string.upgrade_screen_pending_card_title),
         icon = Icons.TwoTone.HourglassTop,
         modifier = modifier.testTag(UpgradeScreenTags.GPLAY_PENDING),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
     ) {
         Text(
             text = stringResource(R.string.upgrade_screen_pending_card_body),
@@ -273,14 +299,15 @@ private fun PendingPurchaseCardPreview() {
     }
 }
 
-private fun previewLoadedState(ownership: Ownership) = GplayUpgradeUiState.Loaded(
-    subscriptionAction = SubscriptionAction.UNAVAILABLE,
-    subscriptionEnabled = false,
-    subscriptionPrice = "$12.99",
-    iapEnabled = !ownership.hasIap,
-    iapPrice = "$24.99",
-    ownership = ownership,
-)
+private fun previewLoadedState(ownership: Ownership) =
+    GplayUpgradeUiState.Loaded(
+        subscriptionAction = SubscriptionAction.UNAVAILABLE,
+        subscriptionEnabled = false,
+        subscriptionPrice = "$12.99",
+        iapEnabled = !ownership.hasIap,
+        iapPrice = "$24.99",
+        ownership = ownership,
+    )
 
 @Preview2
 @Composable
@@ -288,9 +315,10 @@ private fun UpgradeOwnershipRenewingSubPreview() {
     PreviewWrapper {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             UpgradeOwnershipContent(
-                uiState = previewLoadedState(
-                    Ownership(subscription = SubscriptionOwnership(isAutoRenewing = true)),
-                ),
+                uiState =
+                    previewLoadedState(
+                        Ownership(subscription = SubscriptionOwnership(isAutoRenewing = true)),
+                    ),
                 onIap = {},
                 onManageSubscription = {},
                 onRestore = {},
@@ -305,9 +333,10 @@ private fun UpgradeOwnershipNonRenewingSubPreview() {
     PreviewWrapper {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             UpgradeOwnershipContent(
-                uiState = previewLoadedState(
-                    Ownership(subscription = SubscriptionOwnership(isAutoRenewing = false)),
-                ),
+                uiState =
+                    previewLoadedState(
+                        Ownership(subscription = SubscriptionOwnership(isAutoRenewing = false)),
+                    ),
                 onIap = {},
                 onManageSubscription = {},
                 onRestore = {},
@@ -359,9 +388,10 @@ private fun UpgradeOwnershipBothRenewingPreview() {
     PreviewWrapper {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             UpgradeOwnershipContent(
-                uiState = previewLoadedState(
-                    Ownership(hasIap = true, subscription = SubscriptionOwnership(isAutoRenewing = true)),
-                ),
+                uiState =
+                    previewLoadedState(
+                        Ownership(hasIap = true, subscription = SubscriptionOwnership(isAutoRenewing = true)),
+                    ),
                 onIap = {},
                 onManageSubscription = {},
                 onRestore = {},

@@ -22,8 +22,11 @@ abstract class BaseAdbHost(
         val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             log(iTag, ERROR) { "Uncaught exception within AdbHost: ${throwable.asLog()}" }
-            if (oldHandler != null) oldHandler.uncaughtException(thread, throwable)
-            else exitProcess(1)
+            if (oldHandler != null) {
+                oldHandler.uncaughtException(thread, throwable)
+            } else {
+                exitProcess(1)
+            }
         }
     }
 

@@ -8,21 +8,22 @@ import java.io.File
  * injective no matter what the component contains, so the key needs no delimiter character.
  */
 @PublishedApi
-internal fun StringBuilder.appendKeyComponent(component: String): StringBuilder =
-    append(component.length).append(':').append(component)
+internal fun StringBuilder.appendKeyComponent(component: String): StringBuilder = append(component.length).append(':').append(component)
 
 /**
  * The key a path is indexed under, matching what [forEachAncestorKey] emits for its descendants.
  */
-fun APath.ancestryKey(): String = when (pathType) {
-    APath.PathType.SAF -> (this as SAFPath).let { safPath ->
-        val builder = StringBuilder().appendKeyComponent(safPath.treeRootUri.toString())
-        safPath.segments.forEach { builder.appendKeyComponent(it) }
-        builder.toString()
-    }
+fun APath.ancestryKey(): String =
+    when (pathType) {
+        APath.PathType.SAF ->
+            (this as SAFPath).let { safPath ->
+                val builder = StringBuilder().appendKeyComponent(safPath.treeRootUri.toString())
+                safPath.segments.forEach { builder.appendKeyComponent(it) }
+                builder.toString()
+            }
 
-    else -> path
-}
+        else -> path
+    }
 
 /**
  * Emits the [ancestryKey] of every path that would be a strict ancestor of this one, e.g. LOCAL

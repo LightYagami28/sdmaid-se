@@ -50,7 +50,12 @@ class ThemeColorProviderTest : BaseTest() {
         }
     }
 
-    private fun checkSurfaceRoles(label: String, scheme: ColorScheme, baseline: ColorScheme, checkLowest: Boolean) {
+    private fun checkSurfaceRoles(
+        label: String,
+        scheme: ColorScheme,
+        baseline: ColorScheme,
+        checkLowest: Boolean,
+    ) {
         // Schemes built via lightColorScheme()/darkColorScheme() silently fill unspecified roles
         // with the purple-seeded M3 baseline palette.
         if (checkLowest) {

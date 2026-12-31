@@ -37,7 +37,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -77,9 +76,6 @@ import eu.darken.sdmse.appcontrol.ui.list.tour.AppControlListTour
 import eu.darken.sdmse.appcontrol.ui.preview.previewAppControlRow
 import eu.darken.sdmse.appcontrol.ui.preview.previewAppInfo
 import eu.darken.sdmse.appcontrol.ui.preview.previewInstalled
-import eu.darken.sdmse.common.R as CommonR
-import eu.darken.sdmse.common.compose.preview.Preview2
-import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.FastScrollSection
 import eu.darken.sdmse.common.compose.SdmFastScroller
 import eu.darken.sdmse.common.compose.SdmModalBottomSheet
@@ -87,8 +83,11 @@ import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.ShieldAdd
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmSearchBar
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
+import eu.darken.sdmse.common.compose.preview.Preview2
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.progress.ProgressOverlay
 import eu.darken.sdmse.common.compose.selection.rememberSelectionState
 import eu.darken.sdmse.common.compose.snackbar.ToolListEventHandler
@@ -100,11 +99,10 @@ import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun AppControlListScreenHost(
-    vm: AppControlListViewModel = hiltViewModel(),
-) {
+fun AppControlListScreenHost(vm: AppControlListViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -122,12 +120,13 @@ fun AppControlListScreenHost(
     var pendingConfirm by remember { mutableStateOf<AppControlListViewModel.Event?>(null) }
     var sizeSortCaveatVisible by rememberSaveable { mutableStateOf(false) }
 
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        val ids = pendingExportIds.selected
-        pendingExportIds.clear()
-        if (ids.isNotEmpty()) vm.onExportPathPicked(ids, result.data?.data)
-    }
+    val exportLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
+            val ids = pendingExportIds.selected
+            pendingExportIds.clear()
+            if (ids.isNotEmpty()) vm.onExportPathPicked(ids, result.data?.data)
+        }
 
     ToolListEventHandler(
         events = vm.events,
@@ -140,7 +139,8 @@ fun AppControlListScreenHost(
             is AppControlListViewModel.Event.ConfirmUninstall,
             is AppControlListViewModel.Event.ConfirmForceStop,
             is AppControlListViewModel.Event.ConfirmArchive,
-            is AppControlListViewModel.Event.ConfirmRestore -> pendingConfirm = event
+            is AppControlListViewModel.Event.ConfirmRestore,
+            -> pendingConfirm = event
 
             is AppControlListViewModel.Event.ExportSelectPath -> {
                 pendingExportIds.setSelection(event.ids)
@@ -149,10 +149,11 @@ fun AppControlListScreenHost(
             }
 
             is AppControlListViewModel.Event.ShareList -> {
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, event.text)
-                }
+                val intent =
+                    Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, event.text)
+                    }
                 runCatching { context.startActivity(Intent.createChooser(intent, null)) }
             }
 
@@ -191,115 +192,135 @@ fun AppControlListScreenHost(
     )
 
     pendingConfirm?.let { ev ->
-        val cancelAction = SdmDialogAction(
-            label = stringResource(CommonR.string.general_cancel_action),
-            onClick = { pendingConfirm = null },
-        )
+        val cancelAction =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_cancel_action),
+                onClick = { pendingConfirm = null },
+            )
         when (ev) {
-            is AppControlListViewModel.Event.ConfirmToggle -> SdmConfirmDialog(
-                title = stringResource(R.string.appcontrol_toggle_confirmation_title),
-                message = pluralStringResource(
-                    R.plurals.appcontrol_toggle_confirmation_message_x,
-                    ev.ids.size,
-                    ev.ids.size,
-                ),
-                onDismissRequest = { pendingConfirm = null },
-                positive = SdmDialogAction(
-                    label = stringResource(CommonR.string.general_continue),
-                    onClick = {
-                        val ids = ev.ids
-                        pendingConfirm = null
-                        vm.onToggleConfirmed(ids)
-                    },
-                ),
-                negative = cancelAction,
-            )
+            is AppControlListViewModel.Event.ConfirmToggle ->
+                SdmConfirmDialog(
+                    title = stringResource(R.string.appcontrol_toggle_confirmation_title),
+                    message =
+                        pluralStringResource(
+                            R.plurals.appcontrol_toggle_confirmation_message_x,
+                            ev.ids.size,
+                            ev.ids.size,
+                        ),
+                    onDismissRequest = { pendingConfirm = null },
+                    positive =
+                        SdmDialogAction(
+                            label = stringResource(CommonR.string.general_continue),
+                            onClick = {
+                                val ids = ev.ids
+                                pendingConfirm = null
+                                vm.onToggleConfirmed(ids)
+                            },
+                        ),
+                    negative = cancelAction,
+                )
 
-            is AppControlListViewModel.Event.ConfirmUninstall -> SdmConfirmDialog(
-                title = stringResource(CommonR.string.general_delete_confirmation_title),
-                message = if (ev.ids.size > 1) {
-                    pluralStringResource(
-                        CommonR.plurals.general_delete_confirmation_message_selected_x_items,
-                        ev.ids.size,
-                        ev.ids.size,
-                    )
-                } else {
-                    val singleId = ev.ids.first()
-                    val row = state.rows?.firstOrNull { it.installId == singleId }
-                    val name = row?.appInfo?.label?.get(context) ?: singleId.pkgId.name
-                    stringResource(CommonR.string.general_delete_confirmation_message_x, name)
-                },
-                onDismissRequest = { pendingConfirm = null },
-                positive = SdmDialogAction(
-                    label = stringResource(
-                        if (ev.ids.size > 1) CommonR.string.general_delete_selected_action
-                        else CommonR.string.general_delete_action,
-                    ),
-                    onClick = {
-                        val ids = ev.ids
-                        pendingConfirm = null
-                        vm.onUninstallConfirmed(ids)
-                    },
-                ),
-                negative = cancelAction,
-            )
+            is AppControlListViewModel.Event.ConfirmUninstall ->
+                SdmConfirmDialog(
+                    title = stringResource(CommonR.string.general_delete_confirmation_title),
+                    message =
+                        if (ev.ids.size > 1) {
+                            pluralStringResource(
+                                CommonR.plurals.general_delete_confirmation_message_selected_x_items,
+                                ev.ids.size,
+                                ev.ids.size,
+                            )
+                        } else {
+                            val singleId = ev.ids.first()
+                            val row = state.rows?.firstOrNull { it.installId == singleId }
+                            val name = row?.appInfo?.label?.get(context) ?: singleId.pkgId.name
+                            stringResource(CommonR.string.general_delete_confirmation_message_x, name)
+                        },
+                    onDismissRequest = { pendingConfirm = null },
+                    positive =
+                        SdmDialogAction(
+                            label =
+                                stringResource(
+                                    if (ev.ids.size > 1) {
+                                        CommonR.string.general_delete_selected_action
+                                    } else {
+                                        CommonR.string.general_delete_action
+                                    },
+                                ),
+                            onClick = {
+                                val ids = ev.ids
+                                pendingConfirm = null
+                                vm.onUninstallConfirmed(ids)
+                            },
+                        ),
+                    negative = cancelAction,
+                )
 
-            is AppControlListViewModel.Event.ConfirmForceStop -> SdmConfirmDialog(
-                title = stringResource(R.string.appcontrol_force_stop_confirm_title),
-                message = pluralStringResource(
-                    R.plurals.appcontrol_force_stop_confirmation_message_x,
-                    ev.ids.size,
-                    ev.ids.size,
-                ),
-                onDismissRequest = { pendingConfirm = null },
-                positive = SdmDialogAction(
-                    label = stringResource(R.string.appcontrol_force_stop_action),
-                    onClick = {
-                        val ids = ev.ids
-                        pendingConfirm = null
-                        vm.onForceStopConfirmed(ids)
-                    },
-                ),
-                negative = cancelAction,
-            )
+            is AppControlListViewModel.Event.ConfirmForceStop ->
+                SdmConfirmDialog(
+                    title = stringResource(R.string.appcontrol_force_stop_confirm_title),
+                    message =
+                        pluralStringResource(
+                            R.plurals.appcontrol_force_stop_confirmation_message_x,
+                            ev.ids.size,
+                            ev.ids.size,
+                        ),
+                    onDismissRequest = { pendingConfirm = null },
+                    positive =
+                        SdmDialogAction(
+                            label = stringResource(R.string.appcontrol_force_stop_action),
+                            onClick = {
+                                val ids = ev.ids
+                                pendingConfirm = null
+                                vm.onForceStopConfirmed(ids)
+                            },
+                        ),
+                    negative = cancelAction,
+                )
 
-            is AppControlListViewModel.Event.ConfirmArchive -> SdmConfirmDialog(
-                title = stringResource(R.string.appcontrol_archive_confirmation_title),
-                message = pluralStringResource(
-                    R.plurals.appcontrol_archive_confirmation_x,
-                    ev.ids.size,
-                    ev.ids.size,
-                ),
-                onDismissRequest = { pendingConfirm = null },
-                positive = SdmDialogAction(
-                    label = stringResource(R.string.appcontrol_archive_action),
-                    onClick = {
-                        val ids = ev.ids
-                        pendingConfirm = null
-                        vm.onArchiveConfirmed(ids)
-                    },
-                ),
-                negative = cancelAction,
-            )
+            is AppControlListViewModel.Event.ConfirmArchive ->
+                SdmConfirmDialog(
+                    title = stringResource(R.string.appcontrol_archive_confirmation_title),
+                    message =
+                        pluralStringResource(
+                            R.plurals.appcontrol_archive_confirmation_x,
+                            ev.ids.size,
+                            ev.ids.size,
+                        ),
+                    onDismissRequest = { pendingConfirm = null },
+                    positive =
+                        SdmDialogAction(
+                            label = stringResource(R.string.appcontrol_archive_action),
+                            onClick = {
+                                val ids = ev.ids
+                                pendingConfirm = null
+                                vm.onArchiveConfirmed(ids)
+                            },
+                        ),
+                    negative = cancelAction,
+                )
 
-            is AppControlListViewModel.Event.ConfirmRestore -> SdmConfirmDialog(
-                title = stringResource(R.string.appcontrol_restore_confirmation_title),
-                message = pluralStringResource(
-                    R.plurals.appcontrol_restore_confirmation_x,
-                    ev.ids.size,
-                    ev.ids.size,
-                ),
-                onDismissRequest = { pendingConfirm = null },
-                positive = SdmDialogAction(
-                    label = stringResource(R.string.appcontrol_restore_action),
-                    onClick = {
-                        val ids = ev.ids
-                        pendingConfirm = null
-                        vm.onRestoreConfirmed(ids)
-                    },
-                ),
-                negative = cancelAction,
-            )
+            is AppControlListViewModel.Event.ConfirmRestore ->
+                SdmConfirmDialog(
+                    title = stringResource(R.string.appcontrol_restore_confirmation_title),
+                    message =
+                        pluralStringResource(
+                            R.plurals.appcontrol_restore_confirmation_x,
+                            ev.ids.size,
+                            ev.ids.size,
+                        ),
+                    onDismissRequest = { pendingConfirm = null },
+                    positive =
+                        SdmDialogAction(
+                            label = stringResource(R.string.appcontrol_restore_action),
+                            onClick = {
+                                val ids = ev.ids
+                                pendingConfirm = null
+                                vm.onRestoreConfirmed(ids)
+                            },
+                        ),
+                    negative = cancelAction,
+                )
 
             else -> Unit
         }
@@ -414,13 +435,14 @@ internal fun AppControlListScreen(
 
     val sortNonDefault = state.options.listSort != SortSettings()
 
-    val subtitle = rows?.let { list ->
-        if (state.progress == null) {
-            pluralStringResource(CommonR.plurals.result_x_items, list.size, list.size)
-        } else {
-            null
+    val subtitle =
+        rows?.let { list ->
+            if (state.progress == null) {
+                pluralStringResource(CommonR.plurals.result_x_items, list.size, list.size)
+            } else {
+                null
+            }
         }
-    }
 
     val tourController = LocalGuidedTourController.current
     val tourSession by tourController.session.collectAsStateWithLifecycle()
@@ -482,10 +504,14 @@ internal fun AppControlListScreen(
                                 // search-view behaviour); otherwise it leaves the screen.
                                 SdmTooltipIconButton(
                                     icon = Icons.AutoMirrored.TwoTone.ArrowBack,
-                                    label = stringResource(
-                                        if (searchActive) CommonR.string.general_close_action
-                                        else CommonR.string.general_navigate_up_action,
-                                    ),
+                                    label =
+                                        stringResource(
+                                            if (searchActive) {
+                                                CommonR.string.general_close_action
+                                            } else {
+                                                CommonR.string.general_navigate_up_action
+                                            },
+                                        ),
                                     onClick = if (searchActive) closeSearch else onNavigateUp,
                                 )
                             },
@@ -494,11 +520,12 @@ internal fun AppControlListScreen(
                                     // Not gated on !searchActive: a scan can start while search is
                                     // open (a sort change that needs data the snapshot lacks), and
                                     // that scan has to stay cancellable.
-                                    isBusy -> SdmTooltipIconButton(
-                                        icon = Icons.TwoTone.Close,
-                                        label = stringResource(CommonR.string.general_cancel_action),
-                                        onClick = onCancel,
-                                    )
+                                    isBusy ->
+                                        SdmTooltipIconButton(
+                                            icon = Icons.TwoTone.Close,
+                                            label = stringResource(CommonR.string.general_cancel_action),
+                                            onClick = onCancel,
+                                        )
 
                                     !searchActive -> {
                                         SdmTooltipIconButton(
@@ -521,9 +548,10 @@ internal fun AppControlListScreen(
                                 }
                             },
                         )
-                        val visibleHeight = with(density) {
-                            (filterRowHeightPx.toFloat() + topBarState.heightOffset).coerceAtLeast(0f).toDp()
-                        }
+                        val visibleHeight =
+                            with(density) {
+                                (filterRowHeightPx.toFloat() + topBarState.heightOffset).coerceAtLeast(0f).toDp()
+                            }
                         // Also gate on rows != null so the row doesn't flash on cold start: the
                         // initial state has progress == null (not yet busy) before the first scan's
                         // progress propagates, which would briefly show the row and then animate it
@@ -532,10 +560,11 @@ internal fun AppControlListScreen(
                         // still shows the row so filters remain adjustable.
                         AnimatedVisibility(visible = !isBusy && rows != null) {
                             Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(visibleHeight)
-                                    .clipToBounds(),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(visibleHeight)
+                                        .clipToBounds(),
                             ) {
                                 AppControlFilterRow(
                                     modifier = Modifier.offset { IntOffset(0, topBarState.heightOffset.toInt()) },
@@ -670,42 +699,47 @@ internal fun AppControlListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when {
-                    rows == null && state.cancelRequested -> Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.appcontrol_list_scan_cancelled_label),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    rows == null && state.cancelRequested ->
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .padding(32.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.appcontrol_list_scan_cancelled_label),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
 
                     rows == null -> Box(modifier = Modifier.fillMaxSize())
 
-                    rows.isEmpty() -> Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(CommonR.string.general_empty_label),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    rows.isEmpty() ->
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .padding(32.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(CommonR.string.general_empty_label),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
 
                     else -> {
                         // No BoxWithConstraints: maxWidth was only a remember key (the span ignores
@@ -713,28 +747,32 @@ internal fun AppControlListScreen(
                         // items from registering, which made the app-row tour step grace-skip.
                         val context = LocalContext.current
                         val spanCount = context.getSpanCount(widthDp = 410)
-                        val sections = remember(rows, state.options.listSort.mode) {
-                            buildFastScrollerSections(rows, state.options.listSort.mode)
-                        }
+                        val sections =
+                            remember(rows, state.options.listSort.mode) {
+                                buildFastScrollerSections(rows, state.options.listSort.mode)
+                            }
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(spanCount),
                             state = gridState,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(scrollBehavior.nestedScrollConnection),
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .nestedScroll(scrollBehavior.nestedScrollConnection),
                             // No end gutter: the fast-scroller floats over the full-width list.
-                            contentPadding = PaddingValues(
-                                top = 8.dp,
-                                bottom = 8.dp,
-                            ),
+                            contentPadding =
+                                PaddingValues(
+                                    top = 8.dp,
+                                    bottom = 8.dp,
+                                ),
                         ) {
                             items(rows, key = { it.installId.toString() }) { row ->
                                 val isSelected = selection.isSelected(row.installId)
-                                val rowModifier = if (row.installId == tourFirstRowId) {
-                                    Modifier.guidedTourTarget(AppControlListTour.APP_ROW_TARGET)
-                                } else {
-                                    Modifier
-                                }
+                                val rowModifier =
+                                    if (row.installId == tourFirstRowId) {
+                                        Modifier.guidedTourTarget(AppControlListTour.APP_ROW_TARGET)
+                                    } else {
+                                        Modifier
+                                    }
                                 AppControlListRow(
                                     modifier = rowModifier,
                                     row = row,
@@ -758,10 +796,11 @@ internal fun AppControlListScreen(
                         // additionally gated by an item-count floor).
                         SdmFastScroller(
                             state = gridState,
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .fillMaxHeight()
-                                .padding(vertical = 8.dp),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .fillMaxHeight()
+                                    .padding(vertical = 8.dp),
                             sections = sections,
                             minItemsToShow = 0,
                         )
@@ -772,25 +811,27 @@ internal fun AppControlListScreen(
     }
 
     when (activeSheet) {
-        Sheet.Sort -> SdmModalBottomSheet(onDismiss = { activeSheet = null }) {
-            AppControlSortSheetContent(
-                sort = state.options.listSort,
-                sizeSortModuleEnabled = state.sizeSortModuleEnabled,
-                sizeSortCaveatVisible = sizeSortCaveatVisible,
-                onSortModeChanged = onSortModeChanged,
-                onSortDirectionToggle = onSortDirectionToggle,
-                onSizeSortCaveatAck = onSizeSortCaveatAck,
-            )
-        }
+        Sheet.Sort ->
+            SdmModalBottomSheet(onDismiss = { activeSheet = null }) {
+                AppControlSortSheetContent(
+                    sort = state.options.listSort,
+                    sizeSortModuleEnabled = state.sizeSortModuleEnabled,
+                    sizeSortCaveatVisible = sizeSortCaveatVisible,
+                    onSortModeChanged = onSortModeChanged,
+                    onSortDirectionToggle = onSortDirectionToggle,
+                    onSizeSortCaveatAck = onSizeSortCaveatAck,
+                )
+            }
 
-        Sheet.Tags -> SdmModalBottomSheet(onDismiss = { activeSheet = null }) {
-            AppControlTagsSheetContent(
-                tags = state.options.listFilter.tags,
-                allowFilterActive = state.allowFilterActive,
-                onTagToggle = onTagToggle,
-                onTagsReset = onTagsReset,
-            )
-        }
+        Sheet.Tags ->
+            SdmModalBottomSheet(onDismiss = { activeSheet = null }) {
+                AppControlTagsSheetContent(
+                    tags = state.options.listFilter.tags,
+                    allowFilterActive = state.allowFilterActive,
+                    onTagToggle = onTagToggle,
+                    onTagsReset = onTagsReset,
+                )
+            }
 
         null -> Unit
     }
@@ -823,14 +864,15 @@ internal fun buildFastScrollerSections(
     rows: List<AppControlListViewModel.Row>,
     sortMode: SortSettings.Mode,
 ): List<FastScrollSection> {
-    val keyOf: (AppControlListViewModel.Row) -> String? = when (sortMode) {
-        SortSettings.Mode.NAME -> { row -> row.sectionKeyName }
-        SortSettings.Mode.PACKAGENAME -> { row -> row.sectionKeyPkg }
-        // SIZE / dates / SCREEN_TIME have null-prone source data (estimated sizes, epoch dates,
-        // negative durations for missing screen time). Skip section labels for those — the thumb
-        // alone is still useful.
-        else -> { _ -> null }
-    }
+    val keyOf: (AppControlListViewModel.Row) -> String? =
+        when (sortMode) {
+            SortSettings.Mode.NAME -> { row -> row.sectionKeyName }
+            SortSettings.Mode.PACKAGENAME -> { row -> row.sectionKeyPkg }
+            // SIZE / dates / SCREEN_TIME have null-prone source data (estimated sizes, epoch dates,
+            // negative durations for missing screen time). Skip section labels for those — the thumb
+            // alone is still useful.
+            else -> { _ -> null }
+        }
     val sections = mutableListOf<FastScrollSection>()
     var previous: String? = null
     rows.forEachIndexed { index, row ->
@@ -868,15 +910,17 @@ private fun AppControlListScreenEmptyPreview() {
 private fun AppControlListScreenPopulatedPreview() {
     PreviewWrapper {
         AppControlListScreen(
-            stateSource = MutableStateFlow(
-                AppControlListViewModel.State(
-                    rows = listOf(
-                        previewAppControlRow(previewAppInfo(pkg = previewInstalled(label = "Alpha", pkgName = "com.alpha.app"))),
-                        previewAppControlRow(previewAppInfo(pkg = previewInstalled(label = "Beta", pkgName = "com.beta.app"))),
-                        previewAppControlRow(previewAppInfo(pkg = previewInstalled(label = "Gamma", pkgName = "com.gamma.app"))),
+            stateSource =
+                MutableStateFlow(
+                    AppControlListViewModel.State(
+                        rows =
+                            listOf(
+                                previewAppControlRow(previewAppInfo(pkg = previewInstalled(label = "Alpha", pkgName = "com.alpha.app"))),
+                                previewAppControlRow(previewAppInfo(pkg = previewInstalled(label = "Beta", pkgName = "com.beta.app"))),
+                                previewAppControlRow(previewAppInfo(pkg = previewInstalled(label = "Gamma", pkgName = "com.gamma.app"))),
+                            ),
                     ),
                 ),
-            ),
         )
     }
 }

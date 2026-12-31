@@ -182,9 +182,10 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         }
 
         val titleBounds = title(TAG_VALUE).getUnclippedBoundsInRoot()
-        val badgeBounds = composeRule
-            .onNodeWithText(BADGE_LABEL, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
+        val badgeBounds =
+            composeRule
+                .onNodeWithText(BADGE_LABEL, useUnmergedTree = true)
+                .getUnclippedBoundsInRoot()
         val valueBounds = value(TAG_VALUE).getUnclippedBoundsInRoot()
 
         withClue("badge ($badgeBounds) must stay on the title line ($titleBounds)") {
@@ -303,15 +304,17 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         Column(modifier = Modifier.requiredWidth(CONTAINER_WIDTH)) { content() }
     }
 
-    private fun title(rowTag: String): SemanticsNodeInteraction = composeRule.onNode(
-        hasText(TITLE) and hasAnyAncestor(hasTestTag(rowTag)),
-        useUnmergedTree = true,
-    )
+    private fun title(rowTag: String): SemanticsNodeInteraction =
+        composeRule.onNode(
+            hasText(TITLE) and hasAnyAncestor(hasTestTag(rowTag)),
+            useUnmergedTree = true,
+        )
 
-    private fun value(rowTag: String): SemanticsNodeInteraction = composeRule.onNode(
-        hasText(VALUE) and hasAnyAncestor(hasTestTag(rowTag)),
-        useUnmergedTree = true,
-    )
+    private fun value(rowTag: String): SemanticsNodeInteraction =
+        composeRule.onNode(
+            hasText(VALUE) and hasAnyAncestor(hasTestTag(rowTag)),
+            useUnmergedTree = true,
+        )
 
     private fun SemanticsNodeInteraction.textLayoutResult(): TextLayoutResult {
         val results = mutableListOf<TextLayoutResult>()
@@ -319,11 +322,12 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         return results.first()
     }
 
-    private fun mergedTexts(rowTag: String): List<String> = composeRule
-        .onNodeWithTag(rowTag)
-        .fetchSemanticsNode()
-        .config[SemanticsProperties.Text]
-        .map { it.text }
+    private fun mergedTexts(rowTag: String): List<String> =
+        composeRule
+            .onNodeWithTag(rowTag)
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.Text]
+            .map { it.text }
 
     private val DpRect.widthDp: Dp get() = right - left
 
@@ -334,8 +338,9 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         private const val TAG_DISABLED = "row-disabled"
         private const val TITLE = "Wykrywanie systemu operacyjnego"
         private const val VALUE = "Automatyczne (domyślnie)"
-        private const val SUBTITLE = "Automatyzacja oparta na usłudze ułatwień dostępu może się nie " +
-            "powieść, jeśli SD Maid nie wykryje poprawnie systemu operacyjnego."
+        private const val SUBTITLE =
+            "Automatyzacja oparta na usłudze ułatwień dostępu może się nie " +
+                "powieść, jeśli SD Maid nie wykryje poprawnie systemu operacyjnego."
         private const val BADGE_LABEL = "Ulepszenie do wersji Pro"
     }
 }

@@ -55,9 +55,10 @@ internal fun StorageSetupCard(
         Text(
             text = stringResource(R.string.setup_manage_storage_card_body),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
         Column(modifier = Modifier.fillMaxWidth()) {
             item.state.paths.forEach { pathAccess ->
@@ -72,9 +73,10 @@ internal fun StorageSetupCard(
             Button(
                 onClick = { firstUngranted?.let(item.onPathClicked) },
                 enabled = firstUngranted != null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
             ) {
                 Text(stringResource(CommonR.string.general_grant_access_action))
             }
@@ -84,9 +86,10 @@ internal fun StorageSetupCard(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
     }
 }
@@ -99,13 +102,13 @@ internal fun StoragePathRow(
 ) {
     val granted = pathAccess.hasAccess
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                ).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -113,11 +116,12 @@ internal fun StoragePathRow(
             imageVector = if (granted) Icons.TwoTone.LockOpen else Icons.TwoTone.Lock,
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = if (granted) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+            tint =
+                if (granted) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
         )
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
@@ -147,25 +151,28 @@ internal fun StoragePathRow(
 private fun StorageSetupCardPreview() {
     PreviewWrapper {
         StorageSetupCard(
-            item = StorageSetupCardItem(
-                state = StorageSetupModule.Result(
-                    paths = listOf(
-                        StorageSetupModule.Result.PathAccess(
-                            label = "Public storage".toCaString(),
-                            localPath = LocalPath.build(File("/storage/emulated/0")),
-                            hasAccess = true,
+            item =
+                StorageSetupCardItem(
+                    state =
+                        StorageSetupModule.Result(
+                            paths =
+                                listOf(
+                                    StorageSetupModule.Result.PathAccess(
+                                        label = "Public storage".toCaString(),
+                                        localPath = LocalPath.build(File("/storage/emulated/0")),
+                                        hasAccess = true,
+                                    ),
+                                    StorageSetupModule.Result.PathAccess(
+                                        label = "SD card".toCaString(),
+                                        localPath = LocalPath.build(File("/storage/ABCD-EF12")),
+                                        hasAccess = false,
+                                    ),
+                                ),
+                            missingPermission = emptySet(),
                         ),
-                        StorageSetupModule.Result.PathAccess(
-                            label = "SD card".toCaString(),
-                            localPath = LocalPath.build(File("/storage/ABCD-EF12")),
-                            hasAccess = false,
-                        ),
-                    ),
-                    missingPermission = emptySet(),
+                    onPathClicked = {},
+                    onHelp = {},
                 ),
-                onPathClicked = {},
-                onHelp = {},
-            ),
         )
     }
 }

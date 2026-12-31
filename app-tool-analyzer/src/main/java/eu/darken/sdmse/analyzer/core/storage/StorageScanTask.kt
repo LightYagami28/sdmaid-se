@@ -8,13 +8,15 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class StorageScanTask(
-    val target: StorageId
+    val target: StorageId,
 ) : AnalyzerTask {
     @Parcelize
     data class Result(
         private val itemCount: Int,
     ) : AnalyzerTask.Result {
         override val primaryInfo: CaString
-            get() = eu.darken.sdmse.common.R.string.general_result_success_message.toCaString()
+            get() =
+                eu.darken.sdmse.common.R.string.general_result_success_message
+                    .toCaString()
     }
 }

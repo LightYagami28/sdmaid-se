@@ -30,12 +30,13 @@ internal fun ACSNodeInfo.hasEmptyButtonBand(minGapPx: Int): Boolean {
     val items = list.childrenIfComplete() ?: return false
 
     val header = headerItem.getScreenBounds()
-    val next = items
-        .filter { it != headerItem }
-        .map { it.getScreenBounds() }
-        .filter { it.top >= header.bottom && it.bottom > it.top }
-        .minByOrNull { it.top }
-        ?: return false
+    val next =
+        items
+            .filter { it != headerItem }
+            .map { it.getScreenBounds() }
+            .filter { it.top >= header.bottom && it.bottom > it.top }
+            .minByOrNull { it.top }
+            ?: return false
 
     if (next.top - header.bottom < minGapPx) return false
 
@@ -52,5 +53,4 @@ private fun ACSNodeInfo.findListAndItem(): Pair<ACSNodeInfo, ACSNodeInfo>? {
     return null
 }
 
-private fun ACSNodeInfo.childrenIfComplete(): List<ACSNodeInfo>? =
-    (0 until childCount).map { getChild(it) ?: return null }
+private fun ACSNodeInfo.childrenIfComplete(): List<ACSNodeInfo>? = (0 until childCount).map { getChild(it) ?: return null }

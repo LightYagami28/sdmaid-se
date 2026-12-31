@@ -20,52 +20,54 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ShortcutManager @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @AppScope private val appScope: CoroutineScope,
-    private val generalSettings: GeneralSettings,
-) {
-    private val shortcutManager: ShortcutManager by lazy {
-        context.getSystemService(ShortcutManager::class.java)
-    }
+class ShortcutManager
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        @AppScope private val appScope: CoroutineScope,
+        private val generalSettings: GeneralSettings,
+    ) {
+        private val shortcutManager: ShortcutManager by lazy {
+            context.getSystemService(ShortcutManager::class.java)
+        }
 
-    fun initialize() {
-        log(TAG, INFO) { "Initializing" }
-        generalSettings.shortcutOneClickEnabled.flow
-            .map { oneTap ->
-                ShortcutState(
-                    oneTapShortCutEnabled = oneTap
-                )
-            }
-            .distinctUntilChanged()
-            .onEach { updateShortcuts(it) }
-            .catch { log(TAG, ERROR) { "Failed to update shortcuts: ${it.asLog()}" } }
-            .launchIn(appScope)
-    }
+        fun initialize() {
+            log(TAG, INFO) { "Initializing" }
+            generalSettings.shortcutOneClickEnabled.flow
+                .map { oneTap ->
+                    ShortcutState(
+                        oneTapShortCutEnabled = oneTap,
+                    )
+                }.distinctUntilChanged()
+                .onEach { updateShortcuts(it) }
+                .catch { log(TAG, ERROR) { "Failed to update shortcuts: ${it.asLog()}" } }
+                .launchIn(appScope)
+        }
 
-    private data class ShortcutState(
-        val oneTapShortCutEnabled: Boolean,
-    )
+        private data class ShortcutState(
+            val oneTapShortCutEnabled: Boolean,
+        )
 
-    private suspend fun updateShortcuts(state: ShortcutState) {
-        log(TAG, INFO) { "updateShortcuts(): $state" }
+        private suspend fun updateShortcuts(state: ShortcutState) {
+            log(TAG, INFO) { "updateShortcuts(): $state" }
 
-        val shortcuts = buildList {
-            add(AppShortcut.AppControl.toShortcutInfo(context))
-            if (state.oneTapShortCutEnabled) {
-                add(AppShortcut.MainAction.OneTap.toShortcutInfo(context))
+            val shortcuts =
+                buildList {
+                    add(AppShortcut.AppControl.toShortcutInfo(context))
+                    if (state.oneTapShortCutEnabled) {
+                        add(AppShortcut.MainAction.OneTap.toShortcutInfo(context))
+                    }
+                }
+
+            try {
+                shortcutManager.dynamicShortcuts = shortcuts
+                log(TAG, INFO) { "Updated shortcuts." }
+            } catch (e: Exception) {
+                log(TAG, ERROR) { "Failed to update shortcuts: $e" }
             }
         }
 
-        try {
-            shortcutManager.dynamicShortcuts = shortcuts
-            log(TAG, INFO) { "Updated shortcuts." }
-        } catch (e: Exception) {
-            log(TAG, ERROR) { "Failed to update shortcuts: $e" }
+        companion object {
+            private val TAG = logTag("Shortcut", "Manager")
         }
     }
-
-    companion object {
-        private val TAG = logTag("Shortcut", "Manager")
-    }
-}

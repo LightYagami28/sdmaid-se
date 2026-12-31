@@ -27,24 +27,27 @@ import testhelpers.TestApplication
 @Config(sdk = [33], application = TestApplication::class)
 class OnTheFlyLablerTest : BaseTest() {
     private val statsManager = mockk<StorageStatsManager2>()
-    private val packageManager = mockk<PackageManager>().apply {
-
-    }
-    private val context = mockk<Context>().apply {
-        every { packageManager } returns this@OnTheFlyLablerTest.packageManager
-    }
-    private val testPkg = mockk<Installed>().apply {
-        every { installId } returns InstallId("test.pkg".toPkgId(), UserHandle2(0))
-    }
+    private val packageManager =
+        mockk<PackageManager>().apply {
+        }
+    private val context =
+        mockk<Context>().apply {
+            every { packageManager } returns this@OnTheFlyLablerTest.packageManager
+        }
+    private val testPkg =
+        mockk<Installed>().apply {
+            every { installId } returns InstallId("test.pkg".toPkgId(), UserHandle2(0))
+        }
 
     suspend fun create(
         size: Long = 0,
         sizeTexts: Set<String> = emptySet(),
     ): StorageEntryFinder {
-        val spy = spyk(StorageEntryFinder(context, statsManager)).apply {
-            coEvery { determineTargetSize(testPkg) } returns size
-            coEvery { generateTargetTexts(size) } returns sizeTexts
-        }
+        val spy =
+            spyk(StorageEntryFinder(context, statsManager)).apply {
+                coEvery { determineTargetSize(testPkg) } returns size
+                coEvery { generateTargetTexts(size) } returns sizeTexts
+            }
         return spy
     }
 
@@ -52,49 +55,55 @@ class OnTheFlyLablerTest : BaseTest() {
         text: String,
         type: String = "android.widget.TextView",
         id: String? = null,
-    ): ACSNodeInfo = AccessibilityNodeInfo().apply {
-        setText(text)
-        viewIdResourceName = id
-        className = type
-    }.toNodeInfo()
+    ): ACSNodeInfo =
+        AccessibilityNodeInfo()
+            .apply {
+                setText(text)
+                viewIdResourceName = id
+                className = type
+            }.toNodeInfo()
 
     @Test
-    fun `match via summary`() = runTest {
-        val finder = create(
-            size = 79627776,
-            sizeTexts = setOf("79.63 MB", "80 MB", "79,63 MB", "79.63 MB", "80 MB", "79,63 MB"),
-        )
-        finder.createSizeMatcher(testPkg)!!.invoke(
-            node(
-                text = "80 MB interner Speicher belegt",
-                id = "android:id/summary"
-            )
-        ) shouldBe true
-        finder.createSizeMatcher(testPkg)!!.invoke(
-            node(
-                text = "Im internen Speicher, 80 MB belegt",
-                id = "android:id/summary"
-            )
-        ) shouldBe true
-    }
+    fun `match via summary`() =
+        runTest {
+            val finder =
+                create(
+                    size = 79627776,
+                    sizeTexts = setOf("79.63 MB", "80 MB", "79,63 MB", "79.63 MB", "80 MB", "79,63 MB"),
+                )
+            finder.createSizeMatcher(testPkg)!!.invoke(
+                node(
+                    text = "80 MB interner Speicher belegt",
+                    id = "android:id/summary",
+                ),
+            ) shouldBe true
+            finder.createSizeMatcher(testPkg)!!.invoke(
+                node(
+                    text = "Im internen Speicher, 80 MB belegt",
+                    id = "android:id/summary",
+                ),
+            ) shouldBe true
+        }
 
     @Test
-    fun `do not match partial numbers via summary`() = runTest {
-        val finder = create(
-            size = 79627776,
-            sizeTexts = setOf("79.63 MB", "80 MB", "79,63 MB", "79.63 MB", "80 MB", "79,63 MB"),
-        )
-        finder.createSizeMatcher(testPkg)!!.invoke(
-            node(
-                text = "1.80 MB used since Jan 21",
-                id = "android:id/summary"
-            )
-        ) shouldBe false
-        finder.createSizeMatcher(testPkg)!!.invoke(
-            node(
-                text = "Used 1.80 MB since Jan 21",
-                id = "android:id/summary"
-            )
-        ) shouldBe false
-    }
+    fun `do not match partial numbers via summary`() =
+        runTest {
+            val finder =
+                create(
+                    size = 79627776,
+                    sizeTexts = setOf("79.63 MB", "80 MB", "79,63 MB", "79.63 MB", "80 MB", "79,63 MB"),
+                )
+            finder.createSizeMatcher(testPkg)!!.invoke(
+                node(
+                    text = "1.80 MB used since Jan 21",
+                    id = "android:id/summary",
+                ),
+            ) shouldBe false
+            finder.createSizeMatcher(testPkg)!!.invoke(
+                node(
+                    text = "Used 1.80 MB since Jan 21",
+                    id = "android:id/summary",
+                ),
+            ) shouldBe false
+        }
 }

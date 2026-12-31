@@ -23,10 +23,12 @@ import testhelpers.TestApplication
 @Config(sdk = [33], application = TestApplication::class)
 class SdmMascotCostumeLayersTest : BaseTest() {
     private val drawable by lazy {
-        val composition = LottieCompositionFactory.fromAssetSync(
-            ApplicationProvider.getApplicationContext(),
-            MASCOT_ANIMATION.assetName,
-        ).value!!
+        val composition =
+            LottieCompositionFactory
+                .fromAssetSync(
+                    ApplicationProvider.getApplicationContext(),
+                    MASCOT_ANIMATION.assetName,
+                ).value!!
         LottieDrawable().apply { setComposition(composition) }
     }
 
@@ -50,20 +52,32 @@ class SdmMascotCostumeLayersTest : BaseTest() {
     // A costume only ever turns its own layer on, so a visible default would stack every cup all year.
     @Test
     fun `every cup costume layer starts hidden`() {
-        val animation = ApplicationProvider.getApplicationContext<Context>().assets
-            .open(MASCOT_ANIMATION.assetName)
-            .bufferedReader()
-            .use { JSONObject(it.readText()) }
-        val rootRef = animation.getJSONArray("layers").objects()
-            .single { it.getString("nm") == MASCOT_ROOT_LAYER }
-            .getString("refId")
-        val rootLayers = animation.getJSONArray("assets").objects()
-            .single { it.optString("id") == rootRef }
-            .getJSONArray("layers").objects()
+        val animation =
+            ApplicationProvider
+                .getApplicationContext<Context>()
+                .assets
+                .open(MASCOT_ANIMATION.assetName)
+                .bufferedReader()
+                .use { JSONObject(it.readText()) }
+        val rootRef =
+            animation
+                .getJSONArray("layers")
+                .objects()
+                .single { it.getString("nm") == MASCOT_ROOT_LAYER }
+                .getString("refId")
+        val rootLayers =
+            animation
+                .getJSONArray("assets")
+                .objects()
+                .single { it.optString("id") == rootRef }
+                .getJSONArray("layers")
+                .objects()
         CupCostume.entries.forEach { costume ->
-            val opacity = rootLayers.single { it.getString("nm") == costume.layerName }
-                .getJSONObject("ks")
-                .getJSONObject("o")
+            val opacity =
+                rootLayers
+                    .single { it.getString("nm") == costume.layerName }
+                    .getJSONObject("ks")
+                    .getJSONObject("o")
             withClue(costume) {
                 opacity.getInt("a") shouldBe 0
                 opacity.getDouble("k") shouldBe 0.0

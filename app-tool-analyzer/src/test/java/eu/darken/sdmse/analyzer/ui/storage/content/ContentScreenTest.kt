@@ -22,26 +22,29 @@ import testhelpers.compose.BaseComposeRobolectricTest
 class ContentScreenTest : BaseComposeRobolectricTest() {
     private val itemPath = LocalPath.build("storage", "emulated", "0", "DCIM")
 
-    private val item = ContentViewModel.Item(
-        parent = null,
-        content = previewContentItem(
-            segments = arrayOf("storage", "emulated", "0", "DCIM"),
-            type = FileType.DIRECTORY,
-        ),
-        sizeRatio = 1f,
-    )
+    private val item =
+        ContentViewModel.Item(
+            parent = null,
+            content =
+                previewContentItem(
+                    segments = arrayOf("storage", "emulated", "0", "DCIM"),
+                    type = FileType.DIRECTORY,
+                ),
+            sizeRatio = 1f,
+        )
 
-    private fun readyState(externalFolder: APath?) = ContentViewModel.State.Ready(
-        title = "Media".toCaString(),
-        subtitle = "DCIM".toCaString(),
-        storage = previewDeviceStorage(),
-        items = listOf(item),
-        layoutMode = LayoutMode.LINEAR,
-        progress = null,
-        isReadOnly = false,
-        infoBanner = null,
-        externalFolder = externalFolder,
-    )
+    private fun readyState(externalFolder: APath?) =
+        ContentViewModel.State.Ready(
+            title = "Media".toCaString(),
+            subtitle = "DCIM".toCaString(),
+            storage = previewDeviceStorage(),
+            items = listOf(item),
+            layoutMode = LayoutMode.LINEAR,
+            progress = null,
+            isReadOnly = false,
+            infoBanner = null,
+            externalFolder = externalFolder,
+        )
 
     private fun ComposeContentTestRule.setContentScreen(
         externalFolder: APath?,

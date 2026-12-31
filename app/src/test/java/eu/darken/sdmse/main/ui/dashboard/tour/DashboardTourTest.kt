@@ -8,14 +8,15 @@ class DashboardTourTest : BaseTest() {
     @Test
     fun `definition includes all six steps by default`() {
         val def = DashboardTour.definition()
-        def.steps.map { it.targetId } shouldBe listOf(
-            null,
-            DashboardTour.SETUP_TARGET,
-            DashboardTour.TOOLS_TARGET,
-            DashboardTour.MAIN_ACTION_TARGET,
-            DashboardTour.MANUAL_TOOL_TARGET,
-            DashboardTour.SETTINGS_TARGET,
-        )
+        def.steps.map { it.targetId } shouldBe
+            listOf(
+                null,
+                DashboardTour.SETUP_TARGET,
+                DashboardTour.TOOLS_TARGET,
+                DashboardTour.MAIN_ACTION_TARGET,
+                DashboardTour.MANUAL_TOOL_TARGET,
+                DashboardTour.SETTINGS_TARGET,
+            )
     }
 
     @Test
@@ -29,39 +30,43 @@ class DashboardTourTest : BaseTest() {
     @Test
     fun `setup step is dropped when setup card is hidden`() {
         val def = DashboardTour.definition(includeSetup = false)
-        def.steps.map { it.targetId } shouldBe listOf(
-            null,
-            DashboardTour.TOOLS_TARGET,
-            DashboardTour.MAIN_ACTION_TARGET,
-            DashboardTour.MANUAL_TOOL_TARGET,
-            DashboardTour.SETTINGS_TARGET,
-        )
+        def.steps.map { it.targetId } shouldBe
+            listOf(
+                null,
+                DashboardTour.TOOLS_TARGET,
+                DashboardTour.MAIN_ACTION_TARGET,
+                DashboardTour.MANUAL_TOOL_TARGET,
+                DashboardTour.SETTINGS_TARGET,
+            )
     }
 
     @Test
     fun `manual-tools step is dropped when swiper card is missing`() {
         val def = DashboardTour.definition(includeManualTool = false)
-        def.steps.map { it.targetId } shouldBe listOf(
-            null,
-            DashboardTour.SETUP_TARGET,
-            DashboardTour.TOOLS_TARGET,
-            DashboardTour.MAIN_ACTION_TARGET,
-            DashboardTour.SETTINGS_TARGET,
-        )
+        def.steps.map { it.targetId } shouldBe
+            listOf(
+                null,
+                DashboardTour.SETUP_TARGET,
+                DashboardTour.TOOLS_TARGET,
+                DashboardTour.MAIN_ACTION_TARGET,
+                DashboardTour.SETTINGS_TARGET,
+            )
     }
 
     @Test
     fun `both setup and manual-tools dropped collapses to overview plus three core steps`() {
-        val def = DashboardTour.definition(
-            includeSetup = false,
-            includeManualTool = false,
-        )
-        def.steps.map { it.targetId } shouldBe listOf(
-            null,
-            DashboardTour.TOOLS_TARGET,
-            DashboardTour.MAIN_ACTION_TARGET,
-            DashboardTour.SETTINGS_TARGET,
-        )
+        val def =
+            DashboardTour.definition(
+                includeSetup = false,
+                includeManualTool = false,
+            )
+        def.steps.map { it.targetId } shouldBe
+            listOf(
+                null,
+                DashboardTour.TOOLS_TARGET,
+                DashboardTour.MAIN_ACTION_TARGET,
+                DashboardTour.SETTINGS_TARGET,
+            )
     }
 
     @Test
@@ -90,11 +95,12 @@ class DashboardTourTest : BaseTest() {
     fun `prepareSetup is wired only on the setup step`() {
         var called = false
         val hook: suspend () -> Unit = { called = true }
-        val def = DashboardTour.definition(
-            prepareSetup = hook,
-            prepareTools = null,
-            prepareManualTool = null,
-        )
+        val def =
+            DashboardTour.definition(
+                prepareSetup = hook,
+                prepareTools = null,
+                prepareManualTool = null,
+            )
 
         val withHook = def.steps.filter { it.prepareTarget != null }.map { it.stepId }
         withHook shouldBe listOf("setup")
@@ -105,12 +111,13 @@ class DashboardTourTest : BaseTest() {
     fun `prepareSetup is dropped when setup step is excluded`() {
         var called = false
         val hook: suspend () -> Unit = { called = true }
-        val def = DashboardTour.definition(
-            includeSetup = false,
-            prepareSetup = hook,
-            prepareTools = null,
-            prepareManualTool = null,
-        )
+        val def =
+            DashboardTour.definition(
+                includeSetup = false,
+                prepareSetup = hook,
+                prepareTools = null,
+                prepareManualTool = null,
+            )
 
         def.steps.any { it.stepId == "setup" } shouldBe false
         def.steps.any { it.prepareTarget != null } shouldBe false

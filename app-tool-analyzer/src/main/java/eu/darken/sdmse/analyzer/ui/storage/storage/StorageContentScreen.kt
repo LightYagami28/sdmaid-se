@@ -16,7 +16,6 @@ import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import eu.darken.sdmse.analyzer.ui.storage.storage.categories.SystemCategoryCard
 import eu.darken.sdmse.common.coil.AppIconExtraSlot
 import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.layout.plusBottom
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -120,9 +120,10 @@ internal fun StorageContentScreen(
             ) { paddingValues ->
                 ProgressOverlay(
                     data = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
                 ) { }
             }
         }
@@ -162,38 +163,44 @@ internal fun StorageContentScreen(
             ) { paddingValues ->
                 ProgressOverlay(
                     data = s.progress,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
                     extraSlot = AppIconExtraSlot,
                 ) {
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(context.getSpanCount()),
                         state = gridState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                            .plusBottom(SdmListDefaults.FabClearance),
+                        contentPadding =
+                            PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                                .plusBottom(SdmListDefaults.FabClearance),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(s.rows.orEmpty(), key = { it::class.java.name }) { row ->
                             when (row) {
-                                is StorageContentViewModel.Row.Apps -> AppCategoryCard(
-                                    row = row,
-                                    onClick = { onCategoryClick(row) },
-                                )
-                                is StorageContentViewModel.Row.Media -> MediaCategoryCard(
-                                    row = row,
-                                    onClick = { onCategoryClick(row) },
-                                )
-                                is StorageContentViewModel.Row.System -> SystemCategoryCard(
-                                    row = row,
-                                    onClick = { onCategoryClick(row) },
-                                )
-                                is StorageContentViewModel.Row.OtherUsers -> OtherUsersCategoryCard(
-                                    row = row,
-                                    onUserClick = onUserClick,
-                                )
+                                is StorageContentViewModel.Row.Apps ->
+                                    AppCategoryCard(
+                                        row = row,
+                                        onClick = { onCategoryClick(row) },
+                                    )
+                                is StorageContentViewModel.Row.Media ->
+                                    MediaCategoryCard(
+                                        row = row,
+                                        onClick = { onCategoryClick(row) },
+                                    )
+                                is StorageContentViewModel.Row.System ->
+                                    SystemCategoryCard(
+                                        row = row,
+                                        onClick = { onCategoryClick(row) },
+                                    )
+                                is StorageContentViewModel.Row.OtherUsers ->
+                                    OtherUsersCategoryCard(
+                                        row = row,
+                                        onUserClick = onUserClick,
+                                    )
                             }
                         }
                     }

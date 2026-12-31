@@ -31,10 +31,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.swiper.R
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 internal fun SwiperActionBar(
@@ -49,34 +49,41 @@ internal fun SwiperActionBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            // Scaffold's bottomBar slot is NOT auto-padded for the nav bar inset; with
-            // edge-to-edge enabled the bar would otherwise draw under the system nav bar.
-            .navigationBarsPadding()
-            .padding(horizontal = 32.dp)
-            .padding(top = 8.dp, bottom = 24.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Scaffold's bottomBar slot is NOT auto-padded for the nav bar inset; with
+                // edge-to-edge enabled the bar would otherwise draw under the system nav bar.
+                .navigationBarsPadding()
+                .padding(horizontal = 32.dp)
+                .padding(top = 8.dp, bottom = 24.dp),
         verticalAlignment = Alignment.Top,
     ) {
         // Outer left: DELETE by default, KEEP when swapped.
         LabeledAction(
-            label = stringResource(
-                if (swapDirections) R.string.swiper_keep_action
-                else CommonR.string.general_delete_action
-            ),
+            label =
+                stringResource(
+                    if (swapDirections) {
+                        R.string.swiper_keep_action
+                    } else {
+                        CommonR.string.general_delete_action
+                    },
+                ),
         ) {
             FloatingActionButton(
                 onClick = if (swapDirections) onKeep else onDelete,
-                containerColor = if (swapDirections) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.errorContainer
-                },
-                contentColor = if (swapDirections) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onErrorContainer
-                },
+                containerColor =
+                    if (swapDirections) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.errorContainer
+                    },
+                contentColor =
+                    if (swapDirections) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    },
             ) {
                 Icon(
                     imageVector = if (swapDirections) Icons.TwoTone.Favorite else Icons.TwoTone.Delete,
@@ -114,13 +121,14 @@ internal fun SwiperActionBar(
                 color = MaterialTheme.colorScheme.tertiaryContainer,
                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 shadowElevation = 6.dp,
-                modifier = Modifier
-                    .size(40.dp)
-                    .combinedClickable(
-                        enabled = hasCurrentItem,
-                        onClick = onSkip,
-                        onLongClick = onSkipLongPress,
-                    ),
+                modifier =
+                    Modifier
+                        .size(40.dp)
+                        .combinedClickable(
+                            enabled = hasCurrentItem,
+                            onClick = onSkip,
+                            onLongClick = onSkipLongPress,
+                        ),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     SwipeIcon(
@@ -135,23 +143,29 @@ internal fun SwiperActionBar(
 
         // Outer right: KEEP by default, DELETE when swapped.
         LabeledAction(
-            label = stringResource(
-                if (swapDirections) CommonR.string.general_delete_action
-                else R.string.swiper_keep_action
-            ),
+            label =
+                stringResource(
+                    if (swapDirections) {
+                        CommonR.string.general_delete_action
+                    } else {
+                        R.string.swiper_keep_action
+                    },
+                ),
         ) {
             FloatingActionButton(
                 onClick = if (swapDirections) onDelete else onKeep,
-                containerColor = if (swapDirections) {
-                    MaterialTheme.colorScheme.errorContainer
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer
-                },
-                contentColor = if (swapDirections) {
-                    MaterialTheme.colorScheme.onErrorContainer
-                } else {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                },
+                containerColor =
+                    if (swapDirections) {
+                        MaterialTheme.colorScheme.errorContainer
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    },
+                contentColor =
+                    if (swapDirections) {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
             ) {
                 Icon(
                     imageVector = if (swapDirections) Icons.TwoTone.Delete else Icons.TwoTone.Favorite,

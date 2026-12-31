@@ -26,11 +26,12 @@ class PkgExtensionsTest : BaseTest() {
         flags: Int = 0,
         firstInstallTime: Long = 0L,
     ): PackageInfo {
-        val appInfo = ApplicationInfo().apply {
-            this.packageName = packageName
-            this.enabled = enabled
-            this.flags = flags
-        }
+        val appInfo =
+            ApplicationInfo().apply {
+                this.packageName = packageName
+                this.enabled = enabled
+                this.flags = flags
+            }
         return PackageInfo().apply {
             this.packageName = packageName
             this.applicationInfo = appInfo
@@ -38,31 +39,37 @@ class PkgExtensionsTest : BaseTest() {
         }
     }
 
-    private fun normalPkg(enabled: Boolean, systemFlag: Boolean = false) = NormalPkg(
-        packageInfo = packageInfo(
-            packageName = "test.normal",
-            enabled = enabled,
-            flags = if (systemFlag) ApplicationInfo.FLAG_SYSTEM else 0,
-        ),
+    private fun normalPkg(
+        enabled: Boolean,
+        systemFlag: Boolean = false,
+    ) = NormalPkg(
+        packageInfo =
+            packageInfo(
+                packageName = "test.normal",
+                enabled = enabled,
+                flags = if (systemFlag) ApplicationInfo.FLAG_SYSTEM else 0,
+            ),
         installerInfo = InstallerInfo(),
         userHandle = userHandle,
     )
 
     private fun libraryPkg(enabled: Boolean): LibraryPkg {
-        val sharedLibraryInfo = mockk<SharedLibraryInfo>().apply {
-            every { name } returns "com.example.lib"
-            every { longVersion } returns 42L
-            every { type } returns SharedLibraryInfo.TYPE_STATIC
-        }
+        val sharedLibraryInfo =
+            mockk<SharedLibraryInfo>().apply {
+                every { name } returns "com.example.lib"
+                every { longVersion } returns 42L
+                every { type } returns SharedLibraryInfo.TYPE_STATIC
+            }
         val apkPath = mockk<APath>(relaxed = true)
         return LibraryPkg(
             sharedLibraryInfo = sharedLibraryInfo,
             apkPath = apkPath,
-            packageInfo = packageInfo(
-                packageName = "com.example.lib_42",
-                enabled = enabled,
-                flags = 0, // APK-parsed PackageInfo has no FLAG_SYSTEM
-            ),
+            packageInfo =
+                packageInfo(
+                    packageName = "com.example.lib_42",
+                    enabled = enabled,
+                    flags = 0, // APK-parsed PackageInfo has no FLAG_SYSTEM
+                ),
             userHandle = userHandle,
         )
     }
@@ -73,26 +80,30 @@ class PkgExtensionsTest : BaseTest() {
         installedForUser: Boolean = false,
         apkPath: APath? = null,
     ) = HiddenPkg(
-        packageInfo = packageInfo(
-            packageName = "test.hidden",
-            enabled = enabled,
-            flags = (if (systemFlag) ApplicationInfo.FLAG_SYSTEM else 0) or
-                    (if (installedForUser) ApplicationInfo.FLAG_INSTALLED else 0),
-        ),
+        packageInfo =
+            packageInfo(
+                packageName = "test.hidden",
+                enabled = enabled,
+                flags =
+                    (if (systemFlag) ApplicationInfo.FLAG_SYSTEM else 0) or
+                        (if (installedForUser) ApplicationInfo.FLAG_INSTALLED else 0),
+            ),
         userHandle = userHandle,
         apkPath = apkPath,
     )
 
-    private fun hiddenPkgWithoutAppInfo() = HiddenPkg(
-        packageInfo = PackageInfo().apply { packageName = "test.hidden" },
-        userHandle = userHandle,
-    )
+    private fun hiddenPkgWithoutAppInfo() =
+        HiddenPkg(
+            packageInfo = PackageInfo().apply { packageName = "test.hidden" },
+            userHandle = userHandle,
+        )
 
-    private fun archivedPkg() = ArchivedPkg(
-        packageInfo = packageInfo(packageName = "test.archived"),
-        userHandle = userHandle,
-        installerInfo = InstallerInfo(),
-    )
+    private fun archivedPkg() =
+        ArchivedPkg(
+            packageInfo = packageInfo(packageName = "test.archived"),
+            userHandle = userHandle,
+            installerInfo = InstallerInfo(),
+        )
 
     @Test fun `NormalPkg with enabled applicationInfo reports isEnabled=true`() {
         normalPkg(enabled = true).isEnabled shouldBe true
@@ -165,10 +176,11 @@ class PkgExtensionsTest : BaseTest() {
     @Test fun `HiddenPkg parsed from an APK ignores FLAG_INSTALLED`() {
         // getPackageArchiveInfo() parses against a default PackageUserState that has the flag set,
         // which says nothing about the user this container was built for.
-        val fromArchive = hiddenPkg(
-            installedForUser = true,
-            apkPath = LocalPath.build("/product/app/Test/Test.apk"),
-        )
+        val fromArchive =
+            hiddenPkg(
+                installedForUser = true,
+                apkPath = LocalPath.build("/product/app/Test/Test.apk"),
+            )
         fromArchive.isInstalledForUser shouldBe false
         fromArchive.isHiddenInstalled shouldBe false
         fromArchive.isNotInstalledForUser shouldBe true

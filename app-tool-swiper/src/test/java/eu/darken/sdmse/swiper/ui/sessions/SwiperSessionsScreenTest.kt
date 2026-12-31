@@ -20,29 +20,31 @@ class SwiperSessionsScreenTest : BaseComposeRobolectricTest() {
     private fun session(
         id: String = "session-1",
         label: String? = null,
-    ): SwipeSession = SwipeSession(
-        sessionId = id,
-        sourcePaths = listOf(LocalPath.build("storage", "emulated", "0", "DCIM")),
-        currentIndex = 0,
-        totalItems = 10,
-        createdAt = Instant.parse("2025-01-01T00:00:00Z"),
-        lastModifiedAt = Instant.parse("2025-01-01T00:00:00Z"),
-        state = SessionState.READY,
-        label = label,
-    )
+    ): SwipeSession =
+        SwipeSession(
+            sessionId = id,
+            sourcePaths = listOf(LocalPath.build("storage", "emulated", "0", "DCIM")),
+            currentIndex = 0,
+            totalItems = 10,
+            createdAt = Instant.parse("2025-01-01T00:00:00Z"),
+            lastModifiedAt = Instant.parse("2025-01-01T00:00:00Z"),
+            state = SessionState.READY,
+            label = label,
+        )
 
     private fun row(
         sessionId: String = "session-1",
         label: String? = null,
         undecided: Int = 5,
-    ): Swiper.SessionWithStats = Swiper.SessionWithStats(
-        session = session(id = sessionId, label = label),
-        keepCount = 0,
-        deleteCount = 0,
-        undecidedCount = undecided,
-        deletedCount = 0,
-        deleteFailedCount = 0,
-    )
+    ): Swiper.SessionWithStats =
+        Swiper.SessionWithStats(
+            session = session(id = sessionId, label = label),
+            keepCount = 0,
+            deleteCount = 0,
+            undecidedCount = undecided,
+            deletedCount = 0,
+            deleteFailedCount = 0,
+        )
 
     private fun ComposeContentTestRule.setSessionsScreen(state: SwiperSessionsViewModel.State) {
         setContent {

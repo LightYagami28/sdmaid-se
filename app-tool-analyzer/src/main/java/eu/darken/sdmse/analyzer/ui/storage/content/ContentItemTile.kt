@@ -53,52 +53,69 @@ internal fun ContentItemTile(
     val content = item.content
     val parent = item.parent
 
-    val primary: String = if (parent != null) {
-        content.path.segments.drop(parent.path.segments.size).single()
-    } else {
-        content.label.get(context)
-    }
+    val primary: String =
+        if (parent != null) {
+            content.path.segments
+                .drop(parent.path.segments.size)
+                .single()
+        } else {
+            content.label.get(context)
+        }
 
     val sizeText = content.size?.let { Formatter.formatShortFileSize(context, it) } ?: "?"
-    val secondary: String = when {
-        content.inaccessible -> sizeText
-        content.type == FileType.DIRECTORY -> if (content.size != null) {
-            val itemsFormatted = pluralStringResource(
-                CommonR.plurals.result_x_items,
-                content.children.size,
-                content.children.size,
-            )
-            "$sizeText ($itemsFormatted)"
-        } else "?"
-        else -> sizeText
-    }
+    val secondary: String =
+        when {
+            content.inaccessible -> sizeText
+            content.type == FileType.DIRECTORY ->
+                if (content.size != null) {
+                    val itemsFormatted =
+                        pluralStringResource(
+                            CommonR.plurals.result_x_items,
+                            content.children.size,
+                            content.children.size,
+                        )
+                    "$sizeText ($itemsFormatted)"
+                } else {
+                    "?"
+                }
+            else -> sizeText
+        }
 
     val parentSize = parent?.size
-    val progressFraction: Float? = if (parentSize != null && parentSize > 0L) {
-        ((content.size ?: 0L).toFloat() / parentSize.toFloat()).coerceIn(0f, 1f)
-    } else null
+    val progressFraction: Float? =
+        if (parentSize != null && parentSize > 0L) {
+            ((content.size ?: 0L).toFloat() / parentSize.toFloat()).coerceIn(0f, 1f)
+        } else {
+            null
+        }
 
-    val cardColor = if (isSelected) {
-        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-    } else {
-        CardDefaults.cardColors()
-    }
-    val cardBorder = if (isSelected) {
-        BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
-    } else null
+    val cardColor =
+        if (isSelected) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        } else {
+            CardDefaults.cardColors()
+        }
+    val cardBorder =
+        if (isSelected) {
+            BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        }
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(onClick = onTap, onLongClick = onLongPress),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .combinedClickable(onClick = onTap, onLongClick = onLongPress),
         colors = cardColor,
         border = cardBorder,
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
         ) {
             val lookup = content.lookup
             if (lookup != null) {
@@ -115,11 +132,12 @@ internal fun ContentItemTile(
                 )
             }
             Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.6f))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.6f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Text(
                     text = primary,
@@ -156,12 +174,13 @@ internal fun ContentItemTile(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(6.dp)
-                        .size(24.dp)
-                        .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
-                        .padding(2.dp),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(6.dp)
+                            .size(24.dp)
+                            .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
+                            .padding(2.dp),
                 )
             }
         }
@@ -192,18 +211,21 @@ private fun ContentItemTileSelectedPreview() {
     }
 }
 
-private fun previewTileItem() = Item(
-    parent = previewContentItem(
-        segments = arrayOf("storage", "emulated", "0", "DCIM"),
-        type = FileType.FILE,
-        size = 15L * 1024 * 1024,
-        withLookup = false,
-    ),
-    content = previewContentItem(
-        segments = arrayOf("storage", "emulated", "0", "DCIM", "vacation.jpg"),
-        type = FileType.FILE,
-        size = 3L * 1024 * 1024,
-        withLookup = false,
-    ),
-    sizeRatio = 0.4f,
-)
+private fun previewTileItem() =
+    Item(
+        parent =
+            previewContentItem(
+                segments = arrayOf("storage", "emulated", "0", "DCIM"),
+                type = FileType.FILE,
+                size = 15L * 1024 * 1024,
+                withLookup = false,
+            ),
+        content =
+            previewContentItem(
+                segments = arrayOf("storage", "emulated", "0", "DCIM", "vacation.jpg"),
+                type = FileType.FILE,
+                size = 3L * 1024 * 1024,
+                withLookup = false,
+            ),
+        sizeRatio = 0.4f,
+    )

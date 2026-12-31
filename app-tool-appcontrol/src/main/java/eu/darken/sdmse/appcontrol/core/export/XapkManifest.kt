@@ -43,12 +43,22 @@ data class XapkManifest(
 
 private object DecimalStringLong : KSerializer<Long> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("DecimalStringLong", PrimitiveKind.STRING)
-    override fun serialize(encoder: Encoder, value: Long) = encoder.encodeString(value.toString())
+
+    override fun serialize(
+        encoder: Encoder,
+        value: Long,
+    ) = encoder.encodeString(value.toString())
+
     override fun deserialize(decoder: Decoder): Long = decoder.decodeString().toLong()
 }
 
 private object DecimalStringInt : KSerializer<Int> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("DecimalStringInt", PrimitiveKind.STRING)
-    override fun serialize(encoder: Encoder, value: Int) = encoder.encodeString(value.toString())
+
+    override fun serialize(
+        encoder: Encoder,
+        value: Int,
+    ) = encoder.encodeString(value.toString())
+
     override fun deserialize(decoder: Decoder): Int = decoder.decodeString().toInt()
 }

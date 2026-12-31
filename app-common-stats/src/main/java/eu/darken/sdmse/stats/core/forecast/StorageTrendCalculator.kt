@@ -18,21 +18,25 @@ object StorageTrendCalculator {
     /**
      * @param snapshots snapshots of a SINGLE storage; callers with mixed storages must group first.
      */
-    fun dailyTrend(snapshots: List<SpaceSnapshotEntity>, zone: ZoneId = ZoneOffset.UTC): DailyTrend? {
+    fun dailyTrend(
+        snapshots: List<SpaceSnapshotEntity>,
+        zone: ZoneId = ZoneOffset.UTC,
+    ): DailyTrend? {
         val sorted = validSorted(snapshots)
         if (sorted.size < 2) return null
 
-        val buckets = sorted
-            .groupBy { it.recordedAt.atZone(zone).toLocalDate() }
-            .toSortedMap()
-            .map { (day, entries) ->
-                val reading = entries.last()
-                Bucket(
-                    day = day,
-                    used = reading.spaceCapacity - reading.spaceFree,
-                    capacity = reading.spaceCapacity,
-                )
-            }
+        val buckets =
+            sorted
+                .groupBy { it.recordedAt.atZone(zone).toLocalDate() }
+                .toSortedMap()
+                .map { (day, entries) ->
+                    val reading = entries.last()
+                    Bucket(
+                        day = day,
+                        used = reading.spaceCapacity - reading.spaceFree,
+                        capacity = reading.spaceCapacity,
+                    )
+                }
         if (buckets.size < 2) return null
 
         val rates = mutableListOf<Long>()
@@ -71,9 +75,10 @@ object StorageTrendCalculator {
         return sorted.last().usedSpace - sorted.first().usedSpace
     }
 
-    private fun validSorted(snapshots: List<SpaceSnapshotEntity>): List<SpaceSnapshotEntity> = snapshots
-        .filter { it.spaceCapacity > 0L && it.spaceFree >= 0L && it.spaceFree <= it.spaceCapacity }
-        .sortedWith(compareBy({ it.recordedAt }, { it.id }))
+    private fun validSorted(snapshots: List<SpaceSnapshotEntity>): List<SpaceSnapshotEntity> =
+        snapshots
+            .filter { it.spaceCapacity > 0L && it.spaceFree >= 0L && it.spaceFree <= it.spaceCapacity }
+            .sortedWith(compareBy({ it.recordedAt }, { it.id }))
 
     private fun median(values: List<Long>): Long {
         val sorted = values.sorted()

@@ -41,18 +41,19 @@ class SystemStorageScannerTest : BaseTest() {
 
     @Test
     fun `DataArea paths under data are dynamically excluded`() {
-        val areas = setOf(
-            DataArea(
-                type = DataArea.Type.APP_APP,
-                path = LocalPath.build("data", "app"),
-                userHandle = UserHandle2(0),
-            ),
-            DataArea(
-                type = DataArea.Type.APP_APP_PRIVATE,
-                path = LocalPath.build("data", "app-private"),
-                userHandle = UserHandle2(0),
-            ),
-        )
+        val areas =
+            setOf(
+                DataArea(
+                    type = DataArea.Type.APP_APP,
+                    path = LocalPath.build("data", "app"),
+                    userHandle = UserHandle2(0),
+                ),
+                DataArea(
+                    type = DataArea.Type.APP_APP_PRIVATE,
+                    path = LocalPath.build("data", "app-private"),
+                    userHandle = UserHandle2(0),
+                ),
+            )
         val excluded = SystemStorageScanner.buildExcludedDataDirs(areas)
         excluded shouldContain "app"
         excluded shouldContain "app-private"
@@ -61,13 +62,14 @@ class SystemStorageScannerTest : BaseTest() {
     @Test
     fun `DataArea paths NOT under data are ignored`() {
         // On API 30+, PRIVATE_DATA points to /data_mirror, not /data/data
-        val areas = setOf(
-            DataArea(
-                type = DataArea.Type.PRIVATE_DATA,
-                path = LocalPath.build("data_mirror", "data_ce", "null", "0"),
-                userHandle = UserHandle2(0),
-            ),
-        )
+        val areas =
+            setOf(
+                DataArea(
+                    type = DataArea.Type.PRIVATE_DATA,
+                    path = LocalPath.build("data_mirror", "data_ce", "null", "0"),
+                    userHandle = UserHandle2(0),
+                ),
+            )
         val excluded = SystemStorageScanner.buildExcludedDataDirs(areas)
         // Should NOT add "data_mirror" or other non-/data segments
         excluded shouldNotContain "data_mirror"
@@ -89,23 +91,24 @@ class SystemStorageScannerTest : BaseTest() {
 
     @Test
     fun `mixed DataAreas combine hardcoded and dynamic exclusions`() {
-        val areas = setOf(
-            DataArea(
-                type = DataArea.Type.APP_APP,
-                path = LocalPath.build("data", "app"),
-                userHandle = UserHandle2(0),
-            ),
-            DataArea(
-                type = DataArea.Type.SDCARD,
-                path = LocalPath.build("storage", "emulated", "0"),
-                userHandle = UserHandle2(0),
-            ),
-            DataArea(
-                type = DataArea.Type.PRIVATE_DATA,
-                path = LocalPath.build("data_mirror", "data_ce", "null", "0"),
-                userHandle = UserHandle2(0),
-            ),
-        )
+        val areas =
+            setOf(
+                DataArea(
+                    type = DataArea.Type.APP_APP,
+                    path = LocalPath.build("data", "app"),
+                    userHandle = UserHandle2(0),
+                ),
+                DataArea(
+                    type = DataArea.Type.SDCARD,
+                    path = LocalPath.build("storage", "emulated", "0"),
+                    userHandle = UserHandle2(0),
+                ),
+                DataArea(
+                    type = DataArea.Type.PRIVATE_DATA,
+                    path = LocalPath.build("data_mirror", "data_ce", "null", "0"),
+                    userHandle = UserHandle2(0),
+                ),
+            )
         val excluded = SystemStorageScanner.buildExcludedDataDirs(areas)
         // Hardcoded
         excluded shouldContain "data"
@@ -121,18 +124,19 @@ class SystemStorageScannerTest : BaseTest() {
 
     @Test
     fun `system DataArea types under data are NOT excluded`() {
-        val areas = setOf(
-            DataArea(
-                type = DataArea.Type.DATA,
-                path = LocalPath.build("data"),
-                userHandle = UserHandle2(0),
-            ),
-            DataArea(
-                type = DataArea.Type.APP_APP,
-                path = LocalPath.build("data", "app"),
-                userHandle = UserHandle2(0),
-            ),
-        )
+        val areas =
+            setOf(
+                DataArea(
+                    type = DataArea.Type.DATA,
+                    path = LocalPath.build("data"),
+                    userHandle = UserHandle2(0),
+                ),
+                DataArea(
+                    type = DataArea.Type.APP_APP,
+                    path = LocalPath.build("data", "app"),
+                    userHandle = UserHandle2(0),
+                ),
+            )
         val excluded = SystemStorageScanner.buildExcludedDataDirs(areas)
         // APP_APP is app-related → "app" excluded
         excluded shouldContain "app"
@@ -152,10 +156,11 @@ class SystemStorageScannerTest : BaseTest() {
         val system = ContentItem.fromInaccessible(LocalPath.build("system"), size = 1_000_000_000L)
         val data = ContentItem.fromInaccessible(LocalPath.build("data"), size = 500_000_000L)
 
-        val items = SystemStorageScanner.addRemainder(
-            walkedItems = listOf(system, data),
-            spaceUsedOverride = 2_000_000_000L,
-        )
+        val items =
+            SystemStorageScanner.addRemainder(
+                walkedItems = listOf(system, data),
+                spaceUsedOverride = 2_000_000_000L,
+            )
 
         items.size shouldBe 3
         val other = items.singleOrNull { it.path == SystemStorageScanner.OTHER_PATH }
@@ -167,13 +172,15 @@ class SystemStorageScannerTest : BaseTest() {
 
     @Test
     fun `no remainder when walked size equals override`() {
-        val items = SystemStorageScanner.addRemainder(
-            walkedItems = listOf(
-                ContentItem.fromInaccessible(LocalPath.build("system"), size = 1_000_000_000L),
-                ContentItem.fromInaccessible(LocalPath.build("data"), size = 1_000_000_000L),
-            ),
-            spaceUsedOverride = 2_000_000_000L,
-        )
+        val items =
+            SystemStorageScanner.addRemainder(
+                walkedItems =
+                    listOf(
+                        ContentItem.fromInaccessible(LocalPath.build("system"), size = 1_000_000_000L),
+                        ContentItem.fromInaccessible(LocalPath.build("data"), size = 1_000_000_000L),
+                    ),
+                spaceUsedOverride = 2_000_000_000L,
+            )
 
         items.size shouldBe 2
         items.none { it.path == SystemStorageScanner.OTHER_PATH } shouldBe true
@@ -181,12 +188,14 @@ class SystemStorageScannerTest : BaseTest() {
 
     @Test
     fun `no remainder when walked size exceeds override`() {
-        val items = SystemStorageScanner.addRemainder(
-            walkedItems = listOf(
-                ContentItem.fromInaccessible(LocalPath.build("system"), size = 3_000_000_000L),
-            ),
-            spaceUsedOverride = 2_000_000_000L,
-        )
+        val items =
+            SystemStorageScanner.addRemainder(
+                walkedItems =
+                    listOf(
+                        ContentItem.fromInaccessible(LocalPath.build("system"), size = 3_000_000_000L),
+                    ),
+                spaceUsedOverride = 2_000_000_000L,
+            )
 
         items.size shouldBe 1
         items.none { it.path == SystemStorageScanner.OTHER_PATH } shouldBe true
@@ -194,12 +203,13 @@ class SystemStorageScannerTest : BaseTest() {
 
     @Test
     fun `content group total matches override with remainder`() {
-        val walked = listOf(
-            ContentItem.fromInaccessible(LocalPath.build("system"), size = 900_000_000L),
-            ContentItem.fromInaccessible(LocalPath.build("vendor"), size = 150_000_000L),
-            ContentItem.fromInaccessible(LocalPath.build("product"), size = 4_000_000_000L),
-            ContentItem.fromInaccessible(LocalPath.build("data"), size = 600_000_000L),
-        )
+        val walked =
+            listOf(
+                ContentItem.fromInaccessible(LocalPath.build("system"), size = 900_000_000L),
+                ContentItem.fromInaccessible(LocalPath.build("vendor"), size = 150_000_000L),
+                ContentItem.fromInaccessible(LocalPath.build("product"), size = 4_000_000_000L),
+                ContentItem.fromInaccessible(LocalPath.build("data"), size = 600_000_000L),
+            )
         val override = 13_000_000_000L
 
         val items = SystemStorageScanner.addRemainder(walkedItems = walked, spaceUsedOverride = override)
@@ -211,36 +221,38 @@ class SystemStorageScannerTest : BaseTest() {
     // --- followSymlinks regression ---
 
     @Test
-    fun `scan never follows symlinks`() = runTest {
-        // Regression guard: following /system's cross-partition directory symlinks (vendor/product/
-        // system_ext) would double-walk content already covered by separate partitions. Every walk
-        // the scanner issues must request followSymlinks = false.
-        val capturedOptions = mutableListOf<APathGateway.WalkOptions<APath, APathLookup<APath>>>()
+    fun `scan never follows symlinks`() =
+        runTest {
+            // Regression guard: following /system's cross-partition directory symlinks (vendor/product/
+            // system_ext) would double-walk content already covered by separate partitions. Every walk
+            // the scanner issues must request followSymlinks = false.
+            val capturedOptions = mutableListOf<APathGateway.WalkOptions<APath, APathLookup<APath>>>()
 
-        val gatewaySwitch = mockk<GatewaySwitch> {
-            coEvery { lookup(any(), type = any()) } answers {
-                val path = firstArg<APath>()
-                mockk<LocalPathLookup> {
-                    coEvery { lookedUp } returns (path as LocalPath)
-                    coEvery { fileType } returns FileType.DIRECTORY
-                    coEvery { size } returns 4096L
-                    coEvery { modifiedAt } returns Instant.EPOCH
-                    coEvery { target } returns null
-                } as APathLookup<APath>
-            }
-            coEvery { listFiles(any()) } returns flowOf(LocalPath.build("data", "some_app"))
-            coEvery { walk(any(), capture(capturedOptions)) } returns emptyFlow()
+            val gatewaySwitch =
+                mockk<GatewaySwitch> {
+                    coEvery { lookup(any(), type = any()) } answers {
+                        val path = firstArg<APath>()
+                        mockk<LocalPathLookup> {
+                            coEvery { lookedUp } returns (path as LocalPath)
+                            coEvery { fileType } returns FileType.DIRECTORY
+                            coEvery { size } returns 4096L
+                            coEvery { modifiedAt } returns Instant.EPOCH
+                            coEvery { target } returns null
+                        } as APathLookup<APath>
+                    }
+                    coEvery { listFiles(any()) } returns flowOf(LocalPath.build("data", "some_app"))
+                    coEvery { walk(any(), capture(capturedOptions)) } returns emptyFlow()
+                }
+
+            SystemStorageScanner(gatewaySwitch).scan(
+                storageId = StorageId(internalId = null, externalId = UUID.randomUUID()),
+                existingGroupId = ContentGroup.Id(),
+                spaceUsedOverride = null,
+                dataAreas = emptySet(),
+            )
+
+            // 5 system partitions + at least one /data child.
+            capturedOptions.size shouldBeGreaterThanOrEqual 6
+            capturedOptions.all { !it.followSymlinks } shouldBe true
         }
-
-        SystemStorageScanner(gatewaySwitch).scan(
-            storageId = StorageId(internalId = null, externalId = UUID.randomUUID()),
-            existingGroupId = ContentGroup.Id(),
-            spaceUsedOverride = null,
-            dataAreas = emptySet(),
-        )
-
-        // 5 system partitions + at least one /data child.
-        capturedOptions.size shouldBeGreaterThanOrEqual 6
-        capturedOptions.all { !it.followSymlinks } shouldBe true
-    }
 }

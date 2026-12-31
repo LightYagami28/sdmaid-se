@@ -15,6 +15,8 @@ data class SystemDeepScanTask(
         val success: Boolean,
     ) : AnalyzerTask.Result {
         override val primaryInfo: CaString
-            get() = eu.darken.sdmse.common.R.string.general_result_success_message.toCaString()
+            get() =
+                eu.darken.sdmse.common.R.string.general_result_success_message
+                    .toCaString()
     }
 }

@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.twotone.DirectionsRun
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.Groups
 import androidx.compose.material.icons.twotone.MonitorWeight
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.appcontrol.R
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -34,9 +34,7 @@ import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun AppControlSettingsScreenHost(
-    vm: AppControlSettingsViewModel = hiltViewModel(),
-) {
+fun AppControlSettingsScreenHost(vm: AppControlSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -147,16 +145,17 @@ internal fun AppControlSettingsScreen(
 private fun AppControlSettingsScreenPreviewReady() {
     PreviewWrapper {
         AppControlSettingsScreen(
-            state = AppControlSettingsViewModel.State(
-                isPro = true,
-                sizingEnabled = true,
-                activityEnabled = true,
-                multiUserEnabled = false,
-                canInfoSize = true,
-                canInfoActive = true,
-                canIncludeMultiUser = true,
-                multiUserGate = FeatureGateState.AVAILABLE,
-            ),
+            state =
+                AppControlSettingsViewModel.State(
+                    isPro = true,
+                    sizingEnabled = true,
+                    activityEnabled = true,
+                    multiUserEnabled = false,
+                    canInfoSize = true,
+                    canInfoActive = true,
+                    canIncludeMultiUser = true,
+                    multiUserGate = FeatureGateState.AVAILABLE,
+                ),
         )
     }
 }
@@ -166,15 +165,16 @@ private fun AppControlSettingsScreenPreviewReady() {
 private fun AppControlSettingsScreenPreviewFree() {
     PreviewWrapper {
         AppControlSettingsScreen(
-            state = AppControlSettingsViewModel.State(
-                isPro = false,
-                sizingEnabled = true,
-                activityEnabled = true,
-                multiUserEnabled = false,
-                canInfoSize = false,
-                canInfoActive = false,
-                canIncludeMultiUser = false,
-            ),
+            state =
+                AppControlSettingsViewModel.State(
+                    isPro = false,
+                    sizingEnabled = true,
+                    activityEnabled = true,
+                    multiUserEnabled = false,
+                    canInfoSize = false,
+                    canInfoActive = false,
+                    canIncludeMultiUser = false,
+                ),
         )
     }
 }

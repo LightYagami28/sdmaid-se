@@ -28,11 +28,12 @@ class MotdDataTest : BaseTest() {
         originalLocale = Locale.getDefault()
         Locale.setDefault(Locale.ENGLISH)
         webServer = MockWebServer()
-        motdEndpoint = MotdEndpoint(
-            dispatcherProvider = TestDispatcherProvider(),
-            baseHttpClient = HttpModule().baseHttpClient(),
-            json = SerializationAppModule().json(),
-        )
+        motdEndpoint =
+            MotdEndpoint(
+                dispatcherProvider = TestDispatcherProvider(),
+                baseHttpClient = HttpModule().baseHttpClient(),
+                json = SerializationAppModule().json(),
+            )
         motdEndpoint.endpointUrlOverride = mockUrl
 
         File(".").listFiles()
@@ -44,8 +45,13 @@ class MotdDataTest : BaseTest() {
         Locale.setDefault(originalLocale)
     }
 
-    private fun mockListingResponse(flavor: String, type: String, locale: Locale) {
-        val response = """
+    private fun mockListingResponse(
+        flavor: String,
+        type: String,
+        locale: Locale,
+    ) {
+        val response =
+            """
             [
                 {
                     "name": "motd-${locale.language}.json",
@@ -53,7 +59,7 @@ class MotdDataTest : BaseTest() {
                     "type": "file"
                 }
             ]
-        """.trimIndent()
+            """.trimIndent()
         webServer.enqueue(MockResponse().setBody(response))
     }
 
@@ -77,52 +83,60 @@ class MotdDataTest : BaseTest() {
     }
 
     @Test
-    fun `foss dev`() = runTest {
-        withClue("There should always be a test file for dev") {
-            File("../motd/foss/dev").list().isNullOrEmpty() shouldBe false
+    fun `foss dev`() =
+        runTest {
+            withClue("There should always be a test file for dev") {
+                File("../motd/foss/dev").list().isNullOrEmpty() shouldBe false
+            }
+            checkMotds("foss", "dev")
         }
-        checkMotds("foss", "dev")
-    }
 
     @Test
-    fun `foss beta`() = runTest {
-        checkMotds("foss", "beta")
-    }
-
-    @Test
-    fun `foss release`() = runTest {
-        checkMotds("foss", "release")
-    }
-
-    @Test
-    fun `gplay dev`() = runTest {
-        withClue("There should always be a test file for dev") {
-            File("../motd/gplay/dev").list().isNullOrEmpty() shouldBe false
+    fun `foss beta`() =
+        runTest {
+            checkMotds("foss", "beta")
         }
-        checkMotds("gplay", "dev")
-    }
 
     @Test
-    fun `gplay beta`() = runTest {
-        checkMotds("gplay", "beta")
-    }
-
-    @Test
-    fun `gplay release`() = runTest {
-        checkMotds("gplay", "release")
-    }
-
-    @Test
-    fun `errors are rethrown`() = runTest {
-        webServer.enqueue(MockResponse().setResponseCode(500))
-        shouldThrow<Exception> {
-            motdEndpoint.getMotd(Locale.ENGLISH)
+    fun `foss release`() =
+        runTest {
+            checkMotds("foss", "release")
         }
-    }
 
     @Test
-    fun `404 returns null`() = runTest {
-        webServer.enqueue(MockResponse().setResponseCode(404))
-        motdEndpoint.getMotd(Locale.ENGLISH) shouldBe null
-    }
+    fun `gplay dev`() =
+        runTest {
+            withClue("There should always be a test file for dev") {
+                File("../motd/gplay/dev").list().isNullOrEmpty() shouldBe false
+            }
+            checkMotds("gplay", "dev")
+        }
+
+    @Test
+    fun `gplay beta`() =
+        runTest {
+            checkMotds("gplay", "beta")
+        }
+
+    @Test
+    fun `gplay release`() =
+        runTest {
+            checkMotds("gplay", "release")
+        }
+
+    @Test
+    fun `errors are rethrown`() =
+        runTest {
+            webServer.enqueue(MockResponse().setResponseCode(500))
+            shouldThrow<Exception> {
+                motdEndpoint.getMotd(Locale.ENGLISH)
+            }
+        }
+
+    @Test
+    fun `404 returns null`() =
+        runTest {
+            webServer.enqueue(MockResponse().setResponseCode(404))
+            motdEndpoint.getMotd(Locale.ENGLISH) shouldBe null
+        }
 }

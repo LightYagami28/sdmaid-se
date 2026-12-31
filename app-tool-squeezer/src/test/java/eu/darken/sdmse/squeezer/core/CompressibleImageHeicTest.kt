@@ -19,20 +19,22 @@ import testhelpers.TestApplication
 class CompressibleImageHeicTest : BaseTest() {
     @Test
     fun `HEIC_MIME_TYPES covers heic and heif`() {
-        CompressibleImage.HEIC_MIME_TYPES shouldContainAll setOf(
-            CompressibleImage.MIME_TYPE_HEIC,
-            CompressibleImage.MIME_TYPE_HEIF,
-        )
+        CompressibleImage.HEIC_MIME_TYPES shouldContainAll
+            setOf(
+                CompressibleImage.MIME_TYPE_HEIC,
+                CompressibleImage.MIME_TYPE_HEIF,
+            )
     }
 
     @Test
     fun `SUPPORTED_MIME_TYPES includes HEIC mimes`() {
-        CompressibleImage.SUPPORTED_MIME_TYPES shouldContainAll setOf(
-            CompressibleImage.MIME_TYPE_JPEG,
-            CompressibleImage.MIME_TYPE_WEBP,
-            CompressibleImage.MIME_TYPE_HEIC,
-            CompressibleImage.MIME_TYPE_HEIF,
-        )
+        CompressibleImage.SUPPORTED_MIME_TYPES shouldContainAll
+            setOf(
+                CompressibleImage.MIME_TYPE_JPEG,
+                CompressibleImage.MIME_TYPE_WEBP,
+                CompressibleImage.MIME_TYPE_HEIC,
+                CompressibleImage.MIME_TYPE_HEIF,
+            )
     }
 
     @Test
@@ -67,7 +69,6 @@ class CompressibleImageHeicTest : BaseTest() {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.O_MR1], application = TestApplication::class)
 class CompressibleImageHeicPreP : BaseTest() {
-
     @Test
     fun `isHeicEncodingSupported is false on API 27`() {
         CompressibleImage.isHeicEncodingSupported() shouldBe false

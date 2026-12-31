@@ -30,13 +30,14 @@ class ApkHasherTest : BaseTest() {
     private val testDir = File(IO_TEST_BASEDIR, "apk-hasher")
     private val unreadable = mutableSetOf<String>()
 
-    private val gatewaySwitch: GatewaySwitch = mockk<GatewaySwitch>().apply {
-        coEvery { file(any(), any()) } answers {
-            val path = firstArg<APath>().path
-            if (path in unreadable) throw IOException("Permission denied: $path")
-            FileSystem.SYSTEM.openReadOnly(File(path).toOkioPath())
+    private val gatewaySwitch: GatewaySwitch =
+        mockk<GatewaySwitch>().apply {
+            coEvery { file(any(), any()) } answers {
+                val path = firstArg<APath>().path
+                if (path in unreadable) throw IOException("Permission denied: $path")
+                FileSystem.SYSTEM.openReadOnly(File(path).toOkioPath())
+            }
         }
-    }
 
     private val hasher = ApkHasher(TestDispatcherProvider(), gatewaySwitch)
 
@@ -68,13 +69,17 @@ class ApkHasherTest : BaseTest() {
         val job = Job()
         var reads = 0
         val upstream = Buffer().write(ByteArray(chunk * 3))
-        val source = object : ForwardingSource(upstream) {
-            override fun read(sink: Buffer, byteCount: Long): Long {
-                reads++
-                job.cancel()
-                return super.read(sink, byteCount)
+        val source =
+            object : ForwardingSource(upstream) {
+                override fun read(
+                    sink: Buffer,
+                    byteCount: Long,
+                ): Long {
+                    reads++
+                    job.cancel()
+                    return super.read(sink, byteCount)
+                }
             }
-        }
 
         shouldThrow<CancellationException> { sha256Chunked(source.buffer(), job) }
 
@@ -82,24 +87,26 @@ class ApkHasherTest : BaseTest() {
     }
 
     @Test
-    fun `a local file is hashed`() = runTest2 {
-        testDir.mkdirs()
-        val file = File(testDir, "base.apk").apply { writeText("abc") }
+    fun `a local file is hashed`() =
+        runTest2 {
+            testDir.mkdirs()
+            val file = File(testDir, "base.apk").apply { writeText("abc") }
 
-        hasher.sha256(LocalPath.build(file)).format() shouldBe SHA256_ABC
+            hasher.sha256(LocalPath.build(file)).format() shouldBe SHA256_ABC
 
-        coVerify { gatewaySwitch.file(LocalPath.build(file), false) }
-    }
+            coVerify { gatewaySwitch.file(LocalPath.build(file), false) }
+        }
 
     @Test
-    fun `a file the gateway cannot open fails the hash`() = runTest2 {
-        val path = File(testDir, "base.apk").path
-        unreadable.add(path)
+    fun `a file the gateway cannot open fails the hash`() =
+        runTest2 {
+            val path = File(testDir, "base.apk").path
+            unreadable.add(path)
 
-        shouldThrow<IOException> {
-            hasher.sha256(LocalPath.build(path))
+            shouldThrow<IOException> {
+                hasher.sha256(LocalPath.build(path))
+            }
         }
-    }
 
     companion object {
         private const val SHA256_ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

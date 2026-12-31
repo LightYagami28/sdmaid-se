@@ -69,19 +69,21 @@ class ShizukuManagerTest : BaseTest() {
         scope.cancel()
     }
 
-    private fun manager() = ShizukuManager(
-        appScope = scope,
-        dispatcherProvider = TestDispatcherProvider(),
-        settings = settings,
-        shizukuWrapper = shizukuWrapper,
-        serviceClient = serviceClient,
-    )
+    private fun manager() =
+        ShizukuManager(
+            appScope = scope,
+            dispatcherProvider = TestDispatcherProvider(),
+            settings = settings,
+            shizukuWrapper = shizukuWrapper,
+            serviceClient = serviceClient,
+        )
 
     /** Managers of both families, all of them belonging to the active backend. */
-    private fun setShizukuPackages(vararg pkgs: String) = setManagers(
-        all = pkgs.toList(),
-        active = pkgs.toList(),
-    )
+    private fun setShizukuPackages(vararg pkgs: String) =
+        setManagers(
+            all = pkgs.toList(),
+            active = pkgs.toList(),
+        )
 
     private fun setManagers(
         all: List<String>,
@@ -95,24 +97,25 @@ class ShizukuManagerTest : BaseTest() {
         coEvery { shizukuWrapper.backendOf(any()) } returns backend
     }
 
-    @Test fun `connectionChanges delegates consecutive notifications even when opted out`() = runTest {
-        useShizukuFlow.value = false
-        val mgr = manager()
-        val changes = mutableListOf<Unit>()
-        backgroundScope.launch { mgr.connectionChanges.collect { changes += it } }
-        runCurrent()
-
-        repeat(3) { index ->
-            connectionChanges.emit(Unit)
+    @Test fun `connectionChanges delegates consecutive notifications even when opted out`() =
+        runTest {
+            useShizukuFlow.value = false
+            val mgr = manager()
+            val changes = mutableListOf<Unit>()
+            backgroundScope.launch { mgr.connectionChanges.collect { changes += it } }
             runCurrent()
-            changes.size shouldBe index + 1
-        }
 
-        linkSubscriptions shouldBe 0
-        coVerify(exactly = 0) { shizukuWrapper.availability() }
-        coVerify(exactly = 0) { shizukuWrapper.requestPermission() }
-        coVerify(exactly = 0) { serviceClient.get() }
-    }
+            repeat(3) { index ->
+                connectionChanges.emit(Unit)
+                runCurrent()
+                changes.size shouldBe index + 1
+            }
+
+            linkSubscriptions shouldBe 0
+            coVerify(exactly = 0) { shizukuWrapper.availability() }
+            coVerify(exactly = 0) { shizukuWrapper.requestPermission() }
+            coVerify(exactly = 0) { serviceClient.get() }
+        }
 
     // --- adbLink -------------------------------------------------------------------------------
 
@@ -221,11 +224,12 @@ class ShizukuManagerTest : BaseTest() {
         // Fork installed under a different package: the references and the fork are all protected.
         val forkPkg = "com.example.shizuku.fork"
         setShizukuPackages(forkPkg)
-        runBlocking { mgr.managerIds() } shouldBe setOf(
-            ShizukuManager.PKG_ID,
-            ShizukuManager.PORTER_PKG_ID,
-            forkPkg.toPkgId(),
-        )
+        runBlocking { mgr.managerIds() } shouldBe
+            setOf(
+                ShizukuManager.PKG_ID,
+                ShizukuManager.PORTER_PKG_ID,
+                forkPkg.toPkgId(),
+            )
     }
 
     @Test fun `managerIds includes every detected manager package`() {
@@ -234,11 +238,12 @@ class ShizukuManagerTest : BaseTest() {
         setShizukuPackages("moe.shizuku.privileged.api", "af.shizuku.plus.api")
         val mgr = manager()
 
-        runBlocking { mgr.managerIds() } shouldBe setOf(
-            ShizukuManager.PKG_ID,
-            ShizukuManager.PORTER_PKG_ID,
-            "af.shizuku.plus.api".toPkgId(),
-        )
+        runBlocking { mgr.managerIds() } shouldBe
+            setOf(
+                ShizukuManager.PKG_ID,
+                ShizukuManager.PORTER_PKG_ID,
+                "af.shizuku.plus.api".toPkgId(),
+            )
     }
 
     @Test fun `managerIds spans both families even when only one is active`() {
@@ -351,12 +356,13 @@ class ShizukuManagerTest : BaseTest() {
     // --- isShizukud ----------------------------------------------------------------------------
 
     @Test fun `isShizukud is false for an incompatible server`() {
-        val incompatible = AdbAvailability.Incompatible(
-            backend = AdbBackend.SHIZUKU,
-            packageName = "moe.shizuku.privileged.api",
-            serverTooOld = true,
-            clientTooOld = false,
-        )
+        val incompatible =
+            AdbAvailability.Incompatible(
+                backend = AdbBackend.SHIZUKU,
+                packageName = "moe.shizuku.privileged.api",
+                serverTooOld = true,
+                clientTooOld = false,
+            )
         setShizukuPackages("moe.shizuku.privileged.api")
         coEvery { shizukuWrapper.availability() } returns incompatible
         coEvery { shizukuWrapper.isGranted() } returns true
@@ -381,11 +387,12 @@ class ShizukuManagerTest : BaseTest() {
 
     @Test fun `isShizukud looks the availability up once`() {
         setShizukuPackages("moe.shizuku.privileged.api")
-        coEvery { shizukuWrapper.availability() } returns AdbAvailability.Installed(
-            backend = AdbBackend.SHIZUKU,
-            packageName = "moe.shizuku.privileged.api",
-            connected = true,
-        )
+        coEvery { shizukuWrapper.availability() } returns
+            AdbAvailability.Installed(
+                backend = AdbBackend.SHIZUKU,
+                packageName = "moe.shizuku.privileged.api",
+                connected = true,
+            )
         coEvery { shizukuWrapper.isGranted() } returns false
         val mgr = manager()
 
@@ -447,10 +454,11 @@ class ShizukuManagerTest : BaseTest() {
     @Test fun `getServiceState reports TimedOut for a wrapped connect timeout`() {
         // How it actually arrives: AdbServiceClient wraps the launcher's failure on its way out.
         coEvery { shizukuWrapper.permission() } returns AdbPermission.GRANTED
-        coEvery { serviceClient.get() } throws AdbUnavailableException(
-            "wrapped",
-            cause = AdbConnectTimeoutException("did not connect"),
-        )
+        coEvery { serviceClient.get() } throws
+            AdbUnavailableException(
+                "wrapped",
+                cause = AdbConnectTimeoutException("did not connect"),
+            )
         val mgr = manager()
 
         runBlocking { mgr.getServiceState() } shouldBe ShizukuServiceState.TimedOut

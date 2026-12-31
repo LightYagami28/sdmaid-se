@@ -19,9 +19,9 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * Opaque "this row is gated" marker. Each value carries the visual cue (badge icon + tint)
@@ -35,8 +35,11 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
  * to the title instead. Use `requiresUpgrade` + `onUpgrade` on [SettingsSwitchItem] or
  * [SettingsPreferenceItem] for those.
  */
-sealed class SettingGate(val badgeIcon: ImageVector) {
+sealed class SettingGate(
+    val badgeIcon: ImageVector,
+) {
     data object SetupRequired : SettingGate(Icons.TwoTone.Build)
+
     data object Unavailable : SettingGate(Icons.TwoTone.Block)
 }
 
@@ -88,16 +91,18 @@ fun SettingsBadgedSwitchItem(
     // dead-end: the whole row is dimmed (still clickable, so the tap can show an explanation)
     // and the badge is a muted block icon rather than an alarming red wrench.
     val isBlocked = gate is SettingGate.Unavailable
-    val badgeTint = if (isBlocked) {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    } else {
-        MaterialTheme.colorScheme.error
-    }
-    val badgeDescription = if (isBlocked) {
-        stringResource(CommonR.string.general_unavailable_label)
-    } else {
-        stringResource(CommonR.string.general_set_up_action)
-    }
+    val badgeTint =
+        if (isBlocked) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.error
+        }
+    val badgeDescription =
+        if (isBlocked) {
+            stringResource(CommonR.string.general_unavailable_label)
+        } else {
+            stringResource(CommonR.string.general_set_up_action)
+        }
     SettingsBaseItem(
         icon = icon,
         iconPainter = iconPainter,
@@ -109,9 +114,10 @@ fun SettingsBadgedSwitchItem(
         focusKey = focusKey,
         trailingContent = {
             Box(
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .wrapContentSize(),
+                modifier =
+                    Modifier
+                        .padding(start = 16.dp)
+                        .wrapContentSize(),
                 contentAlignment = Alignment.Center,
             ) {
                 Switch(
@@ -176,4 +182,3 @@ private fun SettingsBadgedSwitchItemUnavailablePreview() {
         )
     }
 }
-

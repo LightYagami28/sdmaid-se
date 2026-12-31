@@ -9,16 +9,16 @@ import java.io.ObjectOutputStream
 import kotlin.io.encoding.Base64
 
 interface IpcHostModule {
-    fun Array<StackTraceElement>.encodeBase64(): String? = try {
-        val baos = ByteArrayOutputStream()
-        ObjectOutputStream(baos).use {
-            it.writeObject(this)
+    fun Array<StackTraceElement>.encodeBase64(): String? =
+        try {
+            val baos = ByteArrayOutputStream()
+            ObjectOutputStream(baos).use {
+                it.writeObject(this)
+            }
+            Base64.encode(baos.toByteArray())
+        } catch (e: Exception) {
+            null
         }
-        Base64.encode(baos.toByteArray())
-    } catch (e: Exception) {
-        null
-    }
-
 
     // Not all exception can be passed through the binder
     // See Parcel.writeException(...)
@@ -49,6 +49,5 @@ interface IpcHostModule {
         const val STACK_MARKER = "#STACK#:"
     }
 }
-
 
 private val TAG = logTag("IPC", "HostModule")

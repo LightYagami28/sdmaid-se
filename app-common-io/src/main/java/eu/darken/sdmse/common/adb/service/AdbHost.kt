@@ -26,14 +26,16 @@ import javax.inject.Inject
 
 @Keep
 class AdbHost(
-    context: Context
-) : BaseAdbHost(TAG, context), HasSharedResource<Any> {
+    context: Context,
+) : BaseAdbHost(TAG, context),
+    HasSharedResource<Any> {
     override val sharedResource = SharedResource.createKeepAlive(TAG, hostScope)
 
     private lateinit var component: AdbComponent
     private lateinit var keepAliveToken: Resource<*>
 
     @Inject lateinit var sharedShell: SharedShell
+
     @Inject lateinit var serviceHost: Lazy<AdbServiceHost>
 
     private val logCatLogger = LogCatLogger()
@@ -51,9 +53,10 @@ class AdbHost(
     }
 
     suspend fun onStart() {
-        component = DaggerAdbComponent.builder().application(context).build().also {
-            it.inject(this)
-        }
+        component =
+            DaggerAdbComponent.builder().application(context).build().also {
+                it.inject(this)
+            }
 
         keepAliveToken = sharedResource.get()
 
@@ -72,10 +75,11 @@ class AdbHost(
 
                 if (options.recorderPath != null && currentFileLogger == null) {
                     val path = File(options.recorderPath!!, "adb.log")
-                    val logger = FileLogger(path).also {
-                        currentFileLogger = it
-                        it.start()
-                    }
+                    val logger =
+                        FileLogger(path).also {
+                            currentFileLogger = it
+                            it.start()
+                        }
                     Logging.install(logger)
                     log(TAG) { "FileLogger installed" }
                 } else if (options.recorderPath == null && currentFileLogger != null) {
@@ -87,8 +91,7 @@ class AdbHost(
                 Bugs.isDebug = options.isDebug
                 Bugs.isTrace = options.isTrace
                 Bugs.isDryRun = options.isDryRun
-            }
-            .launchIn(hostScope)
+            }.launchIn(hostScope)
     }
 
     override suspend fun onDestroy() {

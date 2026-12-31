@@ -37,26 +37,60 @@ private fun corpse(
     previewCorpse(
         filterType = filterType,
         lookup = previewLocalPathLookup(pathSegments = pathSegments, size = childSizes.sum()),
-        content = childSizes.mapIndexed { i, s ->
-            previewLocalPathLookup(pathSegments = pathSegments + "item_$i", size = s)
-        },
+        content =
+            childSizes.mapIndexed { i, s ->
+                previewLocalPathLookup(pathSegments = pathSegments + "item_$i", size = s)
+            },
         riskLevel = riskLevel,
     ),
 )
 
-private val CORPSE_ROWS = listOf(
-    corpse(PublicObbCorpseFilter::class, arrayOf("storage", "emulated", "0", "Android", "obb", "com.pixelforge.retroarcade"), listOf(92 * MB), RiskLevel.KEEPER),
-    corpse(AppSourceCorpseFilter::class, arrayOf("data", "app", "com.paperleaf.lumen-1"), listOf(24 * MB)),
-    corpse(PublicMediaCorpseFilter::class, arrayOf("storage", "emulated", "0", "Android", "media", "com.audionest.beatstream"), listOf(12 * MB, 6 * MB)),
-    corpse(PrivateDataCorpseFilter::class, arrayOf("data", "data", "com.hollowpine.chattr"), listOf(8 * MB, 512 * KB)),
-    corpse(SdcardCorpseFilter::class, arrayOf("storage", "emulated", "0", "Trailmark_Export"), listOf(4 * MB, 1200 * KB)),
-    corpse(DalvikCorpseFilter::class, arrayOf("data", "dalvik-cache", "arm64", "zephyr@classes.dex"), listOf(3 * MB), RiskLevel.COMMON),
-    corpse(AppLibCorpseFilter::class, arrayOf("data", "app-lib", "com.vitalstep.fitpulse"), listOf(1200 * KB)),
-    corpse(SdcardCorpseFilter::class, arrayOf("storage", "emulated", "0", ".thumbcache_backup"), listOf(640 * KB)),
-    corpse(PublicDataCorpseFilter::class, arrayOf("storage", "emulated", "0", "Android", "data", "com.wanderlab.voyage"), listOf(140 * KB, 60 * KB, 8 * KB)),
-    corpse(PublicDataCorpseFilter::class, arrayOf("storage", "emulated", "0", "Android", "data", "com.brightpixel.snapvault"), listOf(63 * KB, 12 * KB), RiskLevel.COMMON),
-    corpse(PublicMediaCorpseFilter::class, arrayOf("storage", "emulated", "0", "Android", "media", "com.skygaze.zephyr"), listOf(24 * KB)),
-)
+private val CORPSE_ROWS =
+    listOf(
+        corpse(
+            PublicObbCorpseFilter::class,
+            arrayOf("storage", "emulated", "0", "Android", "obb", "com.pixelforge.retroarcade"),
+            listOf(92 * MB),
+            RiskLevel.KEEPER,
+        ),
+        corpse(AppSourceCorpseFilter::class, arrayOf("data", "app", "com.paperleaf.lumen-1"), listOf(24 * MB)),
+        corpse(
+            PublicMediaCorpseFilter::class,
+            arrayOf("storage", "emulated", "0", "Android", "media", "com.audionest.beatstream"),
+            listOf(
+                12 * MB,
+                6 * MB,
+            ),
+        ),
+        corpse(PrivateDataCorpseFilter::class, arrayOf("data", "data", "com.hollowpine.chattr"), listOf(8 * MB, 512 * KB)),
+        corpse(SdcardCorpseFilter::class, arrayOf("storage", "emulated", "0", "Trailmark_Export"), listOf(4 * MB, 1200 * KB)),
+        corpse(DalvikCorpseFilter::class, arrayOf("data", "dalvik-cache", "arm64", "zephyr@classes.dex"), listOf(3 * MB), RiskLevel.COMMON),
+        corpse(AppLibCorpseFilter::class, arrayOf("data", "app-lib", "com.vitalstep.fitpulse"), listOf(1200 * KB)),
+        corpse(SdcardCorpseFilter::class, arrayOf("storage", "emulated", "0", ".thumbcache_backup"), listOf(640 * KB)),
+        corpse(
+            PublicDataCorpseFilter::class,
+            arrayOf("storage", "emulated", "0", "Android", "data", "com.wanderlab.voyage"),
+            listOf(
+                140 * KB,
+                60 * KB,
+                8 * KB,
+            ),
+        ),
+        corpse(
+            PublicDataCorpseFilter::class,
+            arrayOf("storage", "emulated", "0", "Android", "data", "com.brightpixel.snapvault"),
+            listOf(
+                63 * KB,
+                12 * KB,
+            ),
+            RiskLevel.COMMON,
+        ),
+        corpse(
+            PublicMediaCorpseFilter::class,
+            arrayOf("storage", "emulated", "0", "Android", "media", "com.skygaze.zephyr"),
+            listOf(24 * KB),
+        ),
+    )
 
 @PreviewTest
 @PlayStoreLocales
@@ -64,9 +98,10 @@ private val CORPSE_ROWS = listOf(
 fun CorpseFinderScreenshot() {
     PreviewWrapper {
         CorpseFinderListScreen(
-            stateSource = MutableStateFlow(
-                CorpseFinderListViewModel.State(rows = CORPSE_ROWS),
-            ),
+            stateSource =
+                MutableStateFlow(
+                    CorpseFinderListViewModel.State(rows = CORPSE_ROWS),
+                ),
         )
     }
 }

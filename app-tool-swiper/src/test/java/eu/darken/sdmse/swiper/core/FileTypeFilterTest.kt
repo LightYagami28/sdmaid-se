@@ -1,7 +1,7 @@
 package eu.darken.sdmse.swiper.core
 
-import io.kotest.matchers.shouldBe
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
@@ -44,10 +44,11 @@ class FileTypeFilterTest : BaseTest() {
 
     @Test
     fun `combined category and custom filter`() {
-        val filter = FileTypeFilter(
-            categories = setOf(FileTypeCategory.IMAGES),
-            customExtensions = setOf("log"),
-        )
+        val filter =
+            FileTypeFilter(
+                categories = setOf(FileTypeCategory.IMAGES),
+                customExtensions = setOf("log"),
+            )
         filter.matchesExtension("jpg") shouldBe true
         filter.matchesExtension("log") shouldBe true
         filter.matchesExtension("mp4") shouldBe false
@@ -76,19 +77,22 @@ class FileTypeFilterTest : BaseTest() {
 
     @Test
     fun `parseCustomExtensions handles various formats`() {
-        FileTypeFilter.parseCustomExtensions("apk, log, txt")
+        FileTypeFilter
+            .parseCustomExtensions("apk, log, txt")
             .shouldContainExactlyInAnyOrder("apk", "log", "txt")
     }
 
     @Test
     fun `parseCustomExtensions strips dots`() {
-        FileTypeFilter.parseCustomExtensions(".apk .log")
+        FileTypeFilter
+            .parseCustomExtensions(".apk .log")
             .shouldContainExactlyInAnyOrder("apk", "log")
     }
 
     @Test
     fun `parseCustomExtensions handles spaces and commas`() {
-        FileTypeFilter.parseCustomExtensions("  apk , , log  ")
+        FileTypeFilter
+            .parseCustomExtensions("  apk , , log  ")
             .shouldContainExactlyInAnyOrder("apk", "log")
     }
 
@@ -100,7 +104,8 @@ class FileTypeFilterTest : BaseTest() {
 
     @Test
     fun `parseCustomExtensions lowercases`() {
-        FileTypeFilter.parseCustomExtensions("APK, LOG")
+        FileTypeFilter
+            .parseCustomExtensions("APK, LOG")
             .shouldContainExactlyInAnyOrder("apk", "log")
     }
 }

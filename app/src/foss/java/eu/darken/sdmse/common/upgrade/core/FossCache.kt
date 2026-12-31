@@ -19,14 +19,16 @@ class FossCache internal constructor(
     private val dataStore: DataStore<Preferences>,
     json: Json,
 ) {
-    @Inject constructor(
+    @Inject
+    constructor(
         @ApplicationContext context: Context,
         json: Json,
     ) : this(context.fossCacheDataStore, json)
 
-    val upgrade = dataStore.createValue<FossUpgrade?>(
-        key = "foss.upgrade",
-        json = json,
-        defaultValue = null,
-    )
+    val upgrade =
+        dataStore.createValue<FossUpgrade?>(
+            key = "foss.upgrade",
+            json = json,
+            defaultValue = null,
+        )
 }

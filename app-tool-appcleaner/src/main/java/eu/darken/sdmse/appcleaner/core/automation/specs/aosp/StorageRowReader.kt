@@ -28,9 +28,11 @@ internal fun ACSNodeInfo.findRowSummaryText(maxAscend: Int = 2): String? {
     var current: ACSNodeInfo? = parent
     repeat(maxAscend) {
         val container = current ?: return null
-        container.children()
+        container
+            .children()
             .firstOrNull { it.viewIdResourceName == ROW_SUMMARY_ID }
-            ?.text?.toString()
+            ?.text
+            ?.toString()
             ?.let { return it }
         current = container.parent
     }

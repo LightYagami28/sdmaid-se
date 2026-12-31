@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.R
 import eu.darken.sdmse.common.BuildConfigWrap
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.updater.UpdateChecker
@@ -28,7 +27,7 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledTonalActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
-
+import eu.darken.sdmse.common.R as CommonR
 
 data class UpdateDashboardCardItem(
     val update: UpdateChecker.Update,
@@ -61,11 +60,12 @@ internal fun UpdateDashboardCard(item: UpdateDashboardCardItem) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = stringResource(
-                R.string.updates_dashcard_body,
-                "v${BuildConfigWrap.VERSION_NAME}",
-                item.update.versionName,
-            ),
+            text =
+                stringResource(
+                    R.string.updates_dashcard_body,
+                    "v${BuildConfigWrap.VERSION_NAME}",
+                    item.update.versionName,
+                ),
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -101,19 +101,21 @@ internal fun UpdateDashboardCard(item: UpdateDashboardCardItem) {
 @Preview2
 @Composable
 private fun UpdateDashboardCardPreview() {
-    val update = object : UpdateChecker.Update {
-        override val channel: UpdateChecker.Channel = UpdateChecker.Channel.BETA
-        override val versionName: String = "2.0.0-rc1"
-    }
+    val update =
+        object : UpdateChecker.Update {
+            override val channel: UpdateChecker.Channel = UpdateChecker.Channel.BETA
+            override val versionName: String = "2.0.0-rc1"
+        }
 
     PreviewWrapper {
         UpdateDashboardCard(
-            item = UpdateDashboardCardItem(
-                update = update,
-                onDismiss = {},
-                onViewUpdate = {},
-                onUpdate = {},
-            ),
+            item =
+                UpdateDashboardCardItem(
+                    update = update,
+                    onDismiss = {},
+                    onViewUpdate = {},
+                    onUpdate = {},
+                ),
         )
     }
 }

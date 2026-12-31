@@ -31,12 +31,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
-import eu.darken.sdmse.common.compose.preview.Preview2
-import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,14 +51,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
+import eu.darken.sdmse.common.compose.preview.Preview2
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.picker.items.PickerItemRow
 import eu.darken.sdmse.common.picker.items.PickerSelectedRow
-import eu.darken.sdmse.common.ui.R as UiR
-import eu.darken.sdmse.common.R as CommonR
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.ui.R as UiR
 
 @Composable
 fun PickerScreenHost(
@@ -100,17 +100,19 @@ fun PickerScreenHost(
         SdmConfirmDialog(
             message = stringResource(UiR.string.picker_unsaved_confirmation_message),
             onDismissRequest = { showExitConfirm = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_discard_action),
-                onClick = {
-                    showExitConfirm = false
-                    vm.cancel(confirmed = true)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { showExitConfirm = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_discard_action),
+                    onClick = {
+                        showExitConfirm = false
+                        vm.cancel(confirmed = true)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { showExitConfirm = false },
+                ),
         )
     }
 }
@@ -138,8 +140,11 @@ internal fun PickerScreen(
     LaunchedEffect(hasSelection) {
         // Auto-expand the selected-paths sheet on the first selection; collapse to peek when empty
         // (legacy BottomSheetBehavior parity).
-        if (hasSelection) sheetScaffoldState.bottomSheetState.expand()
-        else sheetScaffoldState.bottomSheetState.partialExpand()
+        if (hasSelection) {
+            sheetScaffoldState.bottomSheetState.expand()
+        } else {
+            sheetScaffoldState.bottomSheetState.partialExpand()
+        }
     }
 
     // With nothing selected the sheet has no content worth peeking; on D-pad (TV) its drag handle
@@ -178,11 +183,12 @@ internal fun PickerScreen(
                     // shows Close and cancels the picker — matching the legacy nav-icon behavior.
                     SdmTooltipIconButton(
                         icon = if (navigatable) Icons.AutoMirrored.TwoTone.ArrowBack else Icons.TwoTone.Close,
-                        label = if (navigatable) {
-                            stringResource(CommonR.string.general_navigate_up_action)
-                        } else {
-                            stringResource(CommonR.string.general_close_action)
-                        },
+                        label =
+                            if (navigatable) {
+                                stringResource(CommonR.string.general_navigate_up_action)
+                            } else {
+                                stringResource(CommonR.string.general_close_action)
+                            },
                         onClick = if (navigatable) onNavigateUp else onCancel,
                     )
                 },
@@ -196,11 +202,13 @@ internal fun PickerScreen(
                         // Without either entry (single-selection mode at the picker root) the
                         // overflow would open an empty menu.
                         val hasOverflowItems = navigatable || state.allowSelectAll
-                        if (hasOverflowItems) SdmTooltipIconButton(
-                            icon = Icons.TwoTone.MoreVert,
-                            label = stringResource(CommonR.string.general_options_label),
-                            onClick = { overflowOpen = true },
-                        )
+                        if (hasOverflowItems) {
+                            SdmTooltipIconButton(
+                                icon = Icons.TwoTone.MoreVert,
+                                label = stringResource(CommonR.string.general_options_label),
+                                onClick = { overflowOpen = true },
+                            )
+                        }
                         DropdownMenu(
                             expanded = overflowOpen,
                             onDismissRequest = { overflowOpen = false },
@@ -210,13 +218,19 @@ internal fun PickerScreen(
                                 // folder — at the root it would be a no-op.
                                 DropdownMenuItem(
                                     text = { Text(stringResource(UiR.string.picker_home_action)) },
-                                    onClick = { overflowOpen = false; onHome() },
+                                    onClick = {
+                                        overflowOpen = false
+                                        onHome()
+                                    },
                                 )
                             }
                             if (state.allowSelectAll) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(CommonR.string.general_list_select_all_action)) },
-                                    onClick = { overflowOpen = false; onSelectAll() },
+                                    onClick = {
+                                        overflowOpen = false
+                                        onSelectAll()
+                                    },
                                 )
                             }
                         }
@@ -226,18 +240,20 @@ internal fun PickerScreen(
         },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             if (state.areasUnavailable) {
                 Text(
                     text = stringResource(CommonR.string.general_data_areas_unavailable_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
                 )
             } else if (state.progress != null) {
                 Box(
@@ -255,10 +271,12 @@ internal fun PickerScreen(
                     // The peek sheet draws over the body edge-to-edge (incl. behind the nav bar), so pad
                     // the bottom by the peek height plus the nav-bar inset to keep the last row reachable
                     // (legacy PickerFragment padded the list the same way).
-                    contentPadding = PaddingValues(
-                        bottom = peekHeight +
-                            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-                    ),
+                    contentPadding =
+                        PaddingValues(
+                            bottom =
+                                peekHeight +
+                                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                        ),
                 ) {
                     // D-pad users can't reach the row checkbox in the grid; surface the long-press
                     // affordance so selecting an item is discoverable (harmless caption on touch too).
@@ -268,9 +286,10 @@ internal fun PickerScreen(
                                 text = stringResource(UiR.string.picker_select_hint),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
                             )
                         }
                     }
@@ -303,10 +322,11 @@ private fun SelectedPathsPanel(
     // navigationBarsPadding keeps the content above the system nav bar instead of being obscured.
     Column(
         verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(vertical = 8.dp),
     ) {
         Text(
             text = stringResource(UiR.string.picker_selected_paths_title),
@@ -314,20 +334,22 @@ private fun SelectedPathsPanel(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
         Text(
-            text = pluralStringResource(
-                UiR.plurals.picker_selected_paths_subtitle,
-                selected.size,
-                selected.size,
-            ),
+            text =
+                pluralStringResource(
+                    UiR.plurals.picker_selected_paths_subtitle,
+                    selected.size,
+                    selected.size,
+                ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         if (selected.isNotEmpty()) {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = maxListHeight),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = maxListHeight),
             ) {
                 items(selected, key = { it.id }) { row ->
                     PickerSelectedRow(

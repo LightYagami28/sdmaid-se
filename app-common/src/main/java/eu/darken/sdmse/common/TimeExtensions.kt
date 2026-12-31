@@ -11,14 +11,17 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
 
-fun OffsetDateTime.toSystemTimezone(): ZonedDateTime = this
-    .atZoneSameInstant(ZoneId.systemDefault())
+fun OffsetDateTime.toSystemTimezone(): ZonedDateTime =
+    this
+        .atZoneSameInstant(ZoneId.systemDefault())
 
-fun Instant.toSystemTimezone(): ZonedDateTime = this
-    .atZone(ZoneId.systemDefault())
+fun Instant.toSystemTimezone(): ZonedDateTime =
+    this
+        .atZone(ZoneId.systemDefault())
 
-fun Instant.toUtcTimezone(): ZonedDateTime = this
-    .atZone(ZoneId.of("UTC"))
+fun Instant.toUtcTimezone(): ZonedDateTime =
+    this
+        .atZone(ZoneId.of("UTC"))
 
 /**
  * Returns the given duration in a human-friendly format. For example,
@@ -32,12 +35,13 @@ fun Instant.toUtcTimezone(): ZonedDateTime = this
  */
 @Suppress("DEPRECATION")
 fun Duration.formatDuration(abbrev: Int = DateUtils.LENGTH_SHORT): String {
-    val width = when (abbrev) {
-        DateUtils.LENGTH_LONG -> MeasureFormat.FormatWidth.WIDE
-        DateUtils.LENGTH_SHORT, DateUtils.LENGTH_SHORTER, DateUtils.LENGTH_MEDIUM -> MeasureFormat.FormatWidth.SHORT
-        DateUtils.LENGTH_SHORTEST -> MeasureFormat.FormatWidth.NARROW
-        else -> MeasureFormat.FormatWidth.WIDE
-    }
+    val width =
+        when (abbrev) {
+            DateUtils.LENGTH_LONG -> MeasureFormat.FormatWidth.WIDE
+            DateUtils.LENGTH_SHORT, DateUtils.LENGTH_SHORTER, DateUtils.LENGTH_MEDIUM -> MeasureFormat.FormatWidth.SHORT
+            DateUtils.LENGTH_SHORTEST -> MeasureFormat.FormatWidth.NARROW
+            else -> MeasureFormat.FormatWidth.WIDE
+        }
     val millis = toMillis()
     val formatter = MeasureFormat.getInstance(Locale.getDefault(), width)
     if (millis >= DateUtils.HOUR_IN_MILLIS) {

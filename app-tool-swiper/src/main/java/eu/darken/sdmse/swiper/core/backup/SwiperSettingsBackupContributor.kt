@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SwiperSettingsBackupContributor @Inject constructor(
-    settings: SwiperSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "swiper"
-}
+class SwiperSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: SwiperSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "swiper"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

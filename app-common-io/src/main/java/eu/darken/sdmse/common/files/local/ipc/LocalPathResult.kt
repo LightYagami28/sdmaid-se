@@ -8,14 +8,17 @@ import eu.darken.sdmse.common.files.local.LocalPath
 
 sealed class LocalPathResult : Parcelable {
     data class Success(
-        val path: LocalPath
+        val path: LocalPath,
     ) : LocalPathResult() {
         @Suppress("DEPRECATION")
         constructor(parcel: Parcel) : this(
-            parcel.readParcelable(LocalPath::class.java.classLoader)!!
+            parcel.readParcelable(LocalPath::class.java.classLoader)!!,
         )
 
-        override fun writeToParcel(parcel: Parcel, flags: Int) {
+        override fun writeToParcel(
+            parcel: Parcel,
+            flags: Int,
+        ) {
             parcel.writeParcelable(path, flags)
         }
 
@@ -23,6 +26,7 @@ sealed class LocalPathResult : Parcelable {
 
         companion object CREATOR : Parcelable.Creator<Success> {
             override fun createFromParcel(parcel: Parcel): Success = Success(parcel)
+
             override fun newArray(size: Int): Array<Success?> = arrayOfNulls(size)
         }
     }
@@ -30,21 +34,24 @@ sealed class LocalPathResult : Parcelable {
     data class Error(
         val exceptionClass: String,
         val message: String?,
-        val pathString: String? = null
+        val pathString: String? = null,
     ) : LocalPathResult() {
         constructor(parcel: Parcel) : this(
             parcel.readString()!!,
             parcel.readString(),
-            parcel.readString()
+            parcel.readString(),
         )
 
         constructor(exception: Exception) : this(
             exception::class.java.name,
             exception.message,
-            (exception as? PathException)?.path?.path
+            (exception as? PathException)?.path?.path,
         )
 
-        override fun writeToParcel(parcel: Parcel, flags: Int) {
+        override fun writeToParcel(
+            parcel: Parcel,
+            flags: Int,
+        ) {
             parcel.writeString(exceptionClass)
             parcel.writeString(message)
             parcel.writeString(pathString)
@@ -52,8 +59,8 @@ sealed class LocalPathResult : Parcelable {
 
         override fun describeContents(): Int = 0
 
-        fun toException(): Exception {
-            return try {
+        fun toException(): Exception =
+            try {
                 val clazz = Class.forName(exceptionClass)
                 when {
                     PathException::class.java.isAssignableFrom(clazz) -> {
@@ -76,10 +83,10 @@ sealed class LocalPathResult : Parcelable {
                 // Fallback to generic exception if reconstruction fails
                 Exception("$exceptionClass: $message")
             }
-        }
 
         companion object CREATOR : Parcelable.Creator<Error> {
             override fun createFromParcel(parcel: Parcel): Error = Error(parcel)
+
             override fun newArray(size: Int): Array<Error?> = arrayOfNulls(size)
         }
     }
@@ -93,31 +100,38 @@ sealed class LocalPathResult : Parcelable {
     object Complete : LocalPathResult() {
         override fun describeContents(): Int = 0
 
-        override fun writeToParcel(parcel: Parcel, flags: Int) {
+        override fun writeToParcel(
+            parcel: Parcel,
+            flags: Int,
+        ) {
             // No payload; the marker itself is the signal.
         }
 
         @JvmField
-        val CREATOR = object : Parcelable.Creator<Complete> {
-            override fun createFromParcel(parcel: Parcel): Complete = Complete
-            override fun newArray(size: Int): Array<Complete?> = arrayOfNulls(size)
-        }
+        val CREATOR =
+            object : Parcelable.Creator<Complete> {
+                override fun createFromParcel(parcel: Parcel): Complete = Complete
+
+                override fun newArray(size: Int): Array<Complete?> = arrayOfNulls(size)
+            }
     }
 
     companion object CREATOR : Parcelable.Creator<LocalPathResult> {
-        override fun createFromParcel(parcel: Parcel): LocalPathResult {
-            return when (parcel.readInt()) {
+        override fun createFromParcel(parcel: Parcel): LocalPathResult =
+            when (parcel.readInt()) {
                 0 -> Success.createFromParcel(parcel)
                 1 -> Error.createFromParcel(parcel)
                 2 -> Complete
                 else -> throw IllegalArgumentException("Unknown result type")
             }
-        }
 
         override fun newArray(size: Int): Array<LocalPathResult?> = arrayOfNulls(size)
     }
 
-    override fun writeToParcel(parcel: Parcel, flags: Int) {
+    override fun writeToParcel(
+        parcel: Parcel,
+        flags: Int,
+    ) {
         when (this) {
             is Success -> {
                 parcel.writeInt(0)

@@ -30,11 +30,12 @@ fun Modifier.dpadVerticalFieldEscape(): Modifier {
     val focusManager = LocalFocusManager.current
     return onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-        val direction = when (event.key) {
-            Key.DirectionUp -> FocusDirection.Up
-            Key.DirectionDown -> FocusDirection.Down
-            else -> return@onPreviewKeyEvent false
-        }
+        val direction =
+            when (event.key) {
+                Key.DirectionUp -> FocusDirection.Up
+                Key.DirectionDown -> FocusDirection.Down
+                else -> return@onPreviewKeyEvent false
+            }
         focusManager.moveFocus(direction)
     }
 }

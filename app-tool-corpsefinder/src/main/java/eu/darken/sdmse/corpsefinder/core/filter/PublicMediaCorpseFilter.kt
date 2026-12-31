@@ -19,41 +19,47 @@ import javax.inject.Inject
 import javax.inject.Provider
 
 @Reusable
-class PublicMediaCorpseFilter @Inject constructor(
-    areaManager: DataAreaManager,
-    gatewaySwitch: GatewaySwitch,
-    fileForensics: FileForensics,
-    corpseFinderSettings: CorpseFinderSettings,
-    exclusionManager: ExclusionManager,
-) : StandardCorpseFilter(
-    filterTag = TAG,
-    areaType = DataArea.Type.PUBLIC_MEDIA,
-    defaultProgressLabel = R.string.corpsefinder_filter_publicmedia_label,
-    scanProgressLabel = R.string.corpsefinder_filter_publicmedia_label,
-    capabilityPolicy = CapabilityPolicy.None,
-    excludedNames = setOf(".nomedia"),
-    areaManager = areaManager,
-    gatewaySwitch = gatewaySwitch,
-    fileForensics = fileForensics,
-    corpseFinderSettings = corpseFinderSettings,
-    exclusionManager = exclusionManager,
-) {
-    @Reusable
-    class Factory @Inject constructor(
-        private val settings: CorpseFinderSettings,
-        private val filterProvider: Provider<PublicMediaCorpseFilter>
-    ) : CorpseFilter.Factory {
-        override suspend fun isEnabled(): Boolean = settings.filterPublicMediaEnabled.value()
-        override suspend fun create(): CorpseFilter = filterProvider.get()
-    }
+class PublicMediaCorpseFilter
+    @Inject
+    constructor(
+        areaManager: DataAreaManager,
+        gatewaySwitch: GatewaySwitch,
+        fileForensics: FileForensics,
+        corpseFinderSettings: CorpseFinderSettings,
+        exclusionManager: ExclusionManager,
+    ) : StandardCorpseFilter(
+            filterTag = TAG,
+            areaType = DataArea.Type.PUBLIC_MEDIA,
+            defaultProgressLabel = R.string.corpsefinder_filter_publicmedia_label,
+            scanProgressLabel = R.string.corpsefinder_filter_publicmedia_label,
+            capabilityPolicy = CapabilityPolicy.None,
+            excludedNames = setOf(".nomedia"),
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        ) {
+        @Reusable
+        class Factory
+            @Inject
+            constructor(
+                private val settings: CorpseFinderSettings,
+                private val filterProvider: Provider<PublicMediaCorpseFilter>,
+            ) : CorpseFilter.Factory {
+                override suspend fun isEnabled(): Boolean = settings.filterPublicMediaEnabled.value()
 
-    @InstallIn(SingletonComponent::class)
-    @Module
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: Factory): CorpseFilter.Factory
-    }
+                override suspend fun create(): CorpseFilter = filterProvider.get()
+            }
 
-    companion object {
-        val TAG: String = logTag("CorpseFinder", "Filter", "PublicMedia")
+        @InstallIn(SingletonComponent::class)
+        @Module
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: Factory): CorpseFilter.Factory
+        }
+
+        companion object {
+            val TAG: String = logTag("CorpseFinder", "Filter", "PublicMedia")
+        }
     }
-}

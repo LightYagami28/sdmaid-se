@@ -24,27 +24,33 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class DeduplicatorListScreenTest : BaseComposeRobolectricTest() {
-    private fun clusterRow(name: String, size: Long = 1024L): DeduplicatorListViewModel.DeduplicatorListRow {
-        val duplicates = setOf(
-            previewChecksumDuplicate(
-                pathSegments = arrayOf("storage", "emulated", "0", "Pictures", "$name-a.jpg"),
-                size = size,
-                hashSeed = "$name-a",
-            ),
-            previewChecksumDuplicate(
-                pathSegments = arrayOf("storage", "emulated", "0", "Pictures", "$name-b.jpg"),
-                size = size,
-                hashSeed = "$name-b",
-            ),
-        )
-        val group = ChecksumDuplicate.Group(
-            duplicates = duplicates,
-            identifier = Duplicate.Group.Id("$name-group"),
-        )
-        val cluster = previewCluster(
-            identifier = Duplicate.Cluster.Id(name),
-            groups = setOf(group),
-        )
+    private fun clusterRow(
+        name: String,
+        size: Long = 1024L,
+    ): DeduplicatorListViewModel.DeduplicatorListRow {
+        val duplicates =
+            setOf(
+                previewChecksumDuplicate(
+                    pathSegments = arrayOf("storage", "emulated", "0", "Pictures", "$name-a.jpg"),
+                    size = size,
+                    hashSeed = "$name-a",
+                ),
+                previewChecksumDuplicate(
+                    pathSegments = arrayOf("storage", "emulated", "0", "Pictures", "$name-b.jpg"),
+                    size = size,
+                    hashSeed = "$name-b",
+                ),
+            )
+        val group =
+            ChecksumDuplicate.Group(
+                duplicates = duplicates,
+                identifier = Duplicate.Group.Id("$name-group"),
+            )
+        val cluster =
+            previewCluster(
+                identifier = Duplicate.Cluster.Id(name),
+                groups = setOf(group),
+            )
         val targetIds = duplicates.map { it.identifier }.toSet()
         return DeduplicatorListViewModel.DeduplicatorListRow(
             cluster = cluster,
@@ -115,12 +121,13 @@ class DeduplicatorListScreenTest : BaseComposeRobolectricTest() {
         composeRule.setContent {
             PreviewWrapper {
                 DeduplicatorListScreen(
-                    stateSource = MutableStateFlow(
-                        DeduplicatorListViewModel.State(
-                            rows = listOf(clusterRow("vacation")),
-                            layoutMode = LayoutMode.GRID,
+                    stateSource =
+                        MutableStateFlow(
+                            DeduplicatorListViewModel.State(
+                                rows = listOf(clusterRow("vacation")),
+                                layoutMode = LayoutMode.GRID,
+                            ),
                         ),
-                    ),
                     onToggleLayoutMode = { toggled++ },
                 )
             }
@@ -137,9 +144,10 @@ class DeduplicatorListScreenTest : BaseComposeRobolectricTest() {
 
     // Targets a card region by the a11y click label set via combinedClickable(onClickLabel = …),
     // so tests assert the accessible action too. Labels are unique within a single layout mode.
-    private fun hasClickLabel(label: String) = SemanticsMatcher("OnClick label == '$label'") { node ->
-        node.config.getOrNull(SemanticsActions.OnClick)?.label == label
-    }
+    private fun hasClickLabel(label: String) =
+        SemanticsMatcher("OnClick label == '$label'") { node ->
+            node.config.getOrNull(SemanticsActions.OnClick)?.label == label
+        }
 
     private fun ComposeContentTestRule.setScreen(
         state: DeduplicatorListViewModel.State,
@@ -161,11 +169,9 @@ class DeduplicatorListScreenTest : BaseComposeRobolectricTest() {
         }
     }
 
-    private fun gridState() =
-        DeduplicatorListViewModel.State(rows = listOf(clusterRow("vacation")), layoutMode = LayoutMode.GRID)
+    private fun gridState() = DeduplicatorListViewModel.State(rows = listOf(clusterRow("vacation")), layoutMode = LayoutMode.GRID)
 
-    private fun linearState() =
-        DeduplicatorListViewModel.State(rows = listOf(clusterRow("vacation")), layoutMode = LayoutMode.LINEAR)
+    private fun linearState() = DeduplicatorListViewModel.State(rows = listOf(clusterRow("vacation")), layoutMode = LayoutMode.LINEAR)
 
     @Test
     fun `GRID thumbnail tap requests cluster deletion (not details or preview)`() {

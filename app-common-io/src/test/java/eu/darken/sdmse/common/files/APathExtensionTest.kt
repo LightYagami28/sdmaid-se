@@ -25,20 +25,22 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("test", "file1")
         val file2: APath = LocalPath.build("test", "file2")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file1"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file2"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file1"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file2"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
         file1.matches(file1) shouldBe true
         file1.matches(file2) shouldBe false
         file1.matches(lookup1) shouldBe true
@@ -54,14 +56,16 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = SAFPath.build(treeUri, "test", "file1")
         val file2: APath = SAFPath.build(treeUri, "test", "file2")
 
-        val lookup1: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "test", "file1"),
-            docFile = mockk<SAFDocFile>(),
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "test", "file2"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "test", "file1"),
+                docFile = mockk<SAFDocFile>(),
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "test", "file2"),
+                docFile = mockk<SAFDocFile>(),
+            )
         file1.matches(file1) shouldBe true
         file1.matches(file2) shouldBe false
         file1.matches(lookup1) shouldBe true
@@ -77,17 +81,19 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("test", "file1")
         val file2: APath = SAFPath.build(treeUri, "test", "file2")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file1"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "test", "file2"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file1"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "test", "file2"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.matches(file2) shouldBe false
         file2.matches(file1) shouldBe false
@@ -100,20 +106,22 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = LocalPath.build("parent", "child", "niece")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child", "niece"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child", "niece"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isAncestorOf(file1) shouldBe false
         file1.isAncestorOf(file2) shouldBe true
@@ -140,14 +148,16 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = SAFPath.build(treeUri, "parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child", "niece")
 
-        val lookup1: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent"),
-            docFile = mockk<SAFDocFile>(),
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent"),
+                docFile = mockk<SAFDocFile>(),
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.isAncestorOf(file1) shouldBe false
         file1.isAncestorOf(file2) shouldBe true
@@ -174,17 +184,19 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child", "niece")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.matches(file2) shouldBe false
         file2.matches(file1) shouldBe false
@@ -197,20 +209,22 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = LocalPath.build("parent", "child", "niece")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child", "niece"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child", "niece"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isDescendantOf(file1) shouldBe false
         file1.isDescendantOf(file2) shouldBe false
@@ -237,14 +251,16 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = SAFPath.build(treeUri, "parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child", "niece")
 
-        val lookup1: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent"),
-            docFile = mockk<SAFDocFile>(),
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent"),
+                docFile = mockk<SAFDocFile>(),
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.isDescendantOf(file1) shouldBe false
         file1.isDescendantOf(file2) shouldBe false
@@ -271,17 +287,19 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child", "niece")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child", "niece"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.matches(file2) shouldBe false
 
@@ -296,20 +314,22 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = LocalPath.build("parent", "child")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isParentOf(file1) shouldBe false
         file1.isParentOf(file2) shouldBe true
@@ -336,14 +356,16 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = SAFPath.build(treeUri, "parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child")
 
-        val lookup1: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent"),
-            docFile = mockk<SAFDocFile>(),
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent"),
+                docFile = mockk<SAFDocFile>(),
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.isParentOf(file1) shouldBe false
         file1.isParentOf(file2) shouldBe true
@@ -370,17 +392,19 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.matches(file2)
         file2.matches(file1)
@@ -393,20 +417,22 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = LocalPath.build("parent", "child")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isChildOf(file1) shouldBe false
         file1.isChildOf(file2) shouldBe false
@@ -433,14 +459,16 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = SAFPath.build(treeUri, "parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child")
 
-        val lookup1: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent"),
-            docFile = mockk<SAFDocFile>(),
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent"),
+                docFile = mockk<SAFDocFile>(),
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.isChildOf(file1) shouldBe false
         file1.isChildOf(file2) shouldBe false
@@ -467,17 +495,19 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent")
         val file2: APath = SAFPath.build(treeUri, "parent", "child")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.isChildOf(file2)
         file2.isChildOf(file1)
@@ -486,25 +516,26 @@ class APathExtensionTest : BaseTest() {
         lookup2.isChildOf(lookup1)
     }
 
-
     @Test fun `startsWith operator - LocalPath`() {
         val file1: APath = LocalPath.build("parent", "chi")
         val file2: APath = LocalPath.build("parent", "child")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "chi"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "chi"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.startsWith(file1) shouldBe true
         file1.startsWith(file2) shouldBe false
@@ -531,14 +562,16 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = SAFPath.build(treeUri, "parent", "chi")
         val file2: APath = SAFPath.build(treeUri, "parent", "child")
 
-        val lookup1: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "chi"),
-            docFile = mockk<SAFDocFile>(),
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "chi"),
+                docFile = mockk<SAFDocFile>(),
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.startsWith(file1) shouldBe true
         file1.startsWith(file2) shouldBe false
@@ -565,17 +598,19 @@ class APathExtensionTest : BaseTest() {
         val file1: APath = LocalPath.build("parent", "chi")
         val file2: APath = SAFPath.build(treeUri, "parent", "child")
 
-        val lookup1: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "chi"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "parent", "child"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val lookup1: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "chi"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "parent", "child"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         file1.startsWith(file2)
         file2.startsWith(file1)
@@ -588,20 +623,22 @@ class APathExtensionTest : BaseTest() {
         val prefix: APath = LocalPath.build("pre", "fix")
         val pre: APath = LocalPath.build("pre")
 
-        val prefixLookup: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("pre", "fix"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val preLookup: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("pre"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val prefixLookup: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("pre", "fix"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val preLookup: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("pre"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         prefix.removePrefix(prefix) shouldBe segs()
 
@@ -623,14 +660,16 @@ class APathExtensionTest : BaseTest() {
     @Test fun `remove prefix - SAFPath`() {
         val prefix: APath = SAFPath.build(treeUri, "pre", "fix")
         val pre: APath = SAFPath.build(treeUri, "pre")
-        val prefixLookup: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "pre", "fix"),
-            docFile = mockk<SAFDocFile>(),
-        )
-        val preLookup: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "pre"),
-            docFile = mockk<SAFDocFile>(),
-        )
+        val prefixLookup: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "pre", "fix"),
+                docFile = mockk<SAFDocFile>(),
+            )
+        val preLookup: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "pre"),
+                docFile = mockk<SAFDocFile>(),
+            )
 
         prefix.removePrefix(prefix) shouldBe segs()
 
@@ -670,20 +709,22 @@ class APathExtensionTest : BaseTest() {
         val prefix: APath = LocalPath.build("prefix", "overlap", "folder")
         val pre: APath = LocalPath.build("prefix", "overlap")
 
-        val prefixLookup: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("prefix", "overlap", "folder"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val preLookup: APathLookup<*> = LocalPathLookup(
-            lookedUp = LocalPath.build("prefix", "overlap"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val prefixLookup: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("prefix", "overlap", "folder"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val preLookup: APathLookup<*> =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("prefix", "overlap"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         prefix.removePrefix(prefix, overlap = 1) shouldBe segs("folder")
 
@@ -705,14 +746,16 @@ class APathExtensionTest : BaseTest() {
     @Test fun `remove prefix with overlap - SAFPath`() {
         val prefix: APath = SAFPath.build(treeUri, "prefix", "overlap", "folder")
         val pre: APath = SAFPath.build(treeUri, "prefix", "overlap")
-        val prefixLookup: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "prefix", "overlap", "folder"),
-            docFile = mockk(),
-        )
-        val preLookup: APathLookup<*> = SAFPathLookup(
-            lookedUp = SAFPath.build(treeUri, "prefix", "overlap"),
-            docFile = mockk(),
-        )
+        val prefixLookup: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "prefix", "overlap", "folder"),
+                docFile = mockk(),
+            )
+        val preLookup: APathLookup<*> =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(treeUri, "prefix", "overlap"),
+                docFile = mockk(),
+            )
 
         prefix.removePrefix(prefix, overlap = 1) shouldBe segs("folder")
 
@@ -791,46 +834,47 @@ class APathExtensionTest : BaseTest() {
     }
 
     @Test fun `filterDistinctRoots operator - same elements in the same order as a pairwise fold`() {
-        fun Collection<APath>.referenceRoots(): Set<APath> = this
-            .sortedBy { it.segments.size }
-            .fold<APath, Set<APath>>(emptySet()) { acc, path ->
-                if (acc.none { it.isAncestorOf(path) }) acc + path else acc
-            }
-            .toSet()
+        fun Collection<APath>.referenceRoots(): Set<APath> =
+            this
+                .sortedBy { it.segments.size }
+                .fold<APath, Set<APath>>(emptySet()) { acc, path ->
+                    if (acc.none { it.isAncestorOf(path) }) acc + path else acc
+                }.toSet()
 
         val otherTree = "content://com.example.otherprovider/tree/primary%3A"
-        val input: List<APath> = listOf(
-            LocalPath.build("a", "b", "c", "d"),
-            SAFPath.build(treeUri, "x", "y", "z"),
-            LocalPath.build("a", "b", "c"),
-            LocalPath.build("z", "file"),
-            SAFPath.build(otherTree, "x", "y"),
-            LocalPath.build("a", "bc"),
-            SAFPath.build(treeUri, "x", "y"),
-            LocalPath.build("a", "b"),
-            LocalPath.build("z", "file"),
-            SAFPath.build(treeUri, "x", "y"),
-            SAFPath.build(otherTree, "x", "y", "z"),
-            LocalPath.build("q", "r", "s"),
-            SAFPath.build(treeUri, "w"),
-            LocalPath.build("a", "b", "x"),
-            LocalPath.build("q", "r", "s", "t"),
-            SAFPath.build(treeUri, "w", "v"),
-        )
+        val input: List<APath> =
+            listOf(
+                LocalPath.build("a", "b", "c", "d"),
+                SAFPath.build(treeUri, "x", "y", "z"),
+                LocalPath.build("a", "b", "c"),
+                LocalPath.build("z", "file"),
+                SAFPath.build(otherTree, "x", "y"),
+                LocalPath.build("a", "bc"),
+                SAFPath.build(treeUri, "x", "y"),
+                LocalPath.build("a", "b"),
+                LocalPath.build("z", "file"),
+                SAFPath.build(treeUri, "x", "y"),
+                SAFPath.build(otherTree, "x", "y", "z"),
+                LocalPath.build("q", "r", "s"),
+                SAFPath.build(treeUri, "w"),
+                LocalPath.build("a", "b", "x"),
+                LocalPath.build("q", "r", "s", "t"),
+                SAFPath.build(treeUri, "w", "v"),
+            )
 
         val expected = input.referenceRoots().toList()
-        expected shouldBe listOf(
-            SAFPath.build(treeUri, "w"),
-            SAFPath.build(otherTree, "x", "y"),
-            SAFPath.build(treeUri, "x", "y"),
-            LocalPath.build("z", "file"),
-            LocalPath.build("a", "bc"),
-            LocalPath.build("a", "b"),
-            LocalPath.build("q", "r", "s"),
-        )
+        expected shouldBe
+            listOf(
+                SAFPath.build(treeUri, "w"),
+                SAFPath.build(otherTree, "x", "y"),
+                SAFPath.build(treeUri, "x", "y"),
+                LocalPath.build("z", "file"),
+                LocalPath.build("a", "bc"),
+                LocalPath.build("a", "b"),
+                LocalPath.build("q", "r", "s"),
+            )
         input.filterDistinctRoots().toList() shouldBe expected
     }
-
 
     @Test fun `file extensions`() {
         LocalPath.build("test", "file1").extension shouldBe null

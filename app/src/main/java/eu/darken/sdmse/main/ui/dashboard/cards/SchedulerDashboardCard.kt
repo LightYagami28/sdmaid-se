@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.toSystemTimezone
@@ -35,13 +34,13 @@ import eu.darken.sdmse.main.core.taskmanager.TaskSubmitter
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
-
-import eu.darken.sdmse.scheduler.R as SchedulerR
 import eu.darken.sdmse.scheduler.core.Schedule
 import eu.darken.sdmse.scheduler.core.SchedulerManager
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.scheduler.R as SchedulerR
 
 data class SchedulerDashboardCardItem(
     val schedulerState: SchedulerManager.State,
@@ -57,22 +56,23 @@ internal fun SchedulerDashboardCard(item: SchedulerDashboardCardItem) {
     val formatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT) }
     val now = remember(item.schedulerState) { Instant.now() }
 
-    val nextExecution: Pair<Schedule, Instant>? = remember(item.schedulerState, now) {
-        item.schedulerState.schedules
-            .asSequence()
-            .filter { it.isEnabled }
-            .mapNotNull { schedule ->
-                runCatching { schedule.calcExecutionEta(now, reschedule = false) }
-                    .getOrNull()
-                    ?.let { eta -> schedule to now.plus(eta) }
-            }
-            .minByOrNull { (_, at) -> at }
-    }
-    val lastSchedule: Schedule? = remember(item.schedulerState) {
-        item.schedulerState.schedules
-            .filter { it.executedAt != null }
-            .maxByOrNull { it.executedAt!! }
-    }
+    val nextExecution: Pair<Schedule, Instant>? =
+        remember(item.schedulerState, now) {
+            item.schedulerState.schedules
+                .asSequence()
+                .filter { it.isEnabled }
+                .mapNotNull { schedule ->
+                    runCatching { schedule.calcExecutionEta(now, reschedule = false) }
+                        .getOrNull()
+                        ?.let { eta -> schedule to now.plus(eta) }
+                }.minByOrNull { (_, at) -> at }
+        }
+    val lastSchedule: Schedule? =
+        remember(item.schedulerState) {
+            item.schedulerState.schedules
+                .filter { it.executedAt != null }
+                .maxByOrNull { it.executedAt!! }
+        }
 
     val noActive = item.schedulerState.schedules.none { it.isEnabled }
 
@@ -193,13 +193,15 @@ private fun ExecutionInfoRow(
 private fun SchedulerDashboardCardEmptyPreview() {
     PreviewWrapper {
         SchedulerDashboardCard(
-            item = SchedulerDashboardCardItem(
-                schedulerState = SchedulerManager.State(
-                    schedules = emptySet(),
+            item =
+                SchedulerDashboardCardItem(
+                    schedulerState =
+                        SchedulerManager.State(
+                            schedules = emptySet(),
+                        ),
+                    taskState = TaskSubmitter.State(),
+                    onManageClicked = {},
                 ),
-                taskState = TaskSubmitter.State(),
-                onManageClicked = {},
-            ),
         )
     }
 }
@@ -209,22 +211,25 @@ private fun SchedulerDashboardCardEmptyPreview() {
 private fun SchedulerDashboardCardActivePreview() {
     PreviewWrapper {
         SchedulerDashboardCard(
-            item = SchedulerDashboardCardItem(
-                schedulerState = SchedulerManager.State(
-                    schedules = setOf(
-                        Schedule(
-                            id = "preview-next",
-                            label = "Daily clean",
-                            hour = 22,
-                            minute = 0,
-                            scheduledAt = Instant.parse("2026-05-01T00:00:00Z"),
-                            executedAt = Instant.parse("2026-05-10T20:00:00Z"),
+            item =
+                SchedulerDashboardCardItem(
+                    schedulerState =
+                        SchedulerManager.State(
+                            schedules =
+                                setOf(
+                                    Schedule(
+                                        id = "preview-next",
+                                        label = "Daily clean",
+                                        hour = 22,
+                                        minute = 0,
+                                        scheduledAt = Instant.parse("2026-05-01T00:00:00Z"),
+                                        executedAt = Instant.parse("2026-05-10T20:00:00Z"),
+                                    ),
+                                ),
                         ),
-                    ),
+                    taskState = TaskSubmitter.State(),
+                    onManageClicked = {},
                 ),
-                taskState = TaskSubmitter.State(),
-                onManageClicked = {},
-            ),
         )
     }
 }
@@ -234,21 +239,24 @@ private fun SchedulerDashboardCardActivePreview() {
 private fun SchedulerDashboardCardHistoryOnlyPreview() {
     PreviewWrapper {
         SchedulerDashboardCard(
-            item = SchedulerDashboardCardItem(
-                schedulerState = SchedulerManager.State(
-                    schedules = setOf(
-                        Schedule(
-                            id = "preview-past",
-                            label = "",
-                            hour = 3,
-                            minute = 30,
-                            executedAt = Instant.parse("2026-05-09T01:30:00Z"),
+            item =
+                SchedulerDashboardCardItem(
+                    schedulerState =
+                        SchedulerManager.State(
+                            schedules =
+                                setOf(
+                                    Schedule(
+                                        id = "preview-past",
+                                        label = "",
+                                        hour = 3,
+                                        minute = 30,
+                                        executedAt = Instant.parse("2026-05-09T01:30:00Z"),
+                                    ),
+                                ),
                         ),
-                    ),
+                    taskState = TaskSubmitter.State(),
+                    onManageClicked = {},
                 ),
-                taskState = TaskSubmitter.State(),
-                onManageClicked = {},
-            ),
         )
     }
 }

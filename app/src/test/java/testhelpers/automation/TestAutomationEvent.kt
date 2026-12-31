@@ -14,8 +14,9 @@ data class TestAutomationEvent(
     override val eventType: Int = android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
 ) : AutomationEvent {
     companion object {
-        fun fromPkgId(pkgId: String): TestAutomationEvent = TestAutomationEvent(
-            pkgId = pkgId.toPkgId()
-        )
+        fun fromPkgId(pkgId: String): TestAutomationEvent =
+            TestAutomationEvent(
+                pkgId = pkgId.toPkgId(),
+            )
     }
 }

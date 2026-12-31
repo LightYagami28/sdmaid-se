@@ -17,7 +17,6 @@ import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -36,7 +35,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.appcleaner.R
 import eu.darken.sdmse.appcleaner.ui.list.items.AppCleanerListRow
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.AppIconExtraSlot
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
@@ -45,6 +43,7 @@ import eu.darken.sdmse.common.compose.layout.SdmEmptyState
 import eu.darken.sdmse.common.compose.layout.SdmExcludeAction
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
 import eu.darken.sdmse.common.compose.layout.SdmLoadingState
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmSearchBar
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
@@ -60,11 +59,10 @@ import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun AppCleanerListScreenHost(
-    vm: AppCleanerListViewModel = hiltViewModel(),
-) {
+fun AppCleanerListScreenHost(vm: AppCleanerListViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -96,46 +94,58 @@ fun AppCleanerListScreenHost(
 
     pendingDeletion?.let { pending ->
         val singleId = pending.ids.singleOrNull()
-        val message = if (singleId != null) {
-            val row = state.rows?.firstOrNull { it.identifier == singleId }
-            val name = row?.junk?.label?.get(context) ?: singleId.pkgId.name
-            stringResource(R.string.appcleaner_delete_confirmation_message_x, name)
-        } else {
-            pluralStringResource(
-                R.plurals.appcleaner_delete_confirmation_message_selected_x_items,
-                pending.ids.size,
-                pending.ids.size,
-            )
-        }
+        val message =
+            if (singleId != null) {
+                val row = state.rows?.firstOrNull { it.identifier == singleId }
+                val name = row?.junk?.label?.get(context) ?: singleId.pkgId.name
+                stringResource(R.string.appcleaner_delete_confirmation_message_x, name)
+            } else {
+                pluralStringResource(
+                    R.plurals.appcleaner_delete_confirmation_message_selected_x_items,
+                    pending.ids.size,
+                    pending.ids.size,
+                )
+            }
 
         SdmConfirmDialog(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = message,
             onDismissRequest = { pendingDeletion = null },
-            positive = SdmDialogAction(
-                label = stringResource(
-                    if (singleId != null) CommonR.string.general_delete_action
-                    else CommonR.string.general_delete_selected_action,
+            positive =
+                SdmDialogAction(
+                    label =
+                        stringResource(
+                            if (singleId != null) {
+                                CommonR.string.general_delete_action
+                            } else {
+                                CommonR.string.general_delete_selected_action
+                            },
+                        ),
+                    onClick = {
+                        val ids = pending.ids
+                        pendingDeletion = null
+                        vm.onDeleteConfirmed(ids)
+                    },
                 ),
-                onClick = {
-                    val ids = pending.ids
-                    pendingDeletion = null
-                    vm.onDeleteConfirmed(ids)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDeletion = null },
-            ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDeletion = null },
+                ),
             // Single-item only: onShowDetailsFromDialog navigates to just the first app, so showing
             // it for a multi-select delete would silently drop the rest (legacy parity).
-            neutral = if (singleId != null) SdmDialogAction(
-                label = stringResource(CommonR.string.general_show_details_action),
-                onClick = {
-                    pendingDeletion = null
-                    vm.onShowDetailsFromDialog(setOf(singleId))
+            neutral =
+                if (singleId != null) {
+                    SdmDialogAction(
+                        label = stringResource(CommonR.string.general_show_details_action),
+                        onClick = {
+                            pendingDeletion = null
+                            vm.onShowDetailsFromDialog(setOf(singleId))
+                        },
+                    )
+                } else {
+                    null
                 },
-            ) else null,
         )
     }
 }
@@ -190,13 +200,14 @@ internal fun AppCleanerListScreen(
         }
     }
 
-    val subtitle = rows?.let { list ->
-        if (state.progress == null) {
-            pluralStringResource(CommonR.plurals.result_x_items, list.size, list.size)
-        } else {
-            null
+    val subtitle =
+        rows?.let { list ->
+            if (state.progress == null) {
+                pluralStringResource(CommonR.plurals.result_x_items, list.size, list.size)
+            } else {
+                null
+            }
         }
-    }
 
     SdmScaffold(
         topBar = {
@@ -270,9 +281,10 @@ internal fun AppCleanerListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
@@ -282,44 +294,47 @@ internal fun AppCleanerListScreen(
                 when {
                     rows == null -> SdmLoadingState()
 
-                    rows.isEmpty() -> if (state.isSearchFilterActive && state.totalCount > 0) {
-                        SdmEmptyState(title = stringResource(CommonR.string.general_search_no_matches))
-                    } else {
-                        SdmEmptyState()
-                    }
-
-                    else -> BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                        val context = LocalContext.current
-                        val spanCount = remember(maxWidth) {
-                            context.getSpanCount(widthDp = SdmListDefaults.ToolGridMinWidth.value.toInt())
+                    rows.isEmpty() ->
+                        if (state.isSearchFilterActive && state.totalCount > 0) {
+                            SdmEmptyState(title = stringResource(CommonR.string.general_search_no_matches))
+                        } else {
+                            SdmEmptyState()
                         }
-                        val selectionActive = selection.isActive
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(spanCount),
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = SdmListDefaults.GridContentPadding,
-                        ) {
-                            items(rows, key = { it.identifier.toString() }) { row ->
-                                val isSelected = selection.isSelected(row.identifier)
-                                AppCleanerListRow(
-                                    row = row,
-                                    selected = isSelected,
-                                    selectionActive = selectionActive,
-                                    onClick = {
-                                        if (selection.isActive) {
-                                            selection.toggle(row.identifier)
-                                        } else {
-                                            onRowClick(row)
-                                        }
-                                    },
-                                    onLongClick = {
-                                        selection.select(row.identifier)
-                                    },
-                                    onDetailsClick = { onDetailsClick(row) },
-                                )
+
+                    else ->
+                        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                            val context = LocalContext.current
+                            val spanCount =
+                                remember(maxWidth) {
+                                    context.getSpanCount(widthDp = SdmListDefaults.ToolGridMinWidth.value.toInt())
+                                }
+                            val selectionActive = selection.isActive
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(spanCount),
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = SdmListDefaults.GridContentPadding,
+                            ) {
+                                items(rows, key = { it.identifier.toString() }) { row ->
+                                    val isSelected = selection.isSelected(row.identifier)
+                                    AppCleanerListRow(
+                                        row = row,
+                                        selected = isSelected,
+                                        selectionActive = selectionActive,
+                                        onClick = {
+                                            if (selection.isActive) {
+                                                selection.toggle(row.identifier)
+                                            } else {
+                                                onRowClick(row)
+                                            }
+                                        },
+                                        onLongClick = {
+                                            selection.select(row.identifier)
+                                        },
+                                        onDetailsClick = { onDetailsClick(row) },
+                                    )
+                                }
                             }
                         }
-                    }
                 }
             }
         }
@@ -351,14 +366,15 @@ private fun AppCleanerListScreenEmptyPreview() {
 private fun AppCleanerListScreenNoMatchesPreview() {
     PreviewWrapper {
         AppCleanerListScreen(
-            stateSource = MutableStateFlow(
-                AppCleanerListViewModel.State(
-                    rows = emptyList(),
-                    searchQuery = "xyz",
-                    isSearchFilterActive = true,
-                    totalCount = 12,
+            stateSource =
+                MutableStateFlow(
+                    AppCleanerListViewModel.State(
+                        rows = emptyList(),
+                        searchQuery = "xyz",
+                        isSearchFilterActive = true,
+                        totalCount = 12,
+                    ),
                 ),
-            ),
         )
     }
 }

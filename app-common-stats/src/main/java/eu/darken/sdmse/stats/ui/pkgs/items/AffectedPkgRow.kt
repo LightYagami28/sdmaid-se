@@ -34,9 +34,10 @@ fun AffectedPkgRow(
     val displayText = pkgLabel?.let { "$it ($pkgName)" } ?: pkgName
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -70,14 +71,16 @@ fun AffectedPkgRow(
 private fun AffectedPkgRowPreview() {
     PreviewWrapper {
         AffectedPkgRow(
-            row = AffectedPkgsViewModel.Row(
-                affectedPkg = object : AffectedPkg {
-                    override val reportId = java.util.UUID.randomUUID()
-                    override val action = AffectedPkg.Action.DELETED
-                    override val pkgId = Pkg.Id("com.example.app")
-                },
-                installedPkg = null,
-            ),
+            row =
+                AffectedPkgsViewModel.Row(
+                    affectedPkg =
+                        object : AffectedPkg {
+                            override val reportId = java.util.UUID.randomUUID()
+                            override val action = AffectedPkg.Action.DELETED
+                            override val pkgId = Pkg.Id("com.example.app")
+                        },
+                    installedPkg = null,
+                ),
         )
     }
 }

@@ -1,10 +1,8 @@
 package eu.darken.sdmse.squeezer.ui.setup
 
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,27 +16,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
-import androidx.compose.material.icons.automirrored.twotone.InsertDriveFile
 import androidx.compose.material.icons.twotone.Compress
 import androidx.compose.material.icons.twotone.Edit
-import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material.icons.twotone.FolderOpen
 import androidx.compose.material.icons.twotone.History
+import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material.icons.twotone.Layers
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -57,14 +52,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.common.BuildConfigWrap
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.asComposable
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.progress.ProgressOverlay
 import eu.darken.sdmse.common.compose.settings.dialogs.AgeInputDialog
-import eu.darken.sdmse.common.compose.settings.dialogs.SizeInputDialog
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
@@ -77,11 +71,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.time.Duration
 import kotlin.math.roundToInt
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SqueezerSetupScreenHost(
-    vm: SqueezerSetupViewModel = hiltViewModel(),
-) {
+fun SqueezerSetupScreenHost(vm: SqueezerSetupViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -94,52 +87,58 @@ fun SqueezerSetupScreenHost(
         vm.events.collect { event ->
             when (event) {
                 is SqueezerSetupViewModel.Event.ShowExample -> exampleDialog = event
-                is SqueezerSetupViewModel.Event.NoExampleFound -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = context.getString(R.string.squeezer_no_example_found),
-                        duration = SnackbarDuration.Short,
-                    )
-                }
-
-                is SqueezerSetupViewModel.Event.NoResultsFound -> snackScope.launch {
-                    val res = context.resources
-                    val protected = listOfNotNull(
-                        event.skippedLossyAuxCount.takeIf { it > 0 }?.let {
-                            res.getQuantityString(R.plurals.squeezer_result_empty_x_lossy_aux, it, it)
-                        },
-                        event.skippedMotionPhotoCount.takeIf { it > 0 }?.let {
-                            res.getQuantityString(R.plurals.squeezer_result_empty_x_motion_photo, it, it)
-                        },
-                        event.skippedOversizedCount.takeIf { it > 0 }?.let {
-                            res.getQuantityString(R.plurals.squeezer_result_empty_x_oversized, it, it)
-                        },
-                    )
-                    if (protected.isNotEmpty()) {
+                is SqueezerSetupViewModel.Event.NoExampleFound ->
+                    snackScope.launch {
                         snackbarHostState.showSnackbar(
-                            message = context.getString(
-                                R.string.squeezer_result_empty_protected,
-                                protected.joinToString(", "),
-                            ),
-                            duration = SnackbarDuration.Long,
-                        )
-                    } else {
-                        snackbarHostState.showSnackbar(
-                            message = context.getString(R.string.squeezer_result_empty_message),
+                            message = context.getString(R.string.squeezer_no_example_found),
                             duration = SnackbarDuration.Short,
                         )
                     }
-                }
 
-                is SqueezerSetupViewModel.Event.PathsDropped -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = context.resources.getQuantityString(
-                            R.plurals.squeezer_setup_path_dropped_message,
-                            event.droppedPaths.size,
-                            event.droppedPaths.size,
-                        ),
-                        duration = SnackbarDuration.Long,
-                    )
-                }
+                is SqueezerSetupViewModel.Event.NoResultsFound ->
+                    snackScope.launch {
+                        val res = context.resources
+                        val protected =
+                            listOfNotNull(
+                                event.skippedLossyAuxCount.takeIf { it > 0 }?.let {
+                                    res.getQuantityString(R.plurals.squeezer_result_empty_x_lossy_aux, it, it)
+                                },
+                                event.skippedMotionPhotoCount.takeIf { it > 0 }?.let {
+                                    res.getQuantityString(R.plurals.squeezer_result_empty_x_motion_photo, it, it)
+                                },
+                                event.skippedOversizedCount.takeIf { it > 0 }?.let {
+                                    res.getQuantityString(R.plurals.squeezer_result_empty_x_oversized, it, it)
+                                },
+                            )
+                        if (protected.isNotEmpty()) {
+                            snackbarHostState.showSnackbar(
+                                message =
+                                    context.getString(
+                                        R.string.squeezer_result_empty_protected,
+                                        protected.joinToString(", "),
+                                    ),
+                                duration = SnackbarDuration.Long,
+                            )
+                        } else {
+                            snackbarHostState.showSnackbar(
+                                message = context.getString(R.string.squeezer_result_empty_message),
+                                duration = SnackbarDuration.Short,
+                            )
+                        }
+                    }
+
+                is SqueezerSetupViewModel.Event.PathsDropped ->
+                    snackScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message =
+                                context.resources.getQuantityString(
+                                    R.plurals.squeezer_setup_path_dropped_message,
+                                    event.droppedPaths.size,
+                                    event.droppedPaths.size,
+                                ),
+                            duration = SnackbarDuration.Long,
+                        )
+                    }
             }
         }
     }
@@ -216,19 +215,21 @@ internal fun SqueezerSetupScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState)
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(scrollState)
+                            .padding(16.dp),
                 ) {
                     state.processResult?.let { result ->
                         ProcessResultCard(result = result)
@@ -357,11 +358,12 @@ private fun PathsCard(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val value = if (scanPaths.isEmpty()) {
-        stringResource(R.string.squeezer_setup_paths_default)
-    } else {
-        scanPaths.joinToString("\n") { it.userReadablePath.get(context) }
-    }
+    val value =
+        if (scanPaths.isEmpty()) {
+            stringResource(R.string.squeezer_setup_paths_default)
+        } else {
+            scanPaths.joinToString("\n") { it.userReadablePath.get(context) }
+        }
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -443,20 +445,22 @@ private fun QualityCard(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            val hintRes = when {
-                quality < 40 -> R.string.squeezer_quality_hint_very_low
-                quality <= 50 -> R.string.squeezer_quality_hint_low
-                quality >= 95 -> R.string.squeezer_quality_hint_high
-                else -> R.string.squeezer_quality_hint_normal
-            }
+            val hintRes =
+                when {
+                    quality < 40 -> R.string.squeezer_quality_hint_very_low
+                    quality <= 50 -> R.string.squeezer_quality_hint_low
+                    quality >= 95 -> R.string.squeezer_quality_hint_high
+                    else -> R.string.squeezer_quality_hint_normal
+                }
             Text(
                 text = stringResource(hintRes),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (quality < 40) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                color =
+                    if (quality < 40) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
             )
             if (estimatedSavingsPercent != null && quality < 100) {
                 Spacer(Modifier.height(8.dp))
@@ -567,15 +571,17 @@ private fun SqueezerSetupScreenEmptyPreview() {
 private fun SqueezerSetupScreenResultPreview() {
     PreviewWrapper {
         SqueezerSetupScreen(
-            stateSource = MutableStateFlow(
-                SqueezerSetupViewModel.State(
-                    processResult = SqueezerProcessTask.Success(
-                        affectedSpace = 34 * 1024 * 1024L,
-                        affectedPaths = emptySet(),
-                        processedCount = 2,
+            stateSource =
+                MutableStateFlow(
+                    SqueezerSetupViewModel.State(
+                        processResult =
+                            SqueezerProcessTask.Success(
+                                affectedSpace = 34 * 1024 * 1024L,
+                                affectedPaths = emptySet(),
+                                processedCount = 2,
+                            ),
                     ),
                 ),
-            ),
         )
     }
 }

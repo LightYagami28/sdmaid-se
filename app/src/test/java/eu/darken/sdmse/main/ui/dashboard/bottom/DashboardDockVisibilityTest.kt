@@ -21,23 +21,26 @@ import eu.darken.sdmse.common.R as CommonR
 class DashboardDockVisibilityTest : BaseComposeRobolectricTest() {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-    private fun summary() = HeroSummary(
-        mode = HeroSummary.Mode.FREEABLE,
-        totalSize = 2L * 1024 * 1024 * 1024,
-        itemCount = 37,
-        tools = listOf(
-            HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
-        ),
-    )
+    private fun summary() =
+        HeroSummary(
+            mode = HeroSummary.Mode.FREEABLE,
+            totalSize = 2L * 1024 * 1024 * 1024,
+            itemCount = 37,
+            tools =
+                listOf(
+                    HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
+                ),
+        )
 
-    private fun deleteState(hero: HeroSummary?) = BottomBarState(
-        isReady = true,
-        actionState = BottomBarState.Action.DELETE,
-        activeTasks = 0,
-        queuedTasks = 0,
-        heroSummary = hero,
-        upgradeInfo = null,
-    )
+    private fun deleteState(hero: HeroSummary?) =
+        BottomBarState(
+            isReady = true,
+            actionState = BottomBarState.Action.DELETE,
+            activeTasks = 0,
+            queuedTasks = 0,
+            heroSummary = hero,
+            upgradeInfo = null,
+        )
 
     private fun setDock(isVisible: Boolean) {
         composeRule.setContent {
@@ -59,11 +62,14 @@ class DashboardDockVisibilityTest : BaseComposeRobolectricTest() {
     fun `hidden dock is absent from the accessibility tree`() {
         setDock(isVisible = false)
 
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
             .assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_delete_action))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_delete_action))
             .assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_dismiss_action))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_dismiss_action))
             .assertDoesNotExist()
     }
 
@@ -71,11 +77,14 @@ class DashboardDockVisibilityTest : BaseComposeRobolectricTest() {
     fun `visible dock exposes its controls`() {
         setDock(isVisible = true)
 
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
             .assertExists()
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_delete_action))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_delete_action))
             .assertExists()
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_dismiss_action))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_dismiss_action))
             .assertExists()
     }
 
@@ -83,7 +92,8 @@ class DashboardDockVisibilityTest : BaseComposeRobolectricTest() {
     fun `visible bar controls accept focus`() {
         setDock(isVisible = true)
 
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_settings_title))
             .requestFocus()
             .assertIsFocused()
     }
@@ -92,7 +102,8 @@ class DashboardDockVisibilityTest : BaseComposeRobolectricTest() {
     fun `visible hero controls accept focus`() {
         setDock(isVisible = true)
 
-        composeRule.onNodeWithContentDescription(context.getString(CommonR.string.general_dismiss_action))
+        composeRule
+            .onNodeWithContentDescription(context.getString(CommonR.string.general_dismiss_action))
             .requestFocus()
             .assertIsFocused()
     }

@@ -15,7 +15,8 @@ class SystemCleanerRoutesSerializationTest : BaseTest() {
         val original = FilterContentDetailsRoute(filterIdentifier = null)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {}
         """.toComparableKotlinxJson()
 
@@ -28,7 +29,8 @@ class SystemCleanerRoutesSerializationTest : BaseTest() {
         val original = FilterContentDetailsRoute(filterIdentifier = "eu.darken.sdmse.systemcleaner.filter.AdvertisementFilter")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "filterIdentifier": "eu.darken.sdmse.systemcleaner.filter.AdvertisementFilter"
             }
@@ -37,5 +39,4 @@ class SystemCleanerRoutesSerializationTest : BaseTest() {
         val deserialized = json.decodeFromString<FilterContentDetailsRoute>(serialized)
         deserialized shouldBe original
     }
-
 }

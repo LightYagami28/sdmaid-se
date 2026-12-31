@@ -12,15 +12,20 @@ import eu.darken.sdmse.common.clutter.dynamic.NestedPackageMatcher
 import javax.inject.Inject
 
 @Reusable
-class HelpshiftDynamicMarker @Inject constructor() : NestedPackageMatcher(
-    DataArea.Type.SDCARD,
-    listOf(".backups"),
-    setOf(".nomedia")
-) {
-    override fun toString(): String = "HelpshiftDynamicMarker"
+class HelpshiftDynamicMarker
+    @Inject
+    constructor() :
+    NestedPackageMatcher(
+            DataArea.Type.SDCARD,
+            listOf(".backups"),
+            setOf(".nomedia"),
+        ) {
+        override fun toString(): String = "HelpshiftDynamicMarker"
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun source(source: HelpshiftDynamicMarker): MarkerSource
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun source(source: HelpshiftDynamicMarker): MarkerSource
+        }
     }
-}

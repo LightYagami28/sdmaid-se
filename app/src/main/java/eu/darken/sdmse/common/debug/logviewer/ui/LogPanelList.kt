@@ -104,30 +104,40 @@ internal fun LogPanelList(
 }
 
 @Composable
-private fun LogRow(line: LogLine, query: String, highlightColor: Color) {
+private fun LogRow(
+    line: LogLine,
+    query: String,
+    highlightColor: Color,
+) {
     val color = logPriorityColor(line.priority)
-    val rendered = buildAnnotatedString {
-        withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) {
-            append(line.priority.shortLabel)
-            append(' ')
+    val rendered =
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) {
+                append(line.priority.shortLabel)
+                append(' ')
+            }
+            withStyle(SpanStyle(color = color.copy(alpha = 0.7f))) {
+                append(line.tag)
+                append(": ")
+            }
+            appendHighlighted(line.message, query, highlightColor)
         }
-        withStyle(SpanStyle(color = color.copy(alpha = 0.7f))) {
-            append(line.tag)
-            append(": ")
-        }
-        appendHighlighted(line.message, query, highlightColor)
-    }
     Text(
         text = rendered,
-        style = MaterialTheme.typography.bodySmall.copy(
-            fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
-        ),
+        style =
+            MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+            ),
     )
 }
 
 /** Appends [text], wrapping each case-insensitive occurrence of [query] in a [background] span. */
-private fun AnnotatedString.Builder.appendHighlighted(text: String, query: String, background: Color) {
+private fun AnnotatedString.Builder.appendHighlighted(
+    text: String,
+    query: String,
+    background: Color,
+) {
     if (query.isBlank()) {
         append(text)
         return
@@ -147,9 +157,10 @@ private fun AnnotatedString.Builder.appendHighlighted(text: String, query: Strin
 }
 
 @Composable
-private fun logPriorityColor(priority: Logging.Priority): Color = when (priority) {
-    Logging.Priority.ERROR, Logging.Priority.ASSERT -> MaterialTheme.colorScheme.error
-    Logging.Priority.WARN -> MaterialTheme.colorScheme.tertiary
-    Logging.Priority.INFO -> MaterialTheme.colorScheme.primary
-    else -> LocalContentColor.current.copy(alpha = 0.8f)
-}
+private fun logPriorityColor(priority: Logging.Priority): Color =
+    when (priority) {
+        Logging.Priority.ERROR, Logging.Priority.ASSERT -> MaterialTheme.colorScheme.error
+        Logging.Priority.WARN -> MaterialTheme.colorScheme.tertiary
+        Logging.Priority.INFO -> MaterialTheme.colorScheme.primary
+        else -> LocalContentColor.current.copy(alpha = 0.8f)
+    }

@@ -18,8 +18,10 @@ inline fun <reified T : Parcelable> Data.getParcelable(key: String): T? {
     }
 }
 
-
-fun Data.Builder.putParcelable(key: String, parcelable: Parcelable): Data.Builder {
+fun Data.Builder.putParcelable(
+    key: String,
+    parcelable: Parcelable,
+): Data.Builder {
     val parcel = Parcel.obtain()
     try {
         parcelable.writeToParcel(parcel, 0)

@@ -12,12 +12,13 @@ import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.SnowflakeOff
 
 val AffectedPkg.Action.icon: ImageVector
-    get() = when (this) {
-        AffectedPkg.Action.EXPORTED -> Icons.TwoTone.Save
-        AffectedPkg.Action.STOPPED -> Icons.TwoTone.WarningAmber
-        AffectedPkg.Action.ENABLED -> SdmIcons.SnowflakeOff
-        AffectedPkg.Action.DISABLED -> Icons.TwoTone.AcUnit
-        AffectedPkg.Action.DELETED -> Icons.TwoTone.Delete
-        AffectedPkg.Action.ARCHIVED -> Icons.TwoTone.Archive
-        AffectedPkg.Action.RESTORED -> Icons.TwoTone.SettingsBackupRestore
-    }
+    get() =
+        when (this) {
+            AffectedPkg.Action.EXPORTED -> Icons.TwoTone.Save
+            AffectedPkg.Action.STOPPED -> Icons.TwoTone.WarningAmber
+            AffectedPkg.Action.ENABLED -> SdmIcons.SnowflakeOff
+            AffectedPkg.Action.DISABLED -> Icons.TwoTone.AcUnit
+            AffectedPkg.Action.DELETED -> Icons.TwoTone.Delete
+            AffectedPkg.Action.ARCHIVED -> Icons.TwoTone.Archive
+            AffectedPkg.Action.RESTORED -> Icons.TwoTone.SettingsBackupRestore
+        }

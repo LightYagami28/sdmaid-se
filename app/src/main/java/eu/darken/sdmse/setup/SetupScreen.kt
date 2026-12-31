@@ -16,12 +16,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material.icons.twotone.Close
+import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -48,12 +47,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.BuildConfigWrap
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
-import eu.darken.sdmse.common.BuildConfigWrap
+import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
 import eu.darken.sdmse.common.debug.logging.log
@@ -61,7 +62,6 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.permissions.Permission
-import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
 import eu.darken.sdmse.setup.automation.AutomationSetupCard
 import eu.darken.sdmse.setup.automation.AutomationSetupCardItem
 import eu.darken.sdmse.setup.inventory.InventorySetupCard
@@ -106,28 +106,33 @@ fun SetupScreenHost(
     var pendingPermission by remember { mutableStateOf<Permission?>(null) }
     var hasNavigatedBack by rememberSaveable { mutableStateOf(false) }
 
-    val safLauncher = rememberLauncherForActivityResult(
-        contract = eu.darken.sdmse.setup.saf.SafGrantPrimaryContract(),
-    ) { uri ->
-        vm.onSafAccessGranted(uri)
-    }
+    val safLauncher =
+        rememberLauncherForActivityResult(
+            contract =
+                eu.darken.sdmse.setup.saf
+                    .SafGrantPrimaryContract(),
+        ) { uri ->
+            vm.onSafAccessGranted(uri)
+        }
 
-    val runtimePermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        val perm = pendingPermission
-        pendingPermission = null
-        vm.onRuntimePermissionsGranted(perm, granted)
-    }
+    val runtimePermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            val perm = pendingPermission
+            pendingPermission = null
+            vm.onRuntimePermissionsGranted(perm, granted)
+        }
 
-    val specialPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) {
-        val perm = pendingPermission
-        pendingPermission = null
-        val granted = perm?.isGranted(context) == true
-        vm.onRuntimePermissionsGranted(perm, granted)
-    }
+    val specialPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) {
+            val perm = pendingPermission
+            pendingPermission = null
+            val granted = perm?.isGranted(context) == true
+            vm.onRuntimePermissionsGranted(perm, granted)
+        }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         // Covers returns from accessibility settings / app details page (no result callback).
@@ -144,17 +149,19 @@ fun SetupScreenHost(
             title = stringResource(CommonR.string.general_error_label),
             message = stringResource(R.string.setup_saf_missing_app_error),
             onDismissRequest = { showSafMissingAppDialog = false },
-            positive = SdmDialogAction(
-                label = stringResource(android.R.string.ok),
-                onClick = { showSafMissingAppDialog = false },
-            ),
-            neutral = SdmDialogAction(
-                label = stringResource(CommonR.string.general_help_action),
-                onClick = {
-                    vm.openSafMissingAppHelpUrl()
-                    showSafMissingAppDialog = false
-                },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(android.R.string.ok),
+                    onClick = { showSafMissingAppDialog = false },
+                ),
+            neutral =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_help_action),
+                    onClick = {
+                        vm.openSafMissingAppHelpUrl()
+                        showSafMissingAppDialog = false
+                    },
+                ),
         )
     }
 
@@ -163,16 +170,17 @@ fun SetupScreenHost(
         vm.events.collect { event ->
             log(TAG) { "Handling event: $event" }
             when (event) {
-                is SetupEvents.SafRequestAccess -> try {
-                    safLauncher.launch(event.item)
-                } catch (e: ActivityNotFoundException) {
-                    log(TAG, WARN) { "SAF picker unavailable: $e" }
-                    if (e.message?.contains("OPEN_DOCUMENT_TREE") == true) {
-                        showSafMissingAppDialog = true
-                    } else {
-                        vm.errorEvents.emit(e)
+                is SetupEvents.SafRequestAccess ->
+                    try {
+                        safLauncher.launch(event.item)
+                    } catch (e: ActivityNotFoundException) {
+                        log(TAG, WARN) { "SAF picker unavailable: $e" }
+                        if (e.message?.contains("OPEN_DOCUMENT_TREE") == true) {
+                            showSafMissingAppDialog = true
+                        } else {
+                            vm.errorEvents.emit(e)
+                        }
                     }
-                }
 
                 is SetupEvents.RuntimePermissionRequests -> {
                     pendingPermission = event.item
@@ -206,15 +214,17 @@ fun SetupScreenHost(
                     }
                 }
 
-                is SetupEvents.SafWrongPathError -> scope.launch {
-                    val result = snackbarHostState.showSnackbar(
-                        message = safWrongPathMessage,
-                        actionLabel = helpActionLabel,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.openSafWrongPathHelpUrl()
+                is SetupEvents.SafWrongPathError ->
+                    scope.launch {
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = safWrongPathMessage,
+                                actionLabel = helpActionLabel,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.openSafWrongPathHelpUrl()
+                        }
                     }
-                }
             }
         }
     }
@@ -264,25 +274,29 @@ private fun launchSpecialPermission(
     launcher: androidx.activity.result.ActivityResultLauncher<Intent>,
     intent: Intent,
     fallback: Intent?,
-): Throwable? = try {
-    launcher.launch(intent)
-    null
-} catch (e: ActivityNotFoundException) {
-    log(TAG, WARN) { "Special permission launcher failed, trying fallback: $e" }
-    if (fallback != null) {
-        try {
-            launcher.launch(fallback)
-            null
-        } catch (e2: ActivityNotFoundException) {
-            log(TAG, WARN) { "Fallback also failed: $e2" }
-            e2
+): Throwable? =
+    try {
+        launcher.launch(intent)
+        null
+    } catch (e: ActivityNotFoundException) {
+        log(TAG, WARN) { "Special permission launcher failed, trying fallback: $e" }
+        if (fallback != null) {
+            try {
+                launcher.launch(fallback)
+                null
+            } catch (e2: ActivityNotFoundException) {
+                log(TAG, WARN) { "Fallback also failed: $e2" }
+                e2
+            }
+        } else {
+            e
         }
-    } else {
-        e
     }
-}
 
-private fun startSystemActivity(context: android.content.Context, intent: Intent): Throwable? {
+private fun startSystemActivity(
+    context: android.content.Context,
+    intent: Intent,
+): Throwable? {
     val launchIntent = Intent(intent).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
     return try {
         context.startActivity(launchIntent)
@@ -311,11 +325,12 @@ internal fun SetupScreen(
                 navigationIcon = {
                     SdmTooltipIconButton(
                         icon = if (isOnboarding) Icons.TwoTone.Close else Icons.AutoMirrored.TwoTone.ArrowBack,
-                        label = if (isOnboarding) {
-                            stringResource(CommonR.string.general_close_action)
-                        } else {
-                            stringResource(CommonR.string.general_navigate_up_action)
-                        },
+                        label =
+                            if (isOnboarding) {
+                                stringResource(CommonR.string.general_close_action)
+                            } else {
+                                stringResource(CommonR.string.general_navigate_up_action)
+                            },
                         onClick = onBack,
                     )
                 },
@@ -378,9 +393,10 @@ private fun SetupMenu(
 @Composable
 private fun LoadingContent(paddingValues: PaddingValues) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator()
@@ -409,21 +425,23 @@ private fun CardsContent(
     }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-            .focusRequester(listFocus)
-            .focusGroup(),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .focusRequester(listFocus)
+                .focusGroup(),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(items, key = { it.state.type }) { item ->
             SetupCardDispatch(
                 item,
-                modifier = Modifier
-                    .animateItem()
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.hasFocus) focusedType = item.state.type },
+                modifier =
+                    Modifier
+                        .animateItem()
+                        .fillMaxWidth()
+                        .onFocusChanged { if (it.hasFocus) focusedType = item.state.type },
             )
         }
     }

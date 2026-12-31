@@ -14,7 +14,11 @@ import kotlin.coroutines.CoroutineContext
  * The copy itself is blocking, so a cancelled export would otherwise keep writing until the source
  * is through. Returns the number of bytes that were copied.
  */
-internal fun copyChunked(source: BufferedSource, sink: BufferedSink, context: CoroutineContext): Long {
+internal fun copyChunked(
+    source: BufferedSource,
+    sink: BufferedSink,
+    context: CoroutineContext,
+): Long {
     val buffer = ByteArray(Zipper.BUFFER)
     var copied = 0L
     while (true) {
@@ -28,7 +32,11 @@ internal fun copyChunked(source: BufferedSource, sink: BufferedSink, context: Co
 }
 
 /** [copyChunked] for the stream based ZIP writing. */
-internal fun copyChunked(input: InputStream, output: OutputStream, context: CoroutineContext): Long {
+internal fun copyChunked(
+    input: InputStream,
+    output: OutputStream,
+    context: CoroutineContext,
+): Long {
     val buffer = ByteArray(Zipper.BUFFER)
     var copied = 0L
     while (true) {

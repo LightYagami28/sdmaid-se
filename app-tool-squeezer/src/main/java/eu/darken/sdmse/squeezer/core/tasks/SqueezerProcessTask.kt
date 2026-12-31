@@ -1,11 +1,11 @@
 package eu.darken.sdmse.squeezer.core.tasks
 
 import android.os.Parcelable
-import eu.darken.sdmse.squeezer.R
 import eu.darken.sdmse.common.ByteFormatter
 import eu.darken.sdmse.common.ca.caString
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.getQuantityString2
+import eu.darken.sdmse.squeezer.R
 import eu.darken.sdmse.squeezer.core.CompressibleMedia
 import eu.darken.sdmse.squeezer.core.FailureReason
 import eu.darken.sdmse.stats.core.AffectedPath
@@ -18,9 +18,9 @@ import java.util.UUID
 data class SqueezerProcessTask(
     val mode: TargetMode = TargetMode.All(),
     val qualityOverride: Int? = null,
-) : SqueezerTask, Reportable {
+) : SqueezerTask,
+    Reportable {
     sealed interface TargetMode : Parcelable {
-
         @Parcelize
         data class All(
             val id: UUID = UUID.randomUUID(),
@@ -49,8 +49,9 @@ data class SqueezerProcessTask(
         val guardSkippedCount: Int = 0,
         /** Files re-encoded without a smaller result, so the original was kept. Not in [processedCount]. */
         val unchangedCount: Int = 0,
-    ) : Result, ReportDetails.AffectedSpace, ReportDetails.AffectedPaths {
-
+    ) : Result,
+        ReportDetails.AffectedSpace,
+        ReportDetails.AffectedPaths {
         /** Files aborted to preserve metadata (part of [failedCount], surfaced as their own clause). */
         val metadataUnpreservableCount: Int
             get() = failureReasons[FailureReason.METADATA_UNPRESERVABLE] ?: 0
@@ -63,45 +64,51 @@ data class SqueezerProcessTask(
             get() = AffectedPath.Action.COMPRESSED
 
         override val primaryInfo
-            get() = caString {
-                getQuantityString2(R.plurals.squeezer_result_x_images_compressed, processedCount)
-            }
+            get() =
+                caString {
+                    getQuantityString2(R.plurals.squeezer_result_x_images_compressed, processedCount)
+                }
 
         override val secondaryInfo
-            get() = caString {
-                val (formatted, quantity) = ByteFormatter.formatSize(this, affectedSpace)
-                val fragments = mutableListOf(
-                    getQuantityString2(
-                        eu.darken.sdmse.common.R.plurals.general_result_x_space_freed,
-                        quantity,
-                        formatted,
-                    ),
-                )
-                // Metadata-preservation aborts are part of failedCount; surface them as their own,
-                // honest clause and exclude them from the generic "failed" count (see the count
-                // properties above) so a single such file isn't shown twice.
-                if (genericFailedCount > 0) {
-                    fragments += getQuantityString2(R.plurals.squeezer_result_x_items_failed, genericFailedCount)
+            get() =
+                caString {
+                    val (formatted, quantity) = ByteFormatter.formatSize(this, affectedSpace)
+                    val fragments =
+                        mutableListOf(
+                            getQuantityString2(
+                                eu.darken.sdmse.common.R.plurals.general_result_x_space_freed,
+                                quantity,
+                                formatted,
+                            ),
+                        )
+                    // Metadata-preservation aborts are part of failedCount; surface them as their own,
+                    // honest clause and exclude them from the generic "failed" count (see the count
+                    // properties above) so a single such file isn't shown twice.
+                    if (genericFailedCount > 0) {
+                        fragments += getQuantityString2(R.plurals.squeezer_result_x_items_failed, genericFailedCount)
+                    }
+                    if (metadataUnpreservableCount > 0) {
+                        fragments +=
+                            getQuantityString2(
+                                R.plurals.squeezer_result_x_metadata_unpreservable,
+                                metadataUnpreservableCount,
+                            )
+                    }
+                    if (unchangedCount > 0) {
+                        fragments +=
+                            getQuantityString2(
+                                R.plurals.squeezer_result_x_unchanged_not_smaller,
+                                unchangedCount,
+                            )
+                    }
+                    if (guardSkippedCount > 0) {
+                        fragments +=
+                            getQuantityString2(
+                                R.plurals.squeezer_result_x_skipped_protected,
+                                guardSkippedCount,
+                            )
+                    }
+                    fragments.joinToString(" • ")
                 }
-                if (metadataUnpreservableCount > 0) {
-                    fragments += getQuantityString2(
-                        R.plurals.squeezer_result_x_metadata_unpreservable,
-                        metadataUnpreservableCount,
-                    )
-                }
-                if (unchangedCount > 0) {
-                    fragments += getQuantityString2(
-                        R.plurals.squeezer_result_x_unchanged_not_smaller,
-                        unchangedCount,
-                    )
-                }
-                if (guardSkippedCount > 0) {
-                    fragments += getQuantityString2(
-                        R.plurals.squeezer_result_x_skipped_protected,
-                        guardSkippedCount,
-                    )
-                }
-                fragments.joinToString(" • ")
-            }
     }
 }

@@ -74,18 +74,21 @@ class LocalGatewayTest : BaseTest() {
         libcoreTool = mockk(),
         appScope = this,
         dispatcherProvider = TestDispatcherProvider(),
-        storageEnvironment = mockk<StorageEnvironment> {
-            every { externalDirs } returns listOf(LocalPath.build(storageRoot))
-            every { publicDataDirs } returns listOf(LocalPath.build(publicData))
-        },
-        rootManager = mockk<RootManager> {
-            every { useRoot } returns flowOf(rootAvailable)
-            every { serviceClient } returns mockk(relaxed = true)
-        },
-        adbManager = mockk<AdbManager> {
-            every { useAdb } returns flowOf(adbAvailable)
-            every { serviceClient } returns mockk(relaxed = true)
-        },
+        storageEnvironment =
+            mockk<StorageEnvironment> {
+                every { externalDirs } returns listOf(LocalPath.build(storageRoot))
+                every { publicDataDirs } returns listOf(LocalPath.build(publicData))
+            },
+        rootManager =
+            mockk<RootManager> {
+                every { useRoot } returns flowOf(rootAvailable)
+                every { serviceClient } returns mockk(relaxed = true)
+            },
+        adbManager =
+            mockk<AdbManager> {
+                every { useAdb } returns flowOf(adbAvailable)
+                every { serviceClient } returns mockk(relaxed = true)
+            },
     )
 
     private fun mockRootFileOps(): FileOpsClient {
@@ -116,9 +119,10 @@ class LocalGatewayTest : BaseTest() {
         runTest2(autoCancel = true) {
             storageRoot.mkdirs()
             val targetPath = LocalPath.build(hiddenTarget)
-            val fileOps = mockAdbFileOps().apply {
-                every { delete(targetPath, recursive = true, dryRun = false) } returns true
-            }
+            val fileOps =
+                mockAdbFileOps().apply {
+                    every { delete(targetPath, recursive = true, dryRun = false) } returns true
+                }
 
             // Precondition (SM-G973F@API31 bug scenario): storage root writable, target invisible.
             storageRoot.canWrite() shouldBe true
@@ -166,9 +170,10 @@ class LocalGatewayTest : BaseTest() {
             val fullDir = File(storageRoot, "Documents/full").apply { mkdirs() }
             File(fullDir, "content.txt").writeText("data")
             val targetPath = LocalPath.build(fullDir)
-            val fileOps = mockAdbFileOps().apply {
-                every { delete(targetPath, recursive = true, dryRun = false) } returns true
-            }
+            val fileOps =
+                mockAdbFileOps().apply {
+                    every { delete(targetPath, recursive = true, dryRun = false) } returns true
+                }
 
             // Old behavior: the ADB fallback after a failed NORMAL delete was dead code, AUTO threw
             // instead of escalating to an available ADB connection.
@@ -178,117 +183,127 @@ class LocalGatewayTest : BaseTest() {
         }
 
     @Test
-    fun `NORMAL delete honors the global dry-run by default`() = runTest2(autoCancel = true) {
-        storageRoot.mkdirs()
-        val probe = File(storageRoot, "probe").apply { createNewFile() }
+    fun `NORMAL delete honors the global dry-run by default`() =
+        runTest2(autoCancel = true) {
+            storageRoot.mkdirs()
+            val probe = File(storageRoot, "probe").apply { createNewFile() }
 
-        Bugs.isDryRun = true
-        try {
-            gateway().delete(LocalPath.build(probe), mode = LocalGateway.Mode.NORMAL)
-        } finally {
-            Bugs.isDryRun = false
+            Bugs.isDryRun = true
+            try {
+                gateway().delete(LocalPath.build(probe), mode = LocalGateway.Mode.NORMAL)
+            } finally {
+                Bugs.isDryRun = false
+            }
+
+            probe.exists() shouldBe true
         }
-
-        probe.exists() shouldBe true
-    }
 
     @Test
-    fun `NORMAL delete with dryRun false deletes during a global dry-run`() = runTest2(autoCancel = true) {
-        storageRoot.mkdirs()
-        val probe = File(storageRoot, "probe").apply { createNewFile() }
+    fun `NORMAL delete with dryRun false deletes during a global dry-run`() =
+        runTest2(autoCancel = true) {
+            storageRoot.mkdirs()
+            val probe = File(storageRoot, "probe").apply { createNewFile() }
 
-        Bugs.isDryRun = true
-        try {
-            gateway().delete(LocalPath.build(probe), mode = LocalGateway.Mode.NORMAL, dryRun = false)
-        } finally {
-            Bugs.isDryRun = false
+            Bugs.isDryRun = true
+            try {
+                gateway().delete(LocalPath.build(probe), mode = LocalGateway.Mode.NORMAL, dryRun = false)
+            } finally {
+                Bugs.isDryRun = false
+            }
+
+            probe.exists() shouldBe false
         }
-
-        probe.exists() shouldBe false
-    }
 
     @Test
-    fun `ADB delete forwards an explicit dryRun false`() = runTest2(autoCancel = true) {
-        val targetPath = LocalPath.build(File(storageRoot, "probe"))
-        val fileOps = mockAdbFileOps().apply {
-            every { delete(targetPath, recursive = true, dryRun = false) } returns true
-        }
+    fun `ADB delete forwards an explicit dryRun false`() =
+        runTest2(autoCancel = true) {
+            val targetPath = LocalPath.build(File(storageRoot, "probe"))
+            val fileOps =
+                mockAdbFileOps().apply {
+                    every { delete(targetPath, recursive = true, dryRun = false) } returns true
+                }
 
-        Bugs.isDryRun = true
-        try {
-            gateway(adbAvailable = true).delete(targetPath, mode = LocalGateway.Mode.ADB, dryRun = false)
-        } finally {
-            Bugs.isDryRun = false
-        }
+            Bugs.isDryRun = true
+            try {
+                gateway(adbAvailable = true).delete(targetPath, mode = LocalGateway.Mode.ADB, dryRun = false)
+            } finally {
+                Bugs.isDryRun = false
+            }
 
-        verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
-    }
+            verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
+        }
 
     @Test
-    fun `AUTO fallback to ADB forwards an explicit dryRun false`() = runTest2(autoCancel = true) {
-        // Non-empty directory: the non-recursive NORMAL delete fails and AUTO escalates
-        val fullDir = File(storageRoot, "Documents/full").apply { mkdirs() }
-        File(fullDir, "content.txt").writeText("data")
-        val targetPath = LocalPath.build(fullDir)
-        val fileOps = mockAdbFileOps().apply {
-            every { delete(targetPath, recursive = true, dryRun = false) } returns true
-        }
+    fun `AUTO fallback to ADB forwards an explicit dryRun false`() =
+        runTest2(autoCancel = true) {
+            // Non-empty directory: the non-recursive NORMAL delete fails and AUTO escalates
+            val fullDir = File(storageRoot, "Documents/full").apply { mkdirs() }
+            File(fullDir, "content.txt").writeText("data")
+            val targetPath = LocalPath.build(fullDir)
+            val fileOps =
+                mockAdbFileOps().apply {
+                    every { delete(targetPath, recursive = true, dryRun = false) } returns true
+                }
 
-        Bugs.isDryRun = true
-        try {
-            gateway(adbAvailable = true).delete(
-                targetPath,
-                recursive = false,
-                mode = LocalGateway.Mode.AUTO,
-                dryRun = false,
-            )
-        } finally {
-            Bugs.isDryRun = false
-        }
+            Bugs.isDryRun = true
+            try {
+                gateway(adbAvailable = true).delete(
+                    targetPath,
+                    recursive = false,
+                    mode = LocalGateway.Mode.AUTO,
+                    dryRun = false,
+                )
+            } finally {
+                Bugs.isDryRun = false
+            }
 
-        verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
-    }
+            verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
+        }
 
     @Test
-    fun `AUTO fallback to ROOT forwards an explicit dryRun false`() = runTest2(autoCancel = true) {
-        val fullDir = File(storageRoot, "Documents/full").apply { mkdirs() }
-        File(fullDir, "content.txt").writeText("data")
-        val targetPath = LocalPath.build(fullDir)
-        val fileOps = mockRootFileOps().apply {
-            every { delete(targetPath, recursive = true, dryRun = false) } returns true
-        }
+    fun `AUTO fallback to ROOT forwards an explicit dryRun false`() =
+        runTest2(autoCancel = true) {
+            val fullDir = File(storageRoot, "Documents/full").apply { mkdirs() }
+            File(fullDir, "content.txt").writeText("data")
+            val targetPath = LocalPath.build(fullDir)
+            val fileOps =
+                mockRootFileOps().apply {
+                    every { delete(targetPath, recursive = true, dryRun = false) } returns true
+                }
 
-        Bugs.isDryRun = true
-        try {
-            gateway(rootAvailable = true).delete(
-                targetPath,
-                recursive = false,
-                mode = LocalGateway.Mode.AUTO,
-                dryRun = false,
-            )
-        } finally {
-            Bugs.isDryRun = false
-        }
+            Bugs.isDryRun = true
+            try {
+                gateway(rootAvailable = true).delete(
+                    targetPath,
+                    recursive = false,
+                    mode = LocalGateway.Mode.AUTO,
+                    dryRun = false,
+                )
+            } finally {
+                Bugs.isDryRun = false
+            }
 
-        verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
-    }
+            verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
+        }
 
     @Test
-    fun `ROOT delete forwards an explicit dryRun false`() = runTest2(autoCancel = true) {
-        val targetPath = LocalPath.build(File(storageRoot, "probe"))
-        val fileOps = mockRootFileOps().apply {
-            every { delete(targetPath, recursive = true, dryRun = false) } returns true
-        }
+    fun `ROOT delete forwards an explicit dryRun false`() =
+        runTest2(autoCancel = true) {
+            val targetPath = LocalPath.build(File(storageRoot, "probe"))
+            val fileOps =
+                mockRootFileOps().apply {
+                    every { delete(targetPath, recursive = true, dryRun = false) } returns true
+                }
 
-        Bugs.isDryRun = true
-        try {
-            gateway(rootAvailable = true).delete(targetPath, mode = LocalGateway.Mode.ROOT, dryRun = false)
-        } finally {
-            Bugs.isDryRun = false
-        }
+            Bugs.isDryRun = true
+            try {
+                gateway(rootAvailable = true).delete(targetPath, mode = LocalGateway.Mode.ROOT, dryRun = false)
+            } finally {
+                Bugs.isDryRun = false
+            }
 
-        verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
-    }
+            verify(exactly = 1) { fileOps.delete(targetPath, recursive = true, dryRun = false) }
+        }
 
     @Test
     @Config(sdk = [31])
@@ -307,9 +322,10 @@ class LocalGatewayTest : BaseTest() {
         runTest2(autoCancel = true) {
             storageRoot.mkdirs()
             val targetPath = LocalPath.build(hiddenTarget)
-            val fileOps = mockAdbFileOps().apply {
-                every { exists(targetPath) } returns true
-            }
+            val fileOps =
+                mockAdbFileOps().apply {
+                    every { exists(targetPath) } returns true
+                }
 
             // Old behavior: NORMAL was considered usable and reported false for content that ADB can see.
             gateway(adbAvailable = true).exists(targetPath, LocalGateway.Mode.AUTO) shouldBe true
@@ -324,15 +340,16 @@ class LocalGatewayTest : BaseTest() {
             // succeeds and classifies the link can only have gone through the app-side NOFOLLOW
             // path. On the old code canRead() follows the dead target -> false -> NORMAL throws and
             // AUTO has nowhere to escalate.
-            val gateway = LocalGateway(
-                ipcFunnel = mockk(),
-                libcoreTool = mockk(),
-                appScope = this,
-                dispatcherProvider = TestDispatcherProvider(),
-                storageEnvironment = mockk(),
-                rootManager = mockk(relaxed = true),
-                adbManager = mockk(relaxed = true),
-            )
+            val gateway =
+                LocalGateway(
+                    ipcFunnel = mockk(),
+                    libcoreTool = mockk(),
+                    appScope = this,
+                    dispatcherProvider = TestDispatcherProvider(),
+                    storageEnvironment = mockk(),
+                    rootManager = mockk(relaxed = true),
+                    adbManager = mockk(relaxed = true),
+                )
 
             val link = File(testDir, "broken-link")
             Files.createSymbolicLink(link.toPath(), File(testDir, "missing-target").toPath())
@@ -352,15 +369,16 @@ class LocalGatewayTest : BaseTest() {
             // The root mock is non-relaxed: if the broken symlink were (wrongly) escalated, rootOps
             // would touch unstubbed members and throw, so a SYMBOLIC_LINK result proves app-side lstat.
             val rootManager = mockk<RootManager> { every { useRoot } returns flowOf(true) }
-            val gateway = LocalGateway(
-                ipcFunnel = mockk(),
-                libcoreTool = mockk(),
-                appScope = this,
-                dispatcherProvider = TestDispatcherProvider(),
-                storageEnvironment = mockk(),
-                rootManager = rootManager,
-                adbManager = mockk(relaxed = true),
-            )
+            val gateway =
+                LocalGateway(
+                    ipcFunnel = mockk(),
+                    libcoreTool = mockk(),
+                    appScope = this,
+                    dispatcherProvider = TestDispatcherProvider(),
+                    storageEnvironment = mockk(),
+                    rootManager = rootManager,
+                    adbManager = mockk(relaxed = true),
+                )
 
             val link = File(testDir, "broken-link-rooted")
             Files.createSymbolicLink(link.toPath(), File(testDir, "missing-target").toPath())
@@ -373,31 +391,35 @@ class LocalGatewayTest : BaseTest() {
     fun `lookup cancellation during escalation is not converted into a ReadException`() =
         runTest2(autoCancel = true) {
             val scope = CoroutineScope(Dispatchers.Unconfined)
-            val gateway = LocalGateway(
-                ipcFunnel = mockk(),
-                libcoreTool = mockk(),
-                appScope = this,
-                dispatcherProvider = TestDispatcherProvider(),
-                storageEnvironment = mockk(),
-                // The caller is cancelled while lookup() asks whether it can escalate to root.
-                rootManager = mockk<RootManager> {
-                    every { useRoot } returns flow {
-                        scope.cancel()
-                        emit(true)
-                    }
-                },
-                adbManager = mockk(relaxed = true),
-            )
+            val gateway =
+                LocalGateway(
+                    ipcFunnel = mockk(),
+                    libcoreTool = mockk(),
+                    appScope = this,
+                    dispatcherProvider = TestDispatcherProvider(),
+                    storageEnvironment = mockk(),
+                    // The caller is cancelled while lookup() asks whether it can escalate to root.
+                    rootManager =
+                        mockk<RootManager> {
+                            every { useRoot } returns
+                                flow {
+                                    scope.cancel()
+                                    emit(true)
+                                }
+                        },
+                    adbManager = mockk(relaxed = true),
+                )
             val unreadable = LocalPath.build(File(testDir, "not-there"))
             var caught: Throwable? = null
 
-            val job = scope.launch {
-                try {
-                    gateway.lookup(unreadable, LocalGateway.Mode.AUTO)
-                } catch (e: Throwable) {
-                    caught = e
+            val job =
+                scope.launch {
+                    try {
+                        gateway.lookup(unreadable, LocalGateway.Mode.AUTO)
+                    } catch (e: Throwable) {
+                        caught = e
+                    }
                 }
-            }
             job.join()
 
             caught.shouldBeInstanceOf<CancellationException>()
@@ -428,7 +450,9 @@ class LocalGatewayTest : BaseTest() {
 
             path.listFiles(gateway).map { it.name } shouldContainExactlyInAnyOrder listOf("a.txt", "b.txt", "sub")
             path.lookupFiles(gateway).map { it.name } shouldContainExactlyInAnyOrder listOf("a.txt", "b.txt", "sub")
-            gateway.lookupFiles(path, LocalGateway.Mode.NORMAL).toList()
+            gateway
+                .lookupFiles(path, LocalGateway.Mode.NORMAL)
+                .toList()
                 .map { it.name } shouldContainExactlyInAnyOrder listOf("a.txt", "b.txt", "sub")
         }
 
@@ -441,28 +465,31 @@ class LocalGatewayTest : BaseTest() {
             val collectorExecutor = Executors.newSingleThreadExecutor { Thread(it, "gateway-collector") }
             try {
                 val lookupThreads = CopyOnWriteArrayList<String>()
-                val gateway = LocalGateway(
-                    ipcFunnel = mockk(),
-                    libcoreTool = mockk<LibcoreTool> {
-                        every { getNameForUid(any()) } answers {
-                            lookupThreads += Thread.currentThread().name
-                            null
-                        }
-                        every { getNameForGid(any()) } returns null
-                    },
-                    appScope = this,
-                    dispatcherProvider = TestDispatcherProvider(ioExecutor.asCoroutineDispatcher()),
-                    storageEnvironment = mockk(),
-                    rootManager = mockk<RootManager> { every { useRoot } returns flowOf(false) },
-                    adbManager = mockk<AdbManager> { every { useAdb } returns flowOf(false) },
-                )
+                val gateway =
+                    LocalGateway(
+                        ipcFunnel = mockk(),
+                        libcoreTool =
+                            mockk<LibcoreTool> {
+                                every { getNameForUid(any()) } answers {
+                                    lookupThreads += Thread.currentThread().name
+                                    null
+                                }
+                                every { getNameForGid(any()) } returns null
+                            },
+                        appScope = this,
+                        dispatcherProvider = TestDispatcherProvider(ioExecutor.asCoroutineDispatcher()),
+                        storageEnvironment = mockk(),
+                        rootManager = mockk<RootManager> { every { useRoot } returns flowOf(false) },
+                        adbManager = mockk<AdbManager> { every { useAdb } returns flowOf(false) },
+                    )
 
                 val dir = File(testDir, "flowon").apply { mkdirs() }
                 File(dir, "child.txt").writeText("x")
 
-                val collected = withContext(collectorExecutor.asCoroutineDispatcher()) {
-                    gateway.lookupFilesExtended(LocalPath.build(dir), LocalGateway.Mode.NORMAL).toList()
-                }
+                val collected =
+                    withContext(collectorExecutor.asCoroutineDispatcher()) {
+                        gateway.lookupFilesExtended(LocalPath.build(dir), LocalGateway.Mode.NORMAL).toList()
+                    }
 
                 collected.map { it.name } shouldBe listOf("child.txt")
                 // The coroutines debug agent appends " @coroutine#N" to thread names, match the prefix.

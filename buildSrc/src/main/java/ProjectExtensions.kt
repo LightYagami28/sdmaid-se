@@ -94,7 +94,7 @@ fun Project.setupKotlinOptions(compose: Boolean = false) {
                     "-Xjvm-default=all",
                     "-Xcontext-parameters",
                     "-Xannotation-default-target=param-property",
-                )
+                ),
             )
             if (compose) {
                 freeCompilerArgs.addAll(
@@ -102,7 +102,7 @@ fun Project.setupKotlinOptions(compose: Boolean = false) {
                         "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
                         "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
                         "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi",
-                    )
+                    ),
                 )
             }
         }
@@ -117,16 +117,14 @@ fun LibraryExtension.setupCompileOptions() {
     }
 }
 
-fun com.android.build.api.dsl.SigningConfig.setupCredentials(
-    signingPropsPath: File? = null
-) {
-
+fun com.android.build.api.dsl.SigningConfig.setupCredentials(signingPropsPath: File? = null) {
     val keyStoreFromEnv = System.getenv("STORE_PATH")?.let { File(it) }
 
     if (keyStoreFromEnv?.exists() == true) {
         println("Using signing data from environment variables.")
-        val missingVars = listOf("STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
-            .filter { System.getenv(it).isNullOrBlank() }
+        val missingVars =
+            listOf("STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+                .filter { System.getenv(it).isNullOrBlank() }
         if (missingVars.isNotEmpty()) {
             println("WARNING: STORE_PATH is set but missing: ${missingVars.joinToString()}")
         }
@@ -136,11 +134,12 @@ fun com.android.build.api.dsl.SigningConfig.setupCredentials(
         keyPassword = System.getenv("KEY_PASSWORD")
     } else {
         println("Using signing data from properties file ($signingPropsPath).")
-        val props = Properties().apply {
-            signingPropsPath?.takeIf { it.canRead() }?.let { file ->
-                file.inputStream().use { stream -> load(stream) }
+        val props =
+            Properties().apply {
+                signingPropsPath?.takeIf { it.canRead() }?.let { file ->
+                    file.inputStream().use { stream -> load(stream) }
+                }
             }
-        }
 
         val keyStorePath = props.getProperty("release.storePath")?.let { File(it) }
 
@@ -189,59 +188,69 @@ fun Test.setupTests() {
         var failedTestCount = 0
         var skippedTests = 0
 
-        addTestListener(object : TestListener {
-            override fun beforeSuite(suite: TestDescriptor) {
-                if (suite.parent == null) {
-                    println("\n🧪 Starting test suite: ${suite.displayName}")
-                }
-            }
-
-            override fun beforeTest(testDescriptor: TestDescriptor) {}
-
-            override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {
-                when (result.resultType) {
-                    TestResult.ResultType.SUCCESS -> {
-                        print(".")
-                        passedTests++
-                    }
-
-                    TestResult.ResultType.FAILURE -> {
-                        print("F")
-                        failedTests.add("${testDescriptor.className} > ${testDescriptor.displayName}")
-                        failedTestCount++
-                    }
-
-                    TestResult.ResultType.SKIPPED -> {
-                        print("S")
-                        skippedTests++
+        addTestListener(
+            object : TestListener {
+                override fun beforeSuite(suite: TestDescriptor) {
+                    if (suite.parent == null) {
+                        println("\n🧪 Starting test suite: ${suite.displayName}")
                     }
                 }
-                totalTests++
-            }
 
-            override fun afterSuite(suite: TestDescriptor, result: TestResult) {
-                // Only show final summary for the root suite
-                if (suite.parent == null) {
-                    println("\n")
-                    println("=".repeat(80))
-                    println("📊 TEST RESULTS SUMMARY")
-                    println("=".repeat(80))
-                    println("Total: ${result.testCount} | ✅ Passed: ${result.successfulTestCount} | ❌ Failed: ${result.failedTestCount} | ⏭️ Skipped: ${result.skippedTestCount}")
-                    println("Duration: ${(result.endTime - result.startTime) / 1000.0}s")
+                override fun beforeTest(testDescriptor: TestDescriptor) {}
 
-                    if (failedTests.isNotEmpty()) {
-                        println("\n❌ FAILED TESTS:")
-                        println("-".repeat(80))
-                        failedTests.forEach { testName ->
-                            println("  • $testName")
+                override fun afterTest(
+                    testDescriptor: TestDescriptor,
+                    result: TestResult,
+                ) {
+                    when (result.resultType) {
+                        TestResult.ResultType.SUCCESS -> {
+                            print(".")
+                            passedTests++
                         }
-                        println("-".repeat(80))
-                    }
 
-                    println("Result: ${if (result.resultType == TestResult.ResultType.SUCCESS) "✅ PASSED" else "❌ FAILED"}")
-                    println("=".repeat(80))
+                        TestResult.ResultType.FAILURE -> {
+                            print("F")
+                            failedTests.add("${testDescriptor.className} > ${testDescriptor.displayName}")
+                            failedTestCount++
+                        }
+
+                        TestResult.ResultType.SKIPPED -> {
+                            print("S")
+                            skippedTests++
+                        }
+                    }
+                    totalTests++
                 }
-            }
-        })
+
+                override fun afterSuite(
+                    suite: TestDescriptor,
+                    result: TestResult,
+                ) {
+                    // Only show final summary for the root suite
+                    if (suite.parent == null) {
+                        println("\n")
+                        println("=".repeat(80))
+                        println("📊 TEST RESULTS SUMMARY")
+                        println("=".repeat(80))
+                        println(
+                            "Total: ${result.testCount} | ✅ Passed: ${result.successfulTestCount} | ❌ Failed: ${result.failedTestCount} | ⏭️ Skipped: ${result.skippedTestCount}",
+                        )
+                        println("Duration: ${(result.endTime - result.startTime) / 1000.0}s")
+
+                        if (failedTests.isNotEmpty()) {
+                            println("\n❌ FAILED TESTS:")
+                            println("-".repeat(80))
+                            failedTests.forEach { testName ->
+                                println("  • $testName")
+                            }
+                            println("-".repeat(80))
+                        }
+
+                        println("Result: ${if (result.resultType == TestResult.ResultType.SUCCESS) "✅ PASSED" else "❌ FAILED"}")
+                        println("=".repeat(80))
+                    }
+                }
+            },
+        )
     }
 }

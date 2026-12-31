@@ -17,13 +17,13 @@ fun runTest2(
     context: CoroutineContext = EmptyCoroutineContext,
     expectedError: KClass<out Throwable>? = null,
     timeout: Duration = 60.seconds,
-    testBody: suspend TestScope.() -> Unit
+    testBody: suspend TestScope.() -> Unit,
 ) {
     try {
         val scope = TestScope(context = context)
         try {
             scope.runTest(
-                timeout = timeout
+                timeout = timeout,
             ) {
                 testBody()
                 if (autoCancel) scope.cancel("autoCancel")
@@ -40,4 +40,3 @@ fun runTest2(
         }
     }
 }
-

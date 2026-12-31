@@ -12,4 +12,6 @@ data class LocalPathLookupExtended(
     val lookup: LocalPathLookup,
     override val ownership: Ownership?,
     override val permissions: Permissions?,
-) : APathLookupExtended<LocalPath>, APathLookup<LocalPath> by lookup, Parcelable
+) : APathLookupExtended<LocalPath>,
+    APathLookup<LocalPath> by lookup,
+    Parcelable

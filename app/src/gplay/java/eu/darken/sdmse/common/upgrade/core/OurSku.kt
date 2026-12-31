@@ -13,9 +13,11 @@ interface OurSku {
     interface Sub : Sku.Subscription {
         object PRO_UPGRADE : Sku.Subscription, Sub {
             override val id: String = "upgrade.pro"
-            override val offers: Collection<Sku.Subscription.Offer> = setOf(
-                BASE_OFFER, TRIAL_OFFER
-            )
+            override val offers: Collection<Sku.Subscription.Offer> =
+                setOf(
+                    BASE_OFFER,
+                    TRIAL_OFFER,
+                )
 
             object BASE_OFFER : Sku.Subscription.Offer {
                 override val basePlanId: String = "upgrade-pro-baseplan"

@@ -10,6 +10,11 @@ import java.io.File
 
 object FileSerializer : KSerializer<File> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("java.io.File", PrimitiveKind.STRING)
-    override fun serialize(encoder: Encoder, value: File) = encoder.encodeString(value.path)
+
+    override fun serialize(
+        encoder: Encoder,
+        value: File,
+    ) = encoder.encodeString(value.path)
+
     override fun deserialize(decoder: Decoder): File = File(decoder.decodeString())
 }

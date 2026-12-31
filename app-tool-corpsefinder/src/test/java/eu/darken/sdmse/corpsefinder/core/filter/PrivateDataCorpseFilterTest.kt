@@ -12,51 +12,60 @@ class PrivateDataCorpseFilterTest : StandardCorpseFilterTest() {
     // it falls back to dirname=pkgname. An ownerless corpse without that flag cannot happen.
     override val defaultPreset = Preset.StaleOwner()
 
-    override fun create() = PrivateDataCorpseFilter(
-        areaManager = areaManager,
-        gatewaySwitch = gatewaySwitch,
-        fileForensics = fileForensics,
-        corpseFinderSettings = corpseFinderSettings,
-        exclusionManager = exclusionManager,
-    )
+    override fun create() =
+        PrivateDataCorpseFilter(
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        )
 
-    @Test fun `an item with an unknown owner is not a corpse`() = runTest2 {
-        // PrivateDataCSI reports an unknown owner when the uid maps to a shared or unresolvable owner.
-        assertUnknownOwnerIsNotCorpse()
-    }
+    @Test fun `an item with an unknown owner is not a corpse`() =
+        runTest2 {
+            // PrivateDataCSI reports an unknown owner when the uid maps to a shared or unresolvable owner.
+            assertUnknownOwnerIsNotCorpse()
+        }
 
-    @Test fun `keeper risk gating`() = runTest2 {
-        assertKeeperGating()
-    }
+    @Test fun `keeper risk gating`() =
+        runTest2 {
+            assertKeeperGating()
+        }
 
-    @Test fun `common risk gating`() = runTest2 {
-        assertCommonGating()
-    }
+    @Test fun `common risk gating`() =
+        runTest2 {
+            assertCommonGating()
+        }
 
-    @Test fun `without root nothing is scanned`() = runTest2 {
-        hasRoot(false)
-        hasAdb(true)
+    @Test fun `without root nothing is scanned`() =
+        runTest2 {
+            hasRoot(false)
+            hasAdb(true)
 
-        assertSkipsScan()
-    }
+            assertSkipsScan()
+        }
 
-    @Test fun `scans on API 36`() = runTest2 {
-        fakeSdk(36)
+    @Test fun `scans on API 36`() =
+        runTest2 {
+            fakeSdk(36)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `scans but withholds on API 37`() = runTest2 {
-        fakeSdk(37)
+    @Test fun `scans but withholds on API 37`() =
+        runTest2 {
+            fakeSdk(37)
 
-        assertWithholdsScan()
-    }
+            assertWithholdsScan()
+        }
 
-    @Test fun `hosts is excluded by name`() = runTest2 {
-        assertNameExcluded("hosts")
-    }
+    @Test fun `hosts is excluded by name`() =
+        runTest2 {
+            assertNameExcluded("hosts")
+        }
 
-    @Test fun `lost+found is excluded by name`() = runTest2 {
-        assertNameExcluded("lost+found")
-    }
+    @Test fun `lost+found is excluded by name`() =
+        runTest2 {
+            assertNameExcluded("lost+found")
+        }
 }

@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.icons.icon
+import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.systemcleaner.R as SystemCleanerR
 
 @Composable
@@ -42,44 +42,50 @@ internal fun LiveSearchSheetContent(
     // The scaffold's sheet container draws the background edge-to-edge (incl. behind the nav bar);
     // navigationBarsPadding keeps the content above the system nav bar instead of being obscured.
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding(),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .navigationBarsPadding(),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onSizeChanged { onSummaryHeightChanged(with(density) { it.height.toDp() }) }
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { onSummaryHeightChanged(with(density) { it.height.toDp() }) }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = when {
-                        state.firstInit -> stringResource(SystemCleanerR.string.systemcleaner_customfilter_editor_livesearch_label)
-                        else -> pluralStringResource(
-                            CommonR.plurals.result_x_items,
-                            state.matches.size,
-                            state.matches.size,
-                        )
-                    },
+                    text =
+                        when {
+                            state.firstInit -> stringResource(SystemCleanerR.string.systemcleaner_customfilter_editor_livesearch_label)
+                            else ->
+                                pluralStringResource(
+                                    CommonR.plurals.result_x_items,
+                                    state.matches.size,
+                                    state.matches.size,
+                                )
+                        },
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                val secondary = when {
-                    state.areasUnavailable -> stringResource(CommonR.string.general_data_areas_unavailable_message)
-                    state.firstInit -> stringResource(CommonR.string.general_progress_ready)
-                    state.progress == null -> stringResource(CommonR.string.general_progress_done)
-                    else -> state.progress.primary.get(context)
-                }
+                val secondary =
+                    when {
+                        state.areasUnavailable -> stringResource(CommonR.string.general_data_areas_unavailable_message)
+                        state.firstInit -> stringResource(CommonR.string.general_progress_ready)
+                        state.progress == null -> stringResource(CommonR.string.general_progress_done)
+                        else -> state.progress.primary.get(context)
+                    }
                 if (secondary.isNotEmpty()) {
                     Text(
                         text = secondary,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (state.areasUnavailable) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        color =
+                            if (state.areasUnavailable) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                     )
                 }
             }
@@ -103,9 +109,10 @@ internal fun LiveSearchSheetContent(
 private fun LiveSearchRow(match: LiveSearchMatch) {
     val context = LocalContext.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

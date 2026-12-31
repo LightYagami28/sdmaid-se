@@ -56,9 +56,10 @@ internal fun AutomationOverlay(
     val progress = state.progress ?: return
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.8f)),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.8f)),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -67,20 +68,22 @@ internal fun AutomationOverlay(
             Spacer(modifier = Modifier.weight(1f))
 
             SdmMascot(
-                modifier = Modifier
-                    .heightIn(max = 172.dp)
-                    .padding(horizontal = 32.dp),
+                modifier =
+                    Modifier
+                        .heightIn(max = 172.dp)
+                        .padding(horizontal = 32.dp),
             )
 
             Text(
-                text = stringResource(
-                    when {
-                        isTv && showHomeCancelHint -> AutomationR.string.automation_screenoverlay_explanation_tv
-                        // TV without a resolvable launcher: no reachable cancel, so don't promise one.
-                        isTv -> AutomationR.string.automation_screenoverlay_explanation_nocancel
-                        else -> AutomationR.string.automation_screenoverlay_explanation
-                    },
-                ),
+                text =
+                    stringResource(
+                        when {
+                            isTv && showHomeCancelHint -> AutomationR.string.automation_screenoverlay_explanation_tv
+                            // TV without a resolvable launcher: no reachable cancel, so don't promise one.
+                            isTv -> AutomationR.string.automation_screenoverlay_explanation_nocancel
+                            else -> AutomationR.string.automation_screenoverlay_explanation
+                        },
+                    ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
@@ -93,11 +96,12 @@ internal fun AutomationOverlay(
                 progress = progress,
                 isTv = isTv,
                 onCancel = onCancel,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 600.dp)
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 16.dp, bottom = 64.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 600.dp)
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 16.dp, bottom = 64.dp),
             )
         }
     }
@@ -115,9 +119,10 @@ private fun ControlCard(
 
     ElevatedCard(modifier = modifier) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -126,9 +131,10 @@ private fun ControlCard(
                 modifier = Modifier.size(24.dp),
             )
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
             ) {
                 Text(
                     text = state.title.get(ctx),
@@ -154,9 +160,10 @@ private fun ControlCard(
         Text(
             text = progress.primary.get(ctx),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
             minLines = 1,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -165,9 +172,10 @@ private fun ControlCard(
         Text(
             text = progress.secondary.get(ctx),
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
             minLines = 3,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -180,13 +188,15 @@ private fun ControlCard(
         } else {
             Button(
                 onClick = onCancel,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(16.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                modifier =
+                    Modifier
+                        .align(Alignment.End)
+                        .padding(16.dp),
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.Cancel,
@@ -249,15 +259,17 @@ private fun ProgressIndicator(
 private fun AutomationOverlayIndeterminatePreview() {
     PreviewWrapper {
         AutomationOverlay(
-            state = AutomationOverlayState(
-                title = "AppCleaner".toCaString(),
-                subtitle = "Clearing caches…".toCaString(),
-                progress = Progress.Data(
-                    primary = "com.example.app".toCaString(),
-                    secondary = "/storage/emulated/0/Android/data/com.example.app/cache".toCaString(),
-                    count = Progress.Count.Indeterminate(),
+            state =
+                AutomationOverlayState(
+                    title = "AppCleaner".toCaString(),
+                    subtitle = "Clearing caches…".toCaString(),
+                    progress =
+                        Progress.Data(
+                            primary = "com.example.app".toCaString(),
+                            secondary = "/storage/emulated/0/Android/data/com.example.app/cache".toCaString(),
+                            count = Progress.Count.Indeterminate(),
+                        ),
                 ),
-            ),
             onCancel = {},
         )
     }
@@ -268,15 +280,17 @@ private fun AutomationOverlayIndeterminatePreview() {
 private fun AutomationOverlayPercentPreview() {
     PreviewWrapper {
         AutomationOverlay(
-            state = AutomationOverlayState(
-                title = "AppCleaner".toCaString(),
-                subtitle = "Clearing caches…".toCaString(),
-                progress = Progress.Data(
-                    primary = "com.example.app".toCaString(),
-                    secondary = "/storage/emulated/0/Android/data/com.example.app/cache".toCaString(),
-                    count = Progress.Count.Percent(current = 33, max = 100),
+            state =
+                AutomationOverlayState(
+                    title = "AppCleaner".toCaString(),
+                    subtitle = "Clearing caches…".toCaString(),
+                    progress =
+                        Progress.Data(
+                            primary = "com.example.app".toCaString(),
+                            secondary = "/storage/emulated/0/Android/data/com.example.app/cache".toCaString(),
+                            count = Progress.Count.Percent(current = 33, max = 100),
+                        ),
                 ),
-            ),
             onCancel = {},
         )
     }
@@ -287,15 +301,17 @@ private fun AutomationOverlayPercentPreview() {
 private fun AutomationOverlayTvPreview() {
     PreviewWrapper {
         AutomationOverlay(
-            state = AutomationOverlayState(
-                title = "AppCleaner".toCaString(),
-                subtitle = "Clearing caches…".toCaString(),
-                progress = Progress.Data(
-                    primary = "com.example.app".toCaString(),
-                    secondary = "/storage/emulated/0/Android/data/com.example.app/cache".toCaString(),
-                    count = Progress.Count.Indeterminate(),
+            state =
+                AutomationOverlayState(
+                    title = "AppCleaner".toCaString(),
+                    subtitle = "Clearing caches…".toCaString(),
+                    progress =
+                        Progress.Data(
+                            primary = "com.example.app".toCaString(),
+                            secondary = "/storage/emulated/0/Android/data/com.example.app/cache".toCaString(),
+                            count = Progress.Count.Indeterminate(),
+                        ),
                 ),
-            ),
             isTv = true,
             showHomeCancelHint = true,
             onCancel = {},

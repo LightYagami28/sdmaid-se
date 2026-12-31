@@ -25,9 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -37,6 +34,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -59,12 +59,19 @@ internal const val MISSING_TARGET_GRACE_MS = 600L
  * the host waits `MISSING_TARGET_GRACE_MS` and auto-skips if it still hasn't arrived.
  */
 internal sealed interface StepLayout {
-    data class Anchored(val rect: Rect) : StepLayout
+    data class Anchored(
+        val rect: Rect,
+    ) : StepLayout
+
     data object Centerless : StepLayout
+
     data object Pending : StepLayout
 }
 
-private fun resolveStepLayout(step: TourStep, registry: TourTargetRegistry): StepLayout {
+private fun resolveStepLayout(
+    step: TourStep,
+    registry: TourTargetRegistry,
+): StepLayout {
     val tid = step.targetId ?: return StepLayout.Centerless
     return registry.get(tid)?.let { StepLayout.Anchored(it) } ?: StepLayout.Pending
 }
@@ -135,7 +142,7 @@ fun GuidedTourHost(
                 when (event.key) {
                     Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight,
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter,
-                        -> true
+                    -> true
 
                     else -> false
                 }
@@ -204,38 +211,46 @@ private fun TourOverlay(
 
     // Breathing glow around the cutout ring. A static ring tested as too subtle at TV viewing
     // distance — motion is what pulls the eye on a 10-foot UI. Only runs while a step is anchored.
-    val glowPulse = if (anchored != null) {
-        val transition = rememberInfiniteTransition(label = "tour-ring")
-        transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "tour-ring-glow",
-        )
-    } else null
+    val glowPulse =
+        if (anchored != null) {
+            val transition = rememberInfiniteTransition(label = "tour-ring")
+            transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                label = "tour-ring-glow",
+            )
+        } else {
+            null
+        }
 
     Canvas(
-        modifier = Modifier
-            .fillMaxSize()
-            // Offscreen compositing is only needed for the BlendMode.Clear cutout; centerless
-            // mode draws a single opaque rect, so we can skip it and save an allocated layer.
-            .then(
-                if (anchored != null) {
-                    Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                } else Modifier,
-            )
-            .then(
-                if (clickProtection) {
-                    Modifier.pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) awaitPointerEvent().changes.forEach { it.consume() }
+        modifier =
+            Modifier
+                .fillMaxSize()
+                // Offscreen compositing is only needed for the BlendMode.Clear cutout; centerless
+                // mode draws a single opaque rect, so we can skip it and save an allocated layer.
+                .then(
+                    if (anchored != null) {
+                        Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    } else {
+                        Modifier
+                    },
+                ).then(
+                    if (clickProtection) {
+                        Modifier.pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                            }
                         }
-                    }
-                } else Modifier
-            ),
+                    } else {
+                        Modifier
+                    },
+                ),
     ) {
         drawRect(Color.Black.copy(alpha = 0.72f))
         if (anchored != null) {
@@ -291,29 +306,33 @@ private fun TourOverlay(
 
 // region Previews
 
-private val previewHostSession = TourSession(
-    definition = TourDefinition(
-        id = TourId("preview.host.tour"),
-        steps = List(4) { i ->
-            TourStep(
-                stepId = "step$i",
-                title = "Step ${i + 1}".toCaString(),
-                body = "Body of step ${i + 1}".toCaString(),
-            )
-        },
-        clickProtection = true,
-    ),
-    stepIndex = 0,
-)
+private val previewHostSession =
+    TourSession(
+        definition =
+            TourDefinition(
+                id = TourId("preview.host.tour"),
+                steps =
+                    List(4) { i ->
+                        TourStep(
+                            stepId = "step$i",
+                            title = "Step ${i + 1}".toCaString(),
+                            body = "Body of step ${i + 1}".toCaString(),
+                        )
+                    },
+                clickProtection = true,
+            ),
+        stepIndex = 0,
+    )
 
 @Preview2
 @Composable
 private fun GuidedTourHostPreviewActive() {
     PreviewWrapper {
         val targetRect = Rect(left = 60f, top = 240f, right = 660f, bottom = 360f)
-        val registry = remember {
-            TourTargetRegistry().also { it.put("step0", targetRect, owner = "preview-owner") }
-        }
+        val registry =
+            remember {
+                TourTargetRegistry().also { it.put("step0", targetRect, owner = "preview-owner") }
+            }
         val sessionFlow = remember { MutableStateFlow<TourSession?>(previewHostSession) }
         Box(modifier = Modifier.fillMaxSize()) {
             GuidedTourHost(
@@ -327,10 +346,11 @@ private fun GuidedTourHostPreviewActive() {
             ) {
                 // Stand-in for the wrapped screen content so the cutout has something visible.
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .padding(16.dp),
                     contentAlignment = Alignment.TopStart,
                 ) {
                     Text(text = "Highlighted target lives here", color = MaterialTheme.colorScheme.onSurface)
@@ -344,25 +364,29 @@ private fun GuidedTourHostPreviewActive() {
 @Composable
 private fun GuidedTourHostPreviewCenterless() {
     PreviewWrapper {
-        val centerlessSession = TourSession(
-            definition = TourDefinition(
-                id = TourId("preview.host.tour.centerless"),
-                steps = listOf(
-                    TourStep(
-                        stepId = "overview",
-                        targetId = null,
-                        title = "Dashboard".toCaString(),
-                        body = (
-                            "This is the dashboard, your home for all of SD Maid's tools. " +
-                                "Each card is a tool — open one to use it."
-                            ).toCaString(),
+        val centerlessSession =
+            TourSession(
+                definition =
+                    TourDefinition(
+                        id = TourId("preview.host.tour.centerless"),
+                        steps =
+                            listOf(
+                                TourStep(
+                                    stepId = "overview",
+                                    targetId = null,
+                                    title = "Dashboard".toCaString(),
+                                    body =
+                                        (
+                                            "This is the dashboard, your home for all of SD Maid's tools. " +
+                                                "Each card is a tool — open one to use it."
+                                        ).toCaString(),
+                                ),
+                                TourStep(stepId = "step1", body = "Body of step 2".toCaString()),
+                            ),
+                        clickProtection = true,
                     ),
-                    TourStep(stepId = "step1", body = "Body of step 2".toCaString()),
-                ),
-                clickProtection = true,
-            ),
-            stepIndex = 0,
-        )
+                stepIndex = 0,
+            )
         val sessionFlow = remember { MutableStateFlow<TourSession?>(centerlessSession) }
         Box(modifier = Modifier.fillMaxSize()) {
             GuidedTourHost(
@@ -374,10 +398,11 @@ private fun GuidedTourHostPreviewCenterless() {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .padding(16.dp),
                     contentAlignment = Alignment.TopStart,
                 ) {
                     Text(
@@ -405,10 +430,11 @@ private fun GuidedTourHostPreviewIdle() {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .padding(16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

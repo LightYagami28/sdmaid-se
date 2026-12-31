@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DeduplicatorSettingsBackupContributor @Inject constructor(
-    settings: DeduplicatorSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "deduplicator"
-}
+class DeduplicatorSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: DeduplicatorSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "deduplicator"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

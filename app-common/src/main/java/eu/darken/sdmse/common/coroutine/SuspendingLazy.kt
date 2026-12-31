@@ -3,7 +3,9 @@ package eu.darken.sdmse.common.coroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class SuspendingLazy<T>(initializer: suspend () -> T) {
+class SuspendingLazy<T>(
+    initializer: suspend () -> T,
+) {
     private var _initializer: (suspend () -> T)? = initializer
     private var _lock: Mutex? = Mutex()
     private var cachedValue: T? = null

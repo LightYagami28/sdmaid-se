@@ -54,44 +54,48 @@ fun PickerItemRow(
     val isRoot = item.parent == null
 
     val primary = if (isRoot) item.lookup.lookedUp.path else item.lookup.name
-    val secondary = item.dataArea.type.label.get(context)
-    val tertiaryRes = when (item.lookup.fileType) {
-        FileType.DIRECTORY, FileType.FILE, FileType.SYMBOLIC_LINK, FileType.UNKNOWN -> item.lookup.fileType.labelRes
-    }
+    val secondary =
+        item.dataArea.type.label
+            .get(context)
+    val tertiaryRes =
+        when (item.lookup.fileType) {
+            FileType.DIRECTORY, FileType.FILE, FileType.SYMBOLIC_LINK, FileType.UNKNOWN -> item.lookup.fileType.labelRes
+        }
 
     // Android TV auto-repeats a held DPAD_CENTER, so Compose's key-based long-click fires repeatedly
     // for a single physical hold. Because selection toggles, an even number of fires would land back
     // on "unselected". Collapse the repeat burst into one toggle per hold. Plain holder (not a State)
     // so writing it doesn't recompose; keyed by row id so a recycled grid slot never inherits it.
     val lastLongPressAt = remember(row.id) { longArrayOf(0L) }
-    val onLongPressSelect: (() -> Unit)? = if (item.selectable) {
-        {
-            // Monotonic clock — wall-clock adjustments must not affect input debouncing.
-            val now = SystemClock.uptimeMillis()
-            // Only the leading edge of a burst toggles; the timestamp updates on EVERY fire so a
-            // continuous auto-repeat (even a multi-second hold) keeps sliding the window and can't
-            // re-toggle. A fresh, deliberate long-press after the gap toggles again.
-            val wasIdle = now - lastLongPressAt[0] > LONG_PRESS_DEBOUNCE_MS
-            lastLongPressAt[0] = now
-            if (wasIdle) onToggleSelect()
+    val onLongPressSelect: (() -> Unit)? =
+        if (item.selectable) {
+            {
+                // Monotonic clock — wall-clock adjustments must not affect input debouncing.
+                val now = SystemClock.uptimeMillis()
+                // Only the leading edge of a burst toggles; the timestamp updates on EVERY fire so a
+                // continuous auto-repeat (even a multi-second hold) keeps sliding the window and can't
+                // re-toggle. A fresh, deliberate long-press after the gap toggles again.
+                val wasIdle = now - lastLongPressAt[0] > LONG_PRESS_DEBOUNCE_MS
+                lastLongPressAt[0] = now
+                if (wasIdle) onToggleSelect()
+            }
+        } else {
+            null
         }
-    } else {
-        null
-    }
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            // Directories/area-roots open on a body tap; a file has nothing to open into, so its
-            // body tap toggles selection instead (only the checkbox would otherwise select it).
-            // On D-pad (TV) the trailing checkbox is unreachable in the multi-column grid — left/right
-            // moves between grid columns — so a long-press (remote center-hold / touch press-and-hold)
-            // toggles selection as a reachable alternative to tapping the checkbox.
-            .combinedClickable(
-                onClick = { if (row.navigable) onClick() else onToggleSelect() },
-                onLongClick = onLongPressSelect,
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Directories/area-roots open on a body tap; a file has nothing to open into, so its
+                // body tap toggles selection instead (only the checkbox would otherwise select it).
+                // On D-pad (TV) the trailing checkbox is unreachable in the multi-column grid — left/right
+                // moves between grid columns — so a long-press (remote center-hold / touch press-and-hold)
+                // toggles selection as a reachable alternative to tapping the checkbox.
+                .combinedClickable(
+                    onClick = { if (row.navigable) onClick() else onToggleSelect() },
+                    onLongClick = onLongPressSelect,
+                ).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isRoot) {
@@ -107,9 +111,10 @@ fun PickerItemRow(
             // type icon on transparent for folders and files Coil can't preview.
             FileListThumbnail(
                 lookup = item.lookup,
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(4.dp)),
+                modifier =
+                    Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(4.dp)),
             )
         }
         Box(modifier = Modifier.size(16.dp))
@@ -137,11 +142,12 @@ fun PickerItemRow(
             // letting it take focus made the highlight jump here after a long-press select. Touch
             // taps still work (clickable is independent of focusability).
             Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .focusProperties { canFocus = false }
-                    .clickable(onClick = onToggleSelect),
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .focusProperties { canFocus = false }
+                        .clickable(onClick = onToggleSelect),
                 contentAlignment = Alignment.Center,
             ) {
                 Checkbox(

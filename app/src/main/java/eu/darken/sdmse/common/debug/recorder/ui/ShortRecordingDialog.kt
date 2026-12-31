@@ -21,20 +21,22 @@ fun ShortRecordingDialog(
             onContinue()
             onDismiss()
         },
-        positive = SdmDialogAction(
-            label = stringResource(R.string.debug_debuglog_short_recording_continue_action),
-            onClick = {
-                onContinue()
-                onDismiss()
-            },
-        ),
-        negative = SdmDialogAction(
-            label = stringResource(R.string.debug_debuglog_short_recording_stop_action),
-            onClick = {
-                onStopAnyway()
-                onDismiss()
-            },
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(R.string.debug_debuglog_short_recording_continue_action),
+                onClick = {
+                    onContinue()
+                    onDismiss()
+                },
+            ),
+        negative =
+            SdmDialogAction(
+                label = stringResource(R.string.debug_debuglog_short_recording_stop_action),
+                onClick = {
+                    onStopAnyway()
+                    onDismiss()
+                },
+            ),
     )
 }
 

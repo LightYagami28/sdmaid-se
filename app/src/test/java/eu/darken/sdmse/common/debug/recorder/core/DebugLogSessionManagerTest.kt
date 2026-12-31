@@ -45,15 +45,19 @@ class DebugLogSessionManagerTest : BaseTest() {
         logParent = File(testDir, "logs").apply { mkdirs() }
 
         recorderState = MutableStateFlow(RecorderModule.State())
-        recorderModule = mockk<RecorderModule>().apply {
-            every { state } returns recorderState
-            every { getLogDirectories() } returns listOf(logParent)
-            coEvery { getCurrentLogDir() } returns null
-        }
+        recorderModule =
+            mockk<RecorderModule>().apply {
+                every { state } returns recorderState
+                every { getLogDirectories() } returns listOf(logParent)
+                coEvery { getCurrentLogDir() } returns null
+            }
         debugLogZipper = mockk()
     }
 
-    private fun createSessionDir(name: String, coreLogContent: String? = "log content"): File {
+    private fun createSessionDir(
+        name: String,
+        coreLogContent: String? = "log content",
+    ): File {
         val dir = File(logParent, name).apply { mkdirs() }
         if (coreLogContent != null) {
             File(dir, "core.log").writeText(coreLogContent)
@@ -61,7 +65,10 @@ class DebugLogSessionManagerTest : BaseTest() {
         return dir
     }
 
-    private fun createZipFile(name: String, size: Int = 100): File {
+    private fun createZipFile(
+        name: String,
+        size: Int = 100,
+    ): File {
         val zip = File(logParent, "$name.zip")
         if (size > 0) {
             zip.writeBytes(ByteArray(size))
@@ -86,153 +93,172 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class ScanSessions {
-
         @Test
-        fun `valid session with dir and non-empty zip is Finished`() = runTest {
-            createSessionDir("session1")
-            createZipFile("session1")
+        fun `valid session with dir and non-empty zip is Finished`() =
+            runTest {
+                createSessionDir("session1")
+                createZipFile("session1")
 
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
 
-            sessions shouldHaveSize 1
-            val session = sessions.first()
-            session.shouldBeInstanceOf<DebugLogSession.Finished>()
-            session.id shouldBe sessionId("session1")
-            session.compressedSize shouldBe 100L
-        }
-
-        @Test
-        fun `dir with 0-byte zip is Failed CORRUPT_ZIP`() = runTest {
-            createSessionDir("session1")
-            createZipFile("session1", size = 0)
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            val session = sessions.first()
-            session.shouldBeInstanceOf<DebugLogSession.Failed>()
-            session.reason shouldBe DebugLogSession.Failed.Reason.CORRUPT_ZIP
-        }
-
-        @Test
-        fun `orphan dir without core log is Failed MISSING_LOG`() = runTest {
-            createSessionDir("session1", coreLogContent = null)
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            val session = sessions.first()
-            session.shouldBeInstanceOf<DebugLogSession.Failed>()
-            session.reason shouldBe DebugLogSession.Failed.Reason.MISSING_LOG
-        }
-
-        @Test
-        fun `orphan dir with empty core log is Failed EMPTY_LOG`() = runTest {
-            createSessionDir("session1", coreLogContent = "")
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            val session = sessions.first()
-            session.shouldBeInstanceOf<DebugLogSession.Failed>()
-            session.reason shouldBe DebugLogSession.Failed.Reason.EMPTY_LOG
-        }
-
-        @Test
-        fun `dir without core log but valid zip is Finished`() = runTest {
-            createSessionDir("session1", coreLogContent = null)
-            createZipFile("session1")
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
-        }
-
-        @Test
-        fun `dir with empty core log but valid zip is Finished`() = runTest {
-            createSessionDir("session1", coreLogContent = "")
-            createZipFile("session1")
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
-        }
-
-        @Test
-        fun `standalone valid zip without dir is Finished`() = runTest {
-            createZipFile("session1")
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            val session = sessions.first()
-            session.shouldBeInstanceOf<DebugLogSession.Finished>()
-            session.compressedSize shouldBe 100L
-        }
-
-        @Test
-        fun `standalone empty zip without dir is Failed CORRUPT_ZIP`() = runTest {
-            createZipFile("session1", size = 0)
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            val session = sessions.first()
-            session.shouldBeInstanceOf<DebugLogSession.Failed>()
-            session.reason shouldBe DebugLogSession.Failed.Reason.CORRUPT_ZIP
-        }
-
-        @Test
-        fun `active recording dir is Recording`() = runTest {
-            val dir = createSessionDir("session1")
-            recorderState.value = RecorderModule.State(currentLogDir = dir)
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-
-            sessions shouldHaveSize 1
-            sessions.first().shouldBeInstanceOf<DebugLogSession.Recording>()
-        }
-
-        @Test
-        fun `orphan dir with valid core log triggers auto-zip`() = runTest {
-            createSessionDir("session1", coreLogContent = "some log data")
-            mockZipperCreatesFile()
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-
-            // Collect until auto-zip completes and session transitions to Finished
-            val sessions = manager.sessions.first { sessions ->
-                sessions.any { it is DebugLogSession.Finished }
+                sessions shouldHaveSize 1
+                val session = sessions.first()
+                session.shouldBeInstanceOf<DebugLogSession.Finished>()
+                session.id shouldBe sessionId("session1")
+                session.compressedSize shouldBe 100L
             }
-            sessions shouldHaveSize 1
-            sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
-        }
+
+        @Test
+        fun `dir with 0-byte zip is Failed CORRUPT_ZIP`() =
+            runTest {
+                createSessionDir("session1")
+                createZipFile("session1", size = 0)
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                val session = sessions.first()
+                session.shouldBeInstanceOf<DebugLogSession.Failed>()
+                session.reason shouldBe DebugLogSession.Failed.Reason.CORRUPT_ZIP
+            }
+
+        @Test
+        fun `orphan dir without core log is Failed MISSING_LOG`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = null)
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                val session = sessions.first()
+                session.shouldBeInstanceOf<DebugLogSession.Failed>()
+                session.reason shouldBe DebugLogSession.Failed.Reason.MISSING_LOG
+            }
+
+        @Test
+        fun `orphan dir with empty core log is Failed EMPTY_LOG`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = "")
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                val session = sessions.first()
+                session.shouldBeInstanceOf<DebugLogSession.Failed>()
+                session.reason shouldBe DebugLogSession.Failed.Reason.EMPTY_LOG
+            }
+
+        @Test
+        fun `dir without core log but valid zip is Finished`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = null)
+                createZipFile("session1")
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
+            }
+
+        @Test
+        fun `dir with empty core log but valid zip is Finished`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = "")
+                createZipFile("session1")
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
+            }
+
+        @Test
+        fun `standalone valid zip without dir is Finished`() =
+            runTest {
+                createZipFile("session1")
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                val session = sessions.first()
+                session.shouldBeInstanceOf<DebugLogSession.Finished>()
+                session.compressedSize shouldBe 100L
+            }
+
+        @Test
+        fun `standalone empty zip without dir is Failed CORRUPT_ZIP`() =
+            runTest {
+                createZipFile("session1", size = 0)
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                val session = sessions.first()
+                session.shouldBeInstanceOf<DebugLogSession.Failed>()
+                session.reason shouldBe DebugLogSession.Failed.Reason.CORRUPT_ZIP
+            }
+
+        @Test
+        fun `active recording dir is Recording`() =
+            runTest {
+                val dir = createSessionDir("session1")
+                recorderState.value = RecorderModule.State(currentLogDir = dir)
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+
+                sessions shouldHaveSize 1
+                sessions.first().shouldBeInstanceOf<DebugLogSession.Recording>()
+            }
+
+        @Test
+        fun `orphan dir with valid core log triggers auto-zip`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = "some log data")
+                mockZipperCreatesFile()
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+
+                // Collect until auto-zip completes and session transitions to Finished
+                val sessions =
+                    manager.sessions.first { sessions ->
+                        sessions.any { it is DebugLogSession.Finished }
+                    }
+                sessions shouldHaveSize 1
+                sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
+            }
     }
 
     @Nested
     inner class CompanionScanSessions {
-
         @Test
         fun `scanSessions classifies dirs correctly without overlay`() {
             createSessionDir("session1")
@@ -268,7 +294,6 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class SessionIdDerivation {
-
         @Test
         fun `directory derives ext prefix`() {
             val dir = File(logParent, "my_session").apply { mkdirs() }
@@ -358,7 +383,6 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class FindOrphans {
-
         @Test
         fun `finds orphan Zipping sessions`() {
             createSessionDir("session1", coreLogContent = "data")
@@ -417,7 +441,6 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class SortOrder {
-
         @Test
         fun `sessions are sorted deterministically`() {
             // Create with zips to avoid orphan auto-zip
@@ -432,9 +455,10 @@ class DebugLogSessionManagerTest : BaseTest() {
 
             sessions shouldHaveSize 3
             val ids = sessions.map { it.id.value }
-            ids shouldBe ids.sortedWith(
-                compareByDescending<String> { sessions.find { s -> s.id.value == it }!!.createdAt }.thenBy { it }
-            )
+            ids shouldBe
+                ids.sortedWith(
+                    compareByDescending<String> { sessions.find { s -> s.id.value == it }!!.createdAt }.thenBy { it },
+                )
         }
 
         @Test
@@ -454,7 +478,6 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class ParseCreatedAt {
-
         @Test
         fun `returns creation time for existing file`() {
             val dir = File(logParent, "test_dir").apply { mkdirs() }
@@ -495,7 +518,6 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class DiskSize {
-
         @Test
         fun `Finished session includes disk size from dir and zip`() {
             createSessionDir("session1", coreLogContent = "some content here")
@@ -537,118 +559,128 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class Guards {
+        @Test
+        fun `delete throws when session id is in zippingIds`() =
+            runTest {
+                // Create a session with a finished zip so scan doesn't trigger auto-zip
+                createSessionDir("session1")
+                createZipFile("session1")
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val sessions = manager.sessions.first()
+                sessions shouldHaveSize 1
+                sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
+
+                // Create another session dir and set up a blocking zip mock
+                val newDir = createSessionDir("session2")
+                every { debugLogZipper.zip(newDir) } answers {
+                    // Never completes — simulates long-running zip
+                    Thread.sleep(Long.MAX_VALUE)
+                    error("unreachable")
+                }
+                coEvery { recorderModule.requestStopRecorder() } returns
+                    RecorderModule.StopResult.Stopped(
+                        sessionId = sessionId("session2"),
+                        logDir = newDir,
+                    )
+
+                // Stop recording triggers zipSessionAsync → adds session2 to zippingIds
+                manager.requestStopRecording()
+
+                // Attempt delete while zipping — should throw
+                shouldThrow<IllegalArgumentException> {
+                    manager.delete(sessionId("session2"))
+                }
+
+                // Session dir should still exist
+                File(logParent, "session2").exists() shouldBe true
+            }
 
         @Test
-        fun `delete throws when session id is in zippingIds`() = runTest {
-            // Create a session with a finished zip so scan doesn't trigger auto-zip
-            createSessionDir("session1")
-            createZipFile("session1")
+        fun `delete throws for active recording`() =
+            runTest {
+                val dir = createSessionDir("session1")
+                recorderState.value = RecorderModule.State(currentLogDir = dir)
+                coEvery { recorderModule.getCurrentLogDir() } returns dir
 
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-            val sessions = manager.sessions.first()
-            sessions shouldHaveSize 1
-            sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
 
-            // Create another session dir and set up a blocking zip mock
-            val newDir = createSessionDir("session2")
-            every { debugLogZipper.zip(newDir) } answers {
-                // Never completes — simulates long-running zip
-                Thread.sleep(Long.MAX_VALUE)
-                error("unreachable")
+                shouldThrow<IllegalArgumentException> {
+                    manager.delete(sessionId("session1"))
+                }
             }
-            coEvery { recorderModule.requestStopRecorder() } returns RecorderModule.StopResult.Stopped(
-                sessionId = sessionId("session2"),
-                logDir = newDir,
-            )
-
-            // Stop recording triggers zipSessionAsync → adds session2 to zippingIds
-            manager.requestStopRecording()
-
-            // Attempt delete while zipping — should throw
-            shouldThrow<IllegalArgumentException> {
-                manager.delete(sessionId("session2"))
-            }
-
-            // Session dir should still exist
-            File(logParent, "session2").exists() shouldBe true
-        }
-
-        @Test
-        fun `delete throws for active recording`() = runTest {
-            val dir = createSessionDir("session1")
-            recorderState.value = RecorderModule.State(currentLogDir = dir)
-            coEvery { recorderModule.getCurrentLogDir() } returns dir
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-
-            shouldThrow<IllegalArgumentException> {
-                manager.delete(sessionId("session1"))
-            }
-        }
     }
 
     @Nested
     inner class ZipSession {
-
         @Test
-        fun `zipSession returns existing valid zip`() = runTest {
-            createSessionDir("session1")
-            val zip = createZipFile("session1")
+        fun `zipSession returns existing valid zip`() =
+            runTest {
+                createSessionDir("session1")
+                val zip = createZipFile("session1")
 
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
 
-            val result = manager.zipSession(sessionId("session1"))
-            result shouldBe zip
-        }
-
-        @Test
-        fun `zipSession re-zips when dir is newer`() = runTest {
-            val dir = createSessionDir("session1")
-            val zip = createZipFile("session1")
-            // Make the zip older than the dir
-            zip.setLastModified(dir.lastModified() - 10_000)
-
-            mockZipperCreatesFile()
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-
-            val result = manager.zipSession(sessionId("session1"))
-            result.exists() shouldBe true
-            result.extension shouldBe "zip"
-        }
-
-        @Test
-        fun `zipSession throws for active recording`() = runTest {
-            val dir = createSessionDir("session1")
-            recorderState.value = RecorderModule.State(currentLogDir = dir)
-            coEvery { recorderModule.getCurrentLogDir() } returns dir
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-
-            shouldThrow<IllegalArgumentException> {
-                manager.zipSession(sessionId("session1"))
+                val result = manager.zipSession(sessionId("session1"))
+                result shouldBe zip
             }
-        }
 
         @Test
-        fun `zipSession throws when no directory found`() = runTest {
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+        fun `zipSession re-zips when dir is newer`() =
+            runTest {
+                val dir = createSessionDir("session1")
+                val zip = createZipFile("session1")
+                // Make the zip older than the dir
+                zip.setLastModified(dir.lastModified() - 10_000)
 
-            shouldThrow<IllegalArgumentException> {
-                manager.zipSession(sessionId("nonexistent"))
+                mockZipperCreatesFile()
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+
+                val result = manager.zipSession(sessionId("session1"))
+                result.exists() shouldBe true
+                result.extension shouldBe "zip"
             }
-        }
+
+        @Test
+        fun `zipSession throws for active recording`() =
+            runTest {
+                val dir = createSessionDir("session1")
+                recorderState.value = RecorderModule.State(currentLogDir = dir)
+                coEvery { recorderModule.getCurrentLogDir() } returns dir
+
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+
+                shouldThrow<IllegalArgumentException> {
+                    manager.zipSession(sessionId("session1"))
+                }
+            }
+
+        @Test
+        fun `zipSession throws when no directory found`() =
+            runTest {
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+
+                shouldThrow<IllegalArgumentException> {
+                    manager.zipSession(sessionId("nonexistent"))
+                }
+            }
     }
 
     @Nested
     inner class DualLocation {
-
         @Test
         fun `scanSessions from two directories produces distinct sessions`() {
             val extParent = File(testDir, "external/debug/logs").apply { mkdirs() }
@@ -668,35 +700,36 @@ class DebugLogSessionManagerTest : BaseTest() {
         }
 
         @Test
-        fun `delete by baseName removes from all directories`() = runTest {
-            // delete() iterates all logDirectories and removes by baseName,
-            // so same-named sessions in different locations are both deleted.
-            val extParent = File(testDir, "external/debug/logs").apply { mkdirs() }
-            val cacheParent = File(testDir, "cache/debug/logs").apply { mkdirs() }
+        fun `delete by baseName removes from all directories`() =
+            runTest {
+                // delete() iterates all logDirectories and removes by baseName,
+                // so same-named sessions in different locations are both deleted.
+                val extParent = File(testDir, "external/debug/logs").apply { mkdirs() }
+                val cacheParent = File(testDir, "cache/debug/logs").apply { mkdirs() }
 
-            File(extParent, "session1").apply { mkdirs() }
-            File(extParent, "session1.zip").apply { writeBytes(ByteArray(50)) }
-            File(cacheParent, "session1").apply { mkdirs() }
-            File(cacheParent, "session1.zip").apply { writeBytes(ByteArray(80)) }
+                File(extParent, "session1").apply { mkdirs() }
+                File(extParent, "session1.zip").apply { writeBytes(ByteArray(50)) }
+                File(cacheParent, "session1").apply { mkdirs() }
+                File(cacheParent, "session1.zip").apply { writeBytes(ByteArray(80)) }
 
-            every { recorderModule.getLogDirectories() } returns listOf(extParent, cacheParent)
+                every { recorderModule.getLogDirectories() } returns listOf(extParent, cacheParent)
 
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
 
-            manager.delete(SessionId("ext:session1"))
+                manager.delete(SessionId("ext:session1"))
 
-            // Both locations are cleaned because delete() uses baseName across all directories
-            File(extParent, "session1").exists() shouldBe false
-            File(extParent, "session1.zip").exists() shouldBe false
-            File(cacheParent, "session1").exists() shouldBe false
-            File(cacheParent, "session1.zip").exists() shouldBe false
-        }
+                // Both locations are cleaned because delete() uses baseName across all directories
+                File(extParent, "session1").exists() shouldBe false
+                File(extParent, "session1.zip").exists() shouldBe false
+                File(cacheParent, "session1").exists() shouldBe false
+                File(cacheParent, "session1.zip").exists() shouldBe false
+            }
     }
 
     @Nested
     inner class StaleTempCleanup {
-
         @Test
         fun `scanSessions cleans up stale zip tmp files`() {
             createSessionDir("session1")
@@ -766,100 +799,110 @@ class DebugLogSessionManagerTest : BaseTest() {
 
     @Nested
     inner class FailureLifecycle {
-
         @Test
-        fun `failed auto-zip is not retried on subsequent scans`() = runTest {
-            createSessionDir("session1", coreLogContent = "data")
-            every { debugLogZipper.zip(any()) } throws IOException("zip failed")
+        fun `failed auto-zip is not retried on subsequent scans`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = "data")
+                every { debugLogZipper.zip(any()) } throws IOException("zip failed")
 
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
 
-            // First scan auto-zips the orphan, the zip fails, the failure-triggered rescan
-            // must NOT re-attempt it (previously: self-sustaining retry/IO loop).
-            val sessions = manager.sessions.first { sessions -> sessions.any { it is DebugLogSession.Failed } }
-            sessions shouldHaveSize 1
+                // First scan auto-zips the orphan, the zip fails, the failure-triggered rescan
+                // must NOT re-attempt it (previously: self-sustaining retry/IO loop).
+                val sessions = manager.sessions.first { sessions -> sessions.any { it is DebugLogSession.Failed } }
+                sessions shouldHaveSize 1
 
-            manager.refresh()
-            manager.sessions.first()
-            testScheduler.advanceUntilIdle()
+                manager.refresh()
+                manager.sessions.first()
+                testScheduler.advanceUntilIdle()
 
-            verify(exactly = 1) { debugLogZipper.zip(any()) }
-        }
-
-        @Test
-        fun `zipSession failure marks the session failed and prevents auto-retry`() = runTest {
-            createSessionDir("session1", coreLogContent = "data")
-            every { debugLogZipper.zip(any()) } throws IOException("zip failed")
-
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
-
-            shouldThrow<IOException> {
-                manager.zipSession(sessionId("session1"))
+                verify(exactly = 1) { debugLogZipper.zip(any()) }
             }
 
-            // The orphan dir is excluded from auto-zip by the failure marker and shown as Failed.
-            val sessions = manager.sessions.first()
-            sessions shouldHaveSize 1
-            val session = sessions.first()
-            session.shouldBeInstanceOf<DebugLogSession.Failed>()
-            session.reason shouldBe DebugLogSession.Failed.Reason.ZIP_FAILED
+        @Test
+        fun `zipSession failure marks the session failed and prevents auto-retry`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = "data")
+                every { debugLogZipper.zip(any()) } throws IOException("zip failed")
 
-            testScheduler.advanceUntilIdle()
-            verify(exactly = 1) { debugLogZipper.zip(any()) }
-        }
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+
+                shouldThrow<IOException> {
+                    manager.zipSession(sessionId("session1"))
+                }
+
+                // The orphan dir is excluded from auto-zip by the failure marker and shown as Failed.
+                val sessions = manager.sessions.first()
+                sessions shouldHaveSize 1
+                val session = sessions.first()
+                session.shouldBeInstanceOf<DebugLogSession.Failed>()
+                session.reason shouldBe DebugLogSession.Failed.Reason.ZIP_FAILED
+
+                testScheduler.advanceUntilIdle()
+                verify(exactly = 1) { debugLogZipper.zip(any()) }
+            }
 
         @Test
-        fun `successful manual retry clears the failure marker`() = runTest {
-            createSessionDir("session1", coreLogContent = "data")
-            every { debugLogZipper.zip(any()) } throws IOException("zip failed")
+        fun `successful manual retry clears the failure marker`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = "data")
+                every { debugLogZipper.zip(any()) } throws IOException("zip failed")
 
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
 
-            shouldThrow<IOException> { manager.zipSession(sessionId("session1")) }
+                shouldThrow<IOException> { manager.zipSession(sessionId("session1")) }
 
-            mockZipperCreatesFile()
-            val zip = manager.zipSession(sessionId("session1"))
-            zip.exists() shouldBe true
+                mockZipperCreatesFile()
+                val zip = manager.zipSession(sessionId("session1"))
+                zip.exists() shouldBe true
 
-            val sessions = manager.sessions.first()
-            sessions shouldHaveSize 1
-            sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
-        }
+                val sessions = manager.sessions.first()
+                sessions shouldHaveSize 1
+                sessions.first().shouldBeInstanceOf<DebugLogSession.Finished>()
+            }
 
         @Test
-        fun `valid zip on disk wins over a stale failure overlay`() = runTest {
-            createSessionDir("session1", coreLogContent = "data")
-            every { debugLogZipper.zip(any()) } throws IOException("zip failed")
+        fun `valid zip on disk wins over a stale failure overlay`() =
+            runTest {
+                createSessionDir("session1", coreLogContent = "data")
+                every { debugLogZipper.zip(any()) } throws IOException("zip failed")
 
-            val testDispatcher = StandardTestDispatcher(testScheduler)
-            val manager = DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
+                val testDispatcher = StandardTestDispatcher(testScheduler)
+                val manager =
+                    DebugLogSessionManager(backgroundScope, TestDispatcherProvider(testDispatcher), recorderModule, debugLogZipper)
 
-            shouldThrow<IOException> { manager.zipSession(sessionId("session1")) }
-            manager.sessions.first().first().shouldBeInstanceOf<DebugLogSession.Failed>()
+                shouldThrow<IOException> { manager.zipSession(sessionId("session1")) }
+                manager.sessions
+                    .first()
+                    .first()
+                    .shouldBeInstanceOf<DebugLogSession.Failed>()
 
-            // A valid zip appears on disk (e.g. produced by a parallel path) while the in-memory
-            // failure marker is still set — the scan result must present it as Finished.
-            createZipFile("session1")
-            manager.refresh()
-            val sessions = manager.sessions.first { sessions -> sessions.any { it is DebugLogSession.Finished } }
-            sessions shouldHaveSize 1
-        }
+                // A valid zip appears on disk (e.g. produced by a parallel path) while the in-memory
+                // failure marker is still set — the scan result must present it as Finished.
+                createZipFile("session1")
+                manager.refresh()
+                val sessions = manager.sessions.first { sessions -> sessions.any { it is DebugLogSession.Finished } }
+                sessions shouldHaveSize 1
+            }
     }
 
     @Nested
     inner class DeadlockRegression {
-
         /** Real dispatchers so the zip genuinely holds fsMutex on a background thread while the scan runs. */
-        private val realDispatchers = object : DispatcherProvider {
-            override val Default = Dispatchers.Default
-            override val Main = Dispatchers.Default
-            override val MainImmediate = Dispatchers.Default
-            override val Unconfined = Dispatchers.Unconfined
-            override val IO = Dispatchers.IO
-        }
+        private val realDispatchers =
+            object : DispatcherProvider {
+                override val Default = Dispatchers.Default
+                override val Main = Dispatchers.Default
+                override val MainImmediate = Dispatchers.Default
+                override val Unconfined = Dispatchers.Unconfined
+                override val IO = Dispatchers.IO
+            }
 
         // Deadlock-detection deadline. Only reached if the scan genuinely never returns; kept well
         // above any realistic scan/scheduler latency so a loaded CI runner can't false-fail.
@@ -880,10 +923,11 @@ class DebugLogSessionManagerTest : BaseTest() {
                 releaseZip.await() // hold fsMutex until the test releases it
                 File(zippingDir.parentFile, "zipping.zip").apply { writeBytes(ByteArray(10)) }
             }
-            coEvery { recorderModule.requestStopRecorder() } returns RecorderModule.StopResult.Stopped(
-                sessionId = sessionId("zipping"),
-                logDir = zippingDir,
-            )
+            coEvery { recorderModule.requestStopRecorder() } returns
+                RecorderModule.StopResult.Stopped(
+                    sessionId = sessionId("zipping"),
+                    logDir = zippingDir,
+                )
 
             // IO, not Default: the manager's scope hosts the flow sharing + async zip launch. Default's
             // parallelism is the CPU count (2 on a CI runner), and the zip parks one pool thread on

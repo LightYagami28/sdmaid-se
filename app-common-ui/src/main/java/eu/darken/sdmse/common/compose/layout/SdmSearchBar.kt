@@ -21,10 +21,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import kotlinx.coroutines.delay
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun SdmSearchBar(
@@ -81,9 +81,10 @@ fun SdmSearchBar(
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = {
-            if (localQuery != currentQuery) onQueryChange(localQuery)
-        }),
+        keyboardActions =
+            KeyboardActions(onSearch = {
+                if (localQuery != currentQuery) onQueryChange(localQuery)
+            }),
     )
 }
 

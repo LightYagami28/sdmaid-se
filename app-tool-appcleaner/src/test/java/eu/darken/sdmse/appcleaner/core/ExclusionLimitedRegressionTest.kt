@@ -80,10 +80,13 @@ class ExclusionLimitedRegressionTest : BaseTest() {
     private val testHandle = UserHandle2(handleId = 0)
     private val testUser = UserProfile2(handle = testHandle)
 
-    private fun installId(pkgName: String): InstallId =
-        InstallId(pkgId = Pkg.Id(name = pkgName), userHandle = testHandle)
+    private fun installId(pkgName: String): InstallId = InstallId(pkgId = Pkg.Id(name = pkgName), userHandle = testHandle)
 
-    private fun cacheFor(pkgName: String, itemCount: Int, totalSize: Long) = InaccessibleCache(
+    private fun cacheFor(
+        pkgName: String,
+        itemCount: Int,
+        totalSize: Long,
+    ) = InaccessibleCache(
         identifier = installId(pkgName),
         isSystemApp = false,
         itemCount = itemCount,
@@ -92,28 +95,32 @@ class ExclusionLimitedRegressionTest : BaseTest() {
         theoreticalPaths = emptySet(),
     )
 
-    private fun publicCacheMatch(path: LocalPath): ExpendablesFilter.Match = ExpendablesFilter.Match.Deletion(
-        identifier = DefaultCachesPublicFilter::class,
-        lookup = LocalPathLookup(
-            lookedUp = path,
-            fileType = FileType.FILE,
-            size = 1024L,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        ),
-    )
+    private fun publicCacheMatch(path: LocalPath): ExpendablesFilter.Match =
+        ExpendablesFilter.Match.Deletion(
+            identifier = DefaultCachesPublicFilter::class,
+            lookup =
+                LocalPathLookup(
+                    lookedUp = path,
+                    fileType = FileType.FILE,
+                    size = 1024L,
+                    modifiedAt = Instant.EPOCH,
+                    target = null,
+                ),
+        )
 
-    private fun currentState(complete: Boolean): SetupModule.State.Current = object : SetupModule.State.Current {
-        override val type: SetupModule.Type = SetupModule.Type.INVENTORY
-        override val isComplete: Boolean = complete
-    }
+    private fun currentState(complete: Boolean): SetupModule.State.Current =
+        object : SetupModule.State.Current {
+            override val type: SetupModule.Type = SetupModule.Type.INVENTORY
+            override val isComplete: Boolean = complete
+        }
 
     private fun mockUpgradeRepo(): UpgradeRepo {
-        val info = mockk<UpgradeRepo.Info>().apply {
-            every { isPro } returns true
-            every { isSettled } returns true
-            every { error } returns null
-        }
+        val info =
+            mockk<UpgradeRepo.Info>().apply {
+                every { isPro } returns true
+                every { isSettled } returns true
+                every { error } returns null
+            }
         return mockk<UpgradeRepo>(relaxed = true) {
             every { upgradeInfo } returns MutableStateFlow(info)
         }
@@ -121,19 +128,20 @@ class ExclusionLimitedRegressionTest : BaseTest() {
 
     /** A filter that reports every target it is handed as deleted, running [onProcess] first. */
     private fun deletingFilterFactory(onProcess: () -> Unit = {}): ExpendablesFilter.Factory {
-        val filter = mockk<ExpendablesFilter>(relaxUnitFun = true).apply {
-            every { identifier } returns DefaultCachesPublicFilter::class
-            every { progress } returns MutableStateFlow<Progress.Data?>(null)
-            every { updateProgress(any()) } just Runs
-            coJustRun { initialize() }
-            coEvery { process(any(), any()) } answers {
-                onProcess()
-                ExpendablesFilter.ProcessResult(
-                    success = firstArg<Collection<ExpendablesFilter.Match>>(),
-                    failed = emptyList(),
-                )
+        val filter =
+            mockk<ExpendablesFilter>(relaxUnitFun = true).apply {
+                every { identifier } returns DefaultCachesPublicFilter::class
+                every { progress } returns MutableStateFlow<Progress.Data?>(null)
+                every { updateProgress(any()) } just Runs
+                coJustRun { initialize() }
+                coEvery { process(any(), any()) } answers {
+                    onProcess()
+                    ExpendablesFilter.ProcessResult(
+                        success = firstArg<Collection<ExpendablesFilter.Match>>(),
+                        failed = emptyList(),
+                    )
+                }
             }
-        }
         return mockk<ExpendablesFilter.Factory>().apply {
             coEvery { isEnabled() } returns true
             coEvery { create() } returns filter
@@ -146,11 +154,12 @@ class ExclusionLimitedRegressionTest : BaseTest() {
             every { updateProgress(any()) } just Runs
             coEvery {
                 deleteInaccessible(any(), any(), any(), any(), any())
-            } returns InaccessibleDeleter.InaccDelResult(
-                succesful = succesful,
-                failed = emptyMap(),
-                freedBytes = emptyMap(),
-            )
+            } returns
+                InaccessibleDeleter.InaccDelResult(
+                    succesful = succesful,
+                    failed = emptyMap(),
+                    freedBytes = emptyMap(),
+                )
         }
 
     /** Mirrors `AppCleanerTest.setupCleaner`, but lets the ADB flow and the deleter be supplied. */
@@ -160,40 +169,50 @@ class ExclusionLimitedRegressionTest : BaseTest() {
         deleter: InaccessibleDeleter,
         filterFactories: Set<ExpendablesFilter.Factory> = emptySet(),
     ): AppCleaner {
-        val fileForensics = mockk<FileForensics>().apply {
-            every { sharedResource } returns SharedResource.createKeepAlive("ff", keepAliveScope)
-        }
-        val gatewaySwitch = mockk<GatewaySwitch>().apply {
-            every { sharedResource } returns SharedResource.createKeepAlive("gw", keepAliveScope)
-        }
-        val pkgOps = mockk<PkgOps>().apply {
-            every { sharedResource } returns SharedResource.createKeepAlive("po", keepAliveScope)
-        }
-        val shellOps = mockk<ShellOps>().apply {
-            every { sharedResource } returns SharedResource.createKeepAlive("so", keepAliveScope)
-        }
-        val rootManager = mockk<RootManager>().apply {
-            every { useRoot } returns flowOf(false)
-        }
-        val adbManager = mockk<AdbManager>().apply {
-            every { useAdb } returns adbFlow
-        }
-        val exclusionManager = mockk<ExclusionManager>().apply {
-            every { exclusions } returns flowOf(emptyList())
-            coEvery { save(any()) } returns emptyList()
-            coJustRun { remove(any()) }
-        }
-        val inventorySetup = mockk<SetupModule>().apply {
-            every { state } returns flowOf(currentState(true))
-        }
-        val usageStatsSetup = mockk<SetupModule>().apply {
-            every { state } returns flowOf(currentState(true))
-        }
-        val scanner = mockk<AppScanner>(relaxUnitFun = true).apply {
-            every { progress } returns MutableStateFlow<Progress.Data?>(null)
-            every { updateProgress(any()) } just Runs
-            coEvery { scan(any()) } returns scanResults
-        }
+        val fileForensics =
+            mockk<FileForensics>().apply {
+                every { sharedResource } returns SharedResource.createKeepAlive("ff", keepAliveScope)
+            }
+        val gatewaySwitch =
+            mockk<GatewaySwitch>().apply {
+                every { sharedResource } returns SharedResource.createKeepAlive("gw", keepAliveScope)
+            }
+        val pkgOps =
+            mockk<PkgOps>().apply {
+                every { sharedResource } returns SharedResource.createKeepAlive("po", keepAliveScope)
+            }
+        val shellOps =
+            mockk<ShellOps>().apply {
+                every { sharedResource } returns SharedResource.createKeepAlive("so", keepAliveScope)
+            }
+        val rootManager =
+            mockk<RootManager>().apply {
+                every { useRoot } returns flowOf(false)
+            }
+        val adbManager =
+            mockk<AdbManager>().apply {
+                every { useAdb } returns adbFlow
+            }
+        val exclusionManager =
+            mockk<ExclusionManager>().apply {
+                every { exclusions } returns flowOf(emptyList())
+                coEvery { save(any()) } returns emptyList()
+                coJustRun { remove(any()) }
+            }
+        val inventorySetup =
+            mockk<SetupModule>().apply {
+                every { state } returns flowOf(currentState(true))
+            }
+        val usageStatsSetup =
+            mockk<SetupModule>().apply {
+                every { state } returns flowOf(currentState(true))
+            }
+        val scanner =
+            mockk<AppScanner>(relaxUnitFun = true).apply {
+                every { progress } returns MutableStateFlow<Progress.Data?>(null)
+                every { updateProgress(any()) } just Runs
+                coEvery { scan(any()) } returns scanResults
+            }
         return AppCleaner(
             appScope = keepAliveScope,
             fileForensics = fileForensics,
@@ -219,22 +238,26 @@ class ExclusionLimitedRegressionTest : BaseTest() {
         cacheProvider: InaccessibleCacheProvider,
         dispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
     ): InaccessibleDeleter {
-        val dispatcherProvider = object : DispatcherProvider {
-            override val Default: CoroutineDispatcher = dispatcher
-            override val Main: CoroutineDispatcher = dispatcher
-            override val MainImmediate: CoroutineDispatcher = dispatcher
-            override val Unconfined: CoroutineDispatcher = dispatcher
-            override val IO: CoroutineDispatcher = dispatcher
-        }
-        val userManager = mockk<UserManager2>().apply {
-            coEvery { currentUser() } returns testUser
-        }
-        val adbManager = mockk<AdbManager>().apply {
-            every { useAdb } returns adbFlow
-        }
-        val noSettingsDetector = mockk<NoSettingsDetector>().apply {
-            coEvery { getUnreachableReason(any()) } returns null
-        }
+        val dispatcherProvider =
+            object : DispatcherProvider {
+                override val Default: CoroutineDispatcher = dispatcher
+                override val Main: CoroutineDispatcher = dispatcher
+                override val MainImmediate: CoroutineDispatcher = dispatcher
+                override val Unconfined: CoroutineDispatcher = dispatcher
+                override val IO: CoroutineDispatcher = dispatcher
+            }
+        val userManager =
+            mockk<UserManager2>().apply {
+                coEvery { currentUser() } returns testUser
+            }
+        val adbManager =
+            mockk<AdbManager>().apply {
+                every { useAdb } returns adbFlow
+            }
+        val noSettingsDetector =
+            mockk<NoSettingsDetector>().apply {
+                coEvery { getUnreachableReason(any()) } returns null
+            }
         return InaccessibleDeleter(
             dispatcherProvider = dispatcherProvider,
             userManager = userManager,
@@ -244,14 +267,16 @@ class ExclusionLimitedRegressionTest : BaseTest() {
             inaccessibleCacheProvider = cacheProvider,
             rootManager = mockk<RootManager>(relaxed = true),
             settings = mockk<AppCleanerSettings>(relaxed = true),
-            generalSettings = mockk<GeneralSettings>().apply {
-                every { hasAcsConsent } returns mockDataStoreValue(true)
-            },
+            generalSettings =
+                mockk<GeneralSettings>().apply {
+                    every { hasAcsConsent } returns mockDataStoreValue(true)
+                },
             automationSetupModule = mockk<SetupModule>(relaxed = true),
             noSettingsDetector = noSettingsDetector,
-            forceStopGuard = mockk<ForceStopGuard>().apply {
-                coEvery { protectedPkgs() } returns emptySet()
-            },
+            forceStopGuard =
+                mockk<ForceStopGuard>().apply {
+                    coEvery { protectedPkgs() } returns emptySet()
+                },
         )
     }
 
@@ -263,30 +288,34 @@ class ExclusionLimitedRegressionTest : BaseTest() {
      * the accessible-deletion pipeline in this file is broken and the sibling test proves nothing.
      */
     @Test
-    fun `control - a normal junk's accessible matches are deleted on a whole-tool clean`() = runTest2 {
-        val adbFlag = MutableStateFlow(true)
-        val path = LocalPath.build("storage", "emulated", "0", "Android", "data", "com.example.plain", "cache", "a.bin")
-        val plain = previewAppJunk(
-            pkg = previewInstalled(pkgName = "com.example.plain", label = "plain"),
-            expendables = mapOf(DefaultCachesPublicFilter::class to listOf(publicCacheMatch(path))),
-            inaccessibleCache = cacheFor("com.example.plain", itemCount = 1, totalSize = 60_000L),
-        )
-        val cacheProvider = mockk<InaccessibleCacheProvider>().apply {
-            coEvery { determineCache(any()) } returns null
+    fun `control - a normal junk's accessible matches are deleted on a whole-tool clean`() =
+        runTest2 {
+            val adbFlag = MutableStateFlow(true)
+            val path = LocalPath.build("storage", "emulated", "0", "Android", "data", "com.example.plain", "cache", "a.bin")
+            val plain =
+                previewAppJunk(
+                    pkg = previewInstalled(pkgName = "com.example.plain", label = "plain"),
+                    expendables = mapOf(DefaultCachesPublicFilter::class to listOf(publicCacheMatch(path))),
+                    inaccessibleCache = cacheFor("com.example.plain", itemCount = 1, totalSize = 60_000L),
+                )
+            val cacheProvider =
+                mockk<InaccessibleCacheProvider>().apply {
+                    coEvery { determineCache(any()) } returns null
+                }
+            val cleaner =
+                buildCleaner(
+                    scanResults = listOf(plain),
+                    adbFlow = adbFlag,
+                    deleter = buildRealDeleter(adbFlag, mockk<PkgOps>(relaxed = true), cacheProvider),
+                    filterFactories = setOf(deletingFilterFactory { adbFlag.value = false }),
+                )
+
+            cleaner.submit(AppCleanerScanTask())
+            val result = cleaner.submit(AppCleanerProcessingTask(useAutomation = false))
+
+            result.shouldBeInstanceOf<AppCleanerProcessingTask.Success>()
+            result.affectedPaths shouldContain (path as APath)
         }
-        val cleaner = buildCleaner(
-            scanResults = listOf(plain),
-            adbFlow = adbFlag,
-            deleter = buildRealDeleter(adbFlag, mockk<PkgOps>(relaxed = true), cacheProvider),
-            filterFactories = setOf(deletingFilterFactory { adbFlag.value = false }),
-        )
-
-        cleaner.submit(AppCleanerScanTask())
-        val result = cleaner.submit(AppCleanerProcessingTask(useAutomation = false))
-
-        result.shouldBeInstanceOf<AppCleanerProcessingTask.Success>()
-        result.affectedPaths shouldContain (path as APath)
-    }
 
     // ─────────────────── accessible deletion vs. the trim ───────────────────
 
@@ -302,30 +331,34 @@ class ExclusionLimitedRegressionTest : BaseTest() {
             val adbFlag = MutableStateFlow(true)
             val limitedPath =
                 LocalPath.build("storage", "emulated", "0", "Android", "data", "com.example.limited", "cache", "blob.bin")
-            val limited = previewAppJunk(
-                pkg = previewInstalled(pkgName = "com.example.limited", label = "limited"),
-                expendables = mapOf(DefaultCachesPublicFilter::class to listOf(publicCacheMatch(limitedPath))),
-                inaccessibleCache = cacheFor("com.example.limited", itemCount = 1, totalSize = 60_000L),
-                isExclusionLimited = true,
-            )
+            val limited =
+                previewAppJunk(
+                    pkg = previewInstalled(pkgName = "com.example.limited", label = "limited"),
+                    expendables = mapOf(DefaultCachesPublicFilter::class to listOf(publicCacheMatch(limitedPath))),
+                    inaccessibleCache = cacheFor("com.example.limited", itemCount = 1, totalSize = 60_000L),
+                    isExclusionLimited = true,
+                )
             val normalPath =
                 LocalPath.build("storage", "emulated", "0", "Android", "data", "com.example.normal", "cache", "n.bin")
-            val normal = previewAppJunk(
-                pkg = previewInstalled(pkgName = "com.example.normal", label = "normal"),
-                expendables = mapOf(DefaultCachesPublicFilter::class to listOf(publicCacheMatch(normalPath))),
-                inaccessibleCache = cacheFor("com.example.normal", itemCount = 1, totalSize = 50_000L),
-            )
-            val cacheProvider = mockk<InaccessibleCacheProvider>().apply {
-                coEvery { determineCache(any()) } returns null
-            }
+            val normal =
+                previewAppJunk(
+                    pkg = previewInstalled(pkgName = "com.example.normal", label = "normal"),
+                    expendables = mapOf(DefaultCachesPublicFilter::class to listOf(publicCacheMatch(normalPath))),
+                    inaccessibleCache = cacheFor("com.example.normal", itemCount = 1, totalSize = 50_000L),
+                )
+            val cacheProvider =
+                mockk<InaccessibleCacheProvider>().apply {
+                    coEvery { determineCache(any()) } returns null
+                }
             val deleterPkgOps = mockk<PkgOps>(relaxed = true)
-            val cleaner = buildCleaner(
-                scanResults = listOf(limited, normal),
-                adbFlow = adbFlag,
-                deleter = buildRealDeleter(adbFlag, deleterPkgOps, cacheProvider),
-                // ADB availability drops while the accessible stage runs: read 1 saw it, read 2 won't.
-                filterFactories = setOf(deletingFilterFactory { adbFlag.value = false }),
-            )
+            val cleaner =
+                buildCleaner(
+                    scanResults = listOf(limited, normal),
+                    adbFlow = adbFlag,
+                    deleter = buildRealDeleter(adbFlag, deleterPkgOps, cacheProvider),
+                    // ADB availability drops while the accessible stage runs: read 1 saw it, read 2 won't.
+                    filterFactories = setOf(deletingFilterFactory { adbFlag.value = false }),
+                )
 
             cleaner.submit(AppCleanerScanTask())
             val result = cleaner.submit(AppCleanerProcessingTask(useAutomation = false))
@@ -347,56 +380,64 @@ class ExclusionLimitedRegressionTest : BaseTest() {
      * was ever made for it and it must not carry a clearing error.
      */
     @Test
-    fun `an unconfirmed exclusion-limited junk is not reported as a failed clearing attempt`() = runTest {
-        val dispatcher = UnconfinedTestDispatcher(testScheduler)
-        val normalPkg = mockk<eu.darken.sdmse.common.pkgs.features.Installed>().apply {
-            every { id } returns Pkg.Id("com.example.normal")
-            every { userHandle } returns testHandle
-            every { installId } returns installId("com.example.normal")
-            every { packageName } returns "com.example.normal"
-            every { label } returns null
-        }
-        val limitedPkg = mockk<eu.darken.sdmse.common.pkgs.features.Installed>().apply {
-            every { id } returns Pkg.Id("com.example.limited")
-            every { userHandle } returns testHandle
-            every { installId } returns installId("com.example.limited")
-            every { packageName } returns "com.example.limited"
-            every { label } returns null
-        }
-        val normal = AppJunk(
-            pkg = normalPkg,
-            userProfile = testUser,
-            expendables = null,
-            inaccessibleCache = cacheFor("com.example.normal", itemCount = 1, totalSize = 50_000L),
-        )
-        val limited = AppJunk(
-            pkg = limitedPkg,
-            userProfile = testUser,
-            expendables = null,
-            inaccessibleCache = cacheFor("com.example.limited", itemCount = 1, totalSize = 60_000L),
-            isExclusionLimited = true,
-        )
+    fun `an unconfirmed exclusion-limited junk is not reported as a failed clearing attempt`() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val normalPkg =
+                mockk<eu.darken.sdmse.common.pkgs.features.Installed>().apply {
+                    every { id } returns Pkg.Id("com.example.normal")
+                    every { userHandle } returns testHandle
+                    every { installId } returns installId("com.example.normal")
+                    every { packageName } returns "com.example.normal"
+                    every { label } returns null
+                }
+            val limitedPkg =
+                mockk<eu.darken.sdmse.common.pkgs.features.Installed>().apply {
+                    every { id } returns Pkg.Id("com.example.limited")
+                    every { userHandle } returns testHandle
+                    every { installId } returns installId("com.example.limited")
+                    every { packageName } returns "com.example.limited"
+                    every { label } returns null
+                }
+            val normal =
+                AppJunk(
+                    pkg = normalPkg,
+                    userProfile = testUser,
+                    expendables = null,
+                    inaccessibleCache = cacheFor("com.example.normal", itemCount = 1, totalSize = 50_000L),
+                )
+            val limited =
+                AppJunk(
+                    pkg = limitedPkg,
+                    userProfile = testUser,
+                    expendables = null,
+                    inaccessibleCache = cacheFor("com.example.limited", itemCount = 1, totalSize = 60_000L),
+                    isExclusionLimited = true,
+                )
 
-        val pkgOps = mockk<PkgOps>().apply {
-            coEvery { trimCaches(any(), any(), any()) } returns Unit
-        }
-        val cacheProvider = mockk<InaccessibleCacheProvider>().apply {
-            // The trim cleared this one and the query can see it.
-            coEvery { determineCache(normalPkg) } returns cacheFor("com.example.normal", itemCount = 0, totalSize = 0L)
-            // The query for the limited app fails, so the trim cannot confirm it.
-            coEvery { determineCache(limitedPkg) } returns null
-        }
-        val deleter = buildRealDeleter(MutableStateFlow(true), pkgOps, cacheProvider, dispatcher)
+            val pkgOps =
+                mockk<PkgOps>().apply {
+                    coEvery { trimCaches(any(), any(), any()) } returns Unit
+                }
+            val cacheProvider =
+                mockk<InaccessibleCacheProvider>().apply {
+                    // The trim cleared this one and the query can see it.
+                    coEvery { determineCache(normalPkg) } returns cacheFor("com.example.normal", itemCount = 0, totalSize = 0L)
+                    // The query for the limited app fails, so the trim cannot confirm it.
+                    coEvery { determineCache(limitedPkg) } returns null
+                }
+            val deleter = buildRealDeleter(MutableStateFlow(true), pkgOps, cacheProvider, dispatcher)
 
-        val result = deleter.deleteInaccessible(
-            snapshot = AppCleaner.Data(junks = listOf(normal, limited)),
-            targetPkgs = null,
-            useAutomation = false,
-            isBackground = false,
-        )
+            val result =
+                deleter.deleteInaccessible(
+                    snapshot = AppCleaner.Data(junks = listOf(normal, limited)),
+                    targetPkgs = null,
+                    useAutomation = false,
+                    isBackground = false,
+                )
 
-        result.failed shouldNotContainKey limited.identifier
-    }
+            result.failed shouldNotContainKey limited.identifier
+        }
 
     // ─────────────────── affectedCount vs. pruning ───────────────────
 
@@ -406,31 +447,35 @@ class ExclusionLimitedRegressionTest : BaseTest() {
      * must not be reported as items cleaned.
      */
     @Test
-    fun `affectedCount excludes a pruned exclusion-limited junk's items`() = runTest2 {
-        val normal = previewAppJunk(
-            pkg = previewInstalled(pkgName = "com.example.normal", label = "normal"),
-            expendables = null,
-            inaccessibleCache = cacheFor("com.example.normal", itemCount = 12, totalSize = 50_000L),
-        )
-        val limited = previewAppJunk(
-            pkg = previewInstalled(pkgName = "com.example.limited", label = "limited"),
-            expendables = null,
-            inaccessibleCache = cacheFor("com.example.limited", itemCount = 7, totalSize = 60_000L),
-            isExclusionLimited = true,
-        )
-        val cleaner = buildCleaner(
-            scanResults = listOf(normal, limited),
-            adbFlow = MutableStateFlow(true),
-            // The trim confirms the normal junk only. The limited junk is left alone, and the
-            // pruning then drops it because nothing trim-eligible remains.
-            deleter = acsDeleter(succesful = setOf(installId("com.example.normal"))),
-        )
+    fun `affectedCount excludes a pruned exclusion-limited junk's items`() =
+        runTest2 {
+            val normal =
+                previewAppJunk(
+                    pkg = previewInstalled(pkgName = "com.example.normal", label = "normal"),
+                    expendables = null,
+                    inaccessibleCache = cacheFor("com.example.normal", itemCount = 12, totalSize = 50_000L),
+                )
+            val limited =
+                previewAppJunk(
+                    pkg = previewInstalled(pkgName = "com.example.limited", label = "limited"),
+                    expendables = null,
+                    inaccessibleCache = cacheFor("com.example.limited", itemCount = 7, totalSize = 60_000L),
+                    isExclusionLimited = true,
+                )
+            val cleaner =
+                buildCleaner(
+                    scanResults = listOf(normal, limited),
+                    adbFlow = MutableStateFlow(true),
+                    // The trim confirms the normal junk only. The limited junk is left alone, and the
+                    // pruning then drops it because nothing trim-eligible remains.
+                    deleter = acsDeleter(succesful = setOf(installId("com.example.normal"))),
+                )
 
-        cleaner.submit(AppCleanerScanTask())
-        val result = cleaner.submit(AppCleanerProcessingTask(onlyInaccessible = true))
+            cleaner.submit(AppCleanerScanTask())
+            val result = cleaner.submit(AppCleanerProcessingTask(onlyInaccessible = true))
 
-        result.shouldBeInstanceOf<AppCleanerProcessingTask.Success>()
-        // Only the normal junk's 12 items were actually cleaned.
-        result.affectedCount shouldBe 12
-    }
+            result.shouldBeInstanceOf<AppCleanerProcessingTask.Success>()
+            // Only the normal junk's 12 items were actually cleaned.
+            result.affectedCount shouldBe 12
+        }
 }

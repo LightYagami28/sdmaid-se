@@ -16,5 +16,7 @@ data class ContentGroup(
 
     @Serializable
     @Parcelize
-    data class Id(val value: String = UUID.randomUUID().toString()) : Parcelable
+    data class Id(
+        val value: String = UUID.randomUUID().toString(),
+    ) : Parcelable
 }

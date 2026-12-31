@@ -37,7 +37,10 @@ internal class StoragePeek {
 
 internal sealed interface PeekResult {
     /** The page was scrolled back; [bytes] is the Cache row's value below the fold, null if unreadable. */
-    data class Read(val shown: Boolean, val bytes: Long?) : PeekResult
+    data class Read(
+        val shown: Boolean,
+        val bytes: Long?,
+    ) : PeekResult
 
     /** No scrollable storage list or no header to come back to: nothing was scrolled. */
     data object Unavailable : PeekResult
@@ -46,11 +49,15 @@ internal sealed interface PeekResult {
     data object NotRestored : PeekResult
 }
 
-private fun ACSNodeInfo.findStorageList(): ACSNodeInfo? = crawl().map { it.node }
-    .firstOrNull { it.viewIdResourceName == STORAGE_LIST_ID && it.isScrollable }
+private fun ACSNodeInfo.findStorageList(): ACSNodeInfo? =
+    crawl()
+        .map { it.node }
+        .firstOrNull { it.viewIdResourceName == STORAGE_LIST_ID && it.isScrollable }
 
-private fun ACSNodeInfo.findStorageHeader(): ACSNodeInfo? = crawl().map { it.node }
-    .firstOrNull { it.viewIdResourceName == ENTITY_HEADER_CONTENT_ID }
+private fun ACSNodeInfo.findStorageHeader(): ACSNodeInfo? =
+    crawl()
+        .map { it.node }
+        .firstOrNull { it.viewIdResourceName == ENTITY_HEADER_CONTENT_ID }
 
 internal fun ACSNodeInfo.showsStorageList(): Boolean = crawl().any { it.node.viewIdResourceName == STORAGE_LIST_ID }
 
@@ -95,9 +102,10 @@ internal suspend fun StepContext.peekCacheRow(
             }
         }
     } finally {
-        restored = withContext(NonCancellable) {
-            withTimeoutOrNull(PEEK_RESTORE_TIMEOUT_MS) { scrollBackToHeader(peek) } == true
-        }
+        restored =
+            withContext(NonCancellable) {
+                withTimeoutOrNull(PEEK_RESTORE_TIMEOUT_MS) { scrollBackToHeader(peek) } == true
+            }
     }
     return if (restored) PeekResult.Read(shown, bytes) else PeekResult.NotRestored
 }

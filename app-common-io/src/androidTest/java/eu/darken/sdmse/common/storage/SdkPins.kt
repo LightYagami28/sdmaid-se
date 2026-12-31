@@ -13,9 +13,10 @@ internal fun clue(detail: String): String = "$deviceIdentity | $detail".also { L
 /**
  * A level this lane never ran on must fail loudly. Silently skipping is the regression these tests exist to prevent.
  */
-internal fun unpinnedSdk(subject: String): Nothing = throw AssertionError(
-    "No pin covers $subject on $deviceIdentity. Observe that level and extend the ranges, do not skip it."
-)
+internal fun unpinnedSdk(subject: String): Nothing =
+    throw AssertionError(
+        "No pin covers $subject on $deviceIdentity. Observe that level and extend the ranges, do not skip it.",
+    )
 
 internal fun logDeviceIdentity() {
     Log.i("SDMSEPROBE", deviceIdentity)

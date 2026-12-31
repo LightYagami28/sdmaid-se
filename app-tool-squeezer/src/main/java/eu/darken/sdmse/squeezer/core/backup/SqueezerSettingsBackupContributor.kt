@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SqueezerSettingsBackupContributor @Inject constructor(
-    settings: SqueezerSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "squeezer"
-}
+class SqueezerSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: SqueezerSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "squeezer"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

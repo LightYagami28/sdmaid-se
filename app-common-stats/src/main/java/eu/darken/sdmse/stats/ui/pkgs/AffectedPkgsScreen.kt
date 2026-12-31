@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -22,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -34,6 +33,7 @@ import eu.darken.sdmse.stats.ui.pkgs.items.AffectedPkgRow
 import eu.darken.sdmse.stats.ui.pkgs.items.AffectedPkgsHeaderItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AffectedPkgsScreenHost(
@@ -81,42 +81,47 @@ internal fun AffectedPkgsScreen(
         },
     ) { paddingValues ->
         when (val s = state) {
-            AffectedPkgsViewModel.State.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            AffectedPkgsViewModel.State.Loading ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
 
-            AffectedPkgsViewModel.State.NotFound -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(CommonR.string.general_empty_label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            is AffectedPkgsViewModel.State.Ready -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = paddingValues,
-            ) {
-                item(key = "header") {
-                    AffectedPkgsHeaderItem(
-                        report = s.report,
+            AffectedPkgsViewModel.State.NotFound ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(CommonR.string.general_empty_label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                items(s.rows, key = { it.affectedPkg.pkgId.name + ":" + it.affectedPkg.action.name }) { row ->
-                    AffectedPkgRow(row = row)
+
+            is AffectedPkgsViewModel.State.Ready ->
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = paddingValues,
+                ) {
+                    item(key = "header") {
+                        AffectedPkgsHeaderItem(
+                            report = s.report,
+                        )
+                    }
+                    items(s.rows, key = { it.affectedPkg.pkgId.name + ":" + it.affectedPkg.action.name }) { row ->
+                        AffectedPkgRow(row = row)
+                    }
                 }
-            }
         }
     }
 }

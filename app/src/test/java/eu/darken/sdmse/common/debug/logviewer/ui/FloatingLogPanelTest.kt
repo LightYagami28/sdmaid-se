@@ -7,9 +7,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.debug.logging.Logging
 import eu.darken.sdmse.common.debug.logviewer.core.LogLine
-import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -18,14 +18,17 @@ import eu.darken.sdmse.common.R as CommonR
 
 class FloatingLogPanelTest : BaseComposeRobolectricTest() {
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
     private fun str(id: Int) = context.getString(id)
 
-    private val sampleState = FloatingLogPanelViewModel.State(
-        lines = listOf(
-            LogLine(1, Logging.Priority.DEBUG, "Tag", "hello world"),
-            LogLine(2, Logging.Priority.ERROR, "Tag", "boom"),
-        ),
-    )
+    private val sampleState =
+        FloatingLogPanelViewModel.State(
+            lines =
+                listOf(
+                    LogLine(1, Logging.Priority.DEBUG, "Tag", "hello world"),
+                    LogLine(2, Logging.Priority.ERROR, "Tag", "boom"),
+                ),
+        )
 
     @Test
     fun `pause invokes callback from the overflow menu`() {
@@ -102,12 +105,13 @@ class FloatingLogPanelTest : BaseComposeRobolectricTest() {
     fun `search row toggles from overflow and next-prev invoke callbacks`() {
         var next = 0
         var prev = 0
-        val state = sampleState.copy(
-            query = "hello",
-            matchCount = 1,
-            currentOrdinal = 1,
-            currentMatchLineId = 1,
-        )
+        val state =
+            sampleState.copy(
+                query = "hello",
+                matchCount = 1,
+                currentOrdinal = 1,
+                currentMatchLineId = 1,
+            )
         composeRule.setContent {
             PreviewWrapper {
                 FloatingLogPanel(

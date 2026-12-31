@@ -48,16 +48,18 @@ class SystemCrawlerTest : BaseTest() {
     private val exclusionManager: ExclusionManager = mockk()
     private val forensics: FileForensics = mockk()
 
-    private val area1 = DataArea(
-        path = LocalPath.build("/storage", "emulated", "16"),
-        type = DataArea.Type.SDCARD,
-        userHandle = UserHandle2(16),
-    )
-    private val area2 = DataArea(
-        path = LocalPath.build("/storage", "emulated", "0"),
-        type = DataArea.Type.SDCARD,
-        userHandle = UserHandle2(0),
-    )
+    private val area1 =
+        DataArea(
+            path = LocalPath.build("/storage", "emulated", "16"),
+            type = DataArea.Type.SDCARD,
+            userHandle = UserHandle2(16),
+        )
+    private val area2 =
+        DataArea(
+            path = LocalPath.build("/storage", "emulated", "0"),
+            type = DataArea.Type.SDCARD,
+            userHandle = UserHandle2(0),
+        )
 
     private val area2Item = lookup(area2.path.child("junk.tmp") as LocalPath, FileType.FILE)
 
@@ -77,7 +79,10 @@ class SystemCrawlerTest : BaseTest() {
         keepAliveScope.coroutineContext[Job]?.cancel()
     }
 
-    private fun lookup(path: LocalPath, fileType: FileType) = LocalPathLookup(
+    private fun lookup(
+        path: LocalPath,
+        fileType: FileType,
+    ) = LocalPathLookup(
         lookedUp = path,
         fileType = fileType,
         size = 1024L,
@@ -85,72 +90,83 @@ class SystemCrawlerTest : BaseTest() {
         target = null,
     )
 
-    private fun create() = SystemCrawler(
-        dispatcherProvider = TestDispatcherProvider(),
-        areaManager = areaManager,
-        gatewaySwitch = gatewaySwitch,
-        exclusionManager = exclusionManager,
-        forensics = forensics,
-    )
+    private fun create() =
+        SystemCrawler(
+            dispatcherProvider = TestDispatcherProvider(),
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            exclusionManager = exclusionManager,
+            forensics = forensics,
+        )
 
     private class MatchingFilter(
         private val onMatch: (APathLookup<*>) -> SystemCleanerFilter.Match?,
     ) : BaseSystemCleanerFilter() {
         override val identifier = "test.matching"
         override val icon = Icons.TwoTone.Delete
+
         override suspend fun getLabel() = "Matching".toCaString()
+
         override suspend fun getDescription() = "Matches by predicate".toCaString()
+
         override suspend fun targetAreas() = setOf(DataArea.Type.SDCARD)
+
         override suspend fun initialize() = Unit
+
         override suspend fun match(item: APathLookup<*>) = onMatch(item)
-        override suspend fun process(matches: Collection<SystemCleanerFilter.Match>) =
-            throw UnsupportedOperationException()
+
+        override suspend fun process(matches: Collection<SystemCleanerFilter.Match>) = throw UnsupportedOperationException()
     }
 
-    private val filter = MatchingFilter { item ->
-        if (item == area2Item) SystemCleanerFilter.Match.Deletion(item) else null
-    }
-
-    @Test
-    fun `an area whose root lookup fails is skipped and the other areas are still crawled`() = runTest2 {
-        coEvery { gatewaySwitch.lookup(area1.path) } throws ReadException(path = area1.path)
-        coEvery { gatewaySwitch.walk(area1.path, any()) } returns flow { throw ReadException(path = area1.path) }
-
-        val result = create().crawl(setOf(filter))
-
-        result.single().items.map { it.lookup } shouldBe listOf(area2Item)
-        coVerify(exactly = 0) { gatewaySwitch.walk(area1.path, any()) }
-    }
-
-    @Test
-    fun `an area whose walk cannot be created is skipped and the other areas are still crawled`() = runTest2 {
-        coEvery { gatewaySwitch.lookup(area1.path) } returns lookup(area1.path as LocalPath, FileType.DIRECTORY)
-        coEvery { gatewaySwitch.walk(area1.path, any()) } throws ReadException(path = area1.path)
-
-        val result = create().crawl(setOf(filter))
-
-        result.single().items.map { it.lookup } shouldBe listOf(area2Item)
-    }
-
-    @Test
-    fun `a read error from the walk filter still fails the crawl`() = runTest2 {
-        val subDir = lookup(area1.path.child("subdir") as LocalPath, FileType.DIRECTORY)
-        coEvery { gatewaySwitch.lookup(area1.path) } returns lookup(area1.path as LocalPath, FileType.DIRECTORY)
-        coEvery { gatewaySwitch.walk(area1.path, any()) } answers {
-            val options = secondArg<APathGateway.WalkOptions<APath, APathLookup<APath>>>()
-            flow { if (options.onFilter!!(subDir)) emit(subDir) }
+    private val filter =
+        MatchingFilter { item ->
+            if (item == area2Item) SystemCleanerFilter.Match.Deletion(item) else null
         }
-        coEvery { forensics.identifyArea(any()) } throws ReadException(path = subDir.lookedUp)
-
-        shouldThrow<ReadException> { create().crawl(setOf(filter)) }
-    }
 
     @Test
-    fun `a non-IO error from a filter match still fails the crawl`() = runTest2 {
-        coEvery { gatewaySwitch.lookup(area1.path) } returns lookup(area1.path as LocalPath, FileType.DIRECTORY)
-        coEvery { gatewaySwitch.walk(area1.path, any()) } returns flowOf()
-        val failing = MatchingFilter { throw IllegalStateException("broken filter") }
+    fun `an area whose root lookup fails is skipped and the other areas are still crawled`() =
+        runTest2 {
+            coEvery { gatewaySwitch.lookup(area1.path) } throws ReadException(path = area1.path)
+            coEvery { gatewaySwitch.walk(area1.path, any()) } returns flow { throw ReadException(path = area1.path) }
 
-        shouldThrow<SystemCleanerFilterException> { create().crawl(setOf(failing)) }
-    }
+            val result = create().crawl(setOf(filter))
+
+            result.single().items.map { it.lookup } shouldBe listOf(area2Item)
+            coVerify(exactly = 0) { gatewaySwitch.walk(area1.path, any()) }
+        }
+
+    @Test
+    fun `an area whose walk cannot be created is skipped and the other areas are still crawled`() =
+        runTest2 {
+            coEvery { gatewaySwitch.lookup(area1.path) } returns lookup(area1.path as LocalPath, FileType.DIRECTORY)
+            coEvery { gatewaySwitch.walk(area1.path, any()) } throws ReadException(path = area1.path)
+
+            val result = create().crawl(setOf(filter))
+
+            result.single().items.map { it.lookup } shouldBe listOf(area2Item)
+        }
+
+    @Test
+    fun `a read error from the walk filter still fails the crawl`() =
+        runTest2 {
+            val subDir = lookup(area1.path.child("subdir") as LocalPath, FileType.DIRECTORY)
+            coEvery { gatewaySwitch.lookup(area1.path) } returns lookup(area1.path as LocalPath, FileType.DIRECTORY)
+            coEvery { gatewaySwitch.walk(area1.path, any()) } answers {
+                val options = secondArg<APathGateway.WalkOptions<APath, APathLookup<APath>>>()
+                flow { if (options.onFilter!!(subDir)) emit(subDir) }
+            }
+            coEvery { forensics.identifyArea(any()) } throws ReadException(path = subDir.lookedUp)
+
+            shouldThrow<ReadException> { create().crawl(setOf(filter)) }
+        }
+
+    @Test
+    fun `a non-IO error from a filter match still fails the crawl`() =
+        runTest2 {
+            coEvery { gatewaySwitch.lookup(area1.path) } returns lookup(area1.path as LocalPath, FileType.DIRECTORY)
+            coEvery { gatewaySwitch.walk(area1.path, any()) } returns flowOf()
+            val failing = MatchingFilter { throw IllegalStateException("broken filter") }
+
+            shouldThrow<SystemCleanerFilterException> { create().crawl(setOf(failing)) }
+        }
 }

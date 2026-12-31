@@ -10,12 +10,14 @@ import kotlin.math.ceil
 
 interface Progress {
     data class Data(
-        val primary: CaString = eu.darken.sdmse.common.R.string.general_progress_loading.toCaString(),
+        val primary: CaString =
+            eu.darken.sdmse.common.R.string.general_progress_loading
+                .toCaString(),
         val secondary: CaString = easterEggProgressMsg.toCaString(),
         val count: Count = Count.Indeterminate(),
         /** Progress *within* the item [count] is currently on. Null when the producer has no per-item concept. */
         val subCount: Count? = null,
-        val extra: Any? = null
+        val extra: Any? = null,
     )
 
     interface Host {
@@ -29,10 +31,13 @@ interface Progress {
     sealed interface Count {
         val current: Long
         val max: Long
+
         fun displayValue(context: Context): String?
 
-        data class Percent(override val current: Long, override val max: Long) : Count {
-
+        data class Percent(
+            override val current: Long,
+            override val max: Long,
+        ) : Count {
             constructor(current: Int, max: Int) : this(current.toLong(), max.toLong())
             constructor(max: Int) : this(0, max)
             constructor(max: Long) : this(0, max)
@@ -43,13 +48,13 @@ interface Progress {
                 return "${ceil(((current.toDouble() / max.toDouble()) * 100)).toInt()}%"
             }
 
-            fun increment(value: Int = 1): Percent {
-                return Percent(current + value, max)
-            }
+            fun increment(value: Int = 1): Percent = Percent(current + value, max)
         }
 
-        class Counter(override val current: Long, override val max: Long) : Count {
-
+        class Counter(
+            override val current: Long,
+            override val max: Long,
+        ) : Count {
             constructor(current: Int, max: Int) : this(current.toLong(), max.toLong())
             constructor(max: Int) : this(0, max)
             constructor(max: Long) : this(0, max)
@@ -59,7 +64,10 @@ interface Progress {
             fun increment(value: Int = 1) = Counter(current + value, max)
         }
 
-        data class Size(override val current: Long, override val max: Long) : Count {
+        data class Size(
+            override val current: Long,
+            override val max: Long,
+        ) : Count {
             override fun displayValue(context: Context): String {
                 val curSize = Formatter.formatShortFileSize(context, current)
                 val maxSize = Formatter.formatShortFileSize(context, max)
@@ -67,11 +75,17 @@ interface Progress {
             }
         }
 
-        data class Indeterminate(override val current: Long = 0, override val max: Long = 0) : Count {
+        data class Indeterminate(
+            override val current: Long = 0,
+            override val max: Long = 0,
+        ) : Count {
             override fun displayValue(context: Context): String = ""
         }
 
-        data class None(override val current: Long = -1, override val max: Long = -1) : Count {
+        data class None(
+            override val current: Long = -1,
+            override val max: Long = -1,
+        ) : Count {
             override fun displayValue(context: Context): String? = null
         }
     }

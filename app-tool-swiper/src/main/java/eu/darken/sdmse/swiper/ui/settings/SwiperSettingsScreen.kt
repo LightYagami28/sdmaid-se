@@ -7,13 +7,13 @@ import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material.icons.twotone.SwapHoriz
 import androidx.compose.material.icons.twotone.Vibration
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.layout.SdmTopAppBar
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -25,9 +25,7 @@ import eu.darken.sdmse.swiper.R
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SwiperSettingsScreenHost(
-    vm: SwiperSettingsViewModel = hiltViewModel(),
-) {
+fun SwiperSettingsScreenHost(vm: SwiperSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -106,11 +104,12 @@ internal fun SwiperSettingsScreen(
 private fun SwiperSettingsScreenPreview() {
     PreviewWrapper {
         SwiperSettingsScreen(
-            state = SwiperSettingsViewModel.State(
-                swapSwipeDirections = false,
-                showFileDetailsOverlay = true,
-                hapticFeedbackEnabled = true,
-            ),
+            state =
+                SwiperSettingsViewModel.State(
+                    swapSwipeDirections = false,
+                    showFileDetailsOverlay = true,
+                    hapticFeedbackEnabled = true,
+                ),
         )
     }
 }

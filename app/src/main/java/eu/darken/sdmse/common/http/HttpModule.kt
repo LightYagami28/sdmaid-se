@@ -24,9 +24,10 @@ class HttpModule {
     @Reusable
     @Provides
     fun loggingInterceptor(): HttpLoggingInterceptor {
-        val logger = HttpLoggingInterceptor.Logger {
-            log(TAG, VERBOSE) { it }
-        }
+        val logger =
+            HttpLoggingInterceptor.Logger {
+                log(TAG, VERBOSE) { it }
+            }
         return HttpLoggingInterceptor(logger).apply {
             level = (HttpLoggingInterceptor.Level.BODY)
         }
@@ -37,19 +38,24 @@ class HttpModule {
     fun baseHttpClient(
         @BaseCache cache: Cache? = null,
         loggingInterceptor: HttpLoggingInterceptor = loggingInterceptor(),
-    ): OkHttpClient = OkHttpClient().newBuilder().apply {
-        cache(cache)
-        connectTimeout(20L, TimeUnit.SECONDS)
-        readTimeout(20L, TimeUnit.SECONDS)
-        writeTimeout(20L, TimeUnit.SECONDS)
-        retryOnConnectionFailure(true)
-        addInterceptor(loggingInterceptor)
-    }.build()
+    ): OkHttpClient =
+        OkHttpClient()
+            .newBuilder()
+            .apply {
+                cache(cache)
+                connectTimeout(20L, TimeUnit.SECONDS)
+                readTimeout(20L, TimeUnit.SECONDS)
+                writeTimeout(20L, TimeUnit.SECONDS)
+                retryOnConnectionFailure(true)
+                addInterceptor(loggingInterceptor)
+            }.build()
 
     @BaseCache
     @Provides
     @Singleton
-    fun baseHttpCache(@ApplicationContext context: Context): Cache {
+    fun baseHttpCache(
+        @ApplicationContext context: Context,
+    ): Cache {
         val cacheDir = File(context.cacheDir, "http_base_cache")
         return Cache(cacheDir, 1024L * 1024L * 20) // 20 MB
     }

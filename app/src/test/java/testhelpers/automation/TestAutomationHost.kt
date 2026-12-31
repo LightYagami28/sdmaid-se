@@ -89,7 +89,7 @@ class TestAutomationHost(
      */
     suspend fun emitEvent(
         pkgId: String,
-        eventType: Int = android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        eventType: Int = android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
     ) {
         _events.emit(TestAutomationEvent(pkgId = pkgId.toPkgId(), eventType = eventType))
     }
@@ -98,7 +98,10 @@ class TestAutomationHost(
      * Simulate a window transition: set new root and emit event.
      * Use for testing specs that wait for specific window events.
      */
-    suspend fun transitionTo(root: TestACSNodeInfo, pkgId: String) {
+    suspend fun transitionTo(
+        root: TestACSNodeInfo,
+        pkgId: String,
+    ) {
         setWindowRoot(root)
         emitEvent(pkgId)
     }
@@ -106,7 +109,10 @@ class TestAutomationHost(
     /**
      * Set the host state (overlay visibility, passthrough mode).
      */
-    fun setHostState(hasOverlay: Boolean = false, passthrough: Boolean = false) {
+    fun setHostState(
+        hasOverlay: Boolean = false,
+        passthrough: Boolean = false,
+    ) {
         _state.value = AutomationHost.State(hasOverlay = hasOverlay, passthrough = passthrough)
     }
 }

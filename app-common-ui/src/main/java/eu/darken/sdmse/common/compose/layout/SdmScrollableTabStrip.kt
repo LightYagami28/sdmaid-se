@@ -51,9 +51,10 @@ fun SdmScrollableTabStrip(
         if (selectedTabIndex !in 0 until tabCount) return@LaunchedEffect
         val info = listState.layoutInfo
         val target = info.visibleItemsInfo.firstOrNull { it.index == selectedTabIndex }
-        val fullyVisible = target != null &&
-            target.offset >= info.viewportStartOffset &&
-            target.offset + target.size <= info.viewportEndOffset
+        val fullyVisible =
+            target != null &&
+                target.offset >= info.viewportStartOffset &&
+                target.offset + target.size <= info.viewportEndOffset
         if (!fullyVisible) {
             listState.animateScrollToItem(selectedTabIndex)
         }
@@ -62,9 +63,10 @@ fun SdmScrollableTabStrip(
     Column(modifier = modifier.fillMaxWidth()) {
         LazyRow(
             state = listState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .selectableGroup(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .selectableGroup(),
         ) {
             items(tabCount) { index ->
                 SdmTab(
@@ -84,26 +86,29 @@ private fun SdmTab(
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val contentColor =
+        if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
     Column(
-        modifier = Modifier
-            .height(48.dp)
-            .widthIn(min = 90.dp)
-            .selectable(
-                selected = selected,
-                role = Role.Tab,
-                onClick = onClick,
-            ),
+        modifier =
+            Modifier
+                .height(48.dp)
+                .widthIn(min = 90.dp)
+                .selectable(
+                    selected = selected,
+                    role = Role.Tab,
+                    onClick = onClick,
+                ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(LocalContentColor provides contentColor) {
@@ -113,10 +118,11 @@ private fun SdmTab(
             }
         }
         Box(
-            modifier = Modifier
-                .height(3.dp)
-                .fillMaxWidth()
-                .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
+            modifier =
+                Modifier
+                    .height(3.dp)
+                    .fillMaxWidth()
+                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
         )
     }
 }

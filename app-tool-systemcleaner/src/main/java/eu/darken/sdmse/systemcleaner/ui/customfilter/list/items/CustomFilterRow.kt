@@ -37,25 +37,27 @@ fun CustomFilterRow(
     onEditClick: () -> Unit,
     onToggle: () -> Unit,
 ) {
-    val background = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        Color.Transparent
-    }
+    val background =
+        if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            Color.Transparent
+        }
 
-    val formattedDate = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).format(
-        row.config.modifiedAt.atZone(java.time.ZoneId.systemDefault()),
-    )
+    val formattedDate =
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).format(
+            row.config.modifiedAt.atZone(java.time.ZoneId.systemDefault()),
+        )
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(background)
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(background)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onEditClick, enabled = !selectionActive) {
@@ -84,4 +86,3 @@ fun CustomFilterRow(
         )
     }
 }
-

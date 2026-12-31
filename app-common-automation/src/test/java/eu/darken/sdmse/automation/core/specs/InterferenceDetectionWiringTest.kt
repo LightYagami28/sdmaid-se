@@ -43,57 +43,69 @@ class InterferenceDetectionWiringTest : BaseTest() {
     private val targetPkg = "com.example.target".toPkgId()
     private val avastPkg = "com.avast.android.mobilesecurity".toPkgId()
 
-    private val specGen = object : SpecGenerator {
-        override val tag = "Test"
-        override suspend fun isResponsible(pkg: Installed) = false
-    }
+    private val specGen =
+        object : SpecGenerator {
+            override val tag = "Test"
 
-    private fun rootOf(pkg: String): ACSNodeInfo = mockk(relaxed = true) {
-        every { packageName } returns pkg
-    }
+            override suspend fun isResponsible(pkg: Installed) = false
+        }
 
-    private fun hostWith(root: ACSNodeInfo, eventFlow: Flow<AutomationEvent> = emptyFlow()): AutomationHost =
+    private fun rootOf(pkg: String): ACSNodeInfo =
+        mockk(relaxed = true) {
+            every { packageName } returns pkg
+        }
+
+    private fun hostWith(
+        root: ACSNodeInfo,
+        eventFlow: Flow<AutomationEvent> = emptyFlow(),
+    ): AutomationHost =
         mockk(relaxed = true) {
             every { events } returns eventFlow
             coEvery { windowRoot() } returns root
         }
 
     private fun stepContextWith(host: AutomationHost): StepContext {
-        val context = object : AutomationExplorer.Context {
-            override val host: AutomationHost = host
-            override val androidContext: Context = appContext
-            override val progress: Flow<Progress.Data?> = emptyFlow()
-            override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {}
-        }
+        val context =
+            object : AutomationExplorer.Context {
+                override val host: AutomationHost = host
+                override val androidContext: Context = appContext
+                override val progress: Flow<Progress.Data?> = emptyFlow()
+
+                override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {}
+            }
         return StepContext(hostContext = context, tag = "Test", stepAttempts = 0)
     }
 
-    private fun pkgInfo(): Installed = mockk(relaxed = true) {
-        every { id } returns targetPkg
-        every { packageName } returns targetPkg.name
-        every { hasNoSettings } returns false
-    }
-
-    @Test
-    fun `windowCheckDefaultSettings aborts when a known locker holds the settings window`() = runTest {
-        val host = hostWith(rootOf(avastPkg.name))
-        val stepContext = stepContextWith(host)
-        val check = with(specGen) { windowCheckDefaultSettings(settingsPkg, ipcFunnel, pkgInfo()) }
-
-        shouldThrow<AutomationInterferenceException> {
-            check(stepContext)
-        }.blockerPkg shouldBe avastPkg
-    }
-
-    @Test
-    fun `interferenceAware passes the expected settings window through unharmed`() = runTest {
-        val root = rootOf(settingsPkg.name)
-        val stepContext = stepContextWith(hostWith(root))
-        val condition = with(specGen) {
-            interferenceAware(setOf(settingsPkg), targetPkg, ipcFunnel) { _, r -> r.pkgId == settingsPkg }
+    private fun pkgInfo(): Installed =
+        mockk(relaxed = true) {
+            every { id } returns targetPkg
+            every { packageName } returns targetPkg.name
+            every { hasNoSettings } returns false
         }
-        val check = with(specGen) { windowCheck(condition) }
 
-        check(stepContext) shouldBe root
-    }
+    @Test
+    fun `windowCheckDefaultSettings aborts when a known locker holds the settings window`() =
+        runTest {
+            val host = hostWith(rootOf(avastPkg.name))
+            val stepContext = stepContextWith(host)
+            val check = with(specGen) { windowCheckDefaultSettings(settingsPkg, ipcFunnel, pkgInfo()) }
+
+            shouldThrow<AutomationInterferenceException> {
+                check(stepContext)
+            }.blockerPkg shouldBe avastPkg
+        }
+
+    @Test
+    fun `interferenceAware passes the expected settings window through unharmed`() =
+        runTest {
+            val root = rootOf(settingsPkg.name)
+            val stepContext = stepContextWith(hostWith(root))
+            val condition =
+                with(specGen) {
+                    interferenceAware(setOf(settingsPkg), targetPkg, ipcFunnel) { _, r -> r.pkgId == settingsPkg }
+                }
+            val check = with(specGen) { windowCheck(condition) }
+
+            check(stepContext) shouldBe root
+        }
 }

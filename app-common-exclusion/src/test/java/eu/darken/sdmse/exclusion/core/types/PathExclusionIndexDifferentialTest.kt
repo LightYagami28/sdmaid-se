@@ -22,17 +22,19 @@ import java.io.File
  */
 class PathExclusionIndexDifferentialTest : BaseTest() {
     @Test
-    fun `local - the index agrees with the linear scan for every pair`() = runTest {
-        // java.io.File normalizes, so "/a/" and "//a" collapse onto "/a" and would be tested twice.
-        val corpus = CORPUS.map { LocalPath(File(it)) }.distinctBy { it.path }
-        assertAgreement(corpus)
-    }
+    fun `local - the index agrees with the linear scan for every pair`() =
+        runTest {
+            // java.io.File normalizes, so "/a/" and "//a" collapse onto "/a" and would be tested twice.
+            val corpus = CORPUS.map { LocalPath(File(it)) }.distinctBy { it.path }
+            assertAgreement(corpus)
+        }
 
     @Test
-    fun `raw - the index agrees with the linear scan for every pair`() = runTest {
-        // RAW paths are not normalized, the string is the path.
-        assertAgreement(CORPUS.map { RawPath(it) })
-    }
+    fun `raw - the index agrees with the linear scan for every pair`() =
+        runTest {
+            // RAW paths are not normalized, the string is the path.
+            assertAgreement(CORPUS.map { RawPath(it) })
+        }
 
     private suspend fun assertAgreement(corpus: List<APath>) {
         corpus.forEach { exclusionPath ->
@@ -50,16 +52,17 @@ class PathExclusionIndexDifferentialTest : BaseTest() {
     }
 
     companion object {
-        private val CORPUS: List<String> = run {
-            val alphabet = listOf("/", "a", "b")
-            val all = mutableListOf("")
-            var current = listOf("")
-            repeat(5) {
-                current = current.flatMap { prefix -> alphabet.map { prefix + it } }
-                all.addAll(current)
+        private val CORPUS: List<String> =
+            run {
+                val alphabet = listOf("/", "a", "b")
+                val all = mutableListOf("")
+                var current = listOf("")
+                repeat(5) {
+                    current = current.flatMap { prefix -> alphabet.map { prefix + it } }
+                    all.addAll(current)
+                }
+                all
             }
-            all
-        }
 
         init {
             check("" in CORPUS)

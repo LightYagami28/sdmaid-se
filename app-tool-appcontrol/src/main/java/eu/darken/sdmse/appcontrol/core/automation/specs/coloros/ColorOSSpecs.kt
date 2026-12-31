@@ -48,162 +48,179 @@ import eu.darken.sdmse.main.core.GeneralSettings
 import javax.inject.Inject
 
 @Reusable
-class ColorOSSpecs @Inject constructor(
-    private val ipcFunnel: IPCFunnel,
-    private val deviceDetective: DeviceDetective,
-    private val aospLabels: AOSPLabels,
-    private val aospSpecs: AOSPSpecs,
-    private val generalSettings: GeneralSettings,
-    private val stepper: Stepper,
-) : AppControlSpecGenerator {
-    override val tag: String = TAG
-
-    override suspend fun isResponsible(pkg: Installed): Boolean {
-        val romType = generalSettings.romTypeDetection.value()
-        if (romType == RomType.COLOROS) return true
-        if (romType != RomType.AUTO) return false
-
-        return deviceDetective.getROMType() == RomType.COLOROS
-    }
-
-    override suspend fun getForceStop(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
+class ColorOSSpecs
+    @Inject
+    constructor(
+        private val ipcFunnel: IPCFunnel,
+        private val deviceDetective: DeviceDetective,
+        private val aospLabels: AOSPLabels,
+        private val aospSpecs: AOSPSpecs,
+        private val generalSettings: GeneralSettings,
+        private val stepper: Stepper,
+    ) : AppControlSpecGenerator {
         override val tag: String = TAG
-        override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
-            forceStopPlan(pkg)
+
+        override suspend fun isResponsible(pkg: Installed): Boolean {
+            val romType = generalSettings.romTypeDetection.value()
+            if (romType == RomType.COLOROS) return true
+            if (romType != RomType.AUTO) return false
+
+            return deviceDetective.getROMType() == RomType.COLOROS
         }
-    }
 
-    override suspend fun getArchive(pkg: Installed): AutomationSpec = aospSpecs.getArchive(pkg)
+        override suspend fun getForceStop(pkg: Installed): AutomationSpec =
+            object : AutomationSpec.Explorer {
+                override val tag: String = TAG
 
-    override suspend fun getRestore(pkg: Installed): AutomationSpec = aospSpecs.getRestore(pkg)
+                override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit =
+                    {
+                        forceStopPlan(pkg)
+                    }
+            }
 
-    private val forceStopPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
-        log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
+        override suspend fun getArchive(pkg: Installed): AutomationSpec = aospSpecs.getArchive(pkg)
 
-        val forceStopLabels = aospLabels.getForceStopButtonDynamic(this)
-        var wasDisabled = false
+        override suspend fun getRestore(pkg: Installed): AutomationSpec = aospSpecs.getRestore(pkg)
 
-        run {
-            val action: suspend StepContext.() -> Boolean = action@{
-                // ColorOS renders the action as a real Button (e.g. id/middle_button), so the
-                // label node itself is the click target.
-                val candidate = findNode { node ->
-                    node.textMatchesAny(forceStopLabels)
-                } ?: return@action false
+        private val forceStopPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
+            log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
 
-                var target = findClickableParent(maxNesting = 3, includeSelf = true, node = candidate)
+            val forceStopLabels = aospLabels.getForceStopButtonDynamic(this)
+            var wasDisabled = false
 
-                // Android 15+: the action button's icon and label can be separate, unclickable
-                // nodes with the tappable wrapper as a sibling (AOSP action-row layout). Match ONLY
-                // a clickable in the SAME column as the label, so we never grab an adjacent action
-                // such as Uninstall.
-                if (target == null && hasApiLevel(35)) {
-                    log(TAG, WARN) { "No clickable parent found for $candidate" }
-                    target = findColumnAlignedClickable(candidate)
-                    if (target != null) {
-                        log(TAG, INFO) { "Column-aligned clickable found: $target" }
-                    } else if (!candidate.getScreenBounds().isEmpty()) {
-                        // On this action row a button is clickable iff enabled. A well-bounded Force
-                        // stop label with no column-aligned clickable therefore means the button is
-                        // disabled -> the app is already stopped. Bail cleanly instead of clicking a
-                        // neighbouring action.
-                        log(TAG, WARN) { "No Force stop button in its column, treating as already-stopped: $candidate" }
+            run {
+                val action: suspend StepContext.() -> Boolean = action@{
+                    // ColorOS renders the action as a real Button (e.g. id/middle_button), so the
+                    // label node itself is the click target.
+                    val candidate =
+                        findNode { node ->
+                            node.textMatchesAny(forceStopLabels)
+                        } ?: return@action false
+
+                    var target = findClickableParent(maxNesting = 3, includeSelf = true, node = candidate)
+
+                    // Android 15+: the action button's icon and label can be separate, unclickable
+                    // nodes with the tappable wrapper as a sibling (AOSP action-row layout). Match ONLY
+                    // a clickable in the SAME column as the label, so we never grab an adjacent action
+                    // such as Uninstall.
+                    if (target == null && hasApiLevel(35)) {
+                        log(TAG, WARN) { "No clickable parent found for $candidate" }
+                        target = findColumnAlignedClickable(candidate)
+                        if (target != null) {
+                            log(TAG, INFO) { "Column-aligned clickable found: $target" }
+                        } else if (!candidate.getScreenBounds().isEmpty()) {
+                            // On this action row a button is clickable iff enabled. A well-bounded Force
+                            // stop label with no column-aligned clickable therefore means the button is
+                            // disabled -> the app is already stopped. Bail cleanly instead of clicking a
+                            // neighbouring action.
+                            log(TAG, WARN) { "No Force stop button in its column, treating as already-stopped: $candidate" }
+                            wasDisabled = true
+                            return@action true
+                        }
+                    }
+
+                    if (target == null) {
+                        log(TAG, WARN) { "No clickable target found for $candidate" }
+                        return@action false
+                    }
+
+                    if (!target.isEnabled) {
                         wasDisabled = true
                         return@action true
                     }
+
+                    clickNormal(node = target)
                 }
 
-                if (target == null) {
-                    log(TAG, WARN) { "No clickable target found for $candidate" }
-                    return@action false
-                }
-
-                if (!target.isEnabled) {
-                    wasDisabled = true
-                    return@action true
-                }
-
-                clickNormal(node = target)
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Force stop button for $pkg",
+                        label =
+                            eu.darken.sdmse.appcontrol.R.string.appcontrol_automation_progress_find_force_stop
+                                .toCaString(forceStopLabels),
+                        windowLaunch = windowLauncherDefaultSettings(pkg),
+                        windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
+                        nodeRecovery = defaultNodeRecovery(pkg),
+                        nodeAction = action,
+                    )
+                stepper.withProgress(this) { process(this@plan, step) }
             }
 
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Force stop button for $pkg",
-                label = eu.darken.sdmse.appcontrol.R.string.appcontrol_automation_progress_find_force_stop.toCaString(forceStopLabels),
-                windowLaunch = windowLauncherDefaultSettings(pkg),
-                windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
-                nodeRecovery = defaultNodeRecovery(pkg),
-                nodeAction = action,
-            )
-            stepper.withProgress(this) { process(this@plan, step) }
-        }
-
-        if (wasDisabled) {
-            log(TAG) { "Force stop button was disabled, app is already stopped." }
-            return@plan
-        }
-
-        run {
-            val titleLbl = aospLabels.getForceStopDialogTitleDynamic(this) + forceStopLabels.map { "$it?" }
-            val okLbl = aospLabels.getForceStopDialogOkDynamic(this)
-            val cancelLbl = aospLabels.getForceStopDialogCancelDynamic(this)
-
-            val windowCheck = windowCheck { _, root ->
-                if (root.pkgId != SETTINGS_PKG) return@windowCheck false
-                root.crawl().map { it.node }.any { it.isForceStopConfirmDialogNode(titleLbl, forceStopLabels) }
+            if (wasDisabled) {
+                log(TAG) { "Force stop button was disabled, app is already stopped." }
+                return@plan
             }
 
-            val action: suspend StepContext.() -> Boolean = action@{
-                val root = host.waitForWindowRoot()
-                if (root.pkgId != SETTINGS_PKG) return@action false
-                val nodes = root.crawl().map { it.node }.toList()
-                // The window check ran against an earlier root: without re-checking here, a dialog
-                // that vanished mid-retry would let us click App info's own Force stop button,
-                // reopen the dialog and report success while the app is still running.
-                if (nodes.none { it.isForceStopConfirmDialogNode(titleLbl, forceStopLabels) }) return@action false
+            run {
+                val titleLbl = aospLabels.getForceStopDialogTitleDynamic(this) + forceStopLabels.map { "$it?" }
+                val okLbl = aospLabels.getForceStopDialogOkDynamic(this)
+                val cancelLbl = aospLabels.getForceStopDialogCancelDynamic(this)
 
-                // ColorOS repeats the action verb on the confirm button ("Force stop" instead of
-                // "OK"), and the dialog title can carry the same text. Prefer the dialog's positive
-                // button, then an actual button (COUI's own button classes are covered by the
-                // isClickable pass), only then fall back to a non-title text match.
-                val labels = when (Bugs.isDryRun) {
-                    true -> cancelLbl
-                    false -> okLbl + forceStopLabels
+                val windowCheck =
+                    windowCheck { _, root ->
+                        if (root.pkgId != SETTINGS_PKG) return@windowCheck false
+                        root.crawl().map { it.node }.any { it.isForceStopConfirmDialogNode(titleLbl, forceStopLabels) }
+                    }
+
+                val action: suspend StepContext.() -> Boolean = action@{
+                    val root = host.waitForWindowRoot()
+                    if (root.pkgId != SETTINGS_PKG) return@action false
+                    val nodes = root.crawl().map { it.node }.toList()
+                    // The window check ran against an earlier root: without re-checking here, a dialog
+                    // that vanished mid-retry would let us click App info's own Force stop button,
+                    // reopen the dialog and report success while the app is still running.
+                    if (nodes.none { it.isForceStopConfirmDialogNode(titleLbl, forceStopLabels) }) return@action false
+
+                    // ColorOS repeats the action verb on the confirm button ("Force stop" instead of
+                    // "OK"), and the dialog title can carry the same text. Prefer the dialog's positive
+                    // button, then an actual button (COUI's own button classes are covered by the
+                    // isClickable pass), only then fall back to a non-title text match.
+                    val labels =
+                        when (Bugs.isDryRun) {
+                            true -> cancelLbl
+                            false -> okLbl + forceStopLabels
+                        }
+                    val candidate =
+                        nodes.firstOrNull {
+                            it.isClickable && it.idMatches(DIALOG_CONFIRM_BUTTON_ID) && it.textMatchesAny(labels)
+                        }
+                            ?: nodes.firstOrNull { it.isClickyButton() && it.textMatchesAny(labels) }
+                            ?: nodes.firstOrNull { it.isClickable && it.textMatchesAny(labels) }
+                            ?: nodes.firstOrNull { it.textMatchesAny(labels) && !it.textMatchesAny(titleLbl) }
+                            ?: return@action false
+                    val mapped = findClickableParent(includeSelf = true, node = candidate) ?: return@action false
+                    clickNormal(node = mapped)
                 }
-                val candidate = nodes.firstOrNull {
-                    it.isClickable && it.idMatches(DIALOG_CONFIRM_BUTTON_ID) && it.textMatchesAny(labels)
-                }
-                    ?: nodes.firstOrNull { it.isClickyButton() && it.textMatchesAny(labels) }
-                    ?: nodes.firstOrNull { it.isClickable && it.textMatchesAny(labels) }
-                    ?: nodes.firstOrNull { it.textMatchesAny(labels) && !it.textMatchesAny(titleLbl) }
-                    ?: return@action false
-                val mapped = findClickableParent(includeSelf = true, node = candidate) ?: return@action false
-                clickNormal(node = mapped)
+
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Confirm force stop for $pkg",
+                        label =
+                            eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation.toCaString(
+                                titleLbl + okLbl + forceStopLabels,
+                            ),
+                        windowCheck = windowCheck,
+                        nodeAction = action,
+                    )
+                stepper.withProgress(this) { process(this@plan, step) }
             }
+        }
 
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Confirm force stop for $pkg",
-                label = eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation.toCaString(titleLbl + okLbl + forceStopLabels),
-                windowCheck = windowCheck,
-                nodeAction = action,
-            )
-            stepper.withProgress(this) { process(this@plan, step) }
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: ColorOSSpecs): AppControlSpecGenerator
+        }
+
+        companion object {
+            val SETTINGS_PKG = "com.android.settings".toPkgId()
+
+            val TAG: String = logTag("AppControl", "Automation", "ColorOS", "Specs")
         }
     }
-
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: ColorOSSpecs): AppControlSpecGenerator
-    }
-
-    companion object {
-        val SETTINGS_PKG = "com.android.settings".toPkgId()
-
-        val TAG: String = logTag("AppControl", "Automation", "ColorOS", "Specs")
-    }
-
-}
 
 private const val DIALOG_CONFIRM_BUTTON_ID = "android:id/button1"
 
@@ -216,5 +233,6 @@ private const val DIALOG_CONFIRM_BUTTON_ID = "android:id/button1"
 private fun ACSNodeInfo.isForceStopConfirmDialogNode(
     titleLabels: Collection<String>,
     forceStopLabels: Collection<String>,
-): Boolean = textMatchesAny(titleLabels) ||
+): Boolean =
+    textMatchesAny(titleLabels) ||
         (isClickable && idMatches(DIALOG_CONFIRM_BUTTON_ID) && textMatchesAny(forceStopLabels))

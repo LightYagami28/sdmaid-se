@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
-import android.provider.DocumentsContract
 import eu.darken.sdmse.common.files.saf.SAFDocFile
 
 /**
@@ -44,11 +43,12 @@ class LegacyQueryShimProvider : ContentProvider() {
     ): Cursor? {
         // ContentResolver.createSqlQueryBundle() is not public API, so the bundle is built from the
         // three public QUERY_ARG_SQL_* constants the platform uses for exactly this.
-        val queryArgs = Bundle().apply {
-            selection?.let { putString(ContentResolver.QUERY_ARG_SQL_SELECTION, it) }
-            selectionArgs?.let { args -> putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args.toList().toTypedArray()) }
-            sortOrder?.let { putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, it) }
-        }
+        val queryArgs =
+            Bundle().apply {
+                selection?.let { putString(ContentResolver.QUERY_ARG_SQL_SELECTION, it) }
+                selectionArgs?.let { args -> putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args.toList().toTypedArray()) }
+                sortOrder?.let { putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, it) }
+            }
         return delegate(uri.authority).query(uri, projection, queryArgs, null)
     }
 
@@ -61,7 +61,10 @@ class LegacyQueryShimProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? = delegate(uri.authority).getType(uri)
 
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = delegate(uri.authority).insert(uri, values)
+    override fun insert(
+        uri: Uri,
+        values: ContentValues?,
+    ): Uri? = delegate(uri.authority).insert(uri, values)
 
     override fun update(
         uri: Uri,
@@ -70,27 +73,44 @@ class LegacyQueryShimProvider : ContentProvider() {
         selectionArgs: Array<out String>?,
     ): Int = delegate(uri.authority).update(uri, values, selection, selectionArgs)
 
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
-        delegate(uri.authority).delete(uri, selection, selectionArgs)
+    override fun delete(
+        uri: Uri,
+        selection: String?,
+        selectionArgs: Array<out String>?,
+    ): Int = delegate(uri.authority).delete(uri, selection, selectionArgs)
 
-    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? =
-        delegate(uri.authority).openFile(uri, mode)
+    override fun openFile(
+        uri: Uri,
+        mode: String,
+    ): ParcelFileDescriptor? = delegate(uri.authority).openFile(uri, mode)
 
-    override fun openFile(uri: Uri, mode: String, signal: CancellationSignal?): ParcelFileDescriptor? =
-        delegate(uri.authority).openFile(uri, mode, signal)
+    override fun openFile(
+        uri: Uri,
+        mode: String,
+        signal: CancellationSignal?,
+    ): ParcelFileDescriptor? = delegate(uri.authority).openFile(uri, mode, signal)
 
     @Suppress("DEPRECATION")
-    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+    override fun call(
+        method: String,
+        arg: String?,
+        extras: Bundle?,
+    ): Bundle? {
         val target = extras?.getParcelable<Uri>(EXTRA_URI)
         return delegate(target?.authority).call(method, arg, extras)
     }
 
-    override fun call(authority: String, method: String, arg: String?, extras: Bundle?): Bundle? =
-        delegate(authority).call(method, arg, extras)
+    override fun call(
+        authority: String,
+        method: String,
+        arg: String?,
+        extras: Bundle?,
+    ): Bundle? = delegate(authority).call(method, arg, extras)
 
-    private fun delegate(authority: String?): FakeDocumentsProvider = requireNotNull(
-        delegates[authority] ?: delegates.values.singleOrNull()
-    ) { "No FakeDocumentsProvider registered for authority=$authority" }
+    private fun delegate(authority: String?): FakeDocumentsProvider =
+        requireNotNull(
+            delegates[authority] ?: delegates.values.singleOrNull(),
+        ) { "No FakeDocumentsProvider registered for authority=$authority" }
 
     companion object {
         /** `DocumentsContract.EXTRA_URI`, which is hidden API. */
@@ -98,7 +118,10 @@ class LegacyQueryShimProvider : ContentProvider() {
 
         private val delegates = mutableMapOf<String, FakeDocumentsProvider>()
 
-        fun register(authority: String, delegate: FakeDocumentsProvider) {
+        fun register(
+            authority: String,
+            delegate: FakeDocumentsProvider,
+        ) {
             delegates[authority] = delegate
         }
 

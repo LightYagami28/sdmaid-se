@@ -21,7 +21,6 @@ import androidx.compose.material.icons.twotone.History
 import androidx.compose.material.icons.twotone.SettingsBackupRestore
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -36,8 +35,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.backup.RestoreMode
 import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
@@ -65,13 +63,12 @@ import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 private val TAG = logTag("Backup", "Restore", "Screen")
 
 @Composable
-fun BackupRestoreScreenHost(
-    vm: BackupRestoreViewModel = hiltViewModel(),
-) {
+fun BackupRestoreScreenHost(vm: BackupRestoreViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -80,68 +77,79 @@ fun BackupRestoreScreenHost(
     val scope = rememberCoroutineScope()
     val state by vm.state.collectAsStateWithLifecycle()
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        vm.performExport(result.data?.data)
-    }
-    val importLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        vm.onImportPicked(result.data?.data)
-    }
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+            vm.performExport(result.data?.data)
+        }
+    val importLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+            vm.onImportPicked(result.data?.data)
+        }
 
     var restoreConfirm by remember { mutableStateOf<BackupRestoreViewModel.RestoreConfirmInfo?>(null) }
 
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                is BackupRestoreViewModel.Event.PickExportTarget -> try {
-                    exportLauncher.launch(event.intent)
-                } catch (e: ActivityNotFoundException) {
-                    log(TAG, WARN) { "Export target picker unavailable: $e" }
-                    vm.errorEvents.emit(e)
-                }
+                is BackupRestoreViewModel.Event.PickExportTarget ->
+                    try {
+                        exportLauncher.launch(event.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        log(TAG, WARN) { "Export target picker unavailable: $e" }
+                        vm.errorEvents.emit(e)
+                    }
 
-                is BackupRestoreViewModel.Event.PickImportSource -> try {
-                    importLauncher.launch(event.intent)
-                } catch (e: ActivityNotFoundException) {
-                    log(TAG, WARN) { "Import source picker unavailable: $e" }
-                    vm.errorEvents.emit(e)
-                }
+                is BackupRestoreViewModel.Event.PickImportSource ->
+                    try {
+                        importLauncher.launch(event.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        log(TAG, WARN) { "Import source picker unavailable: $e" }
+                        vm.errorEvents.emit(e)
+                    }
 
                 is BackupRestoreViewModel.Event.ConfirmRestore -> restoreConfirm = event.info
-                is BackupRestoreViewModel.Event.ExportDone -> scope.launch {
-                    val msg = if (event.failedSections.isEmpty()) {
-                        context.getString(R.string.backup_restore_export_success)
-                    } else {
-                        context.getString(
-                            R.string.backup_restore_export_partial,
-                            event.failedSections.joinToString(", "),
-                        )
+                is BackupRestoreViewModel.Event.ExportDone ->
+                    scope.launch {
+                        val msg =
+                            if (event.failedSections.isEmpty()) {
+                                context.getString(R.string.backup_restore_export_success)
+                            } else {
+                                context.getString(
+                                    R.string.backup_restore_export_partial,
+                                    event.failedSections.joinToString(", "),
+                                )
+                            }
+                        snackbarHostState.showSnackbar(msg)
                     }
-                    snackbarHostState.showSnackbar(msg)
-                }
-                is BackupRestoreViewModel.Event.RestoreDone -> scope.launch {
-                    snackbarHostState.showSnackbar(context.getString(R.string.backup_restore_restore_success))
-                }
-                is BackupRestoreViewModel.Event.RestoreFailed -> scope.launch {
-                    val result = snackbarHostState.showSnackbar(
-                        message = context.getString(
-                            R.string.backup_restore_restore_failed,
-                            event.failedSections.joinToString(", "),
-                        ),
-                        actionLabel = if (event.canUndo) {
-                            context.getString(CommonR.string.general_undo_action)
-                        } else {
-                            null
-                        },
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) vm.undoRestore()
-                }
+                is BackupRestoreViewModel.Event.RestoreDone ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar(context.getString(R.string.backup_restore_restore_success))
+                    }
+                is BackupRestoreViewModel.Event.RestoreFailed ->
+                    scope.launch {
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message =
+                                    context.getString(
+                                        R.string.backup_restore_restore_failed,
+                                        event.failedSections.joinToString(", "),
+                                    ),
+                                actionLabel =
+                                    if (event.canUndo) {
+                                        context.getString(CommonR.string.general_undo_action)
+                                    } else {
+                                        null
+                                    },
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) vm.undoRestore()
+                    }
             }
         }
     }
@@ -239,7 +247,10 @@ internal fun BackupRestoreScreen(
     }
 }
 
-private data class RestoreWarning(val id: String, val body: String)
+private data class RestoreWarning(
+    val id: String,
+    val body: String,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -262,7 +273,12 @@ private fun RestoreConfirmSheet(
     }
 
     ModalBottomSheet(
-        onDismissRequest = { if (!handled) { handled = true; onCancel() } },
+        onDismissRequest = {
+            if (!handled) {
+                handled = true
+                onCancel()
+            }
+        },
         sheetState = sheetState,
         modifier = Modifier.settleOnResize(sheetState, scope),
     ) {
@@ -280,19 +296,19 @@ private fun RestoreConfirmContent(
     onConfirm: (RestoreMode) -> Unit,
     onCancel: () -> Unit,
 ) {
-    val warnings = buildList {
-        listOf(
-            Triple("version", R.string.backup_restore_warn_version_body, info.version),
-            Triple("android", R.string.backup_restore_warn_android_body, info.android),
-            Triple("device", R.string.backup_restore_warn_device_body, info.device),
-            Triple("flavor", R.string.backup_restore_warn_flavor_body, info.flavor),
-        )
-            .filter { (_, _, diff) -> diff.differs }
-            .forEach { (id, res, diff) -> add(RestoreWarning(id, stringResource(res, diff.source, diff.current))) }
-        if (info.historyIncompatible) {
-            add(RestoreWarning("history", stringResource(R.string.backup_restore_warn_history_body)))
+    val warnings =
+        buildList {
+            listOf(
+                Triple("version", R.string.backup_restore_warn_version_body, info.version),
+                Triple("android", R.string.backup_restore_warn_android_body, info.android),
+                Triple("device", R.string.backup_restore_warn_device_body, info.device),
+                Triple("flavor", R.string.backup_restore_warn_flavor_body, info.flavor),
+            ).filter { (_, _, diff) -> diff.differs }
+                .forEach { (id, res, diff) -> add(RestoreWarning(id, stringResource(res, diff.source, diff.current))) }
+            if (info.historyIncompatible) {
+                add(RestoreWarning("history", stringResource(R.string.backup_restore_warn_history_body)))
+            }
         }
-    }
 
     var acked by remember(info) { mutableStateOf(emptySet<String>()) }
     // Recovery snapshots must be re-applied verbatim — mode is locked to REPLACE.
@@ -300,11 +316,12 @@ private fun RestoreConfirmContent(
     val allAcked = warnings.all { acked.contains(it.id) }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(bottom = 24.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -316,10 +333,13 @@ private fun RestoreConfirmContent(
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            text = stringResource(
-                R.string.backup_restore_confirm_source,
-                info.version.source, info.device.source, info.android.source,
-            ),
+            text =
+                stringResource(
+                    R.string.backup_restore_confirm_source,
+                    info.version.source,
+                    info.device.source,
+                    info.android.source,
+                ),
             style = MaterialTheme.typography.bodySmall,
         )
 
@@ -332,14 +352,14 @@ private fun RestoreConfirmContent(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
-                    modifier = Modifier
-                        .selectable(
-                            selected = checked,
-                            onClick = {
-                                acked = if (checked) acked - warning.id else acked + warning.id
-                            },
-                        )
-                        .padding(8.dp),
+                    modifier =
+                        Modifier
+                            .selectable(
+                                selected = checked,
+                                onClick = {
+                                    acked = if (checked) acked - warning.id else acked + warning.id
+                                },
+                            ).padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(checked = checked, onCheckedChange = null)
@@ -374,9 +394,10 @@ private fun RestoreConfirmContent(
         }
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
             TextButton(onClick = onCancel) {
@@ -397,10 +418,11 @@ private fun RestoreModeOption(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick)
-            .padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .selectable(selected = selected, onClick = onClick)
+                .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
@@ -424,13 +446,14 @@ private fun BackupRestoreScreenPreview() {
 private fun RestoreConfirmContentPreview() {
     PreviewWrapper {
         RestoreConfirmContent(
-            info = BackupRestoreViewModel.RestoreConfirmInfo(
-                createdAt = "Jun 22, 2026, 12:00",
-                version = BackupRestoreViewModel.Diff("1.2.3", "1.3.0"),
-                android = BackupRestoreViewModel.Diff("13", "14"),
-                device = BackupRestoreViewModel.Diff("Samsung SM-G991B", "Google Pixel 7"),
-                flavor = BackupRestoreViewModel.Diff("GPLAY", "FOSS"),
-            ),
+            info =
+                BackupRestoreViewModel.RestoreConfirmInfo(
+                    createdAt = "Jun 22, 2026, 12:00",
+                    version = BackupRestoreViewModel.Diff("1.2.3", "1.3.0"),
+                    android = BackupRestoreViewModel.Diff("13", "14"),
+                    device = BackupRestoreViewModel.Diff("Samsung SM-G991B", "Google Pixel 7"),
+                    flavor = BackupRestoreViewModel.Diff("GPLAY", "FOSS"),
+                ),
             onConfirm = {},
             onCancel = {},
         )

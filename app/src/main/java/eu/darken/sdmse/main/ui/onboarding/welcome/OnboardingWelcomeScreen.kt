@@ -42,9 +42,7 @@ import eu.darken.sdmse.common.pkgs.getPackageInfo2
 import eu.darken.sdmse.common.pkgs.toPkgId
 
 @Composable
-fun OnboardingWelcomeScreenHost(
-    vm: OnboardingWelcomeViewModel = hiltViewModel(),
-) {
+fun OnboardingWelcomeScreenHost(vm: OnboardingWelcomeViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -70,24 +68,28 @@ internal fun OnboardingWelcomeScreen(
 
     SdmScaffold { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 32.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AnimatedVisibility(
                 visible = isVisible,
-                enter = fadeIn(animationSpec = tween(400)) + slideInVertically(
-                    initialOffsetY = { 30 },
-                    animationSpec = tween(400),
-                ),
+                enter =
+                    fadeIn(animationSpec = tween(400)) +
+                        slideInVertically(
+                            initialOffsetY = { 30 },
+                            animationSpec = tween(400),
+                        ),
                 modifier = Modifier.weight(1f),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Spacer(modifier = Modifier.height(32.dp))
@@ -139,10 +141,11 @@ internal fun OnboardingWelcomeScreen(
                 LaunchedEffect(Unit) { continueButtonFocusRequester.requestFocus() }
                 Button(
                     onClick = onContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(continueButtonFocusRequester)
-                        .padding(top = 16.dp, bottom = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .focusRequester(continueButtonFocusRequester)
+                            .padding(top = 16.dp, bottom = 16.dp),
                 ) {
                     Text(stringResource(R.string.onboarding_welcome_continue_action))
                 }

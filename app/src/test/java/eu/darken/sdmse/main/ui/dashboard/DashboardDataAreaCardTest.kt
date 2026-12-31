@@ -9,11 +9,12 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DashboardDataAreaCardTest : BaseTest() {
-    private val area = DataArea(
-        path = LocalPath.build("storage", "emulated", "0"),
-        type = DataArea.Type.SDCARD,
-        userHandle = UserHandle2(0),
-    )
+    private val area =
+        DataArea(
+            path = LocalPath.build("storage", "emulated", "0"),
+            type = DataArea.Type.SDCARD,
+            userHandle = UserHandle2(0),
+        )
 
     private fun cardFor(result: Result<DataAreaManager.State>?) = DashboardViewModel.dataAreaCardFor(result) {}
 

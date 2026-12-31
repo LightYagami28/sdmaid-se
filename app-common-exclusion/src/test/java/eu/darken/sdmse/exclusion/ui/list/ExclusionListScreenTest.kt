@@ -21,13 +21,14 @@ class ExclusionListScreenTest : BaseComposeRobolectricTest() {
         label: String,
         pkgName: String,
         isDefault: Boolean,
-    ): ExclusionListViewModel.Row.Pkg = ExclusionListViewModel.Row.Pkg(
-        exclusion = PkgExclusion(pkgId = pkgName.toPkgId()),
-        pkg = null,
-        isDefault = isDefault,
-        reasonUrl = if (isDefault) "https://example.com/reason" else null,
-        label = label,
-    )
+    ): ExclusionListViewModel.Row.Pkg =
+        ExclusionListViewModel.Row.Pkg(
+            exclusion = PkgExclusion(pkgId = pkgName.toPkgId()),
+            pkg = null,
+            isDefault = isDefault,
+            reasonUrl = if (isDefault) "https://example.com/reason" else null,
+            label = label,
+        )
 
     private fun ComposeContentTestRule.setListScreen(
         state: ExclusionListViewModel.State,
@@ -62,10 +63,11 @@ class ExclusionListScreenTest : BaseComposeRobolectricTest() {
     fun `deleting a long-pressed default exclusion reports its id`() {
         val removed = mutableListOf<Set<ExclusionId>>()
         composeRule.setListScreen(
-            state = ExclusionListViewModel.State(
-                rows = listOf(pkgRow(label = "Default App", pkgName = "com.default.app", isDefault = true)),
-                showDefaults = true,
-            ),
+            state =
+                ExclusionListViewModel.State(
+                    rows = listOf(pkgRow(label = "Default App", pkgName = "com.default.app", isDefault = true)),
+                    showDefaults = true,
+                ),
             onRemoveSelected = { removed.add(it) },
         )
 

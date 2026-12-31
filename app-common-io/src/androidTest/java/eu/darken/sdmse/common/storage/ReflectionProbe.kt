@@ -8,11 +8,17 @@ import java.lang.reflect.InvocationTargetException
  */
 internal sealed interface ProbeResult {
     /** Hidden-API enforcement hides blocked members from [Class.getMethod], so this is how a block shows up. */
-    data class NoSuchMember(val error: Throwable) : ProbeResult
+    data class NoSuchMember(
+        val error: Throwable,
+    ) : ProbeResult
 
-    data class Threw(val cause: Throwable) : ProbeResult
+    data class Threw(
+        val cause: Throwable,
+    ) : ProbeResult
 
-    data class Returned(val value: Any?) : ProbeResult
+    data class Returned(
+        val value: Any?,
+    ) : ProbeResult
 
     val reachable: Boolean
         get() = this !is NoSuchMember
@@ -23,11 +29,12 @@ internal fun Any.probe(
     params: List<Class<*>> = emptyList(),
     args: List<Any?> = emptyList(),
 ): ProbeResult {
-    val method = try {
-        javaClass.getMethod(name, *params.toTypedArray())
-    } catch (e: Throwable) {
-        return ProbeResult.NoSuchMember(e)
-    }
+    val method =
+        try {
+            javaClass.getMethod(name, *params.toTypedArray())
+        } catch (e: Throwable) {
+            return ProbeResult.NoSuchMember(e)
+        }
     return try {
         ProbeResult.Returned(method.invoke(this, *args.toTypedArray()))
     } catch (e: InvocationTargetException) {

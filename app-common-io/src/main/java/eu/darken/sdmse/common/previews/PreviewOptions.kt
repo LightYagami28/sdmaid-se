@@ -16,5 +16,4 @@ data class PreviewOptions(
     val position: Int = 0,
 ) : Parcelable {
     constructor(path: APath) : this(paths = listOf(path))
-
 }

@@ -21,18 +21,19 @@ internal fun noButtonVerdict(
     cacheSize: Long?,
     isSystemApp: Boolean,
     useDpadFallback: Boolean,
-): NoButtonVerdict = when {
-    cacheSize == null -> NoButtonVerdict.KEEP_TRYING
-    cacheSize == 0L -> NoButtonVerdict.ALREADY_EMPTY
-    // The DPAD fallback exists because the button is deliberately invisible to us on those
-    // devices, so its absence from the tree proves nothing until DPAD has had its turn.
-    useDpadFallback -> NoButtonVerdict.KEEP_TRYING
-    // Same verdict clickClearCache reaches when it does find a disabled button on a system app.
-    // For a normal app a missing button is more likely a screen we haven't understood, so we
-    // keep polling rather than declare it unclearable.
-    isSystemApp -> NoButtonVerdict.NO_BUTTON
-    else -> NoButtonVerdict.KEEP_TRYING
-}
+): NoButtonVerdict =
+    when {
+        cacheSize == null -> NoButtonVerdict.KEEP_TRYING
+        cacheSize == 0L -> NoButtonVerdict.ALREADY_EMPTY
+        // The DPAD fallback exists because the button is deliberately invisible to us on those
+        // devices, so its absence from the tree proves nothing until DPAD has had its turn.
+        useDpadFallback -> NoButtonVerdict.KEEP_TRYING
+        // Same verdict clickClearCache reaches when it does find a disabled button on a system app.
+        // For a normal app a missing button is more likely a screen we haven't understood, so we
+        // keep polling rather than declare it unclearable.
+        isSystemApp -> NoButtonVerdict.NO_BUTTON
+        else -> NoButtonVerdict.KEEP_TRYING
+    }
 
 /**
  * Holds a terminal verdict back until the same one is reached twice in a row.

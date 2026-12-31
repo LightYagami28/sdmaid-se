@@ -112,43 +112,45 @@ internal fun TourBubble(
         val bottomPad = insets.calculateBottomPadding() + SideMargin
 
         when (layout) {
-            is StepLayout.Anchored -> AnchoredBubble(
-                rect = layout.rect,
-                step = step,
-                session = session,
-                showConfirm = showConfirm,
-                onShowConfirmChange = onShowConfirmChange,
-                isNarrow = isNarrow,
-                density = density,
-                insets = insets,
-                maxWidth = maxWidth,
-                maxHeight = maxHeight,
-                startPad = startPad,
-                endPad = endPad,
-                onNext = onNext,
-                onPrevious = onPrevious,
-                onDontShowAgain = onDontShowAgain,
-                onDisableAllTours = onDisableAllTours,
-                onFocusWithinChanged = onFocusWithinChanged,
-            )
+            is StepLayout.Anchored ->
+                AnchoredBubble(
+                    rect = layout.rect,
+                    step = step,
+                    session = session,
+                    showConfirm = showConfirm,
+                    onShowConfirmChange = onShowConfirmChange,
+                    isNarrow = isNarrow,
+                    density = density,
+                    insets = insets,
+                    maxWidth = maxWidth,
+                    maxHeight = maxHeight,
+                    startPad = startPad,
+                    endPad = endPad,
+                    onNext = onNext,
+                    onPrevious = onPrevious,
+                    onDontShowAgain = onDontShowAgain,
+                    onDisableAllTours = onDisableAllTours,
+                    onFocusWithinChanged = onFocusWithinChanged,
+                )
 
-            StepLayout.Centerless -> CenterlessBubble(
-                step = step,
-                session = session,
-                showConfirm = showConfirm,
-                onShowConfirmChange = onShowConfirmChange,
-                isNarrow = isNarrow,
-                maxHeight = maxHeight,
-                startPad = startPad,
-                endPad = endPad,
-                topPad = topPad,
-                bottomPad = bottomPad,
-                onNext = onNext,
-                onPrevious = onPrevious,
-                onDontShowAgain = onDontShowAgain,
-                onDisableAllTours = onDisableAllTours,
-                onFocusWithinChanged = onFocusWithinChanged,
-            )
+            StepLayout.Centerless ->
+                CenterlessBubble(
+                    step = step,
+                    session = session,
+                    showConfirm = showConfirm,
+                    onShowConfirmChange = onShowConfirmChange,
+                    isNarrow = isNarrow,
+                    maxHeight = maxHeight,
+                    startPad = startPad,
+                    endPad = endPad,
+                    topPad = topPad,
+                    bottomPad = bottomPad,
+                    onNext = onNext,
+                    onPrevious = onPrevious,
+                    onDontShowAgain = onDontShowAgain,
+                    onDisableAllTours = onDisableAllTours,
+                    onFocusWithinChanged = onFocusWithinChanged,
+                )
 
             // Pending is filtered out by GuidedTourHost before this point.
             StepLayout.Pending -> Unit
@@ -197,49 +199,57 @@ private fun BoxScope.AnchoredBubble(
     val availableWidthPx = (maxWPx - startPadPx - endPadPx).coerceAtLeast(1f)
     val bubbleBodyWidthPx = availableWidthPx.coerceAtMost(maxBubbleWidthPx)
     val bubbleBodyLeftPx = startPadPx + (availableWidthPx - bubbleBodyWidthPx) / 2f
-    val tailXBias = ((rect.center.x - bubbleBodyLeftPx) / bubbleBodyWidthPx)
-        .coerceIn(0f, 1f)
+    val tailXBias =
+        ((rect.center.x - bubbleBodyLeftPx) / bubbleBodyWidthPx)
+            .coerceIn(0f, 1f)
 
-    val rawY = with(density) {
-        if (placeBelow) (rect.bottom + gapPx).toDp()
-        else (maxHPx - rect.top + gapPx).toDp()
-    }
-    val clampedY = if (placeBelow) {
-        rawY.coerceAtLeast(insets.calculateTopPadding())
-    } else {
-        rawY.coerceAtLeast(insets.calculateBottomPadding())
-    }
+    val rawY =
+        with(density) {
+            if (placeBelow) {
+                (rect.bottom + gapPx).toDp()
+            } else {
+                (maxHPx - rect.top + gapPx).toDp()
+            }
+        }
+    val clampedY =
+        if (placeBelow) {
+            rawY.coerceAtLeast(insets.calculateTopPadding())
+        } else {
+            rawY.coerceAtLeast(insets.calculateBottomPadding())
+        }
     // Far-side inset: keeps the bubble's *other* edge inside the safe area too.
     val farTopPad = insets.calculateTopPadding() + SideMargin
     val farBottomPad = insets.calculateBottomPadding() + SideMargin
 
     // The bubble's max height is whatever is left between the cutout-side gap and the
     // far-side safe inset, so bottom edges never run under the nav bar.
-    val bubbleMaxHeight = if (placeBelow) {
-        (maxHeight - clampedY - farBottomPad).coerceAtLeast(160.dp)
-    } else {
-        (maxHeight - clampedY - farTopPad).coerceAtLeast(160.dp)
-    }
+    val bubbleMaxHeight =
+        if (placeBelow) {
+            (maxHeight - clampedY - farBottomPad).coerceAtLeast(160.dp)
+        } else {
+            (maxHeight - clampedY - farTopPad).coerceAtLeast(160.dp)
+        }
 
     Box(
-        modifier = Modifier
-            .align(if (placeBelow) Alignment.TopCenter else Alignment.BottomCenter)
-            .padding(
-                top = if (placeBelow) clampedY else farTopPad,
-                bottom = if (!placeBelow) clampedY else farBottomPad,
-                start = startPad,
-                end = endPad,
-            )
-            .widthIn(max = MaxBubbleWidth)
-            .heightIn(max = bubbleMaxHeight),
+        modifier =
+            Modifier
+                .align(if (placeBelow) Alignment.TopCenter else Alignment.BottomCenter)
+                .padding(
+                    top = if (placeBelow) clampedY else farTopPad,
+                    bottom = if (!placeBelow) clampedY else farBottomPad,
+                    start = startPad,
+                    end = endPad,
+                ).widthIn(max = MaxBubbleWidth)
+                .heightIn(max = bubbleMaxHeight),
     ) {
         BubbleCard(
             step = step,
             session = session,
-            tail = BubbleTail.OnEdge(
-                edge = if (placeBelow) SpeechBubbleShape.Edge.TOP else SpeechBubbleShape.Edge.BOTTOM,
-                xBias = tailXBias,
-            ),
+            tail =
+                BubbleTail.OnEdge(
+                    edge = if (placeBelow) SpeechBubbleShape.Edge.TOP else SpeechBubbleShape.Edge.BOTTOM,
+                    xBias = tailXBias,
+                ),
             isNarrow = isNarrow,
             showConfirm = showConfirm,
             onShowConfirmChange = onShowConfirmChange,
@@ -275,11 +285,12 @@ private fun BoxScope.CenterlessBubble(
     // height below SideMargin * 2 and the bubble would otherwise collapse to an unusable sliver.
     val bubbleMaxHeight = (maxHeight - topPad - bottomPad).coerceAtLeast(160.dp)
     Box(
-        modifier = Modifier
-            .align(Alignment.Center)
-            .padding(start = startPad, end = endPad, top = topPad, bottom = bottomPad)
-            .widthIn(max = MaxBubbleWidth)
-            .heightIn(max = bubbleMaxHeight),
+        modifier =
+            Modifier
+                .align(Alignment.Center)
+                .padding(start = startPad, end = endPad, top = topPad, bottom = bottomPad)
+                .widthIn(max = MaxBubbleWidth)
+                .heightIn(max = bubbleMaxHeight),
     ) {
         BubbleCard(
             step = step,
@@ -299,7 +310,11 @@ private fun BoxScope.CenterlessBubble(
 
 internal sealed interface BubbleTail {
     data object None : BubbleTail
-    data class OnEdge(val edge: SpeechBubbleShape.Edge, val xBias: Float) : BubbleTail
+
+    data class OnEdge(
+        val edge: SpeechBubbleShape.Edge,
+        val xBias: Float,
+    ) : BubbleTail
 }
 
 @Composable
@@ -323,10 +338,11 @@ private fun BubbleCard(
         // Focus trap for D-pad/keyboard: once focus is inside the bubble it cycles among the
         // bubble's own controls and cannot wander into the scrimmed background. Entry happens
         // via the explicit focus requests in StepContent/ConfirmContent.
-        modifier = Modifier
-            .onFocusChanged { onFocusWithinChanged(it.hasFocus) }
-            .focusProperties { onExit = { cancelFocusChange() } }
-            .focusGroup(),
+        modifier =
+            Modifier
+                .onFocusChanged { onFocusWithinChanged(it.hasFocus) }
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup(),
     ) {
         AnimatedContent(
             targetState = showConfirm,
@@ -368,22 +384,25 @@ private fun SpeechBubbleSurface(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val tintedSurface = MaterialTheme.colorScheme.primary
-        .copy(alpha = 0.06f)
-        .compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
+    val tintedSurface =
+        MaterialTheme.colorScheme.primary
+            .copy(alpha = 0.06f)
+            .compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
     val borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
-    val tailSpec = (tail as? BubbleTail.OnEdge)?.let {
-        SpeechBubbleShape.TailSpec(
-            edge = it.edge,
-            xBias = it.xBias,
-            width = 16.dp,
-            height = TailHeight,
+    val tailSpec =
+        (tail as? BubbleTail.OnEdge)?.let {
+            SpeechBubbleShape.TailSpec(
+                edge = it.edge,
+                xBias = it.xBias,
+                width = 16.dp,
+                height = TailHeight,
+            )
+        }
+    val shape =
+        SpeechBubbleShape(
+            cornerRadius = 20.dp,
+            tail = tailSpec,
         )
-    }
-    val shape = SpeechBubbleShape(
-        cornerRadius = 20.dp,
-        tail = tailSpec,
-    )
 
     Surface(
         modifier = modifier,
@@ -395,12 +414,13 @@ private fun SpeechBubbleSurface(
         border = BorderStroke(1.dp, borderColor),
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = if (tailSpec?.edge == SpeechBubbleShape.Edge.TOP) TailHeight else 0.dp,
-                    bottom = if (tailSpec?.edge == SpeechBubbleShape.Edge.BOTTOM) TailHeight else 0.dp,
-                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = if (tailSpec?.edge == SpeechBubbleShape.Edge.TOP) TailHeight else 0.dp,
+                        bottom = if (tailSpec?.edge == SpeechBubbleShape.Edge.BOTTOM) TailHeight else 0.dp,
+                    ),
             content = content,
         )
     }
@@ -433,9 +453,10 @@ private fun StepContent(
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = mascotColumnWidth, end = 16.dp, top = 16.dp, bottom = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = mascotColumnWidth, end = 16.dp, top = 16.dp, bottom = 16.dp),
         ) {
             // Body sits above the controls so the step reads top-to-bottom: explanation first,
             // then the actions. Weighted (fill = false) so short copy stays compact against the
@@ -446,18 +467,21 @@ private fun StepContent(
             // plain focusable() has no indication of its own.
             var bodyFocused by remember { mutableStateOf(false) }
             Column(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .padding(bottom = 16.dp)
-                    .onFocusChanged { bodyFocused = it.isFocused }
-                    .background(
-                        color = if (bodyFocused) {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                        } else Color.Transparent,
-                        shape = RoundedCornerShape(8.dp),
-                    )
-                    .verticalScroll(rememberScrollState())
-                    .focusable(),
+                modifier =
+                    Modifier
+                        .weight(1f, fill = false)
+                        .padding(bottom = 16.dp)
+                        .onFocusChanged { bodyFocused = it.isFocused }
+                        .background(
+                            color =
+                                if (bodyFocused) {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                                } else {
+                                    Color.Transparent
+                                },
+                            shape = RoundedCornerShape(8.dp),
+                        ).verticalScroll(rememberScrollState())
+                        .focusable(),
             ) {
                 step.title?.let { title ->
                     Text(
@@ -477,9 +501,10 @@ private fun StepContent(
             // button — not pinned to the bubble's geometric center, which looked off-balance
             // once the clusters had unequal widths.
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(40.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TourNavButton(
@@ -517,12 +542,20 @@ private fun StepContent(
                     modifier = Modifier.focusRequester(nextFocus),
                 ) {
                     Icon(
-                        imageVector = if (session.isLast) Icons.TwoTone.Check
-                        else Icons.AutoMirrored.TwoTone.ArrowForward,
-                        contentDescription = stringResource(
-                            if (session.isLast) CommonR.string.general_done_action
-                            else UiR.string.tour_action_next,
-                        ),
+                        imageVector =
+                            if (session.isLast) {
+                                Icons.TwoTone.Check
+                            } else {
+                                Icons.AutoMirrored.TwoTone.ArrowForward
+                            },
+                        contentDescription =
+                            stringResource(
+                                if (session.isLast) {
+                                    CommonR.string.general_done_action
+                                } else {
+                                    UiR.string.tour_action_next
+                                },
+                            ),
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -536,11 +569,12 @@ private fun StepContent(
         // mascot) this is a no-op.
         Box(modifier = Modifier.matchParentSize()) {
             SdmMascot(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = (mascotColumnWidth - mascotWidth) / 2)
-                    .fillMaxHeight()
-                    .width(mascotWidth),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = (mascotColumnWidth - mascotWidth) / 2)
+                        .fillMaxHeight()
+                        .width(mascotWidth),
             )
         }
     }
@@ -566,9 +600,10 @@ private fun ConfirmContent(
     // the D-pad can reach the bottom one (the scroll follows focus). The escalation reads top→bottom:
     // keep going → silence this tour → silence everything.
     Column(
-        modifier = Modifier
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
     ) {
         Text(
             text = stringResource(UiR.string.tour_confirm_title),
@@ -583,9 +618,10 @@ private fun ConfirmContent(
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onContinue,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(continueFocus),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .focusRequester(continueFocus),
         ) {
             Text(text = stringResource(UiR.string.tour_confirm_continue))
         }
@@ -599,9 +635,10 @@ private fun ConfirmContent(
         TextButton(
             onClick = onDisableAllTours,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.textButtonColors(
-                contentColor = MaterialTheme.colorScheme.error,
-            ),
+            colors =
+                ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
         ) {
             Text(text = stringResource(UiR.string.tour_confirm_disable_all))
         }
@@ -649,12 +686,13 @@ private fun StepDots(
         repeat(total) { i ->
             val isActive = i == current
             Box(
-                modifier = Modifier
-                    .size(if (isActive) 8.dp else 6.dp)
-                    .background(
-                        color = if (isActive) activeColor else idleColor,
-                        shape = CircleShape,
-                    ),
+                modifier =
+                    Modifier
+                        .size(if (isActive) 8.dp else 6.dp)
+                        .background(
+                            color = if (isActive) activeColor else idleColor,
+                            shape = CircleShape,
+                        ),
             )
         }
     }
@@ -662,28 +700,33 @@ private fun StepDots(
 
 // region Previews
 
-private val previewStep = TourStep(
-    stepId = "preview",
-    title = "Setup".toCaString(),
-    body = (
-        "Setup determines what SD Maid can do, based on permissions, " +
-            "device behavior, and Android restrictions."
-        ).toCaString(),
-)
+private val previewStep =
+    TourStep(
+        stepId = "preview",
+        title = "Setup".toCaString(),
+        body =
+            (
+                "Setup determines what SD Maid can do, based on permissions, " +
+                    "device behavior, and Android restrictions."
+            ).toCaString(),
+    )
 
-private val previewSession = TourSession(
-    definition = TourDefinition(
-        id = TourId("preview.tour"),
-        steps = List(4) { i ->
-            TourStep(
-                stepId = "step$i",
-                title = "Step ${i + 1}".toCaString(),
-                body = "Body of step ${i + 1}".toCaString(),
-            )
-        },
-    ),
-    stepIndex = 0,
-)
+private val previewSession =
+    TourSession(
+        definition =
+            TourDefinition(
+                id = TourId("preview.tour"),
+                steps =
+                    List(4) { i ->
+                        TourStep(
+                            stepId = "step$i",
+                            title = "Step ${i + 1}".toCaString(),
+                            body = "Body of step ${i + 1}".toCaString(),
+                        )
+                    },
+            ),
+        stepIndex = 0,
+    )
 
 @Preview2
 @Composable
@@ -741,13 +784,15 @@ private fun StepContentPreviewSingleStep() {
     PreviewWrapper {
         StepContent(
             step = previewStep,
-            session = TourSession(
-                definition = TourDefinition(
-                    id = TourId("preview.tour.single"),
-                    steps = listOf(previewStep),
+            session =
+                TourSession(
+                    definition =
+                        TourDefinition(
+                            id = TourId("preview.tour.single"),
+                            steps = listOf(previewStep),
+                        ),
+                    stepIndex = 0,
                 ),
-                stepIndex = 0,
-            ),
             isNarrow = false,
             onNext = {},
             onPrevious = {},

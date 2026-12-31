@@ -17,13 +17,14 @@ import eu.darken.sdmse.common.user.UserHandle2
 
 data class UninstalledPkg(
     override val packageInfo: PackageInfo,
-    override val userHandle: UserHandle2
+    override val userHandle: UserHandle2,
 ) : Installed {
     override val id: Pkg.Id = packageInfo.packageName.toPkgId()
 
-    override val label: CaString = caString { context ->
-        context.packageManager.getLabel2(id) ?: id.name
-    }.cache()
+    override val label: CaString =
+        caString { context ->
+            context.packageManager.getLabel2(id) ?: id.name
+        }.cache()
 
     override val icon: ((Context) -> Drawable)? = { context ->
         context.packageManager.getIcon2(id)

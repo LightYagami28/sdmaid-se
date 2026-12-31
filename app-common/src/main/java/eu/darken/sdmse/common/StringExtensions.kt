@@ -10,12 +10,10 @@ import java.util.*
 val rngString
     get() = UUID.randomUUID().toString()
 
-
 fun String?.hashCode(ignoreCase: Boolean): Int {
     if (this == null) return 0
     return if (ignoreCase) lowercase().hashCode() else hashCode()
 }
-
 
 fun List<String>?.hashCode(ignoreCase: Boolean): Int {
     if (this == null) return 0
@@ -25,11 +23,15 @@ fun List<String>?.hashCode(ignoreCase: Boolean): Int {
 fun String.toColored(
     context: Context,
     @ColorRes colorRes: Int,
-): SpannableString = SpannableString(this).apply {
-    setSpan(ForegroundColorSpan(ContextCompat.getColor(context, colorRes)), 0, this.length, 0)
-}
+): SpannableString =
+    SpannableString(this).apply {
+        setSpan(ForegroundColorSpan(ContextCompat.getColor(context, colorRes)), 0, this.length, 0)
+    }
 
-fun String.replaceLast(old: String, new: String): String {
+fun String.replaceLast(
+    old: String,
+    new: String,
+): String {
     if (old.isEmpty()) return this
     val i = lastIndexOf(old)
     if (i < 0) return this

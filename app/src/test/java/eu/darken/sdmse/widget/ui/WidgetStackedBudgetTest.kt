@@ -31,12 +31,16 @@ class WidgetStackedBudgetTest : BaseTest() {
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 
-    private fun measuredLineHeight(sizeSp: Float, typeface: Typeface): Dp {
-        val view = TextView(context).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-            this.typeface = typeface
-            text = "Internal 124 GB / 128 GB"
-        }
+    private fun measuredLineHeight(
+        sizeSp: Float,
+        typeface: Typeface,
+    ): Dp {
+        val view =
+            TextView(context).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+                this.typeface = typeface
+                text = "Internal 124 GB / 128 GB"
+            }
         val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         view.measure(unspecified, unspecified)
         return (view.measuredHeight / context.resources.displayMetrics.density).dp
@@ -49,13 +53,14 @@ class WidgetStackedBudgetTest : BaseTest() {
     // but an underestimate brings the clipped button back.
     @Test
     fun `text line budgets cover the measured line heights`() {
-        val measured = mapOf(
-            "title" to measuredLineHeight(15f, bold),
-            "freed" to measuredLineHeight(11f, Typeface.DEFAULT),
-            "row label" to measuredLineHeight(12f, medium),
-            "row value" to measuredLineHeight(13f, bold),
-            "button label" to measuredLineHeight(13f, medium),
-        )
+        val measured =
+            mapOf(
+                "title" to measuredLineHeight(15f, bold),
+                "freed" to measuredLineHeight(11f, Typeface.DEFAULT),
+                "row label" to measuredLineHeight(12f, medium),
+                "row value" to measuredLineHeight(13f, bold),
+                "button label" to measuredLineHeight(13f, medium),
+            )
         println("Measured widget text line heights: $measured")
 
         (StackedBudget.TITLE_LINE >= measured.getValue("title")) shouldBe true
@@ -90,37 +95,41 @@ class WidgetStackedBudgetTest : BaseTest() {
         StackedBudget.rowsThatFit(height = 157.dp, rowCount = 1, fontScale = 1.3f) shouldBe 0
     }
 
-    private val twoStoragesCancellable = WidgetRenderState.Data(
-        storages = listOf(
-            StorageEntry(StorageEntry.Kind.INTERNAL, usedBytes = 124_000_000_000L, totalBytes = 128_000_000_000L),
-            StorageEntry(StorageEntry.Kind.EXTERNAL, usedBytes = 209_000_000_000L, totalBytes = 256_000_000_000L),
-        ),
-        freedBytes = 22_000_000_000L,
-        isWorking = true,
-        isCancellable = true,
-    )
+    private val twoStoragesCancellable =
+        WidgetRenderState.Data(
+            storages =
+                listOf(
+                    StorageEntry(StorageEntry.Kind.INTERNAL, usedBytes = 124_000_000_000L, totalBytes = 128_000_000_000L),
+                    StorageEntry(StorageEntry.Kind.EXTERNAL, usedBytes = 209_000_000_000L, totalBytes = 256_000_000_000L),
+                ),
+            freedBytes = 22_000_000_000L,
+            isWorking = true,
+            isCancellable = true,
+        )
 
     @Test
-    fun `two storages at 180dp drop the second row and keep the cancel button`() = runGlanceAppWidgetUnitTest {
-        setContext(context)
-        setAppWidgetSize(DpSize(220.dp, 180.dp))
+    fun `two storages at 180dp drop the second row and keep the cancel button`() =
+        runGlanceAppWidgetUnitTest {
+            setContext(context)
+            setAppWidgetSize(DpSize(220.dp, 180.dp))
 
-        provideComposable { WidgetContent(twoStoragesCancellable) }
+            provideComposable { WidgetContent(twoStoragesCancellable) }
 
-        onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_internal))).assertExists()
-        onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_external))).assertDoesNotExist()
-        onNode(hasTextEqualTo(context.getString(CommonR.string.general_cancel_action))).assertExists()
-    }
+            onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_internal))).assertExists()
+            onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_external))).assertDoesNotExist()
+            onNode(hasTextEqualTo(context.getString(CommonR.string.general_cancel_action))).assertExists()
+        }
 
     @Test
-    fun `two storages with enough height show both rows`() = runGlanceAppWidgetUnitTest {
-        setContext(context)
-        setAppWidgetSize(DpSize(220.dp, 200.dp))
+    fun `two storages with enough height show both rows`() =
+        runGlanceAppWidgetUnitTest {
+            setContext(context)
+            setAppWidgetSize(DpSize(220.dp, 200.dp))
 
-        provideComposable { WidgetContent(twoStoragesCancellable) }
+            provideComposable { WidgetContent(twoStoragesCancellable) }
 
-        onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_internal))).assertExists()
-        onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_external))).assertExists()
-        onNode(hasTextEqualTo(context.getString(CommonR.string.general_cancel_action))).assertExists()
-    }
+            onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_internal))).assertExists()
+            onNode(hasTextEqualTo(context.getString(R.string.widget_home_storage_external))).assertExists()
+            onNode(hasTextEqualTo(context.getString(CommonR.string.general_cancel_action))).assertExists()
+        }
 }

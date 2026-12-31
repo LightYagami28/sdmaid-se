@@ -32,9 +32,10 @@ class PkgOpsRequestUnarchiveTest : BaseTest() {
     private val otherUserInstall = InstallId("eu.thlab.target".toPkgId(), UserHandle2(handleId = 10))
     private val statusReceiver = mockk<IntentSender>()
 
-    private val connection = mockk<PkgOpsConnection>().apply {
-        every { requestUnarchive(any(), any(), any()) } just Runs
-    }
+    private val connection =
+        mockk<PkgOpsConnection>().apply {
+            every { requestUnarchive(any(), any(), any()) } just Runs
+        }
     private val client = PkgOpsClient(connection)
 
     @AfterEach
@@ -42,7 +43,11 @@ class PkgOpsRequestUnarchiveTest : BaseTest() {
         unmockkAll()
     }
 
-    private fun create(scope: CoroutineScope, useRoot: Boolean, useAdb: Boolean): PkgOps {
+    private fun create(
+        scope: CoroutineScope,
+        useRoot: Boolean,
+        useAdb: Boolean,
+    ): PkgOps {
         mockkStatic("eu.darken.sdmse.common.root.service.RootServiceClientExtensionsKt")
         coEvery {
             any<RootServiceClient>().runModuleAction<PkgOpsClient, Any?>(PkgOpsClient::class.java, any())
@@ -61,14 +66,16 @@ class PkgOpsRequestUnarchiveTest : BaseTest() {
             dispatcherProvider = TestDispatcherProvider(),
             context = mockk(),
             ipcFunnel = mockk(),
-            rootManager = mockk<RootManager> {
-                every { this@mockk.useRoot } returns flowOf(useRoot)
-                every { serviceClient } returns mockk(relaxed = true)
-            },
-            adbManager = mockk<AdbManager> {
-                every { this@mockk.useAdb } returns flowOf(useAdb)
-                every { serviceClient } returns mockk(relaxed = true)
-            },
+            rootManager =
+                mockk<RootManager> {
+                    every { this@mockk.useRoot } returns flowOf(useRoot)
+                    every { serviceClient } returns mockk(relaxed = true)
+                },
+            adbManager =
+                mockk<AdbManager> {
+                    every { this@mockk.useAdb } returns flowOf(useAdb)
+                    every { serviceClient } returns mockk(relaxed = true)
+                },
             usageStatsManager = mockk(),
             storageStatsManager = mockk(),
             userManager2 = mockk(),
@@ -76,16 +83,18 @@ class PkgOpsRequestUnarchiveTest : BaseTest() {
     }
 
     @Test
-    fun `root unarchive request carries the package name and user handle`() = runTest2 {
-        create(this, useRoot = true, useAdb = false).requestUnarchive(otherUserInstall, statusReceiver)
+    fun `root unarchive request carries the package name and user handle`() =
+        runTest2 {
+            create(this, useRoot = true, useAdb = false).requestUnarchive(otherUserInstall, statusReceiver)
 
-        verify(exactly = 1) { connection.requestUnarchive("eu.thlab.target", 10, statusReceiver) }
-    }
+            verify(exactly = 1) { connection.requestUnarchive("eu.thlab.target", 10, statusReceiver) }
+        }
 
     @Test
-    fun `adb unarchive request carries the package name and user handle`() = runTest2 {
-        create(this, useRoot = false, useAdb = true).requestUnarchive(otherUserInstall, statusReceiver)
+    fun `adb unarchive request carries the package name and user handle`() =
+        runTest2 {
+            create(this, useRoot = false, useAdb = true).requestUnarchive(otherUserInstall, statusReceiver)
 
-        verify(exactly = 1) { connection.requestUnarchive("eu.thlab.target", 10, statusReceiver) }
-    }
+            verify(exactly = 1) { connection.requestUnarchive("eu.thlab.target", 10, statusReceiver) }
+        }
 }

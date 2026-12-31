@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,15 +22,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.FileListThumbnail
 import eu.darken.sdmse.common.coil.canAttemptFilePreview
 import eu.darken.sdmse.common.compose.layout.SdmWholeScopeActions
@@ -44,6 +43,7 @@ import eu.darken.sdmse.systemcleaner.core.FilterContent
 import eu.darken.sdmse.systemcleaner.ui.preview.previewFilterContent
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 internal fun FilterContentPage(
@@ -86,11 +86,12 @@ internal fun FilterContentPage(
                     }
                 },
                 onLongClick = { if (selectionEnabled) selection.select(element.match.path) },
-                onPreviewClick = if (element.showThumbnailPreview) {
-                    { onPreviewFile(element.match.path) }
-                } else {
-                    null
-                },
+                onPreviewClick =
+                    if (element.showThumbnailPreview) {
+                        { onPreviewFile(element.match.path) }
+                    } else {
+                        null
+                    },
             )
         }
     }
@@ -105,9 +106,10 @@ private fun FilterContentHeaderCard(
 ) {
     val context = LocalContext.current
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,11 +142,12 @@ private fun FilterContentHeaderCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = pluralStringResource(
-                            CommonR.plurals.result_x_items,
-                            filterContent.items.size,
-                            filterContent.items.size,
-                        ),
+                        text =
+                            pluralStringResource(
+                                CommonR.plurals.result_x_items,
+                                filterContent.items.size,
+                                filterContent.items.size,
+                            ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -185,25 +188,30 @@ private fun FilterContentFileRow(
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
 
     val sizeText = Formatter.formatShortFileSize(context, match.expectedGain)
-    val dateText = if (element.showDate) {
-        val formatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT) }
-        match.lookup.modifiedAt.toSystemTimezone().format(formatter)
-    } else {
-        null
-    }
+    val dateText =
+        if (element.showDate) {
+            val formatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT) }
+            match.lookup.modifiedAt
+                .toSystemTimezone()
+                .format(formatter)
+        } else {
+            null
+        }
     val supporting = listOfNotNull(sizeText, dateText).joinToString(" · ")
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(background)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(background)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val thumbnailModifier = Modifier
-            .size(28.dp)
-            .clip(RoundedCornerShape(4.dp))
+        val thumbnailModifier =
+            Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(4.dp))
         // Only make the thumbnail a preview tap-target when a preview can be attempted (a non-empty
         // file); folders and empty items are never preview targets.
         if (onPreviewClick != null && !selectionActive && match.lookup.canAttemptFilePreview()) {

@@ -46,7 +46,13 @@ class UninstallWatcherControlTest : BaseTest() {
 
     private class LogRecorder : Logging.Logger {
         val entries = mutableListOf<Pair<Logging.Priority, String>>()
-        override fun log(priority: Logging.Priority, tag: String, message: String, metaData: Map<String, Any>?) {
+
+        override fun log(
+            priority: Logging.Priority,
+            tag: String,
+            message: String,
+            metaData: Map<String, Any>?,
+        ) {
             entries.add(priority to "$tag: $message")
         }
     }
@@ -56,11 +62,12 @@ class UninstallWatcherControlTest : BaseTest() {
         isPro: Boolean,
         isSettled: Boolean = true,
         error: Throwable? = null,
-    ): UpgradeRepo.Info = mockk<UpgradeRepo.Info>().apply {
-        every { this@apply.isPro } returns isPro
-        every { this@apply.isSettled } returns isSettled
-        every { this@apply.error } returns error
-    }
+    ): UpgradeRepo.Info =
+        mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+            every { this@apply.isSettled } returns isSettled
+            every { this@apply.error } returns error
+        }
 
     private class Harness(
         val control: UninstallWatcherControl,
@@ -78,33 +85,41 @@ class UninstallWatcherControlTest : BaseTest() {
     ): Harness {
         val watcherFlow = MutableStateFlow(isWatcherEnabled)
         val upgradeFlow = MutableStateFlow(entitlement)
-        val watcherValue = mockk<DataStoreValue<Boolean>>().apply {
-            every { flow } returns (watcherSource ?: watcherFlow)
-        }
-        val settings = mockk<CorpseFinderSettings>().apply {
-            every { this@apply.isWatcherEnabled } returns watcherValue
-        }
-        val upgradeRepo = mockk<UpgradeRepo>().apply {
-            every { upgradeInfo } returns upgradeFlow
-        }
-        val packageManager = mockk<PackageManager>(relaxed = true).apply {
-            every { getComponentEnabledSetting(component) } returns componentState
-            if (writeFails) {
-                every { setComponentEnabledSetting(any(), any(), any()) } throws RuntimeException("ROM said no")
+        val watcherValue =
+            mockk<DataStoreValue<Boolean>>().apply {
+                every { flow } returns (watcherSource ?: watcherFlow)
             }
-        }
-        val control = UninstallWatcherControl(
-            context = context,
-            // The test scope as @AppScope: an exception escaping the collector fails the test.
-            appScope = backgroundScope,
-            packageManager = packageManager,
-            settings = settings,
-            upgradeRepo = upgradeRepo,
-        )
+        val settings =
+            mockk<CorpseFinderSettings>().apply {
+                every { this@apply.isWatcherEnabled } returns watcherValue
+            }
+        val upgradeRepo =
+            mockk<UpgradeRepo>().apply {
+                every { upgradeInfo } returns upgradeFlow
+            }
+        val packageManager =
+            mockk<PackageManager>(relaxed = true).apply {
+                every { getComponentEnabledSetting(component) } returns componentState
+                if (writeFails) {
+                    every { setComponentEnabledSetting(any(), any(), any()) } throws RuntimeException("ROM said no")
+                }
+            }
+        val control =
+            UninstallWatcherControl(
+                context = context,
+                // The test scope as @AppScope: an exception escaping the collector fails the test.
+                appScope = backgroundScope,
+                packageManager = packageManager,
+                settings = settings,
+                upgradeRepo = upgradeRepo,
+            )
         return Harness(control, packageManager, watcherFlow, upgradeFlow)
     }
 
-    private fun Harness.verifyWrites(enabled: Int = 0, disabled: Int = 0) {
+    private fun Harness.verifyWrites(
+        enabled: Int = 0,
+        disabled: Int = 0,
+    ) {
         verify(exactly = enabled) {
             packageManager.setComponentEnabledSetting(
                 component,
@@ -122,188 +137,212 @@ class UninstallWatcherControlTest : BaseTest() {
     }
 
     @Test
-    fun `a disabled component is enabled for a pro user who wants the watcher`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = true),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-        )
+    fun `a disabled component is enabled for a pro user who wants the watcher`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = true),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                )
 
-        h.control.start()
-        runCurrent()
+            h.control.start()
+            runCurrent()
 
-        h.verifyWrites(enabled = 1)
-    }
-
-    @Test
-    fun `an already enabled component is left alone`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = true),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        )
-
-        h.control.start()
-        runCurrent()
-
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
-    }
+            h.verifyWrites(enabled = 1)
+        }
 
     @Test
-    fun `a component at its manifest default is enabled for a pro user who wants the watcher`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = true),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
-        )
+    fun `an already enabled component is left alone`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = true),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                )
 
-        h.control.start()
-        runCurrent()
+            h.control.start()
+            runCurrent()
 
-        h.verifyWrites(enabled = 1)
-    }
-
-    @Test
-    fun `an enabled component is disabled when the watcher preference is off`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = false,
-            entitlement = info(isPro = true),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        )
-
-        h.control.start()
-        runCurrent()
-
-        h.verifyWrites(disabled = 1)
-    }
+            verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+        }
 
     @Test
-    fun `an unsettled entitlement leaves the component untouched`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = false, isSettled = false),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        )
+    fun `a component at its manifest default is enabled for a pro user who wants the watcher`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = true),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
+                )
 
-        h.control.start()
-        runCurrent()
+            h.control.start()
+            runCurrent()
 
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
-    }
-
-    @Test
-    fun `a settled entitlement carrying an error leaves the component untouched`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = false, isSettled = true, error = IllegalStateException("cache read failed")),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        )
-
-        h.control.start()
-        runCurrent()
-
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
-    }
+            h.verifyWrites(enabled = 1)
+        }
 
     @Test
-    fun `an enabled component is disabled for a confirmed non-pro user`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = false),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        )
+    fun `an enabled component is disabled when the watcher preference is off`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = false,
+                    entitlement = info(isPro = true),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                )
 
-        h.control.start()
-        runCurrent()
+            h.control.start()
+            runCurrent()
 
-        h.verifyWrites(disabled = 1)
-    }
-
-    @Test
-    fun `an entitlement that settles as pro after start enables the component`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = false, isSettled = false),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-        )
-
-        h.control.start()
-        runCurrent()
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
-
-        h.upgradeFlow.value = info(isPro = true)
-        runCurrent()
-
-        h.verifyWrites(enabled = 1)
-    }
+            h.verifyWrites(disabled = 1)
+        }
 
     @Test
-    fun `an entitlement that is lost after start disables the component`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = true),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        )
+    fun `an unsettled entitlement leaves the component untouched`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = false, isSettled = false),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                )
 
-        h.control.start()
-        runCurrent()
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+            h.control.start()
+            runCurrent()
 
-        h.upgradeFlow.value = info(isPro = false)
-        runCurrent()
-
-        h.verifyWrites(disabled = 1)
-    }
+            verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+        }
 
     @Test
-    fun `a watcher preference change after start reconciles`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = false,
-            entitlement = info(isPro = true),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-        )
+    fun `a settled entitlement carrying an error leaves the component untouched`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = false, isSettled = true, error = IllegalStateException("cache read failed")),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                )
 
-        h.control.start()
-        runCurrent()
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+            h.control.start()
+            runCurrent()
 
-        h.watcherFlow.value = true
-        runCurrent()
-
-        h.verifyWrites(enabled = 1)
-    }
+            verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+        }
 
     @Test
-    fun `a failed write is retried by the next emission carrying the same desired state`() = runTest2 {
-        val h = harness(
-            isWatcherEnabled = true,
-            entitlement = info(isPro = true),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-            writeFails = true,
-        )
+    fun `an enabled component is disabled for a confirmed non-pro user`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = false),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                )
 
-        h.control.start()
-        runCurrent()
+            h.control.start()
+            runCurrent()
 
-        // Same desired state, different Info instance: a dedup on the desired value would swallow this.
-        h.upgradeFlow.value = info(isPro = true)
-        runCurrent()
-
-        h.verifyWrites(enabled = 2)
-    }
+            h.verifyWrites(disabled = 1)
+        }
 
     @Test
-    fun `a throwing settings flow is contained and logged`() = runTest2 {
-        val h = harness(
-            watcherSource = flow { throw IllegalStateException("corrupt preferences") },
-        )
+    fun `an entitlement that settles as pro after start enables the component`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = false, isSettled = false),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                )
 
-        h.control.start()
-        runCurrent()
+            h.control.start()
+            runCurrent()
+            verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
 
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
-        logRecorder.entries.any {
-            it.first == Logging.Priority.WARN && it.second.startsWith("SDMSE:CorpseFinder:Watcher:Uninstall:Control:")
-        } shouldBe true
-    }
+            h.upgradeFlow.value = info(isPro = true)
+            runCurrent()
+
+            h.verifyWrites(enabled = 1)
+        }
+
+    @Test
+    fun `an entitlement that is lost after start disables the component`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = true),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                )
+
+            h.control.start()
+            runCurrent()
+            verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+
+            h.upgradeFlow.value = info(isPro = false)
+            runCurrent()
+
+            h.verifyWrites(disabled = 1)
+        }
+
+    @Test
+    fun `a watcher preference change after start reconciles`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = false,
+                    entitlement = info(isPro = true),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                )
+
+            h.control.start()
+            runCurrent()
+            verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+
+            h.watcherFlow.value = true
+            runCurrent()
+
+            h.verifyWrites(enabled = 1)
+        }
+
+    @Test
+    fun `a failed write is retried by the next emission carrying the same desired state`() =
+        runTest2 {
+            val h =
+                harness(
+                    isWatcherEnabled = true,
+                    entitlement = info(isPro = true),
+                    componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    writeFails = true,
+                )
+
+            h.control.start()
+            runCurrent()
+
+            // Same desired state, different Info instance: a dedup on the desired value would swallow this.
+            h.upgradeFlow.value = info(isPro = true)
+            runCurrent()
+
+            h.verifyWrites(enabled = 2)
+        }
+
+    @Test
+    fun `a throwing settings flow is contained and logged`() =
+        runTest2 {
+            val h =
+                harness(
+                    watcherSource = flow { throw IllegalStateException("corrupt preferences") },
+                )
+
+            h.control.start()
+            runCurrent()
+
+            verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+            logRecorder.entries.any {
+                it.first == Logging.Priority.WARN && it.second.startsWith("SDMSE:CorpseFinder:Watcher:Uninstall:Control:")
+            } shouldBe true
+        }
 }

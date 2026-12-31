@@ -8,7 +8,9 @@ import org.junit.jupiter.api.extension.BeforeEachCallback
 import org.junit.jupiter.api.extension.ExtensionContext
 
 @SuppressLint("RestrictedApi") // androidx.arch.core test executor; standard InstantTaskExecutorRule equivalent for JUnit5
-class InstantExecutorExtension : BeforeEachCallback, AfterEachCallback {
+class InstantExecutorExtension :
+    BeforeEachCallback,
+    AfterEachCallback {
     override fun beforeEach(context: ExtensionContext?) {
         ArchTaskExecutor.getInstance().setDelegate(
             object : TaskExecutor() {
@@ -17,7 +19,7 @@ class InstantExecutorExtension : BeforeEachCallback, AfterEachCallback {
                 override fun postToMainThread(runnable: Runnable) = runnable.run()
 
                 override fun isMainThread(): Boolean = true
-            }
+            },
         )
     }
 

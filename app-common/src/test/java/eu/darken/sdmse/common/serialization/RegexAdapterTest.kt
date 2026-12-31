@@ -12,22 +12,28 @@ class RegexAdapterTest : BaseTest() {
     @Serializable
     data class TestContainer(
         @Serializable(with = RegexSerializer::class) val regexValue: Regex?,
-        val regexList: List<@Serializable(with = RegexSerializer::class) Regex>
+        val regexList: List<
+            @Serializable(with = RegexSerializer::class)
+            Regex,
+        >,
     )
 
     @Test
     fun `serialize test container`() {
-        val before = TestContainer(
-            regexValue = Regex("value", RegexOption.LITERAL),
-            regexList = listOf(
-                Regex("ele1", RegexOption.COMMENTS),
-                Regex("ele2", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE)),
+        val before =
+            TestContainer(
+                regexValue = Regex("value", RegexOption.LITERAL),
+                regexList =
+                    listOf(
+                        Regex("ele1", RegexOption.COMMENTS),
+                        Regex("ele2", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE)),
+                    ),
             )
-        )
 
         val rawJson = json.encodeToString(TestContainer.serializer(), before)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "regexValue": {
                     "pattern": "value",
@@ -66,6 +72,5 @@ class RegexAdapterTest : BaseTest() {
             pattern shouldBe before.regexList[1].pattern
             options shouldBe before.regexList[1].options
         }
-
     }
 }

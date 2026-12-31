@@ -26,22 +26,25 @@ class DirectApkCheckTest : BaseTest() {
 
     private fun create() = DirectApkCheck(pkgOps)
 
-    @Test fun testBaseMatch() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { file } returns LocalPath.build("com.mxtech.ffmpeg.x86", "something.apk")
-            every { userHandle } returns UserHandle2(0)
-        }
-        val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
-        coEvery { pkgOps.viewArchive(any(), any()) } returns mockk<PkgArchive>().apply {
-            every { id } returns testPkg
-        }
+    @Test fun testBaseMatch() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { file } returns LocalPath.build("com.mxtech.ffmpeg.x86", "something.apk")
+                    every { userHandle } returns UserHandle2(0)
+                }
+            val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
+            coEvery { pkgOps.viewArchive(any(), any()) } returns
+                mockk<PkgArchive>().apply {
+                    every { id } returns testPkg
+                }
 
-        create().process(areaInfo).apply {
-            owners.single().pkgId shouldBe testPkg
-        }
+            create().process(areaInfo).apply {
+                owners.single().pkgId shouldBe testPkg
+            }
 
-        create().process(areaInfo).apply {
-            owners.single().pkgId shouldBe testPkg
+            create().process(areaInfo).apply {
+                owners.single().pkgId shouldBe testPkg
+            }
         }
-    }
 }

@@ -25,62 +25,67 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class NotificationSetupModule @Inject constructor(
-    @AppScope private val appScope: CoroutineScope,
-    @ApplicationContext private val context: Context,
-) : SetupModule {
-    private val refreshTrigger = MutableStateFlow(rngString)
-    override val state: Flow<SetupModule.State> = refreshTrigger
-        .mapLatest {
-            val requiredPermission = getRequiredPermission()
+class NotificationSetupModule
+    @Inject
+    constructor(
+        @AppScope private val appScope: CoroutineScope,
+        @ApplicationContext private val context: Context,
+    ) : SetupModule {
+        private val refreshTrigger = MutableStateFlow(rngString)
+        override val state: Flow<SetupModule.State> =
+            refreshTrigger
+                .mapLatest {
+                    val requiredPermission = getRequiredPermission()
 
-            val missingPermission = requiredPermission.filter {
-                val isGranted = it.isGranted(context)
-                log(TAG) { "${it.permissionId} isGranted=$isGranted" }
-                !isGranted
-            }.toSet()
+                    val missingPermission =
+                        requiredPermission
+                            .filter {
+                                val isGranted = it.isGranted(context)
+                                log(TAG) { "${it.permissionId} isGranted=$isGranted" }
+                                !isGranted
+                            }.toSet()
 
-            @Suppress("USELESS_CAST")
-            Result(
-                missingPermission = missingPermission,
-            ) as SetupModule.State
+                    @Suppress("USELESS_CAST")
+                    Result(
+                        missingPermission = missingPermission,
+                    ) as SetupModule.State
+                }.onStart { emit(Loading()) }
+                .replayingShare(appScope)
+
+        private fun getRequiredPermission(): Set<Permission> =
+            when {
+                hasApiLevel(33) -> setOf(Permission.POST_NOTIFICATIONS)
+                else -> emptySet()
+            }
+
+        override suspend fun refresh() {
+            log(TAG) { "refresh()" }
+            refreshTrigger.value = rngString
         }
-        .onStart { emit(Loading()) }
-        .replayingShare(appScope)
 
-    private fun getRequiredPermission(): Set<Permission> = when {
-        hasApiLevel(33) -> setOf(Permission.POST_NOTIFICATIONS)
-        else -> emptySet()
+        data class Loading(
+            override val startAt: Instant = Instant.now(),
+        ) : SetupModule.State.Loading {
+            override val type: SetupModule.Type = SetupModule.Type.NOTIFICATION
+        }
+
+        data class Result(
+            val missingPermission: Set<Permission>,
+        ) : SetupModule.State.Current {
+            override val type: SetupModule.Type
+                get() = SetupModule.Type.NOTIFICATION
+
+            override val isComplete: Boolean = missingPermission.isEmpty()
+        }
+
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: NotificationSetupModule): SetupModule
+        }
+
+        companion object {
+            private val TAG = logTag("Setup", "Notification", "Module")
+        }
     }
-
-    override suspend fun refresh() {
-        log(TAG) { "refresh()" }
-        refreshTrigger.value = rngString
-    }
-
-    data class Loading(
-        override val startAt: Instant = Instant.now(),
-    ) : SetupModule.State.Loading {
-        override val type: SetupModule.Type = SetupModule.Type.NOTIFICATION
-    }
-
-    data class Result(
-        val missingPermission: Set<Permission>,
-    ) : SetupModule.State.Current {
-
-        override val type: SetupModule.Type
-            get() = SetupModule.Type.NOTIFICATION
-
-        override val isComplete: Boolean = missingPermission.isEmpty()
-
-    }
-
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: NotificationSetupModule): SetupModule
-    }
-
-    companion object {
-        private val TAG = logTag("Setup", "Notification", "Module")
-    }
-}

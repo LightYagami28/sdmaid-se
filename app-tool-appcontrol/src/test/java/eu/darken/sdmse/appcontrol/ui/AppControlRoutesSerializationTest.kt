@@ -15,15 +15,18 @@ class AppControlRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `AppActionRoute serialization`() {
-        val original = AppActionRoute(
-            installId = InstallId(
-                pkgId = Pkg.Id("com.example.app"),
-                userHandle = UserHandle2(0),
+        val original =
+            AppActionRoute(
+                installId =
+                    InstallId(
+                        pkgId = Pkg.Id("com.example.app"),
+                        userHandle = UserHandle2(0),
+                    ),
             )
-        )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "installId": {
                     "pkgId": {

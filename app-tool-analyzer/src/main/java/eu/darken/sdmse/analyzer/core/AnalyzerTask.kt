@@ -9,4 +9,3 @@ interface AnalyzerTask : SDMTool.Task {
         override val type: SDMTool.Type get() = SDMTool.Type.ANALYZER
     }
 }
-

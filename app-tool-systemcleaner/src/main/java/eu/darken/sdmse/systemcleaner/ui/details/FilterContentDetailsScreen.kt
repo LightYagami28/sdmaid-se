@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -32,13 +31,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.layout.SdmDeleteAction
 import eu.darken.sdmse.common.compose.layout.SdmEmptyState
 import eu.darken.sdmse.common.compose.layout.SdmExcludeAction
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmScrollableTabStrip
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
@@ -59,6 +58,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 internal data class PendingFilterDelete(
     val filterId: FilterIdentifier,
@@ -85,42 +85,49 @@ fun FilterContentDetailsScreenHost(
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                is FilterContentDetailsViewModel.Event.TaskResult -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = event.result.primaryInfo.get(context),
-                        duration = SnackbarDuration.Long,
-                    )
-                }
-                is FilterContentDetailsViewModel.Event.ExclusionsCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.count,
-                        event.count,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = undoActionLabel,
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.onUndoExclude(event.undo, event.restoreTarget)
+                is FilterContentDetailsViewModel.Event.TaskResult ->
+                    snackScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = event.result.primaryInfo.get(context),
+                            duration = SnackbarDuration.Long,
+                        )
                     }
-                }
-                is FilterContentDetailsViewModel.Event.SelectionExclusionsCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.count,
-                        event.count,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = viewActionLabel,
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.onShowExclusions()
+                is FilterContentDetailsViewModel.Event.ExclusionsCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.count,
+                                event.count,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = undoActionLabel,
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.onUndoExclude(event.undo, event.restoreTarget)
+                        }
                     }
-                }
+                is FilterContentDetailsViewModel.Event.SelectionExclusionsCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.count,
+                                event.count,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = viewActionLabel,
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.onShowExclusions()
+                        }
+                    }
             }
         }
     }
@@ -181,9 +188,14 @@ internal fun FilterContentDetailsScreen(
     }
 
     val currentFilter = items.getOrNull(pagerState.currentPage)
-    val currentPaths = remember(currentFilter?.identifier, currentFilter?.items) {
-        currentFilter?.items?.map { it.path }?.toSet().orEmpty()
-    }
+    val currentPaths =
+        remember(currentFilter?.identifier, currentFilter?.items) {
+            currentFilter
+                ?.items
+                ?.map { it.path }
+                ?.toSet()
+                .orEmpty()
+        }
     LaunchedEffect(currentPaths) {
         selection.retainAll(currentPaths)
     }
@@ -210,17 +222,22 @@ internal fun FilterContentDetailsScreen(
                         SdmDeleteAction(onClick = {
                             val filter = currentFilter ?: return@SdmDeleteAction
                             val paths = selection.selected
-                            val name = if (paths.size == 1) {
-                                filter.items.firstOrNull { it.path == paths.first() }
-                                    ?.lookup?.userReadablePath?.get(context)
-                            } else {
-                                null
-                            }
-                            pendingDelete = PendingFilterDelete(
-                                filterId = filter.identifier,
-                                paths = paths,
-                                singleName = name,
-                            )
+                            val name =
+                                if (paths.size == 1) {
+                                    filter.items
+                                        .firstOrNull { it.path == paths.first() }
+                                        ?.lookup
+                                        ?.userReadablePath
+                                        ?.get(context)
+                                } else {
+                                    null
+                                }
+                            pendingDelete =
+                                PendingFilterDelete(
+                                    filterId = filter.identifier,
+                                    paths = paths,
+                                    singleName = name,
+                                )
                         })
                         SdmExcludeAction(onClick = {
                             val filter = currentFilter ?: return@SdmExcludeAction
@@ -239,9 +256,10 @@ internal fun FilterContentDetailsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
@@ -261,9 +279,10 @@ internal fun FilterContentDetailsScreen(
                             Text(items[index].label.get(context))
                         }
                         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                            val spanCount = remember(maxWidth) {
-                                context.getSpanCount(widthDp = SdmListDefaults.DetailGridMinWidth.value.toInt())
-                            }
+                            val spanCount =
+                                remember(maxWidth) {
+                                    context.getSpanCount(widthDp = SdmListDefaults.DetailGridMinWidth.value.toInt())
+                                }
                             val pageWidth = maxWidth / spanCount
                             HorizontalPager(
                                 state = pagerState,
@@ -279,19 +298,23 @@ internal fun FilterContentDetailsScreen(
                                     selectionEnabled = filterContent.identifier == currentFilter?.identifier,
                                     wholeScopeActionsEnabled = wholeScopeActionsEnabled,
                                     onDeleteFilterRequest = {
-                                        pendingDelete = PendingFilterDelete(
-                                            filterId = filterContent.identifier,
-                                            paths = null,
-                                            singleName = filterContent.label.get(context),
-                                        )
+                                        pendingDelete =
+                                            PendingFilterDelete(
+                                                filterId = filterContent.identifier,
+                                                paths = null,
+                                                singleName = filterContent.label.get(context),
+                                            )
                                     },
                                     onExcludeFilterRequest = { onExcludeFilter(filterContent.identifier) },
                                     onFileTap = { fileRow ->
-                                        pendingDelete = PendingFilterDelete(
-                                            filterId = filterContent.identifier,
-                                            paths = setOf(fileRow.match.path),
-                                            singleName = fileRow.match.lookup.userReadablePath.get(context),
-                                        )
+                                        pendingDelete =
+                                            PendingFilterDelete(
+                                                filterId = filterContent.identifier,
+                                                paths = setOf(fileRow.match.path),
+                                                singleName =
+                                                    fileRow.match.lookup.userReadablePath
+                                                        .get(context),
+                                            )
                                     },
                                     onPreviewFile = { path ->
                                         onPreviewFile(filterContent.identifier, path)
@@ -306,41 +329,46 @@ internal fun FilterContentDetailsScreen(
     }
 
     pendingDelete?.let { pending ->
-        val message = when {
-            pending.singleName != null -> stringResource(
-                CommonR.string.general_delete_confirmation_message_x,
-                pending.singleName,
-            )
+        val message =
+            when {
+                pending.singleName != null ->
+                    stringResource(
+                        CommonR.string.general_delete_confirmation_message_x,
+                        pending.singleName,
+                    )
 
-            else -> pluralStringResource(
-                CommonR.plurals.general_delete_confirmation_message_selected_x_items,
-                pending.paths?.size ?: 1,
-                pending.paths?.size ?: 1,
-            )
-        }
+                else ->
+                    pluralStringResource(
+                        CommonR.plurals.general_delete_confirmation_message_selected_x_items,
+                        pending.paths?.size ?: 1,
+                        pending.paths?.size ?: 1,
+                    )
+            }
 
         SdmConfirmDialog(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = message,
             onDismissRequest = { pendingDelete = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    val filterId = pending.filterId
-                    val paths = pending.paths
-                    pendingDelete = null
-                    selection.clear()
-                    if (paths == null) {
-                        onDeleteFilter(filterId)
-                    } else {
-                        onDeleteFiles(filterId, paths)
-                    }
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDelete = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        val filterId = pending.filterId
+                        val paths = pending.paths
+                        pendingDelete = null
+                        selection.clear()
+                        if (paths == null) {
+                            onDeleteFilter(filterId)
+                        } else {
+                            onDeleteFiles(filterId, paths)
+                        }
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDelete = null },
+                ),
         )
     }
 }

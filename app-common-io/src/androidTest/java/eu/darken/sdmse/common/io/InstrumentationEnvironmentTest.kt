@@ -19,7 +19,7 @@ class InstrumentationEnvironmentTest {
                 "new level to the `api` matrix in .github/workflows/emulator.yml. Otherwise the test APK " +
                 "fell back to an AGP default, so check " +
                 "`testOptions { targetSdk = projectConfig.targetSdk }` in app-common-io/build.gradle.kts: " +
-                "hidden-API results are only representative at the app's own target."
+                "hidden-API results are only representative at the app's own target.",
         ) {
             targetContext.applicationInfo.targetSdkVersion shouldBe EXPECTED_TARGET_SDK
         }

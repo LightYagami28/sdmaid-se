@@ -90,7 +90,10 @@ class RootHostCmdBuilder<Host : BaseRootHost>(
      * Based on: https://android.googlesource.com/platform/bionic/+/30f2f05/linker/linker_config.cpp#182
      */
     @RequiresApi(26)
-    fun findLinkerSection(lines: Sequence<String>, binaryRealPath: String): String {
+    fun findLinkerSection(
+        lines: Sequence<String>,
+        binaryRealPath: String,
+    ): String {
         for (untrimmed in lines) {
             val line = untrimmed.substringBefore('#').trim()
             if (line.isEmpty()) continue
@@ -125,12 +128,13 @@ class RootHostCmdBuilder<Host : BaseRootHost>(
 
     private val myExe get() = "/proc/${Process.myPid()}/exe"
     private val myExeCanonical
-        get() = try {
-            File("/proc/self/exe").canonicalPath
-        } catch (e: IOException) {
-            log(TAG, WARN) { "Couldn't resolve self exe: ${e.asLog()}" }
-            "/system/bin/app_process"
-        }
+        get() =
+            try {
+                File("/proc/self/exe").canonicalPath
+            } catch (e: IOException) {
+                log(TAG, WARN) { "Couldn't resolve self exe: ${e.asLog()}" }
+                "/system/bin/app_process"
+            }
 
     /**
      * To workaround Samsung's stupid kernel patch that prevents exec, we need to relocate exe outside of /data.
@@ -138,42 +142,46 @@ class RootHostCmdBuilder<Host : BaseRootHost>(
      */
     private fun relocateScript(): Pair<String, String> {
         val persistence = File(context.codeCacheDir, ".libroot-relocation-uuid")
-        val token = context.packageName + '@' + try {
-            persistence.readText()
-        } catch (_: FileNotFoundException) {
-            log(TAG) { "No relocation id found, creating." }
-            UUID.randomUUID().toString().also { persistence.writeText(it) }
-        }
+        val token =
+            context.packageName + '@' +
+                try {
+                    persistence.readText()
+                } catch (_: FileNotFoundException) {
+                    log(TAG) { "No relocation id found, creating." }
+                    UUID.randomUUID().toString().also { persistence.writeText(it) }
+                }
 
         val script = StringBuilder()
 
-        val (baseDir, relocated) = if (Build.VERSION.SDK_INT < 29) {
-            "/dev" to "/dev/app_process_$token"
-        } else {
-            val apexPath = "/apex/$token"
-            // we need to mount a new tmpfs to override noexec flag
-            script.appendLine(
-                "[ -d $apexPath ] || mkdir $apexPath && mount -t tmpfs -o size=1M tmpfs $apexPath || exit 1"
-            )
+        val (baseDir, relocated) =
+            if (Build.VERSION.SDK_INT < 29) {
+                "/dev" to "/dev/app_process_$token"
+            } else {
+                val apexPath = "/apex/$token"
+                // we need to mount a new tmpfs to override noexec flag
+                script.appendLine(
+                    "[ -d $apexPath ] || mkdir $apexPath && mount -t tmpfs -o size=1M tmpfs $apexPath || exit 1",
+                )
 
-            // unfortunately native ld.config.txt only recognizes /data,/system,/system_ext as system directories;
-            // to link correctly, we need to add our path to the linker config too
-            val ldConfig = "$apexPath/etc/ld.config.txt"
-            val masterLdConfig = genericLdConfigFilePath
-            val section = try {
-                File(masterLdConfig).useLines { findLinkerSection(it, myExeCanonical) }
-            } catch (e: Exception) {
-                log(TAG, WARN) { "Failed to locate system section: ${e.asLog()}" }
-                "system"
+                // unfortunately native ld.config.txt only recognizes /data,/system,/system_ext as system directories;
+                // to link correctly, we need to add our path to the linker config too
+                val ldConfig = "$apexPath/etc/ld.config.txt"
+                val masterLdConfig = genericLdConfigFilePath
+                val section =
+                    try {
+                        File(masterLdConfig).useLines { findLinkerSection(it, myExeCanonical) }
+                    } catch (e: Exception) {
+                        log(TAG, WARN) { "Failed to locate system section: ${e.asLog()}" }
+                        "system"
+                    }
+                script.appendLine(
+                    "[ -f $ldConfig ] || mkdir -p $apexPath/etc && echo dir.$section = $apexPath >$ldConfig && cat $masterLdConfig >>$ldConfig || exit 1",
+                )
+                "$apexPath/bin" to "$apexPath/bin/app_process"
             }
-            script.appendLine(
-                "[ -f $ldConfig ] || mkdir -p $apexPath/etc && echo dir.$section = $apexPath >$ldConfig && cat $masterLdConfig >>$ldConfig || exit 1"
-            )
-            "$apexPath/bin" to "$apexPath/bin/app_process"
-        }
 
         script.appendLine(
-            "[ -f $relocated ] || mkdir -p $baseDir && cp $myExe $relocated && chmod 700 $relocated || exit 1"
+            "[ -f $relocated ] || mkdir -p $baseDir && cp $myExe $relocated && chmod 700 $relocated || exit 1",
         )
 
         return script.toString() to relocated
@@ -183,23 +191,25 @@ class RootHostCmdBuilder<Host : BaseRootHost>(
         withRelocation: Boolean,
         initialOptions: RootHostInitArgs,
     ): FlowCmd {
-        log(TAG) { "build(relocate=$withRelocation, ${initialOptions})" }
+        log(TAG) { "build(relocate=$withRelocation, $initialOptions)" }
         val cmds = mutableListOf<String>()
 
-        val processPath: String = if (withRelocation) {
-            val (relocScript, relocPath) = relocateScript()
-            log(TAG) { "Relocation script: $relocScript" }
-            log(TAG) { "Relocation path: $relocPath" }
-            cmds.add(relocScript)
-            relocPath
-        } else {
-            myExe
-        }
+        val processPath: String =
+            if (withRelocation) {
+                val (relocScript, relocPath) = relocateScript()
+                log(TAG) { "Relocation script: $relocScript" }
+                log(TAG) { "Relocation path: $relocPath" }
+                cmds.add(relocScript)
+                relocPath
+            } else {
+                myExe
+            }
 
-        var launchCmd = buildLaunchCmd(
-            isDebug = initialOptions.isDebug,
-            processPath = processPath
-        )
+        var launchCmd =
+            buildLaunchCmd(
+                isDebug = initialOptions.isDebug,
+                processPath = processPath,
+            )
         log(TAG) { "Launch command: $launchCmd" }
         launchCmd += " ${BaseRootHost.OPTIONS_KEY}=${initialOptions.toLaunchCmdFormat()}"
         log(TAG) { "Launch command with options: $launchCmd" }
@@ -209,17 +219,21 @@ class RootHostCmdBuilder<Host : BaseRootHost>(
         return FlowCmd(cmds)
     }
 
-    private fun buildLaunchCmd(isDebug: Boolean, processPath: String): String {
+    private fun buildLaunchCmd(
+        isDebug: Boolean,
+        processPath: String,
+    ): String {
         val packageCodePath = context.packageCodePath
 
         var debugParams = ""
         if (isDebug) {
             // https://developer.android.com/ndk/guides/wrap-script#debugging_when_using_wrapsh
-            debugParams += when (Build.VERSION.SDK_INT) {
-                in 29..Int.MAX_VALUE -> "-XjdwpProvider:adbconnection -XjdwpOptions:suspend=n,server=y"
-                28 -> "-XjdwpProvider:adbconnection -XjdwpOptions:suspend=n,server=y -Xcompiler-option --debuggable"
-                else -> "-Xrunjdwp:transport=dt_android_adb,suspend=n,server=y -Xcompiler-option --debuggable"
-            }
+            debugParams +=
+                when (Build.VERSION.SDK_INT) {
+                    in 29..Int.MAX_VALUE -> "-XjdwpProvider:adbconnection -XjdwpOptions:suspend=n,server=y"
+                    28 -> "-XjdwpProvider:adbconnection -XjdwpOptions:suspend=n,server=y -Xcompiler-option --debuggable"
+                    else -> "-Xrunjdwp:transport=dt_android_adb,suspend=n,server=y -Xcompiler-option --debuggable"
+                }
         }
 
         val niceName = "${context.packageName}:root:${rootHost.qualifiedName ?: rootHost.java.name}"

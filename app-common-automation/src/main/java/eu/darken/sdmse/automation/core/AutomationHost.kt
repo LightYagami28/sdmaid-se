@@ -33,18 +33,20 @@ interface AutomationHost : Progress.Client {
         val passthrough: Boolean = true,
         val accessibilityServiceInfo: AccessibilityServiceInfo = AccessibilityServiceInfo(),
         val controlPanelTitle: CaString = R.string.automation_active_title.toCaString(),
-        val controlPanelSubtitle: CaString = eu.darken.sdmse.common.R.string.general_progress_loading.toCaString(),
+        val controlPanelSubtitle: CaString =
+            eu.darken.sdmse.common.R.string.general_progress_loading
+                .toCaString(),
     ) {
-
         override fun toString(): String {
-            val acsInfo = try {
-                //    java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String android.content.ComponentName.flattenToShortString()' on a null object reference
-                //    at android.accessibilityservice.AccessibilityServiceInfo.getId(AccessibilityServiceInfo.java:759)
-                //    at android.accessibilityservice.AccessibilityServiceInfo.toString(AccessibilityServiceInfo.java:1105)
-                accessibilityServiceInfo.toString()
-            } catch (_: NullPointerException) {
-                "NPE"
-            }
+            val acsInfo =
+                try {
+                    //    java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String android.content.ComponentName.flattenToShortString()' on a null object reference
+                    //    at android.accessibilityservice.AccessibilityServiceInfo.getId(AccessibilityServiceInfo.java:759)
+                    //    at android.accessibilityservice.AccessibilityServiceInfo.toString(AccessibilityServiceInfo.java:1105)
+                    accessibilityServiceInfo.toString()
+                } catch (_: NullPointerException) {
+                    "NPE"
+                }
             return "AutomationHost.Options(showOverlay=$showOverlay, passthrough=$passthrough, acsInfo=$acsInfo)"
         }
     }

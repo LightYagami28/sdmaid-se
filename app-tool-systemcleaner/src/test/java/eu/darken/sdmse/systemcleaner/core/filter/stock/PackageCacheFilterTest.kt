@@ -27,64 +27,73 @@ class PackageCacheFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = PackageCacheFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
-
-    @Test fun `only with root`() = runTest {
-        PackageCacheFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterPackageCacheEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(true)
-            }
-        ).isEnabled() shouldBe true
-
-        PackageCacheFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterPackageCacheEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(false)
-            }
-        ).isEnabled() shouldBe false
-    }
-
-    @Test fun testFilter() = runTest {
-        mockDefaults()
-
-        neg(Type.DATA_SYSTEM, "package_cache", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882", Flag.Dir)
-        pos(
-            Type.DATA_SYSTEM,
-            "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882/talkback-16--148769904",
-            Flag.File
-        )
-        pos(
-            Type.DATA_SYSTEM,
-            "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882/eu.darken.sdmse-zaY3wxgosAp-GqJ_kiiGVw==-0--472968892",
-            Flag.File
-        )
-        pos(
-            Type.DATA_SYSTEM,
-            "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882/framework-res__nosdcard__auto_generated_characteristics_rro.apk-16-1678914651",
-            Flag.File
+    private fun create() =
+        PackageCacheFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
         )
 
-        pos(Type.DATA_SYSTEM, "package_cache/386c48c4d1bdfa4fd5a49f8ecb68907861b1a832", Flag.Dir)
-        pos(
-            Type.DATA_SYSTEM,
-            "package_cache/386c48c4d1bdfa4fd5a49f8ecb68907861b1a832/ATMWifiMeta-16-798664151",
-            Flag.File
-        )
+    @Test fun `only with root`() =
+        runTest {
+            PackageCacheFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterPackageCacheEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(true)
+                        },
+                ).isEnabled() shouldBe true
 
-        confirm(create())
-    }
+            PackageCacheFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterPackageCacheEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(false)
+                        },
+                ).isEnabled() shouldBe false
+        }
+
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
+
+            neg(Type.DATA_SYSTEM, "package_cache", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882", Flag.Dir)
+            pos(
+                Type.DATA_SYSTEM,
+                "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882/talkback-16--148769904",
+                Flag.File,
+            )
+            pos(
+                Type.DATA_SYSTEM,
+                "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882/eu.darken.sdmse-zaY3wxgosAp-GqJ_kiiGVw==-0--472968892",
+                Flag.File,
+            )
+            pos(
+                Type.DATA_SYSTEM,
+                "package_cache/5a4d3e8ada3bc05a81de25af031e5c73ab98e882/framework-res__nosdcard__auto_generated_characteristics_rro.apk-16-1678914651",
+                Flag.File,
+            )
+
+            pos(Type.DATA_SYSTEM, "package_cache/386c48c4d1bdfa4fd5a49f8ecb68907861b1a832", Flag.Dir)
+            pos(
+                Type.DATA_SYSTEM,
+                "package_cache/386c48c4d1bdfa4fd5a49f8ecb68907861b1a832/ATMWifiMeta-16-798664151",
+                Flag.File,
+            )
+
+            confirm(create())
+        }
 }

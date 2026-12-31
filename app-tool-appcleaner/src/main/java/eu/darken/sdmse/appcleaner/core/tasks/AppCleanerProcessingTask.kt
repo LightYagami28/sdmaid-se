@@ -24,7 +24,8 @@ data class AppCleanerProcessingTask(
     val onlyInaccessible: Boolean = false,
     val useAutomation: Boolean = true,
     val isBackground: Boolean = false,
-) : AppCleanerTask, Reportable {
+) : AppCleanerTask,
+    Reportable {
     init {
         // `targetContents` without `targetPkgs` would smear the path-list across every junk in the
         // snapshot: AppCleaner.performProcessing iterates each junk's `allMatches` and tries to
@@ -35,7 +36,6 @@ data class AppCleanerProcessingTask(
             "targetContents requires targetPkgs to bound which junk owns each path"
         }
     }
-
 
     sealed interface Result : AppCleanerTask.Result
 
@@ -51,44 +51,49 @@ data class AppCleanerProcessingTask(
         // locked screen. Null for a run that went through everything it targeted.
         val stoppedEarly: AppCleanerTask.StopReason? = null,
         val skippedCount: Int = 0,
-    ) : Result, ReportDetails.AffectedSpace, ReportDetails.AffectedPaths {
-
+    ) : Result,
+        ReportDetails.AffectedSpace,
+        ReportDetails.AffectedPaths {
         override val primaryInfo
-            get() = caString {
-                when (stoppedEarly) {
-                    AppCleanerTask.StopReason.SCREEN_UNAVAILABLE -> getQuantityString2(
-                        R.plurals.appcleaner_result_x_items_deleted_stopped_screen,
-                        affectedCount,
-                    )
+            get() =
+                caString {
+                    when (stoppedEarly) {
+                        AppCleanerTask.StopReason.SCREEN_UNAVAILABLE ->
+                            getQuantityString2(
+                                R.plurals.appcleaner_result_x_items_deleted_stopped_screen,
+                                affectedCount,
+                            )
 
-                    AppCleanerTask.StopReason.ERROR -> getQuantityString2(
-                        R.plurals.appcleaner_result_x_items_deleted_stopped_error,
-                        affectedCount,
-                    )
+                        AppCleanerTask.StopReason.ERROR ->
+                            getQuantityString2(
+                                R.plurals.appcleaner_result_x_items_deleted_stopped_error,
+                                affectedCount,
+                            )
 
-                    AppCleanerTask.StopReason.AUTOMATION_NO_CONSENT -> getQuantityString2(
-                        R.plurals.appcleaner_result_x_items_deleted_stopped_automation,
-                        skippedCount,
-                        getQuantityString2(R.plurals.appcleaner_result_x_items_deleted, affectedCount),
-                        skippedCount,
-                    )
+                        AppCleanerTask.StopReason.AUTOMATION_NO_CONSENT ->
+                            getQuantityString2(
+                                R.plurals.appcleaner_result_x_items_deleted_stopped_automation,
+                                skippedCount,
+                                getQuantityString2(R.plurals.appcleaner_result_x_items_deleted, affectedCount),
+                                skippedCount,
+                            )
 
-                    null -> getQuantityString2(R.plurals.appcleaner_result_x_items_deleted, affectedCount)
+                        null -> getQuantityString2(R.plurals.appcleaner_result_x_items_deleted, affectedCount)
+                    }
                 }
-            }
 
         override val secondaryInfo
-            get() = caString {
-                val (formatted, quantity) = ByteFormatter.formatSize(this, affectedSpace)
-                getQuantityString2(
-                    eu.darken.sdmse.common.R.plurals.general_result_x_space_freed,
-                    quantity,
-                    formatted,
-                )
-            }
+            get() =
+                caString {
+                    val (formatted, quantity) = ByteFormatter.formatSize(this, affectedSpace)
+                    getQuantityString2(
+                        eu.darken.sdmse.common.R.plurals.general_result_x_space_freed,
+                        quantity,
+                        formatted,
+                    )
+                }
 
-        override fun toString(): String {
-            return "AppCleanerProcessingTask.Success($affectedSpace,$affectedCount items,${affectedPaths.size} paths)"
-        }
+        override fun toString(): String =
+            "AppCleanerProcessingTask.Success($affectedSpace,$affectedCount items,${affectedPaths.size} paths)"
     }
 }

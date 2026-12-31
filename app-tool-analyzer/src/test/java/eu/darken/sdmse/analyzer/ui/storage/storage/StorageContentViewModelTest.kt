@@ -32,20 +32,22 @@ import testhelpers.coroutine.runTest2
 import java.util.UUID
 
 class StorageContentViewModelTest : BaseTest() {
-    private val storageId = StorageId(
-        internalId = null,
-        externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
-    )
+    private val storageId =
+        StorageId(
+            internalId = null,
+            externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
+        )
 
-    private fun storage() = DeviceStorage(
-        id = storageId,
-        label = "Internal".toCaString(),
-        type = DeviceStorage.Type.PRIMARY,
-        hardware = DeviceStorage.Hardware.BUILT_IN,
-        spaceCapacity = 100L,
-        spaceFree = 50L,
-        setupIncomplete = false,
-    )
+    private fun storage() =
+        DeviceStorage(
+            id = storageId,
+            label = "Internal".toCaString(),
+            type = DeviceStorage.Type.PRIMARY,
+            hardware = DeviceStorage.Hardware.BUILT_IN,
+            spaceCapacity = 100L,
+            spaceFree = 50L,
+            setupIncomplete = false,
+        )
 
     private data class UserSpec(
         val handleId: Int,
@@ -67,22 +69,25 @@ class StorageContentViewModelTest : BaseTest() {
     )
 
     private fun TestScope.harness(vararg categories: ContentCategory): StorageContentViewModel {
-        val dataFlow = MutableStateFlow(
-            Analyzer.Data(
-                storages = setOf(storage()),
-                categories = mapOf(storageId to categories.toList()),
-                groups = categories.flatMap { it.groups }.associateBy { it.id },
-            ),
-        )
-        val analyzer = mockk<Analyzer>(relaxed = true).apply {
-            every { data } returns dataFlow
-            every { progress } returns MutableStateFlow<Progress.Data?>(null)
-        }
-        val vm = StorageContentViewModel(
-            dispatcherProvider = TestDispatcherProvider(),
-            analyzer = analyzer,
-            taskSubmitter = mockk<TaskSubmitter>(relaxed = true),
-        )
+        val dataFlow =
+            MutableStateFlow(
+                Analyzer.Data(
+                    storages = setOf(storage()),
+                    categories = mapOf(storageId to categories.toList()),
+                    groups = categories.flatMap { it.groups }.associateBy { it.id },
+                ),
+            )
+        val analyzer =
+            mockk<Analyzer>(relaxed = true).apply {
+                every { data } returns dataFlow
+                every { progress } returns MutableStateFlow<Progress.Data?>(null)
+            }
+        val vm =
+            StorageContentViewModel(
+                dispatcherProvider = TestDispatcherProvider(),
+                analyzer = analyzer,
+                taskSubmitter = mockk<TaskSubmitter>(relaxed = true),
+            )
         vm.bindRoute(StorageContentRoute(storageId = storageId))
 
         // safeStateIn uses WhileSubscribed(5000) — keep a subscriber alive for the test scope's lifetime.
@@ -91,7 +96,10 @@ class StorageContentViewModelTest : BaseTest() {
         return vm
     }
 
-    private class CollectedNavEvents(val list: MutableList<NavEvent>, private val job: Job) {
+    private class CollectedNavEvents(
+        val list: MutableList<NavEvent>,
+        private val job: Job,
+    ) {
         fun cancel() = job.cancel()
     }
 
@@ -107,13 +115,13 @@ class StorageContentViewModelTest : BaseTest() {
         return CollectedNavEvents(list, job)
     }
 
-    private fun category(vararg users: Pair<Int, Boolean>): OtherUsersCategory = categoryOf(
-        *users
-            .map { (handleId, browsable) ->
-                UserSpec(handleId = handleId, isBrowsable = browsable, sharedMediaKnown = browsable)
-            }
-            .toTypedArray(),
-    )
+    private fun category(vararg users: Pair<Int, Boolean>): OtherUsersCategory =
+        categoryOf(
+            *users
+                .map { (handleId, browsable) ->
+                    UserSpec(handleId = handleId, isBrowsable = browsable, sharedMediaKnown = browsable)
+                }.toTypedArray(),
+        )
 
     private fun categoryOf(vararg specs: UserSpec): OtherUsersCategory {
         val groups = specs.map { ContentGroup(label = "User-${it.handleId}".toCaString()) }
@@ -124,10 +132,11 @@ class StorageContentViewModelTest : BaseTest() {
         )
     }
 
-    private fun systemCategory() = SystemCategory(
-        storageId = storageId,
-        groups = listOf(ContentGroup(label = "System".toCaString())),
-    )
+    private fun systemCategory() =
+        SystemCategory(
+            storageId = storageId,
+            groups = listOf(ContentGroup(label = "System".toCaString())),
+        )
 
     private fun StorageContentViewModel.systemRow(): StorageContentViewModel.Row.System {
         val ready = state.value as StorageContentViewModel.State.Ready
@@ -135,88 +144,97 @@ class StorageContentViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `a browsable user navigates to its own content group`() = runTest2 {
-        // One group per user, so the route must carry that user's group, not the first one.
-        val category = category(10 to true, 11 to true)
-        val vm = harness(category)
-        val events = collectNavEvents(vm)
-        advanceUntilIdle()
+    fun `a browsable user navigates to its own content group`() =
+        runTest2 {
+            // One group per user, so the route must carry that user's group, not the first one.
+            val category = category(10 to true, 11 to true)
+            val vm = harness(category)
+            val events = collectNavEvents(vm)
+            advanceUntilIdle()
 
-        val second = category.users.last()
-        vm.onUserClick(second)
-        advanceUntilIdle()
+            val second = category.users.last()
+            vm.onUserClick(second)
+            advanceUntilIdle()
 
-        events.list.single() shouldBe NavEvent.GoTo(
-            destination = ContentRoute(storageId = storageId, groupId = second.groupId, installId = null),
-        )
-        events.cancel()
-    }
-
-    @Test
-    fun `a non-browsable user does not navigate`() = runTest2 {
-        val category = category(10 to false)
-        val vm = harness(category)
-        val events = collectNavEvents(vm)
-        advanceUntilIdle()
-
-        vm.onUserClick(category.users.single())
-        advanceUntilIdle()
-
-        events.list.shouldBeEmpty()
-        events.cancel()
-    }
+            events.list.single() shouldBe
+                NavEvent.GoTo(
+                    destination = ContentRoute(storageId = storageId, groupId = second.groupId, installId = null),
+                )
+            events.cancel()
+        }
 
     @Test
-    fun `clicking the card itself does not navigate`() = runTest2 {
-        val category = category(10 to true)
-        val vm = harness(category)
-        val events = collectNavEvents(vm)
-        advanceUntilIdle()
+    fun `a non-browsable user does not navigate`() =
+        runTest2 {
+            val category = category(10 to false)
+            val vm = harness(category)
+            val events = collectNavEvents(vm)
+            advanceUntilIdle()
 
-        vm.onCategoryClick(StorageContentViewModel.Row.OtherUsers(storage = storage(), category = category))
-        advanceUntilIdle()
+            vm.onUserClick(category.users.single())
+            advanceUntilIdle()
 
-        events.list.shouldBeEmpty()
-        events.cancel()
-    }
-
-    @Test
-    fun `system row admits other users when shared media is unmeasured`() = runTest2 {
-        // Stats tier: app data is exact, shared media isn't measured at all.
-        val others = categoryOf(UserSpec(handleId = 10, sharedMediaKnown = false))
-        val vm = harness(systemCategory(), others)
-        advanceUntilIdle()
-
-        vm.systemRow().hidesOtherUsers shouldBe true
-    }
+            events.list.shouldBeEmpty()
+            events.cancel()
+        }
 
     @Test
-    fun `system row admits other users when app data is unmeasured`() = runTest2 {
-        val others = categoryOf(
-            UserSpec(handleId = 10),
-            UserSpec(handleId = 11, isBrowsable = false, appDataKnown = false, sharedMediaKnown = false),
-        )
-        val vm = harness(systemCategory(), others)
-        advanceUntilIdle()
+    fun `clicking the card itself does not navigate`() =
+        runTest2 {
+            val category = category(10 to true)
+            val vm = harness(category)
+            val events = collectNavEvents(vm)
+            advanceUntilIdle()
 
-        vm.systemRow().hidesOtherUsers shouldBe true
-    }
+            vm.onCategoryClick(StorageContentViewModel.Row.OtherUsers(storage = storage(), category = category))
+            advanceUntilIdle()
 
-    @Test
-    fun `system row stays quiet when every other user is fully measured`() = runTest2 {
-        // Root tier: both flags are true for every user, so there is nothing hidden to admit.
-        val others = categoryOf(UserSpec(handleId = 10), UserSpec(handleId = 11))
-        val vm = harness(systemCategory(), others)
-        advanceUntilIdle()
-
-        vm.systemRow().hidesOtherUsers shouldBe false
-    }
+            events.list.shouldBeEmpty()
+            events.cancel()
+        }
 
     @Test
-    fun `system row stays quiet without other users`() = runTest2 {
-        val vm = harness(systemCategory())
-        advanceUntilIdle()
+    fun `system row admits other users when shared media is unmeasured`() =
+        runTest2 {
+            // Stats tier: app data is exact, shared media isn't measured at all.
+            val others = categoryOf(UserSpec(handleId = 10, sharedMediaKnown = false))
+            val vm = harness(systemCategory(), others)
+            advanceUntilIdle()
 
-        vm.systemRow().hidesOtherUsers shouldBe false
-    }
+            vm.systemRow().hidesOtherUsers shouldBe true
+        }
+
+    @Test
+    fun `system row admits other users when app data is unmeasured`() =
+        runTest2 {
+            val others =
+                categoryOf(
+                    UserSpec(handleId = 10),
+                    UserSpec(handleId = 11, isBrowsable = false, appDataKnown = false, sharedMediaKnown = false),
+                )
+            val vm = harness(systemCategory(), others)
+            advanceUntilIdle()
+
+            vm.systemRow().hidesOtherUsers shouldBe true
+        }
+
+    @Test
+    fun `system row stays quiet when every other user is fully measured`() =
+        runTest2 {
+            // Root tier: both flags are true for every user, so there is nothing hidden to admit.
+            val others = categoryOf(UserSpec(handleId = 10), UserSpec(handleId = 11))
+            val vm = harness(systemCategory(), others)
+            advanceUntilIdle()
+
+            vm.systemRow().hidesOtherUsers shouldBe false
+        }
+
+    @Test
+    fun `system row stays quiet without other users`() =
+        runTest2 {
+            val vm = harness(systemCategory())
+            advanceUntilIdle()
+
+            vm.systemRow().hidesOtherUsers shouldBe false
+        }
 }

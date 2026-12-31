@@ -49,9 +49,10 @@ internal fun RootSetupCard(
         Text(
             text = stringResource(R.string.setup_root_card_body),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
         if (item.state.useRoot == true) {
             // SD Maid asked for root and didn't get it, which is worth explaining and retrying.
@@ -70,9 +71,10 @@ internal fun RootSetupCard(
                     text = stringResource(R.string.setup_root_state_ready_label),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                     textAlign = TextAlign.Center,
                 )
             } else {
@@ -81,10 +83,14 @@ internal fun RootSetupCard(
                 // header already carries a help icon pointing at the same docs page.
                 SetupLimitationBox(
                     title = stringResource(R.string.setup_root_state_failed_title),
-                    body = stringResource(
-                        if (item.state.isInstalled) R.string.setup_root_state_failed_body
-                        else R.string.setup_root_state_failed_body_nomanager,
-                    ),
+                    body =
+                        stringResource(
+                            if (item.state.isInstalled) {
+                                R.string.setup_root_state_failed_body
+                            } else {
+                                R.string.setup_root_state_failed_body_nomanager
+                            },
+                        ),
                 ) {
                     // No enabled guard: a refresh drives accessState to Checking, the module maps
                     // that to Loading, and the whole card is replaced by a loading card while the
@@ -99,10 +105,11 @@ internal fun RootSetupCard(
             }
         }
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .selectableGroup(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .selectableGroup(),
         ) {
             RadioOption(
                 label = stringResource(R.string.setup_root_enable_root_use_label),
@@ -120,9 +127,10 @@ internal fun RootSetupCard(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
     }
 }
@@ -135,14 +143,14 @@ internal fun RadioOption(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = selected,
-                onClick = onSelect,
-                role = Role.RadioButton,
-            )
-            .padding(vertical = 4.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .selectable(
+                    selected = selected,
+                    onClick = onSelect,
+                    role = Role.RadioButton,
+                ).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -159,16 +167,18 @@ internal fun RadioOption(
 private fun RootSetupCardPreview() {
     PreviewWrapper {
         RootSetupCard(
-            item = RootSetupCardItem(
-                state = RootSetupModule.Result(
-                    useRoot = true,
-                    isInstalled = true,
-                    ourService = true,
+            item =
+                RootSetupCardItem(
+                    state =
+                        RootSetupModule.Result(
+                            useRoot = true,
+                            isInstalled = true,
+                            ourService = true,
+                        ),
+                    onToggleUseRoot = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onToggleUseRoot = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }
@@ -178,16 +188,18 @@ private fun RootSetupCardPreview() {
 private fun RootSetupCardFailedPreview() {
     PreviewWrapper {
         RootSetupCard(
-            item = RootSetupCardItem(
-                state = RootSetupModule.Result(
-                    useRoot = true,
-                    isInstalled = true,
-                    ourService = false,
+            item =
+                RootSetupCardItem(
+                    state =
+                        RootSetupModule.Result(
+                            useRoot = true,
+                            isInstalled = true,
+                            ourService = false,
+                        ),
+                    onToggleUseRoot = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onToggleUseRoot = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }
@@ -197,16 +209,18 @@ private fun RootSetupCardFailedPreview() {
 private fun RootSetupCardFailedNoManagerPreview() {
     PreviewWrapper {
         RootSetupCard(
-            item = RootSetupCardItem(
-                state = RootSetupModule.Result(
-                    useRoot = true,
-                    isInstalled = false,
-                    ourService = false,
+            item =
+                RootSetupCardItem(
+                    state =
+                        RootSetupModule.Result(
+                            useRoot = true,
+                            isInstalled = false,
+                            ourService = false,
+                        ),
+                    onToggleUseRoot = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onToggleUseRoot = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }

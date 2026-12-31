@@ -32,8 +32,7 @@ class ShellOpsClientStreamingTest : BaseTest() {
     private class FakeConnection(
         private val streamFactory: () -> RemoteInputStream,
     ) : ShellOpsConnection {
-        override fun execute(cmd: ShellOpsCmd?): ShellOpsResult =
-            throw UnsupportedOperationException("not used in streaming tests")
+        override fun execute(cmd: ShellOpsCmd?): ShellOpsResult = throw UnsupportedOperationException("not used in streaming tests")
 
         override fun executeStream(cmd: ShellOpsCmd?): RemoteInputStream = streamFactory()
 
@@ -45,16 +44,18 @@ class ShellOpsClientStreamingTest : BaseTest() {
         val scope = makeScope()
         try {
             runBlocking {
-                val events = listOf(
-                    ShellOpsStreamEvent.Stdout("hello"),
-                    ShellOpsStreamEvent.Stdout("world"),
-                    ShellOpsStreamEvent.Stderr("warn!"),
-                    ShellOpsStreamEvent.Exit(0),
-                )
-                val client = ShellOpsClient(
-                    connection = FakeConnection { events.asFlow().toRemoteInputStream(scope) },
-                    dispatcherProvider = TestDispatcherProvider(),
-                )
+                val events =
+                    listOf(
+                        ShellOpsStreamEvent.Stdout("hello"),
+                        ShellOpsStreamEvent.Stdout("world"),
+                        ShellOpsStreamEvent.Stderr("warn!"),
+                        ShellOpsStreamEvent.Exit(0),
+                    )
+                val client =
+                    ShellOpsClient(
+                        connection = FakeConnection { events.asFlow().toRemoteInputStream(scope) },
+                        dispatcherProvider = TestDispatcherProvider(),
+                    )
 
                 val collected = client.executeStream(ShellOpsCmd("ignored")).toList()
                 collected shouldContainExactly events
@@ -76,18 +77,21 @@ class ShellOpsClientStreamingTest : BaseTest() {
         val scope = makeScope()
         try {
             runBlocking {
-                val client = ShellOpsClient(
-                    connection = FakeConnection {
-                        flow<ShellOpsStreamEvent> {
-                            emit(ShellOpsStreamEvent.Stdout("partial output"))
-                            emit(ShellOpsStreamEvent.Error(wrappedMessage))
-                        }.toRemoteInputStream(scope)
-                    },
-                    dispatcherProvider = TestDispatcherProvider(),
-                )
+                val client =
+                    ShellOpsClient(
+                        connection =
+                            FakeConnection {
+                                flow<ShellOpsStreamEvent> {
+                                    emit(ShellOpsStreamEvent.Stdout("partial output"))
+                                    emit(ShellOpsStreamEvent.Error(wrappedMessage))
+                                }.toRemoteInputStream(scope)
+                            },
+                        dispatcherProvider = TestDispatcherProvider(),
+                    )
 
-                val thrown = runCatching { client.executeStream(ShellOpsCmd("ignored")).toList() }
-                    .exceptionOrNull()
+                val thrown =
+                    runCatching { client.executeStream(ShellOpsCmd("ignored")).toList() }
+                        .exceptionOrNull()
                 thrown.shouldBeInstanceOf<IOException>()
                 thrown!!.message shouldBe "Stream closed"
             }
@@ -106,24 +110,27 @@ class ShellOpsClientStreamingTest : BaseTest() {
         val scope = makeScope()
         try {
             runBlocking {
-                val client = ShellOpsClient(
-                    connection = object : ShellOpsConnection {
-                        override fun execute(cmd: ShellOpsCmd?): ShellOpsResult =
-                            throw UnsupportedOperationException()
-                        override fun executeStream(cmd: ShellOpsCmd?): RemoteInputStream =
-                            throw android.os.DeadObjectException("binder died")
-                        override fun asBinder(): IBinder? = null
-                    },
-                    dispatcherProvider = TestDispatcherProvider(),
-                )
+                val client =
+                    ShellOpsClient(
+                        connection =
+                            object : ShellOpsConnection {
+                                override fun execute(cmd: ShellOpsCmd?): ShellOpsResult = throw UnsupportedOperationException()
 
-                val thrown = runCatching { client.executeStream(ShellOpsCmd("ignored")).toList() }
-                    .exceptionOrNull()
+                                override fun executeStream(cmd: ShellOpsCmd?): RemoteInputStream =
+                                    throw android.os.DeadObjectException("binder died")
+
+                                override fun asBinder(): IBinder? = null
+                            },
+                        dispatcherProvider = TestDispatcherProvider(),
+                    )
+
+                val thrown =
+                    runCatching { client.executeStream(ShellOpsCmd("ignored")).toList() }
+                        .exceptionOrNull()
                 thrown.shouldBeInstanceOf<ServiceConnectionLostException>()
             }
         } finally {
             scope.cancel()
         }
     }
-
 }

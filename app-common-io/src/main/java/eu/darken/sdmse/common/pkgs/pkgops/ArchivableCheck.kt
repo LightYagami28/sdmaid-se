@@ -9,8 +9,10 @@ import eu.darken.sdmse.common.debug.logging.logTag
  * including the installer check it skips when the caller is the shell UID.
  */
 internal object ArchivableCheck {
-    fun responsibleInstaller(updateOwner: String?, installingPackage: String?): String? =
-        updateOwner?.takeIf { it.isNotEmpty() } ?: installingPackage?.takeIf { it.isNotEmpty() }
+    fun responsibleInstaller(
+        updateOwner: String?,
+        installingPackage: String?,
+    ): String? = updateOwner?.takeIf { it.isNotEmpty() } ?: installingPackage?.takeIf { it.isNotEmpty() }
 
     fun isArchivable(
         packageName: String,
@@ -19,19 +21,20 @@ internal object ArchivableCheck {
         hasUnarchiveReceiver: (installer: String, userId: Int) -> Boolean,
         hasLauncherActivity: (packageName: String, userId: Int) -> Boolean,
         isOptedOut: (packageName: String) -> Boolean,
-    ): Boolean = try {
-        val installer = installerOf(packageName, userId)
-        when {
-            installer == null -> false
-            !hasUnarchiveReceiver(installer, userId) -> false
-            !hasLauncherActivity(packageName, userId) -> false
-            isOptedOut(packageName) -> false
-            else -> true
+    ): Boolean =
+        try {
+            val installer = installerOf(packageName, userId)
+            when {
+                installer == null -> false
+                !hasUnarchiveReceiver(installer, userId) -> false
+                !hasLauncherActivity(packageName, userId) -> false
+                isOptedOut(packageName) -> false
+                else -> true
+            }
+        } catch (e: Exception) {
+            log(TAG, WARN) { "isArchivable($packageName, $userId) failed: $e" }
+            false
         }
-    } catch (e: Exception) {
-        log(TAG, WARN) { "isArchivable($packageName, $userId) failed: $e" }
-        false
-    }
 
     private val TAG = logTag("Pkg", "Ops", "ArchivableCheck")
 }

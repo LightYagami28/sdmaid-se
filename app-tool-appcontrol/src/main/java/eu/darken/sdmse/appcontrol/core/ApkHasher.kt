@@ -21,7 +21,10 @@ import kotlin.coroutines.CoroutineContext
  * Like [eu.darken.sdmse.appcontrol.core.export.copyChunked], the read is blocking, so a cancelled
  * caller would otherwise keep reading until the whole APK is through.
  */
-internal fun sha256Chunked(source: BufferedSource, context: CoroutineContext): Hasher.Result {
+internal fun sha256Chunked(
+    source: BufferedSource,
+    context: CoroutineContext,
+): Hasher.Result {
     val digest = MessageDigest.getInstance(Hasher.Type.SHA256.code)
     val buffer = ByteArray(Zipper.BUFFER)
     while (true) {
@@ -34,13 +37,16 @@ internal fun sha256Chunked(source: BufferedSource, context: CoroutineContext): H
 }
 
 @Reusable
-class ApkHasher @Inject constructor(
-    private val dispatcherProvider: DispatcherProvider,
-    private val gatewaySwitch: GatewaySwitch,
-) {
-    suspend fun sha256(path: APath): Hasher.Result = withContext(dispatcherProvider.IO) {
-        gatewaySwitch.file(path, readWrite = false).use { handle ->
-            handle.source().buffer().use { sha256Chunked(it, coroutineContext) }
-        }
+class ApkHasher
+    @Inject
+    constructor(
+        private val dispatcherProvider: DispatcherProvider,
+        private val gatewaySwitch: GatewaySwitch,
+    ) {
+        suspend fun sha256(path: APath): Hasher.Result =
+            withContext(dispatcherProvider.IO) {
+                gatewaySwitch.file(path, readWrite = false).use { handle ->
+                    handle.source().buffer().use { sha256Chunked(it, coroutineContext) }
+                }
+            }
     }
-}

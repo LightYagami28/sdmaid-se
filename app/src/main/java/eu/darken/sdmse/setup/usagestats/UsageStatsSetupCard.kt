@@ -42,9 +42,10 @@ internal fun UsageStatsSetupCard(
         Text(
             text = stringResource(R.string.setup_usagestats_body),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
         if (item.state.missingPermission.isEmpty()) {
             GrantStateLabel(
@@ -55,9 +56,10 @@ internal fun UsageStatsSetupCard(
         if (!item.state.isComplete) {
             Button(
                 onClick = item.onGrantAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
             ) {
                 Text(stringResource(CommonR.string.general_grant_access_action))
             }
@@ -67,9 +69,10 @@ internal fun UsageStatsSetupCard(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
     }
 }
@@ -79,13 +82,15 @@ internal fun UsageStatsSetupCard(
 private fun UsageStatsSetupCardPreview() {
     PreviewWrapper {
         UsageStatsSetupCard(
-            item = UsageStatsSetupCardItem(
-                state = UsageStatsSetupModule.Result(
-                    missingPermission = setOf(Permission.PACKAGE_USAGE_STATS),
+            item =
+                UsageStatsSetupCardItem(
+                    state =
+                        UsageStatsSetupModule.Result(
+                            missingPermission = setOf(Permission.PACKAGE_USAGE_STATS),
+                        ),
+                    onGrantAction = {},
+                    onHelp = {},
                 ),
-                onGrantAction = {},
-                onHelp = {},
-            ),
         )
     }
 }

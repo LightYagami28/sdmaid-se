@@ -13,11 +13,13 @@ import javax.inject.Singleton
 
 /** GPLAY-only. On a FOSS restore this section has no matching contributor and is skipped. */
 @Singleton
-class ReviewSettingsBackupContributor @Inject constructor(
-    settings: ReviewSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "review.gplay"
-}
+class ReviewSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: ReviewSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "review.gplay"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

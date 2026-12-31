@@ -17,20 +17,22 @@ object SystemCleanerListTour : GuidedTour {
      * filter row is anchored to teach the "open details to see matching files" affordance. A
      * populated screen always has at least one row, so the anchored step won't grace-skip.
      */
-    fun definition(): TourDefinition = TourDefinition(
-        id = id,
-        clickProtection = true,
-        steps = listOf(
-            TourStep(
-                stepId = "intro",
-                targetId = null,
-                body = R.string.tour_systemcleaner_intro_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "filter",
-                targetId = FILTER_ROW_TARGET,
-                body = R.string.tour_systemcleaner_filter_body.toCaString(),
-            ),
-        ),
-    )
+    fun definition(): TourDefinition =
+        TourDefinition(
+            id = id,
+            clickProtection = true,
+            steps =
+                listOf(
+                    TourStep(
+                        stepId = "intro",
+                        targetId = null,
+                        body = R.string.tour_systemcleaner_intro_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "filter",
+                        targetId = FILTER_ROW_TARGET,
+                        body = R.string.tour_systemcleaner_filter_body.toCaString(),
+                    ),
+                ),
+        )
 }

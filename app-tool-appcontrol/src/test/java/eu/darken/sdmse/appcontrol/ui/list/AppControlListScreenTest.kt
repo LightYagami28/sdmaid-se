@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.appcontrol.core.AppInfo
 import eu.darken.sdmse.appcontrol.core.FilterSettings
 import eu.darken.sdmse.appcontrol.core.SortSettings
-import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.ca.CaString
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -27,6 +26,7 @@ import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.pkgs.features.InstallDetails
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.features.Installed
+import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.user.UserHandle2
 import io.mockk.every
 import io.mockk.mockk
@@ -46,33 +46,35 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
         val userHandle = UserHandle2(0)
         val installId = InstallId(pkgId, userHandle)
         val labelCa: CaString = label.toCaString()
-        val pkg = mockk<Installed>(
-            relaxed = true,
-            moreInterfaces = arrayOf(InstallDetails::class),
-        ).apply {
-            every { id } returns pkgId
-            every { this@apply.installId } returns installId
-            every { this@apply.userHandle } returns userHandle
-            every { this@apply.label } returns labelCa
-            every { packageName } returns pkgName
-            every { (this@apply as InstallDetails).isEnabled } returns true
-            every { (this@apply as InstallDetails).isSystemApp } returns false
-            every { (this@apply as InstallDetails).installerInfo } returns mockk(relaxed = true)
-        }
+        val pkg =
+            mockk<Installed>(
+                relaxed = true,
+                moreInterfaces = arrayOf(InstallDetails::class),
+            ).apply {
+                every { id } returns pkgId
+                every { this@apply.installId } returns installId
+                every { this@apply.userHandle } returns userHandle
+                every { this@apply.label } returns labelCa
+                every { packageName } returns pkgName
+                every { (this@apply as InstallDetails).isEnabled } returns true
+                every { (this@apply as InstallDetails).isSystemApp } returns false
+                every { (this@apply as InstallDetails).installerInfo } returns mockk(relaxed = true)
+            }
         return AppControlListViewModel.Row(
-            appInfo = AppInfo(
-                pkg = pkg,
-                isActive = null,
-                sizes = null,
-                usage = null,
-                userProfile = null,
-                canBeToggled = false,
-                canBeStopped = false,
-                canBeExported = false,
-                canBeDeleted = false,
-                canBeArchived = canBeArchived,
-                canBeRestored = canBeRestored,
-            ),
+            appInfo =
+                AppInfo(
+                    pkg = pkg,
+                    isActive = null,
+                    sizes = null,
+                    usage = null,
+                    userProfile = null,
+                    canBeToggled = false,
+                    canBeStopped = false,
+                    canBeExported = false,
+                    canBeDeleted = false,
+                    canBeArchived = canBeArchived,
+                    canBeRestored = canBeRestored,
+                ),
             sectionKeyName = label.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
             sectionKeyPkg = pkgName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
         )
@@ -81,9 +83,10 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
     // The list screen reads LocalGuidedTourController via `LocalGuidedTourController.current`.
     // In production it's installed by the Activity composition. For unit tests we supply a relaxed
     // mock — the tour-start condition (`shouldStart`) defaults to `false` so no UI tour is shown.
-    private val mockTourController: GuidedTourController = mockk<GuidedTourController>(relaxed = true).apply {
-        every { session } returns MutableStateFlow<eu.darken.sdmse.common.compose.tour.TourSession?>(null)
-    }
+    private val mockTourController: GuidedTourController =
+        mockk<GuidedTourController>(relaxed = true).apply {
+            every { session } returns MutableStateFlow<eu.darken.sdmse.common.compose.tour.TourSession?>(null)
+        }
 
     private fun ComposeContentTestRule.setListScreen(
         state: AppControlListViewModel.State,
@@ -119,11 +122,12 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
     fun `populated state renders each row by its label`() {
         composeRule.setListScreen(
             AppControlListViewModel.State(
-                rows = listOf(
-                    row("com.alpha.app", label = "Alpha"),
-                    row("com.beta.app", label = "Beta"),
-                    row("com.gamma.app", label = "Gamma"),
-                ),
+                rows =
+                    listOf(
+                        row("com.alpha.app", label = "Alpha"),
+                        row("com.beta.app", label = "Beta"),
+                        row("com.gamma.app", label = "Gamma"),
+                    ),
             ),
         )
 
@@ -145,15 +149,17 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
             ),
         )
 
-        val gridBounds = composeRule
-            .onAllNodes(hasScrollAction())
-            .fetchSemanticsNodes()
-            .maxBy { it.boundsInRoot.height }
-            .boundsInRoot
-        val scrollerBounds = composeRule
-            .onNodeWithContentDescription("Fast scroller")
-            .fetchSemanticsNode()
-            .boundsInRoot
+        val gridBounds =
+            composeRule
+                .onAllNodes(hasScrollAction())
+                .fetchSemanticsNodes()
+                .maxBy { it.boundsInRoot.height }
+                .boundsInRoot
+        val scrollerBounds =
+            composeRule
+                .onNodeWithContentDescription("Fast scroller")
+                .fetchSemanticsNode()
+                .boundsInRoot
         val expectedInsetPx = with(composeRule.density) { 8.dp.toPx() }
 
         if (abs(scrollerBounds.top - gridBounds.top - expectedInsetPx) > 0.5f) {
@@ -174,9 +180,10 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
             CompositionLocalProvider(LocalGuidedTourController provides mockTourController) {
                 PreviewWrapper {
                     AppControlListScreen(
-                        stateSource = MutableStateFlow(
-                            AppControlListViewModel.State(rows = listOf(alpha, beta)),
-                        ),
+                        stateSource =
+                            MutableStateFlow(
+                                AppControlListViewModel.State(rows = listOf(alpha, beta)),
+                            ),
                         onTapRow = { tapped.add(it) },
                     )
                 }
@@ -233,13 +240,14 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
             CompositionLocalProvider(LocalGuidedTourController provides mockTourController) {
                 PreviewWrapper {
                     AppControlListScreen(
-                        stateSource = MutableStateFlow(
-                            AppControlListViewModel.State(
-                                rows = listOf(installed, archived),
-                                allowActionArchive = true,
-                                allowActionRestore = true,
+                        stateSource =
+                            MutableStateFlow(
+                                AppControlListViewModel.State(
+                                    rows = listOf(installed, archived),
+                                    allowActionArchive = true,
+                                    allowActionRestore = true,
+                                ),
                             ),
-                        ),
                         onRestoreSelected = { restored += it },
                     )
                 }
@@ -262,10 +270,11 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
         // that swaps the placeholder or formats the count differently.
         composeRule.setListScreen(
             AppControlListViewModel.State(
-                rows = listOf(
-                    row("com.alpha.app", label = "Alpha"),
-                    row("com.beta.app", label = "Beta"),
-                ),
+                rows =
+                    listOf(
+                        row("com.alpha.app", label = "Alpha"),
+                        row("com.beta.app", label = "Beta"),
+                    ),
             ),
         )
 
@@ -279,12 +288,14 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
         composeRule.setListScreen(
             AppControlListViewModel.State(
                 rows = emptyList(),
-                options = AppControlListViewModel.DisplayOptions(
-                    listFilter = FilterSettings(
-                        tags = setOf(FilterSettings.Tag.USER, FilterSettings.Tag.ENABLED),
+                options =
+                    AppControlListViewModel.DisplayOptions(
+                        listFilter =
+                            FilterSettings(
+                                tags = setOf(FilterSettings.Tag.USER, FilterSettings.Tag.ENABLED),
+                            ),
+                        listSort = SortSettings(),
                     ),
-                    listSort = SortSettings(),
-                ),
             ),
         )
 
@@ -294,11 +305,13 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `filter row and top bar actions are hidden while a task is executing`() {
-        val filterOptions = AppControlListViewModel.DisplayOptions(
-            listFilter = FilterSettings(
-                tags = setOf(FilterSettings.Tag.USER, FilterSettings.Tag.ENABLED),
-            ),
-        )
+        val filterOptions =
+            AppControlListViewModel.DisplayOptions(
+                listFilter =
+                    FilterSettings(
+                        tags = setOf(FilterSettings.Tag.USER, FilterSettings.Tag.ENABLED),
+                    ),
+            )
         composeRule.setListScreen(
             AppControlListViewModel.State(
                 rows = listOf(row("com.alpha.app", label = "Alpha")),
@@ -322,12 +335,13 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
             CompositionLocalProvider(LocalGuidedTourController provides mockTourController) {
                 PreviewWrapper {
                     AppControlListScreen(
-                        stateSource = MutableStateFlow(
-                            AppControlListViewModel.State(
-                                rows = listOf(row("com.alpha.app", label = "Alpha")),
-                                progress = Progress.Data(),
+                        stateSource =
+                            MutableStateFlow(
+                                AppControlListViewModel.State(
+                                    rows = listOf(row("com.alpha.app", label = "Alpha")),
+                                    progress = Progress.Data(),
+                                ),
                             ),
-                        ),
                         onCancel = { cancels += Unit },
                     )
                 }
@@ -363,9 +377,10 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
         composeRule.setListScreen(
             AppControlListViewModel.State(
                 rows = listOf(row("com.alpha.app", label = "Alpha")),
-                options = AppControlListViewModel.DisplayOptions(
-                    listFilter = FilterSettings(tags = setOf(FilterSettings.Tag.USER)),
-                ),
+                options =
+                    AppControlListViewModel.DisplayOptions(
+                        listFilter = FilterSettings(tags = setOf(FilterSettings.Tag.USER)),
+                    ),
             ),
         )
 
@@ -382,9 +397,10 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
             AppControlListViewModel.State(
                 rows = null,
                 progress = null,
-                options = AppControlListViewModel.DisplayOptions(
-                    listFilter = FilterSettings(tags = setOf(FilterSettings.Tag.USER)),
-                ),
+                options =
+                    AppControlListViewModel.DisplayOptions(
+                        listFilter = FilterSettings(tags = setOf(FilterSettings.Tag.USER)),
+                    ),
             ),
         )
 
@@ -402,14 +418,16 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 PreviewWrapper {
                     AppControlListScreen(
-                        stateSource = MutableStateFlow(
-                            AppControlListViewModel.State(
-                                rows = listOf(
-                                    row("com.alpha.app", label = "Alpha"),
-                                    row("com.beta.app", label = "Beta"),
+                        stateSource =
+                            MutableStateFlow(
+                                AppControlListViewModel.State(
+                                    rows =
+                                        listOf(
+                                            row("com.alpha.app", label = "Alpha"),
+                                            row("com.beta.app", label = "Beta"),
+                                        ),
                                 ),
                             ),
-                        ),
                     )
                 }
             }
@@ -427,9 +445,10 @@ class AppControlListScreenTest : BaseComposeRobolectricTest() {
         // Without a flag-driven branch the area renders a bare Box: no rows, no "Empty", no filter
         // row, no count, nothing explaining why the screen is blank.
         val cancelledMessage = "Scan cancelled, no apps were loaded."
-        val stateSource = MutableStateFlow(
-            AppControlListViewModel.State(rows = null, progress = null),
-        )
+        val stateSource =
+            MutableStateFlow(
+                AppControlListViewModel.State(rows = null, progress = null),
+            )
         composeRule.setContent {
             CompositionLocalProvider(LocalGuidedTourController provides mockTourController) {
                 PreviewWrapper {

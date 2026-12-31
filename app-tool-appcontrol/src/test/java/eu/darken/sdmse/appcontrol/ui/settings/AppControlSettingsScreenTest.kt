@@ -69,11 +69,12 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
     fun `tapping the sizing row toggles its callback with the inverted value`() {
         var captured: Boolean? = null
         composeRule.setSettingsScreen(
-            state = AppControlSettingsViewModel.State(
-                isPro = true,
-                sizingEnabled = true,
-                canInfoSize = true,
-            ),
+            state =
+                AppControlSettingsViewModel.State(
+                    isPro = true,
+                    sizingEnabled = true,
+                    canInfoSize = true,
+                ),
             onSizingChanged = { captured = it },
         )
 
@@ -87,11 +88,12 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
     fun `tapping the activity row toggles its callback`() {
         var captured: Boolean? = null
         composeRule.setSettingsScreen(
-            state = AppControlSettingsViewModel.State(
-                isPro = true,
-                activityEnabled = false,
-                canInfoActive = true,
-            ),
+            state =
+                AppControlSettingsViewModel.State(
+                    isPro = true,
+                    activityEnabled = false,
+                    canInfoActive = true,
+                ),
             onActivityChanged = { captured = it },
         )
 
@@ -131,8 +133,11 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
             ),
         )
 
-        val badgeCount = composeRule.onAllNodesWithContentDescription("Set up")
-            .fetchSemanticsNodes().size
+        val badgeCount =
+            composeRule
+                .onAllNodesWithContentDescription("Set up")
+                .fetchSemanticsNodes()
+                .size
         if (badgeCount < 1) {
             throw AssertionError("Expected at least one `Set up` badge but found $badgeCount")
         }
@@ -145,11 +150,12 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
         var changedCalls = 0
         var badgeClicks = 0
         composeRule.setSettingsScreen(
-            state = AppControlSettingsViewModel.State(
-                isPro = false,
-                multiUserEnabled = false,
-                canIncludeMultiUser = false,
-            ),
+            state =
+                AppControlSettingsViewModel.State(
+                    isPro = false,
+                    multiUserEnabled = false,
+                    canIncludeMultiUser = false,
+                ),
             onMultiUserChanged = { changedCalls++ },
             onMultiUserBadgeClick = { badgeClicks++ },
         )
@@ -167,12 +173,13 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
         // Pro user with the capability available — the row works as a normal switch.
         var changed: Boolean? = null
         composeRule.setSettingsScreen(
-            state = AppControlSettingsViewModel.State(
-                isPro = true,
-                multiUserEnabled = false,
-                canIncludeMultiUser = true,
-                multiUserGate = FeatureGateState.AVAILABLE,
-            ),
+            state =
+                AppControlSettingsViewModel.State(
+                    isPro = true,
+                    multiUserEnabled = false,
+                    canIncludeMultiUser = true,
+                    multiUserGate = FeatureGateState.AVAILABLE,
+                ),
             onMultiUserChanged = { changed = it },
         )
 

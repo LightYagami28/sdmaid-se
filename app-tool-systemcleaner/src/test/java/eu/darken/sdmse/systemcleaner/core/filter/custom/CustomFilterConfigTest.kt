@@ -15,26 +15,30 @@ class CustomFilterConfigTest : BaseTest() {
 
     @Test
     fun `config serialization`() {
-        val original = CustomFilterConfig(
-            identifier = "some-id",
-            label = "My label",
-            createdAt = Instant.parse("2023-08-14T19:55:42.921588Z"),
-            modifiedAt = Instant.parse("2023-08-14T19:55:42.921591Z"),
-            pathCriteria = setOf(
-                SegmentCriterium(
-                    segments = segs("path", "crit"),
-                    mode = SegmentCriterium.Mode.Ancestor()
-                )
-            ),
-            nameCriteria = setOf(
-                NameCriterium(
-                    name = "some.apk",
-                    mode = NameCriterium.Mode.Equal(ignoreCase = false)
-                )
+        val original =
+            CustomFilterConfig(
+                identifier = "some-id",
+                label = "My label",
+                createdAt = Instant.parse("2023-08-14T19:55:42.921588Z"),
+                modifiedAt = Instant.parse("2023-08-14T19:55:42.921591Z"),
+                pathCriteria =
+                    setOf(
+                        SegmentCriterium(
+                            segments = segs("path", "crit"),
+                            mode = SegmentCriterium.Mode.Ancestor(),
+                        ),
+                    ),
+                nameCriteria =
+                    setOf(
+                        NameCriterium(
+                            name = "some.apk",
+                            mode = NameCriterium.Mode.Equal(ignoreCase = false),
+                        ),
+                    ),
             )
-        )
         val rawJson = json.encodeToString(CustomFilterConfig.serializer(), original)
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "configVersion": 6,
                 "id": "some-id",

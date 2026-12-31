@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -38,7 +37,6 @@ import eu.darken.sdmse.appcleaner.core.forensics.ExpendablesFilterIdentifier
 import eu.darken.sdmse.appcleaner.ui.AppJunkDetailsRoute
 import eu.darken.sdmse.appcleaner.ui.details.page.AppJunkPage
 import eu.darken.sdmse.appcleaner.ui.labelRes
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.AppIconExtraSlot
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
@@ -46,6 +44,7 @@ import eu.darken.sdmse.common.compose.layout.SdmDeleteAction
 import eu.darken.sdmse.common.compose.layout.SdmEmptyState
 import eu.darken.sdmse.common.compose.layout.SdmExcludeAction
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmScrollableTabStrip
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
@@ -64,6 +63,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AppJunkDetailsScreenHost(
@@ -87,42 +87,49 @@ fun AppJunkDetailsScreenHost(
         vm.events.collect { event ->
             when (event) {
                 is AppJunkDetailsViewModel.Event.ConfirmDelete -> pendingSpec = event.spec
-                is AppJunkDetailsViewModel.Event.TaskResult -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = event.result.primaryInfo.get(context),
-                        duration = SnackbarDuration.Long,
-                    )
-                }
-                is AppJunkDetailsViewModel.Event.HeaderExclusionCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.count,
-                        event.count,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = undoActionLabel,
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.onUndoExclude(event.undo, event.restoreTarget)
+                is AppJunkDetailsViewModel.Event.TaskResult ->
+                    snackScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = event.result.primaryInfo.get(context),
+                            duration = SnackbarDuration.Long,
+                        )
                     }
-                }
-                is AppJunkDetailsViewModel.Event.SelectionExclusionsCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.count,
-                        event.count,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = viewActionLabel,
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.onShowExclusions()
+                is AppJunkDetailsViewModel.Event.HeaderExclusionCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.count,
+                                event.count,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = undoActionLabel,
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.onUndoExclude(event.undo, event.restoreTarget)
+                        }
                     }
-                }
+                is AppJunkDetailsViewModel.Event.SelectionExclusionsCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.count,
+                                event.count,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = viewActionLabel,
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.onShowExclusions()
+                        }
+                    }
             }
         }
     }
@@ -144,18 +151,20 @@ fun AppJunkDetailsScreenHost(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = message,
             onDismissRequest = { pendingSpec = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    val captured = spec
-                    pendingSpec = null
-                    vm.confirmDelete(captured)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingSpec = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        val captured = spec
+                        pendingSpec = null
+                        vm.confirmDelete(captured)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingSpec = null },
+                ),
         )
     }
 }
@@ -165,23 +174,27 @@ private fun describeSpec(spec: DeleteSpec): String {
     val context = LocalContext.current
     return when (spec) {
         is DeleteSpec.WholeJunk -> stringResource(R.string.appcleaner_delete_confirmation_message_x, spec.appLabel)
-        is DeleteSpec.Inaccessible -> stringResource(
-            R.string.appcleaner_delete_confirmation_message_x,
-            "${spec.appLabel} (${context.getString(R.string.appcleaner_item_caches_inaccessible_title)})",
-        )
-        is DeleteSpec.Category -> stringResource(
-            R.string.appcleaner_delete_confirmation_message_x,
-            "${spec.appLabel} → ${spec.categoryLabel}",
-        )
-        is DeleteSpec.SingleFile -> stringResource(
-            CommonR.string.general_delete_confirmation_message_x,
-            spec.displayName,
-        )
-        is DeleteSpec.SelectedFiles -> pluralStringResource(
-            R.plurals.appcleaner_delete_confirmation_message_selected_x_items,
-            spec.paths.size,
-            spec.paths.size,
-        )
+        is DeleteSpec.Inaccessible ->
+            stringResource(
+                R.string.appcleaner_delete_confirmation_message_x,
+                "${spec.appLabel} (${context.getString(R.string.appcleaner_item_caches_inaccessible_title)})",
+            )
+        is DeleteSpec.Category ->
+            stringResource(
+                R.string.appcleaner_delete_confirmation_message_x,
+                "${spec.appLabel} → ${spec.categoryLabel}",
+            )
+        is DeleteSpec.SingleFile ->
+            stringResource(
+                CommonR.string.general_delete_confirmation_message_x,
+                spec.displayName,
+            )
+        is DeleteSpec.SelectedFiles ->
+            pluralStringResource(
+                R.plurals.appcleaner_delete_confirmation_message_selected_x_items,
+                spec.paths.size,
+                spec.paths.size,
+            )
     }
 }
 
@@ -226,9 +239,16 @@ internal fun AppJunkDetailsScreen(
     }
 
     val currentJunk: AppJunk? = items.getOrNull(pagerState.currentPage)
-    val livePaths = remember(currentJunk?.identifier, currentJunk?.expendables) {
-        currentJunk?.expendables?.values?.flatten()?.map { it.path }?.toSet().orEmpty()
-    }
+    val livePaths =
+        remember(currentJunk?.identifier, currentJunk?.expendables) {
+            currentJunk
+                ?.expendables
+                ?.values
+                ?.flatten()
+                ?.map { it.path }
+                ?.toSet()
+                .orEmpty()
+        }
     LaunchedEffect(livePaths) {
         selection.retainAll(livePaths)
     }
@@ -280,9 +300,10 @@ internal fun AppJunkDetailsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
@@ -306,9 +327,10 @@ internal fun AppJunkDetailsScreen(
                             )
                         }
                         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                            val spanCount = remember(maxWidth) {
-                                context.getSpanCount(widthDp = SdmListDefaults.DetailGridMinWidth.value.toInt())
-                            }
+                            val spanCount =
+                                remember(maxWidth) {
+                                    context.getSpanCount(widthDp = SdmListDefaults.DetailGridMinWidth.value.toInt())
+                                }
                             val pageWidth = maxWidth / spanCount
                             HorizontalPager(
                                 state = pagerState,
@@ -356,15 +378,18 @@ internal fun AppJunkDetailsScreen(
                                         )
                                     },
                                     onDeleteFile = { category, path ->
-                                        val match = junk.expendables?.get(category)
-                                            ?.firstOrNull { it.path == path }
+                                        val match =
+                                            junk.expendables
+                                                ?.get(category)
+                                                ?.firstOrNull { it.path == path }
                                         onRequestDelete(
                                             DeleteSpec.SingleFile(
                                                 installId = junk.identifier,
                                                 category = category,
                                                 path = path,
-                                                displayName = match?.lookup?.userReadablePath?.get(context)
-                                                    ?: path.path,
+                                                displayName =
+                                                    match?.lookup?.userReadablePath?.get(context)
+                                                        ?: path.path,
                                             ),
                                         )
                                     },

@@ -14,23 +14,29 @@ import eu.darken.sdmse.common.error.HasLocalizedError
 import eu.darken.sdmse.common.error.LocalizedError
 
 class SecurityCenterMissingPermissionException(
-    message: String = "App `com.miui.securitycenter` is missing the GET_USAGE_STATS permission."
-) : InvalidSystemStateException(message), HasLocalizedError {
-    override fun getLocalizedError() = LocalizedError(
-        throwable = this,
-        label = R.string.appcleaner_automation_error_securitycenter_permission_title.toCaString(),
-        description = R.string.appcleaner_automation_error_securitycenter_permission_body.toCaString(),
-        fixActionLabel = eu.darken.sdmse.common.R.string.general_grant_access_action.toCaString(),
-        fixAction = {
-            try {
-                it.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-            } catch (e: Exception) {
-                log(TAG, ERROR) { "Failed to open usage access settings: ${e.asLog()}" }
-            }
-        },
-        infoActionLabel = eu.darken.sdmse.common.R.string.general_help_action.toCaString(),
-        infoAction = { WebpageTool.open(it, "https://sdmse.darken.eu/appcleaner#commiuisecuritycenter") }
-    )
+    message: String = "App `com.miui.securitycenter` is missing the GET_USAGE_STATS permission.",
+) : InvalidSystemStateException(message),
+    HasLocalizedError {
+    override fun getLocalizedError() =
+        LocalizedError(
+            throwable = this,
+            label = R.string.appcleaner_automation_error_securitycenter_permission_title.toCaString(),
+            description = R.string.appcleaner_automation_error_securitycenter_permission_body.toCaString(),
+            fixActionLabel =
+                eu.darken.sdmse.common.R.string.general_grant_access_action
+                    .toCaString(),
+            fixAction = {
+                try {
+                    it.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                } catch (e: Exception) {
+                    log(TAG, ERROR) { "Failed to open usage access settings: ${e.asLog()}" }
+                }
+            },
+            infoActionLabel =
+                eu.darken.sdmse.common.R.string.general_help_action
+                    .toCaString(),
+            infoAction = { WebpageTool.open(it, "https://sdmse.darken.eu/appcleaner#commiuisecuritycenter") },
+        )
 
     companion object {
         private val TAG = logTag("AppCleaner", "Automation", "HyperOS", "SecurityCenter")

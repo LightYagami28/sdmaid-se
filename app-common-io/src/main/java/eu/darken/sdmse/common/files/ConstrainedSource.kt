@@ -7,12 +7,15 @@ import java.io.IOException
 
 class ConstrainedSource constructor(
     private val parent: Source,
-    byteLimit: Long
+    byteLimit: Long,
 ) : Source {
     private var closed: Boolean = false
     private var bytesRemaining: Long = byteLimit
 
-    override fun read(sink: Buffer, byteCount: Long): Long {
+    override fun read(
+        sink: Buffer,
+        byteCount: Long,
+    ): Long {
         require(byteCount >= 0L) { "byteCount < 0: $byteCount" }
         check(!closed) { "ConstrainedSource is already closed!" }
         if (bytesRemaining == 0L) return -1
@@ -31,6 +34,4 @@ class ConstrainedSource constructor(
     }
 }
 
-fun Source.constrain(byteLimit: Long): Source {
-    return ConstrainedSource(this, byteLimit)
-}
+fun Source.constrain(byteLimit: Long): Source = ConstrainedSource(this, byteLimit)

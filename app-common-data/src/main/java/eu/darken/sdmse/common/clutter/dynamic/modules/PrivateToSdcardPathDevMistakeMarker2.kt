@@ -17,15 +17,20 @@ import javax.inject.Inject
  */
 @SuppressLint("SdCardPath")
 @Reusable
-class PrivateToSdcardPathDevMistakeMarker2 @Inject constructor() : NestedPackageMatcher(
-    DataArea.Type.SDCARD,
-    listOf("data", "user", "0"),
-    emptySet()
-) {
-    override fun toString(): String = "PrivateToSdcardPathDevMistakeMarker2"
+class PrivateToSdcardPathDevMistakeMarker2
+    @Inject
+    constructor() :
+    NestedPackageMatcher(
+            DataArea.Type.SDCARD,
+            listOf("data", "user", "0"),
+            emptySet(),
+        ) {
+        override fun toString(): String = "PrivateToSdcardPathDevMistakeMarker2"
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun source(source: PrivateToSdcardPathDevMistakeMarker2): MarkerSource
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun source(source: PrivateToSdcardPathDevMistakeMarker2): MarkerSource
+        }
     }
-}

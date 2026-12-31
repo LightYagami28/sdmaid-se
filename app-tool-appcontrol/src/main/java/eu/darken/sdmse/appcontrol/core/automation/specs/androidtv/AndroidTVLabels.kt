@@ -8,25 +8,23 @@ import eu.darken.sdmse.common.pkgs.toPkgId
 import javax.inject.Inject
 
 @Reusable
-open class AndroidTVLabels @Inject constructor() : AppControlLabelSource {
-    fun getForceStopButtonDynamic(
-        acsContext: AutomationExplorer.Context
-    ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("device_apps_app_management_force_stop"))
+open class AndroidTVLabels
+    @Inject
+    constructor() : AppControlLabelSource {
+        fun getForceStopButtonDynamic(acsContext: AutomationExplorer.Context): Set<String> =
+            acsContext.getStrings(SETTINGS_PKG, setOf("device_apps_app_management_force_stop"))
 
-    fun getForceStopDialogText(
-        acsContext: AutomationExplorer.Context
-    ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("device_apps_app_management_force_stop_desc"))
+        fun getForceStopDialogText(acsContext: AutomationExplorer.Context): Set<String> =
+            acsContext.getStrings(SETTINGS_PKG, setOf("device_apps_app_management_force_stop_desc"))
 
-    fun getForceStopDialogOkDynamic(
-        acsContext: AutomationExplorer.Context
-    ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("okay", "dlg_ok"))
+        fun getForceStopDialogOkDynamic(acsContext: AutomationExplorer.Context): Set<String> =
+            acsContext.getStrings(SETTINGS_PKG, setOf("okay", "dlg_ok"))
 
-    fun getForceStopDialogCancelDynamic(
-        acsContext: AutomationExplorer.Context
-    ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("cancel", "dlg_cancel"))
+        fun getForceStopDialogCancelDynamic(acsContext: AutomationExplorer.Context): Set<String> =
+            acsContext.getStrings(SETTINGS_PKG, setOf("cancel", "dlg_cancel"))
 
-    companion object {
-        val SETTINGS_PKG = "com.android.tv.settings".toPkgId()
-        val TAG: String = logTag("AppControl", "Automation", "AndroidTV", "Specs")
+        companion object {
+            val SETTINGS_PKG = "com.android.tv.settings".toPkgId()
+            val TAG: String = logTag("AppControl", "Automation", "AndroidTV", "Specs")
+        }
     }
-}

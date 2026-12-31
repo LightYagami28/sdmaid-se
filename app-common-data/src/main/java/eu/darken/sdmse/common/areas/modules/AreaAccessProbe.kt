@@ -36,37 +36,38 @@ internal suspend fun probeWriteAccess(
     var createAttempted = false
     var createFailed = false
 
-    val accessible = try {
-        if (exists()) {
-            log(tag, WARN) { "Probe exists already, not touching it: $probe" }
-            false
-        } else {
-            createAttempted = true
-            try {
-                create()
-            } catch (e: IOException) {
-                createFailed = true
-                throw e
-            }
-            exists().also {
-                if (!it) log(tag) { "Failed to create probe $probe" }
-            }
-        }
-    } catch (e: IOException) {
-        log(tag, WARN) { "Couldn't create probe $probe: ${e.asLog()}" }
-        false
-    } finally {
-        if (createAttempted) {
-            withContext(NonCancellable) {
+    val accessible =
+        try {
+            if (exists()) {
+                log(tag, WARN) { "Probe exists already, not touching it: $probe" }
+                false
+            } else {
+                createAttempted = true
                 try {
-                    withTimeout(cleanupTimeout) { delete() }
-                } catch (e: Exception) {
-                    // When creation failed there is usually nothing to delete
-                    log(tag, if (createFailed) WARN else ERROR) { "Clean up of $probe failed: $e" }
+                    create()
+                } catch (e: IOException) {
+                    createFailed = true
+                    throw e
+                }
+                exists().also {
+                    if (!it) log(tag) { "Failed to create probe $probe" }
+                }
+            }
+        } catch (e: IOException) {
+            log(tag, WARN) { "Couldn't create probe $probe: ${e.asLog()}" }
+            false
+        } finally {
+            if (createAttempted) {
+                withContext(NonCancellable) {
+                    try {
+                        withTimeout(cleanupTimeout) { delete() }
+                    } catch (e: Exception) {
+                        // When creation failed there is usually nothing to delete
+                        log(tag, if (createFailed) WARN else ERROR) { "Clean up of $probe failed: $e" }
+                    }
                 }
             }
         }
-    }
 
     // An IOException can be a wrapped cancellation, don't report "inaccessible" for a cancelled caller
     currentCoroutineContext().ensureActive()
@@ -77,23 +78,25 @@ internal suspend fun LocalGateway.probeWriteAccess(
     tag: String,
     probe: LocalPath,
     mode: LocalGateway.Mode,
-): Boolean = probeWriteAccess(
-    tag = tag,
-    probe = probe,
-    create = { createFile(probe, mode = mode) },
-    exists = { exists(probe, mode = mode) },
-    delete = { delete(probe, mode = mode, dryRun = false) },
-)
+): Boolean =
+    probeWriteAccess(
+        tag = tag,
+        probe = probe,
+        create = { createFile(probe, mode = mode) },
+        exists = { exists(probe, mode = mode) },
+        delete = { delete(probe, mode = mode, dryRun = false) },
+    )
 
 internal suspend fun SAFGateway.probeWriteAccess(
     tag: String,
     probe: SAFPath,
-): Boolean = probeWriteAccess(
-    tag = tag,
-    probe = probe,
-    create = { createFile(probe) },
-    exists = { exists(probe) },
-    delete = { delete(probe, recursive = false, dryRun = false) },
-)
+): Boolean =
+    probeWriteAccess(
+        tag = tag,
+        probe = probe,
+        create = { createFile(probe) },
+        exists = { exists(probe) },
+        delete = { delete(probe, recursive = false, dryRun = false) },
+    )
 
 internal val PROBE_CLEANUP_TIMEOUT = 10.seconds

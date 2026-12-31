@@ -101,11 +101,12 @@ class ShizukuSetupModuleTest : BaseTest() {
         every { shizukuManager.connectionChanges } returns connectionChanges
         every { shizukuManager.permissionChanges } returns emptyFlow()
         every { shizukuManager.useShizuku } returns flowOf(false)
-        coEvery { shizukuManager.availability() } returns AdbAvailability.Installed(
-            backend = AdbBackend.SHIZUKU,
-            packageName = shizukuPkg.name,
-            connected = true,
-        )
+        coEvery { shizukuManager.availability() } returns
+            AdbAvailability.Installed(
+                backend = AdbBackend.SHIZUKU,
+                packageName = shizukuPkg.name,
+                connected = true,
+            )
         coEvery { shizukuManager.backendOf(any()) } answers {
             when (val availability = firstArg<AdbAvailability?>()) {
                 is AdbAvailability.Installed -> availability.backend
@@ -121,7 +122,10 @@ class ShizukuSetupModuleTest : BaseTest() {
         coEvery { shizukuManager.activeBackend() } returns AdbBackend.SHIZUKU
         coEvery { shizukuManager.isGranted() } returns true
         coEvery { shizukuManager.requestPermission() } returns AdbPermission.GRANTED
-        coEvery { shizukuManager.getServiceState() } coAnswers { probeCount++; ShizukuServiceState.Available }
+        coEvery { shizukuManager.getServiceState() } coAnswers {
+            probeCount++
+            ShizukuServiceState.Available
+        }
 
         every { rootManager.useRoot } returns flowOf(false)
     }
@@ -144,29 +148,30 @@ class ShizukuSetupModuleTest : BaseTest() {
         rootManager,
     )
 
-    @Test fun `initial connection notification starts exactly one snapshot and probe`() = runTest {
-        linkFlow.value = mockk()
-        var snapshots = 0
-        var cancelledProbes = 0
-        coEvery { shizukuManager.availability() } answers {
-            snapshots++
-            AdbAvailability.Installed(AdbBackend.SHIZUKU, shizukuPkg.name, connected = true)
-        }
-        coEvery { shizukuManager.getServiceState() } coAnswers {
-            probeCount++
-            try {
-                awaitCancellation()
-            } finally {
-                cancelledProbes++
+    @Test fun `initial connection notification starts exactly one snapshot and probe`() =
+        runTest {
+            linkFlow.value = mockk()
+            var snapshots = 0
+            var cancelledProbes = 0
+            coEvery { shizukuManager.availability() } answers {
+                snapshots++
+                AdbAvailability.Installed(AdbBackend.SHIZUKU, shizukuPkg.name, connected = true)
             }
-        }
-        val mod = module(moduleScope = backgroundScope)
-        backgroundScope.launch { mod.state.collect {} }
-        runCurrent()
+            coEvery { shizukuManager.getServiceState() } coAnswers {
+                probeCount++
+                try {
+                    awaitCancellation()
+                } finally {
+                    cancelledProbes++
+                }
+            }
+            val mod = module(moduleScope = backgroundScope)
+            backgroundScope.launch { mod.state.collect {} }
+            runCurrent()
 
-        println("Initial counts: snapshots=$snapshots, probes=$probeCount, cancelled=$cancelledProbes")
-        listOf(snapshots, probeCount, cancelledProbes) shouldBe listOf(1, 1, 0)
-    }
+            println("Initial counts: snapshots=$snapshots, probes=$probeCount, cancelled=$cancelledProbes")
+            listOf(snapshots, probeCount, cancelledProbes) shouldBe listOf(1, 1, 0)
+        }
 
     @Test fun `first subscription emits Loading then Result`() {
         val mod = module()
@@ -255,9 +260,11 @@ class ShizukuSetupModuleTest : BaseTest() {
         coEvery { shizukuManager.availability() } returns null
 
         val collector = module().state.test(tag = "unknown", scope = scope)
-        val settled = collector.await { _, latest ->
-            latest is ShizukuSetupModule.Result && !latest.isChecking
-        }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
+        val settled =
+            collector
+                .await { _, latest ->
+                    latest is ShizukuSetupModule.Result && !latest.isChecking
+                }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
 
         settled.backend shouldBe AdbBackend.SHIZUKU
         settled.managerTooOld shouldBe false
@@ -284,11 +291,12 @@ class ShizukuSetupModuleTest : BaseTest() {
     }
 
     @Test fun `only Available counts as our service being up`() {
-        fun resultWith(state: ShizukuServiceState) = ShizukuSetupModule.Result(
-            pkg = shizukuPkg,
-            useShizuku = true,
-            serviceState = state,
-        )
+        fun resultWith(state: ShizukuServiceState) =
+            ShizukuSetupModule.Result(
+                pkg = shizukuPkg,
+                useShizuku = true,
+                serviceState = state,
+            )
 
         resultWith(ShizukuServiceState.Available).ourService shouldBe true
         resultWith(ShizukuServiceState.NotChecked).ourService shouldBe false
@@ -306,14 +314,15 @@ class ShizukuSetupModuleTest : BaseTest() {
             managerTooOld: Boolean = false,
             sdMaidTooOld: Boolean = false,
             state: ShizukuServiceState = ShizukuServiceState.NotChecked,
-        ) = ShizukuSetupModule.Result(
-            pkg = shizukuPkg,
-            useShizuku = useShizuku,
-            isInstalled = isInstalled,
-            managerTooOld = managerTooOld,
-            sdMaidTooOld = sdMaidTooOld,
-            serviceState = state,
-        ).isComplete
+        ) = ShizukuSetupModule
+            .Result(
+                pkg = shizukuPkg,
+                useShizuku = useShizuku,
+                isInstalled = isInstalled,
+                managerTooOld = managerTooOld,
+                sdMaidTooOld = sdMaidTooOld,
+                serviceState = state,
+            ).isComplete
 
         // Opted in and working is the only complete "on" state.
         complete(true, state = ShizukuServiceState.Available) shouldBe true
@@ -346,9 +355,10 @@ class ShizukuSetupModuleTest : BaseTest() {
         val collector = mod.state.test(tag = "throwing", scope = scope)
         collector.await { values, _ -> values.any { it is ShizukuSetupModule.Result && !it.isChecking } }
 
-        val settled = collector.latestValues
-            .filterIsInstance<ShizukuSetupModule.Result>()
-            .last { !it.isChecking }
+        val settled =
+            collector.latestValues
+                .filterIsInstance<ShizukuSetupModule.Result>()
+                .last { !it.isChecking }
         settled.serviceState shouldBe ShizukuServiceState.Failed
         settled.isChecking shouldBe false
 
@@ -369,10 +379,11 @@ class ShizukuSetupModuleTest : BaseTest() {
         // Shizuku+ next to its Compat Hub: the Hub owns the stock permission but has no launcher
         // activity, so opening it from the card would do nothing.
         coEvery { shizukuManager.getManagerId(any()) } returns shizukuPkg
-        coEvery { shizukuManager.activeManagerIds(any()) } returns setOf(
-            shizukuPkg,
-            "af.shizuku.plus.api".toPkgId(),
-        )
+        coEvery { shizukuManager.activeManagerIds(any()) } returns
+            setOf(
+                shizukuPkg,
+                "af.shizuku.plus.api".toPkgId(),
+            )
         every { packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api") } returns null
         every { packageManager.getLaunchIntentForPackage("af.shizuku.plus.api") } returns mockk<Intent>()
 
@@ -381,10 +392,11 @@ class ShizukuSetupModuleTest : BaseTest() {
 
     @Test fun `card package falls back to the detected manager when none can be opened`() {
         coEvery { shizukuManager.getManagerId(any()) } returns shizukuPkg
-        coEvery { shizukuManager.activeManagerIds(any()) } returns setOf(
-            shizukuPkg,
-            "af.shizuku.plus.api".toPkgId(),
-        )
+        coEvery { shizukuManager.activeManagerIds(any()) } returns
+            setOf(
+                shizukuPkg,
+                "af.shizuku.plus.api".toPkgId(),
+            )
         every { packageManager.getLaunchIntentForPackage(any()) } returns null
 
         firstResult(module()).pkg shouldBe shizukuPkg
@@ -412,21 +424,23 @@ class ShizukuSetupModuleTest : BaseTest() {
     // --- backend -------------------------------------------------------------------------------
 
     @Test fun `the result carries the backend of the availability snapshot`() {
-        coEvery { shizukuManager.availability() } returns AdbAvailability.Installed(
-            backend = AdbBackend.PORTER,
-            packageName = porterPkg.name,
-            connected = true,
-        )
+        coEvery { shizukuManager.availability() } returns
+            AdbAvailability.Installed(
+                backend = AdbBackend.PORTER,
+                packageName = porterPkg.name,
+                connected = true,
+            )
 
         firstResult(module()).backend shouldBe AdbBackend.PORTER
     }
 
     @Test fun `every lookup uses the backend of one availability snapshot`() {
-        coEvery { shizukuManager.availability() } returns AdbAvailability.Installed(
-            backend = AdbBackend.PORTER,
-            packageName = porterPkg.name,
-            connected = false,
-        )
+        coEvery { shizukuManager.availability() } returns
+            AdbAvailability.Installed(
+                backend = AdbBackend.PORTER,
+                packageName = porterPkg.name,
+                connected = false,
+            )
         coEvery { shizukuManager.getManagerId(any()) } returns null
 
         firstResult(module())
@@ -478,171 +492,195 @@ class ShizukuSetupModuleTest : BaseTest() {
         linkFlow.value = mockk<AdbLink>()
         runBlocking { connectionChanges.emit(Unit) }
 
-        val settled = collector.await { _, latest ->
-            latest is ShizukuSetupModule.Result && !latest.isChecking && latest.blockedManager == null
-        }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
+        val settled =
+            collector
+                .await { _, latest ->
+                    latest is ShizukuSetupModule.Result && !latest.isChecking && latest.blockedManager == null
+                }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
         settled.isInstalled shouldBe true
 
         runBlocking { collector.cancelAndJoin() }
     }
 
-    @Test fun `state notifications refresh changed incompatibilities and refused server death with no link`() = runTest {
-        stubPorterInstalledNotConnected()
-        val disconnected = AdbAvailability.Installed(AdbBackend.PORTER, porterPkg.name, connected = false)
-        val managerTooOld = AdbAvailability.Incompatible(
-            AdbBackend.PORTER, porterPkg.name, serverTooOld = true, clientTooOld = false,
-        )
-        val clientTooOld = managerTooOld.copy(serverTooOld = false, clientTooOld = true)
-        var availability: AdbAvailability = disconnected
-        coEvery { shizukuManager.availability() } answers { availability }
-        coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.Unknown
-        val results = mutableListOf<ShizukuSetupModule.Result>()
-        val mod = module(moduleScope = backgroundScope)
-        backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
-        runCurrent()
+    @Test fun `state notifications refresh changed incompatibilities and refused server death with no link`() =
+        runTest {
+            stubPorterInstalledNotConnected()
+            val disconnected = AdbAvailability.Installed(AdbBackend.PORTER, porterPkg.name, connected = false)
+            val managerTooOld =
+                AdbAvailability.Incompatible(
+                    AdbBackend.PORTER,
+                    porterPkg.name,
+                    serverTooOld = true,
+                    clientTooOld = false,
+                )
+            val clientTooOld = managerTooOld.copy(serverTooOld = false, clientTooOld = true)
+            var availability: AdbAvailability = disconnected
+            coEvery { shizukuManager.availability() } answers { availability }
+            coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.Unknown
+            val results = mutableListOf<ShizukuSetupModule.Result>()
+            val mod = module(moduleScope = backgroundScope)
+            backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
+            runCurrent()
 
-        results.last().managerTooOld shouldBe false
-        results.last().sdMaidTooOld shouldBe false
-        coVerify(exactly = 1) { shizukuManager.availability() }
+            results.last().managerTooOld shouldBe false
+            results.last().sdMaidTooOld shouldBe false
+            coVerify(exactly = 1) { shizukuManager.availability() }
 
-        listOf(managerTooOld, clientTooOld, disconnected).forEachIndexed { index, next ->
-            val before = results.size
-            availability = next
+            listOf(managerTooOld, clientTooOld, disconnected).forEachIndexed { index, next ->
+                val before = results.size
+                availability = next
+                connectionChanges.emit(Unit)
+                runCurrent()
+
+                results.size shouldBeGreaterThan before
+                val settled = results.last()
+                settled.isChecking shouldBe false
+                settled.managerTooOld shouldBe (next == managerTooOld)
+                settled.sdMaidTooOld shouldBe (next == clientTooOld)
+                settled.backend shouldBe AdbBackend.PORTER
+                settled.pkg shouldBe porterPkg
+                settled.isInstalled shouldBe true
+                settled.isComplete shouldBe false
+                settled.blockedManager shouldBe shizukuPkg
+                linkFlow.value shouldBe null
+                coVerify(exactly = index + 2) { shizukuManager.availability() }
+            }
+            coVerify(exactly = 0) { shizukuManager.requestPermission() }
+        }
+
+    @Test fun `a compatible connection clears incompatibility diagnostics while continuously collected`() =
+        runTest {
+            stubPorterInstalledNotConnected()
+            var availability: AdbAvailability =
+                AdbAvailability.Incompatible(
+                    AdbBackend.PORTER,
+                    porterPkg.name,
+                    serverTooOld = false,
+                    clientTooOld = true,
+                )
+            coEvery { shizukuManager.availability() } answers { availability }
+            coEvery { shizukuManager.getServiceState() } answers {
+                if (linkFlow.value == null) ShizukuServiceState.Unknown else ShizukuServiceState.Available
+            }
+            val results = mutableListOf<ShizukuSetupModule.Result>()
+            val mod = module(moduleScope = backgroundScope)
+            backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
+            runCurrent()
+            results.last().sdMaidTooOld shouldBe true
+            results.last().isComplete shouldBe false
+
+            linkFlow.value = mockk()
+            availability = AdbAvailability.Installed(AdbBackend.PORTER, porterPkg.name, connected = true)
             connectionChanges.emit(Unit)
             runCurrent()
 
-            results.size shouldBeGreaterThan before
             val settled = results.last()
             settled.isChecking shouldBe false
-            settled.managerTooOld shouldBe (next == managerTooOld)
-            settled.sdMaidTooOld shouldBe (next == clientTooOld)
+            settled.managerTooOld shouldBe false
+            settled.sdMaidTooOld shouldBe false
+            settled.blockedManager shouldBe null
+            settled.ourService shouldBe true
+            settled.isComplete shouldBe true
+            coVerify(exactly = 2) { shizukuManager.availability() }
+            coVerify(exactly = 0) { shizukuManager.requestPermission() }
+        }
+
+    @Test fun `a connected replacement refreshes diagnostics and service state without manual refresh`() =
+        runTest {
+            linkFlow.value = mockk()
+            val results = mutableListOf<ShizukuSetupModule.Result>()
+            val mod = module(moduleScope = backgroundScope)
+            backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
+            runCurrent()
+            results.last().backend shouldBe AdbBackend.SHIZUKU
+            results.last().ourService shouldBe true
+
+            linkFlow.value = mockk()
+            coEvery { shizukuManager.availability() } returns
+                AdbAvailability.Installed(
+                    AdbBackend.PORTER,
+                    porterPkg.name,
+                    connected = true,
+                )
+            coEvery { shizukuManager.getManagerId(any()) } returns porterPkg
+            coEvery { shizukuManager.activeManagerIds(any()) } returns setOf(porterPkg)
+            coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.PermissionDenied(permanently = false)
+            connectionChanges.emit(Unit)
+            runCurrent()
+
+            val settled = results.last()
+            settled.isChecking shouldBe false
             settled.backend shouldBe AdbBackend.PORTER
             settled.pkg shouldBe porterPkg
-            settled.isInstalled shouldBe true
+            settled.serviceState shouldBe ShizukuServiceState.PermissionDenied(permanently = false)
+            settled.ourService shouldBe false
             settled.isComplete shouldBe false
-            settled.blockedManager shouldBe shizukuPkg
-            linkFlow.value shouldBe null
-            coVerify(exactly = index + 2) { shizukuManager.availability() }
+            coVerify(exactly = 2) { shizukuManager.availability() }
+            coVerify(exactly = 2) { shizukuManager.getServiceState() }
+            coVerify(exactly = 0) { shizukuManager.requestPermission() }
         }
-        coVerify(exactly = 0) { shizukuManager.requestPermission() }
-    }
 
-    @Test fun `a compatible connection clears incompatibility diagnostics while continuously collected`() = runTest {
-        stubPorterInstalledNotConnected()
-        var availability: AdbAvailability = AdbAvailability.Incompatible(
-            AdbBackend.PORTER, porterPkg.name, serverTooOld = false, clientTooOld = true,
-        )
-        coEvery { shizukuManager.availability() } answers { availability }
-        coEvery { shizukuManager.getServiceState() } answers {
-            if (linkFlow.value == null) ShizukuServiceState.Unknown else ShizukuServiceState.Available
-        }
-        val results = mutableListOf<ShizukuSetupModule.Result>()
-        val mod = module(moduleScope = backgroundScope)
-        backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
-        runCurrent()
-        results.last().sdMaidTooOld shouldBe true
-        results.last().isComplete shouldBe false
-
-        linkFlow.value = mockk()
-        availability = AdbAvailability.Installed(AdbBackend.PORTER, porterPkg.name, connected = true)
-        connectionChanges.emit(Unit)
-        runCurrent()
-
-        val settled = results.last()
-        settled.isChecking shouldBe false
-        settled.managerTooOld shouldBe false
-        settled.sdMaidTooOld shouldBe false
-        settled.blockedManager shouldBe null
-        settled.ourService shouldBe true
-        settled.isComplete shouldBe true
-        coVerify(exactly = 2) { shizukuManager.availability() }
-        coVerify(exactly = 0) { shizukuManager.requestPermission() }
-    }
-
-    @Test fun `a connected replacement refreshes diagnostics and service state without manual refresh`() = runTest {
-        linkFlow.value = mockk()
-        val results = mutableListOf<ShizukuSetupModule.Result>()
-        val mod = module(moduleScope = backgroundScope)
-        backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
-        runCurrent()
-        results.last().backend shouldBe AdbBackend.SHIZUKU
-        results.last().ourService shouldBe true
-
-        linkFlow.value = mockk()
-        coEvery { shizukuManager.availability() } returns AdbAvailability.Installed(
-            AdbBackend.PORTER, porterPkg.name, connected = true,
-        )
-        coEvery { shizukuManager.getManagerId(any()) } returns porterPkg
-        coEvery { shizukuManager.activeManagerIds(any()) } returns setOf(porterPkg)
-        coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.PermissionDenied(permanently = false)
-        connectionChanges.emit(Unit)
-        runCurrent()
-
-        val settled = results.last()
-        settled.isChecking shouldBe false
-        settled.backend shouldBe AdbBackend.PORTER
-        settled.pkg shouldBe porterPkg
-        settled.serviceState shouldBe ShizukuServiceState.PermissionDenied(permanently = false)
-        settled.ourService shouldBe false
-        settled.isComplete shouldBe false
-        coVerify(exactly = 2) { shizukuManager.availability() }
-        coVerify(exactly = 2) { shizukuManager.getServiceState() }
-        coVerify(exactly = 0) { shizukuManager.requestPermission() }
-    }
-
-    @Test fun `opted out state notifications refresh diagnostics without probing or requesting permission`() = runTest {
-        useShizukuFlow.value = false
-        stubPorterInstalledNotConnected()
-        val disconnected = AdbAvailability.Installed(AdbBackend.PORTER, porterPkg.name, connected = false)
-        val managerTooOld = AdbAvailability.Incompatible(
-            AdbBackend.PORTER, porterPkg.name, serverTooOld = true, clientTooOld = false,
-        )
-        val clientTooOld = managerTooOld.copy(serverTooOld = false, clientTooOld = true)
-        var availability: AdbAvailability = disconnected
-        coEvery { shizukuManager.availability() } answers { availability }
-        val results = mutableListOf<ShizukuSetupModule.Result>()
-        val mod = module(moduleScope = backgroundScope)
-        backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
-        runCurrent()
-        results.last().managerTooOld shouldBe false
-        results.last().sdMaidTooOld shouldBe false
-
-        listOf(managerTooOld, clientTooOld, disconnected).forEachIndexed { index, next ->
-            val before = results.size
-            availability = next
-            connectionChanges.emit(Unit)
+    @Test fun `opted out state notifications refresh diagnostics without probing or requesting permission`() =
+        runTest {
+            useShizukuFlow.value = false
+            stubPorterInstalledNotConnected()
+            val disconnected = AdbAvailability.Installed(AdbBackend.PORTER, porterPkg.name, connected = false)
+            val managerTooOld =
+                AdbAvailability.Incompatible(
+                    AdbBackend.PORTER,
+                    porterPkg.name,
+                    serverTooOld = true,
+                    clientTooOld = false,
+                )
+            val clientTooOld = managerTooOld.copy(serverTooOld = false, clientTooOld = true)
+            var availability: AdbAvailability = disconnected
+            coEvery { shizukuManager.availability() } answers { availability }
+            val results = mutableListOf<ShizukuSetupModule.Result>()
+            val mod = module(moduleScope = backgroundScope)
+            backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
             runCurrent()
+            results.last().managerTooOld shouldBe false
+            results.last().sdMaidTooOld shouldBe false
 
-            results.size shouldBeGreaterThan before
-            val settled = results.last()
-            settled.managerTooOld shouldBe (next == managerTooOld)
-            settled.sdMaidTooOld shouldBe (next == clientTooOld)
-            settled.isChecking shouldBe false
-            settled.serviceState shouldBe ShizukuServiceState.NotChecked
-            settled.useShizuku shouldBe false
-            settled.isComplete shouldBe true
-            linkFlow.value shouldBe null
-            coVerify(exactly = index + 2) { shizukuManager.availability() }
+            listOf(managerTooOld, clientTooOld, disconnected).forEachIndexed { index, next ->
+                val before = results.size
+                availability = next
+                connectionChanges.emit(Unit)
+                runCurrent()
+
+                results.size shouldBeGreaterThan before
+                val settled = results.last()
+                settled.managerTooOld shouldBe (next == managerTooOld)
+                settled.sdMaidTooOld shouldBe (next == clientTooOld)
+                settled.isChecking shouldBe false
+                settled.serviceState shouldBe ShizukuServiceState.NotChecked
+                settled.useShizuku shouldBe false
+                settled.isComplete shouldBe true
+                linkFlow.value shouldBe null
+                coVerify(exactly = index + 2) { shizukuManager.availability() }
+            }
+            coVerify(exactly = 0) { shizukuManager.getServiceState() }
+            coVerify(exactly = 0) { shizukuManager.requestPermission() }
+            coVerify(exactly = 0) { shizukuManager.isGranted() }
+            coVerify(exactly = 0) { dataAreaManager.reload() }
         }
-        coVerify(exactly = 0) { shizukuManager.getServiceState() }
-        coVerify(exactly = 0) { shizukuManager.requestPermission() }
-        coVerify(exactly = 0) { shizukuManager.isGranted() }
-        coVerify(exactly = 0) { dataAreaManager.reload() }
-    }
 
     @Test fun `an incompatible manager that is too old is reported`() {
-        coEvery { shizukuManager.availability() } returns AdbAvailability.Incompatible(
-            backend = AdbBackend.SHIZUKU,
-            packageName = shizukuPkg.name,
-            serverTooOld = true,
-            clientTooOld = false,
-        )
+        coEvery { shizukuManager.availability() } returns
+            AdbAvailability.Incompatible(
+                backend = AdbBackend.SHIZUKU,
+                packageName = shizukuPkg.name,
+                serverTooOld = true,
+                clientTooOld = false,
+            )
         coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.Unknown
 
         val collector = module().state.test(tag = "manager-too-old", scope = scope)
-        val settled = collector.await { _, latest ->
-            latest is ShizukuSetupModule.Result && !latest.isChecking
-        }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
+        val settled =
+            collector
+                .await { _, latest ->
+                    latest is ShizukuSetupModule.Result && !latest.isChecking
+                }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
 
         settled.managerTooOld shouldBe true
         settled.sdMaidTooOld shouldBe false
@@ -653,18 +691,21 @@ class ShizukuSetupModuleTest : BaseTest() {
     }
 
     @Test fun `an incompatible manager that is too new for SD Maid is reported`() {
-        coEvery { shizukuManager.availability() } returns AdbAvailability.Incompatible(
-            backend = AdbBackend.SHIZUKU,
-            packageName = shizukuPkg.name,
-            serverTooOld = false,
-            clientTooOld = true,
-        )
+        coEvery { shizukuManager.availability() } returns
+            AdbAvailability.Incompatible(
+                backend = AdbBackend.SHIZUKU,
+                packageName = shizukuPkg.name,
+                serverTooOld = false,
+                clientTooOld = true,
+            )
         coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.Unknown
 
         val collector = module().state.test(tag = "sdmaid-too-old", scope = scope)
-        val settled = collector.await { _, latest ->
-            latest is ShizukuSetupModule.Result && !latest.isChecking
-        }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
+        val settled =
+            collector
+                .await { _, latest ->
+                    latest is ShizukuSetupModule.Result && !latest.isChecking
+                }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
 
         settled.managerTooOld shouldBe false
         settled.sdMaidTooOld shouldBe true
@@ -676,10 +717,11 @@ class ShizukuSetupModuleTest : BaseTest() {
     // Real PackageInfo/ApplicationInfo constructors hit the stubbed android.jar, so build them the
     // way the Intent above is built and write the public fields getLabel2() reads.
     private fun stubLabel(label: String) {
-        val appInfo = mockk<ApplicationInfo>(relaxed = true).apply {
-            labelRes = 0
-            nonLocalizedLabel = label
-        }
+        val appInfo =
+            mockk<ApplicationInfo>(relaxed = true).apply {
+                labelRes = 0
+                nonLocalizedLabel = label
+            }
         val info = mockk<PackageInfo>(relaxed = true).apply { applicationInfo = appInfo }
         every { packageManager.getPackageInfo(any<String>(), any<Int>()) } returns info
     }
@@ -721,7 +763,10 @@ class ShizukuSetupModuleTest : BaseTest() {
 
         val collector = mod.state.test(tag = "first", scope = scope)
         collector.await { values, _ -> values.any { it is ShizukuSetupModule.Result } }
-        collector.latestValues.last().shouldBeInstanceOf<ShizukuSetupModule.Result>().managerLabel shouldBe null
+        collector.latestValues
+            .last()
+            .shouldBeInstanceOf<ShizukuSetupModule.Result>()
+            .managerLabel shouldBe null
 
         val before = probeCount
         runBlocking { mod.refresh() }
@@ -778,26 +823,27 @@ class ShizukuSetupModuleTest : BaseTest() {
         runBlocking { collector.cancelAndJoin() }
     }
 
-    @Test fun `permission notifications still refresh the service probe independently of connection changes`() = runTest {
-        val permissionChanges = MutableSharedFlow<Unit>()
-        every { shizukuManager.permissionChanges } returns permissionChanges
-        coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.PermissionDenied(permanently = false)
-        val results = mutableListOf<ShizukuSetupModule.Result>()
-        val mod = module(moduleScope = backgroundScope)
-        backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
-        runCurrent()
-        results.last().ourService shouldBe false
+    @Test fun `permission notifications still refresh the service probe independently of connection changes`() =
+        runTest {
+            val permissionChanges = MutableSharedFlow<Unit>()
+            every { shizukuManager.permissionChanges } returns permissionChanges
+            coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.PermissionDenied(permanently = false)
+            val results = mutableListOf<ShizukuSetupModule.Result>()
+            val mod = module(moduleScope = backgroundScope)
+            backgroundScope.launch { mod.state.filterIsInstance<ShizukuSetupModule.Result>().collect { results += it } }
+            runCurrent()
+            results.last().ourService shouldBe false
 
-        coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.Available
-        permissionChanges.emit(Unit)
-        runCurrent()
+            coEvery { shizukuManager.getServiceState() } returns ShizukuServiceState.Available
+            permissionChanges.emit(Unit)
+            runCurrent()
 
-        results.last().isChecking shouldBe false
-        results.last().ourService shouldBe true
-        coVerify(exactly = 1) { shizukuManager.availability() }
-        coVerify(exactly = 2) { shizukuManager.getServiceState() }
-        coVerify(exactly = 0) { shizukuManager.requestPermission() }
-    }
+            results.last().isChecking shouldBe false
+            results.last().ourService shouldBe true
+            coVerify(exactly = 1) { shizukuManager.availability() }
+            coVerify(exactly = 2) { shizukuManager.getServiceState() }
+            coVerify(exactly = 0) { shizukuManager.requestPermission() }
+        }
 
     @Test fun `grantAccess asks once and re-probes`() {
         coEvery { shizukuManager.isGranted() } returns false
@@ -871,7 +917,10 @@ class ShizukuSetupModuleTest : BaseTest() {
         // DENIED_PERMANENTLY does not change the granted flag, so nothing upstream emits.
         coEvery { shizukuManager.isGranted() } returns false
         var serviceState: ShizukuServiceState = ShizukuServiceState.PermissionDenied(permanently = false)
-        coEvery { shizukuManager.getServiceState() } coAnswers { probeCount++; serviceState }
+        coEvery { shizukuManager.getServiceState() } coAnswers {
+            probeCount++
+            serviceState
+        }
         coEvery { shizukuManager.requestPermission() } returns AdbPermission.DENIED_PERMANENTLY
         linkFlow.value = mockk<AdbLink>()
         val mod = module()
@@ -887,11 +936,13 @@ class ShizukuSetupModuleTest : BaseTest() {
         val before = probeCount
         runBlocking { withTimeout(5_000) { mod.toggleUseShizuku(true) } }
 
-        val settled = collector.await { _, latest ->
-            latest is ShizukuSetupModule.Result &&
-                !latest.isChecking &&
-                latest.serviceState == ShizukuServiceState.PermissionDenied(permanently = true)
-        }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
+        val settled =
+            collector
+                .await { _, latest ->
+                    latest is ShizukuSetupModule.Result &&
+                        !latest.isChecking &&
+                        latest.serviceState == ShizukuServiceState.PermissionDenied(permanently = true)
+                }.shouldBeInstanceOf<ShizukuSetupModule.Result>()
 
         probeCount shouldBeGreaterThan before
         settled.serviceState shouldBe ShizukuServiceState.PermissionDenied(permanently = true)
@@ -900,51 +951,56 @@ class ShizukuSetupModuleTest : BaseTest() {
         runBlocking { collector.cancelAndJoin() }
     }
 
-    @Test fun `toggle re-prompts after an unanswered request timed out`() = runTest {
-        coEvery { shizukuManager.isGranted() } returns false
-        coEvery { shizukuManager.requestPermission() } coAnswers { awaitCancellation() }
-        val mod = module(moduleScope = backgroundScope)
+    @Test fun `toggle re-prompts after an unanswered request timed out`() =
+        runTest {
+            coEvery { shizukuManager.isGranted() } returns false
+            coEvery { shizukuManager.requestPermission() } coAnswers { awaitCancellation() }
+            val mod = module(moduleScope = backgroundScope)
 
-        mod.toggleUseShizuku(true)
-        currentTime shouldBeGreaterThanOrEqual 30_000L
+            mod.toggleUseShizuku(true)
+            currentTime shouldBeGreaterThanOrEqual 30_000L
 
-        mod.toggleUseShizuku(true)
-        currentTime shouldBeGreaterThanOrEqual 60_000L
+            mod.toggleUseShizuku(true)
+            currentTime shouldBeGreaterThanOrEqual 60_000L
 
-        coVerify(exactly = 2) { shizukuManager.requestPermission() }
-    }
+            coVerify(exactly = 2) { shizukuManager.requestPermission() }
+        }
 
-    @Test fun `the shared request is bounded for every caller and survives the first one leaving`() = runTest {
-        coEvery { shizukuManager.isGranted() } returns false
-        coEvery { shizukuManager.requestPermission() } coAnswers { awaitCancellation() }
-        val mod = module(moduleScope = backgroundScope)
+    @Test fun `the shared request is bounded for every caller and survives the first one leaving`() =
+        runTest {
+            coEvery { shizukuManager.isGranted() } returns false
+            coEvery { shizukuManager.requestPermission() } coAnswers { awaitCancellation() }
+            val mod = module(moduleScope = backgroundScope)
 
-        val first = launch { mod.grantAccess() }
-        runCurrent()
-        advanceTimeBy(20_000)
-        // E.g. the Setup screen's ViewModel being cleared while the prompt is still open.
-        first.cancel()
+            val first = launch { mod.grantAccess() }
+            runCurrent()
+            advanceTimeBy(20_000)
+            // E.g. the Setup screen's ViewModel being cleared while the prompt is still open.
+            first.cancel()
 
-        val joiner = async { mod.toggleUseShizuku(true) }
-        joiner.await()
+            val joiner = async { mod.toggleUseShizuku(true) }
+            joiner.await()
 
-        // The joiner shares the first request's bound instead of starting its own 30s.
-        currentTime shouldBeGreaterThanOrEqual ShizukuSetupModule.PERMISSION_REQUEST_TIMEOUT_MS
-        currentTime shouldBeLessThan 50_000L
-        useShizukuFlow.value shouldBe null
-        first.isCancelled shouldBe true
-        coVerify(exactly = 1) { shizukuManager.requestPermission() }
+            // The joiner shares the first request's bound instead of starting its own 30s.
+            currentTime shouldBeGreaterThanOrEqual ShizukuSetupModule.PERMISSION_REQUEST_TIMEOUT_MS
+            currentTime shouldBeLessThan 50_000L
+            useShizukuFlow.value shouldBe null
+            first.isCancelled shouldBe true
+            coVerify(exactly = 1) { shizukuManager.requestPermission() }
 
-        mod.grantAccess()
+            mod.grantAccess()
 
-        coVerify(exactly = 2) { shizukuManager.requestPermission() }
-    }
+            coVerify(exactly = 2) { shizukuManager.requestPermission() }
+        }
 
     // --- data areas ----------------------------------------------------------------------------
 
     @Test fun `a settled change of ADB access reloads the data areas once`() {
         var serviceState: ShizukuServiceState = ShizukuServiceState.PermissionDenied(permanently = false)
-        coEvery { shizukuManager.getServiceState() } coAnswers { probeCount++; serviceState }
+        coEvery { shizukuManager.getServiceState() } coAnswers {
+            probeCount++
+            serviceState
+        }
         val mod = module()
 
         val collector = mod.state.test(tag = "reload", scope = scope)

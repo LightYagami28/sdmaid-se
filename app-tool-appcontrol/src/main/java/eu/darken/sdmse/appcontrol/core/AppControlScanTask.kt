@@ -19,6 +19,8 @@ data class AppControlScanTask(
         private val itemCount: Int,
     ) : AppControlTask.Result {
         override val primaryInfo: CaString
-            get() = eu.darken.sdmse.common.R.string.general_result_success_message.toCaString()
+            get() =
+                eu.darken.sdmse.common.R.string.general_result_success_message
+                    .toCaString()
     }
 }

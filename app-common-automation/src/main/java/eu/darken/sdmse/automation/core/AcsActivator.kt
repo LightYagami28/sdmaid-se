@@ -28,14 +28,19 @@ class AcsActivator(
 ) {
     interface Io {
         suspend fun shellMode(): ShellOps.Mode?
+
         suspend fun isAvoidDirectWrite(): Boolean
+
         suspend fun markDirectWriteUnreliable()
 
         /** Writes the list via our own process and returns the post-write readback. */
         suspend fun writeDirect(services: Set<ComponentName>): Set<ComponentName>
 
         /** Writes the list via the privileged shell. Returns whether the intended list persisted. */
-        suspend fun writeShell(services: Set<ComponentName>, mode: ShellOps.Mode): Boolean
+        suspend fun writeShell(
+            services: Set<ComponentName>,
+            mode: ShellOps.Mode,
+        ): Boolean
 
         /** Waits up to [timeoutMs] for the service to bind. Returns the handle, or null on timeout. */
         suspend fun awaitBound(timeoutMs: Long): AutomationServiceHandle?
@@ -101,18 +106,23 @@ class AcsActivator(
          * silently wipe unrelated third-party services). So when no privileged shell is available there,
          * the only safe option is to [WriteStrategy.SKIP] the write rather than fall back to a direct one.
          */
-        internal fun writeStrategy(avoidDirectWrite: Boolean, hasShell: Boolean): WriteStrategy = when {
-            !avoidDirectWrite -> WriteStrategy.DIRECT
-            hasShell -> WriteStrategy.SHELL
-            else -> WriteStrategy.SKIP
-        }
+        internal fun writeStrategy(
+            avoidDirectWrite: Boolean,
+            hasShell: Boolean,
+        ): WriteStrategy =
+            when {
+                !avoidDirectWrite -> WriteStrategy.DIRECT
+                hasShell -> WriteStrategy.SHELL
+                else -> WriteStrategy.SKIP
+            }
 
         /** A write achieves the intent when every intended component is present (extras are fine). */
-        internal fun writeMatchesIntent(intent: Set<ComponentName>, actual: Set<ComponentName>): Boolean =
-            if (intent.isEmpty()) actual.isEmpty() else actual.containsAll(intent)
+        internal fun writeMatchesIntent(
+            intent: Set<ComponentName>,
+            actual: Set<ComponentName>,
+        ): Boolean = if (intent.isEmpty()) actual.isEmpty() else actual.containsAll(intent)
 
-        internal fun flattenServices(services: Set<ComponentName>): String =
-            services.joinToString(":") { it.flattenToString() }
+        internal fun flattenServices(services: Set<ComponentName>): String = services.joinToString(":") { it.flattenToString() }
 
         /**
          * Builds the `settings put secure enabled_accessibility_services …` command. The value is

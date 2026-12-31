@@ -21,7 +21,10 @@ import kotlin.reflect.KClass
  * [UserServiceArgs] needs [ComponentName] and [BuildConfigWrap], the handshake needs a real binder.
  */
 interface AdbHostLauncherSeam {
-    fun <Host : AdbConnection> userServiceArgs(hostClass: KClass<Host>, options: AdbHostOptions): UserServiceArgs
+    fun <Host : AdbConnection> userServiceArgs(
+        hostClass: KClass<Host>,
+        options: AdbHostOptions,
+    ): UserServiceArgs
 
     /**
      * Post-connect handshake: validate the binder, wrap it, push the initial host options and resolve
@@ -35,38 +38,41 @@ interface AdbHostLauncherSeam {
     ): Pair<Service, Host>
 }
 
-internal class DefaultAdbHostLauncherSeam @Inject constructor() : AdbHostLauncherSeam {
+internal class DefaultAdbHostLauncherSeam
+    @Inject
+    constructor() : AdbHostLauncherSeam {
+        override fun <Host : AdbConnection> userServiceArgs(
+            hostClass: KClass<Host>,
+            options: AdbHostOptions,
+        ): UserServiceArgs =
+            UserServiceArgs(
+                componentName = ComponentName(BuildConfigWrap.APPLICATION_ID, hostClass.qualifiedName!!),
+                processNameSuffix = logTag("ADB"),
+                version = BuildConfigWrap.VERSION_CODE.toInt(),
+                debuggable = options.isDebug,
+                daemon = false,
+            )
 
-    override fun <Host : AdbConnection> userServiceArgs(
-        hostClass: KClass<Host>,
-        options: AdbHostOptions,
-    ): UserServiceArgs = UserServiceArgs(
-        componentName = ComponentName(BuildConfigWrap.APPLICATION_ID, hostClass.qualifiedName!!),
-        processNameSuffix = logTag("ADB"),
-        version = BuildConfigWrap.VERSION_CODE.toInt(),
-        debuggable = options.isDebug,
-        daemon = false,
-    )
+        @Suppress("UNCHECKED_CAST")
+        override fun <Service : IInterface, Host : AdbConnection> handshake(
+            binder: IBinder,
+            serviceClass: KClass<Service>,
+            options: AdbHostOptions,
+        ): Pair<Service, Host> {
+            if (!binder.pingBinder()) throw AdbException("Invalid binder (ping failed)")
 
-    @Suppress("UNCHECKED_CAST")
-    override fun <Service : IInterface, Host : AdbConnection> handshake(
-        binder: IBinder,
-        serviceClass: KClass<Service>,
-        options: AdbHostOptions,
-    ): Pair<Service, Host> {
-        if (!binder.pingBinder()) throw AdbException("Invalid binder (ping failed)")
+            val baseConnection =
+                AdbConnection.Stub.asInterface(binder)
+                    ?: throw AdbException("Failed to get base connection")
 
-        val baseConnection = AdbConnection.Stub.asInterface(binder)
-            ?: throw AdbException("Failed to get base connection")
+            // Initial options, the user service has no init arguments through which these can be supplied earlier
+            baseConnection.updateHostOptions(options)
 
-        // Initial options, the user service has no init arguments through which these can be supplied earlier
-        baseConnection.updateHostOptions(options)
+            val userConnection = baseConnection.userConnection.getInterface(serviceClass) as Service
 
-        val userConnection = baseConnection.userConnection.getInterface(serviceClass) as Service
-
-        return userConnection to (baseConnection as Host)
+            return userConnection to (baseConnection as Host)
+        }
     }
-}
 
 @InstallIn(SingletonComponent::class)
 @Module

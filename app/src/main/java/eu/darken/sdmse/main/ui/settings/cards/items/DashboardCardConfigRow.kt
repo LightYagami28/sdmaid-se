@@ -17,12 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.main.core.DashboardCardType
 import eu.darken.sdmse.main.core.icon
 import eu.darken.sdmse.main.core.labelRes
+import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.ui.R as UiR
 
 @Composable
@@ -34,32 +34,36 @@ fun DashboardCardConfigRow(
     dragHandle: @Composable () -> Unit,
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
         colors = CardDefaults.outlinedCardColors(),
         elevation = CardDefaults.outlinedCardElevation(),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = type.icon,
                 contentDescription = null,
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .size(24.dp),
+                modifier =
+                    Modifier
+                        .padding(start = 16.dp)
+                        .size(24.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = stringResource(type.labelRes),
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp, end = 8.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp, end = 8.dp),
             )
             Switch(
                 checked = isVisible,
@@ -67,9 +71,10 @@ fun DashboardCardConfigRow(
                 modifier = Modifier.padding(end = 8.dp),
             )
             Box(
-                modifier = Modifier
-                    .padding(end = 8.dp)
-                    .size(48.dp),
+                modifier =
+                    Modifier
+                        .padding(end = 8.dp)
+                        .size(48.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 dragHandle()

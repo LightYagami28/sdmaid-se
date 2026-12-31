@@ -1,7 +1,6 @@
 package eu.darken.sdmse.setup.saf
 
 import android.content.ContentResolver
-import android.content.Intent
 import android.content.UriPermission
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
@@ -34,15 +33,14 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import io.mockk.verify
-import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -56,6 +54,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import testhelpers.TestApplication
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
@@ -113,271 +112,295 @@ class SAFSetupModuleTest {
     }
 
     @Test
-    fun `Android TV skips SAF setup completely`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-        every { deviceDetective.getROMType() } returns RomType.ANDROID_TV
-        every { storageManager2.storageVolumes } returns listOf(
-            volume(directory = File("/storage/emulated/0"), isMounted = true),
-        )
+    fun `Android TV skips SAF setup completely`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+            every { deviceDetective.getROMType() } returns RomType.ANDROID_TV
+            every { storageManager2.storageVolumes } returns
+                listOf(
+                    volume(directory = File("/storage/emulated/0"), isMounted = true),
+                )
 
-        val result = newModule(backgroundScope).awaitCurrent()
+            val result = newModule(backgroundScope).awaitCurrent()
 
-        result.paths shouldBe emptyList()
-    }
-
-    @Test
-    fun `below API 30 uses mounted mapped volumes and matches persisted permissions`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 29
-
-        val primaryDir = File("/storage/emulated/0")
-        val sdDir = File("/storage/ABCD-EF12")
-        val primaryPath = SAFPath.build("content://com.android.externalstorage.documents/tree/primary%3A")
-        val sdPath = SAFPath.build("content://com.android.externalstorage.documents/tree/ABCD-EF12%3A")
-
-        every { storageManager2.storageVolumes } returns listOf(
-            volume(directory = primaryDir, isMounted = true, isRemovable = false),
-            volume(directory = sdDir, isMounted = true, isRemovable = true),
-            volume(directory = File("/storage/unmounted"), isMounted = false),
-            volume(directory = null, isMounted = true),
-        )
-        coEvery { pathMapper.toSAFPath(LocalPath.build(primaryDir)) } returns primaryPath
-        coEvery { pathMapper.toSAFPath(LocalPath.build(sdDir)) } returns sdPath
-        every {
-            contentResolver.persistedUriPermissions
-        } returns listOf(uriPermissionFor(primaryPath.pathUri))
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths shouldHaveSize 2
-        result.paths.map { it.label.get(context) } shouldContainExactly listOf(
-            context.getString(R.string.data_area_public_storage_label),
-            context.getString(R.string.data_area_sdcard_label),
-        )
-        result.paths.map { it.hasAccess } shouldContainExactly listOf(true, false)
-    }
-
-    @Test
-    fun `below API 30 skips unmappable mounted volumes`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 29
-        every { storageManager2.storageVolumes } returns listOf(
-            volume(directory = File("/storage/emulated/0"), isMounted = true),
-        )
-        coEvery { pathMapper.toSAFPath(any()) } returns null
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths shouldBe emptyList()
-    }
-
-    @Test
-    fun `API 30 to 32 adds Android data and obb targets when DocumentsUI is unrestricted`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-
-        val baseDir = LocalPath.build(File("/storage/emulated/0"))
-        val dataDir = baseDir.child("Android", "data")
-        val obbDir = baseDir.child("Android", "obb")
-        val dataSaf = SAFPath.build(
-            "content://com.android.externalstorage.documents/tree/primary",
-            "Android",
-            "data",
-        )
-        val obbSaf = SAFPath.build(
-            "content://com.android.externalstorage.documents/tree/primary",
-            "Android",
-            "obb",
-        )
-
-        every { storageEnvironment.externalDirs } returns listOf(baseDir)
-        coEvery { gatewaySwitch.exists(dataDir) } returns true
-        coEvery { gatewaySwitch.exists(obbDir) } returns true
-        coEvery { pathMapper.toSAFPath(dataDir) } returns dataSaf
-        coEvery { pathMapper.toSAFPath(obbDir) } returns obbSaf
-        coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns documentsUiPkg(
-            targetSdkVersion = 33,
-            longVersionCode = 1L,
-        )
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths shouldHaveSize 2
-        result.paths.map { it.label.get(context) } shouldContainExactly listOf(
-            context.getString(R.string.data_area_public_app_data_official_label),
-            context.getString(R.string.data_area_public_app_assets_official_label),
-        )
-    }
-
-    @Test
-    fun `API 30 to 32 suppresses Android data and obb targets when DocumentsUI is restricted`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-
-        val baseDir = LocalPath.build(File("/storage/emulated/0"))
-        every { storageEnvironment.externalDirs } returns listOf(baseDir)
-        coEvery { gatewaySwitch.exists(any()) } returns true
-        coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns documentsUiPkg(
-            targetSdkVersion = 34,
-            longVersionCode = 1L,
-        )
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths shouldBe emptyList()
-        coVerify(exactly = 0) { pathMapper.toSAFPath(any()) }
-    }
-
-    @Test
-    fun `API 33 plus skips Android data and obb SAF targets entirely`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 33
-
-        val baseDir = LocalPath.build(File("/storage/emulated/0"))
-        every { storageEnvironment.externalDirs } returns listOf(baseDir)
-        coEvery { gatewaySwitch.exists(any()) } returns true
-        coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns documentsUiPkg(
-            targetSdkVersion = 33,
-            longVersionCode = 1L,
-        )
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths shouldBe emptyList()
-        coVerify(exactly = 0) { pathMapper.toSAFPath(any()) }
-    }
-
-    @Test
-    fun `API 30 to 32 skips Android data and obb targets while root is in use`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-        setupDataObbTargets()
-        every { rootManager.useRoot } returns flowOf(true)
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths shouldBe emptyList()
-        result.isComplete shouldBe true
-    }
-
-    @Test
-    fun `API 30 to 32 skips Android data and obb targets while ADB is in use`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-        setupDataObbTargets()
-        every { adbManager.useAdb } returns flowOf(true)
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths shouldBe emptyList()
-    }
-
-    @Test
-    fun `API 30 to 32 restores Android data and obb targets once neither root nor ADB is in use`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-        val targets = setupDataObbTargets()
-        val useRoot = MutableStateFlow(true)
-        val useAdb = MutableStateFlow(true)
-        every { rootManager.useRoot } returns useRoot
-        every { adbManager.useAdb } returns useAdb
-
-        val moduleScope = foregroundScope()
-        try {
-            val results = moduleScope.collectResults(newModule(moduleScope))
-            advanceUntilIdle()
-            results.last().paths shouldBe emptyList()
-
-            useRoot.value = false
-            advanceUntilIdle()
-            results.last().paths shouldBe emptyList()
-            results.all { it.paths.isEmpty() } shouldBe true
-
-            useAdb.value = false
-            advanceUntilIdle()
-            results.last().paths.map { it.safPath } shouldContainExactly listOf(targets.dataSaf, targets.obbSaf)
-            results.last().isComplete shouldBe false
-        } finally {
-            moduleScope.cancel()
+            result.paths shouldBe emptyList()
         }
-    }
 
     @Test
-    fun `API 30 to 32 drops Android data and obb targets when root or ADB becomes usable without refresh`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-        val targets = setupDataObbTargets()
-        val useRoot = MutableStateFlow(false)
-        val useAdb = MutableStateFlow(false)
-        every { rootManager.useRoot } returns useRoot
-        every { adbManager.useAdb } returns useAdb
+    fun `below API 30 uses mounted mapped volumes and matches persisted permissions`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 29
 
-        val moduleScope = foregroundScope()
-        try {
-            val results = moduleScope.collectResults(newModule(moduleScope))
-            advanceUntilIdle()
-            results.last().paths.map { it.safPath } shouldContainExactly listOf(targets.dataSaf, targets.obbSaf)
+            val primaryDir = File("/storage/emulated/0")
+            val sdDir = File("/storage/ABCD-EF12")
+            val primaryPath = SAFPath.build("content://com.android.externalstorage.documents/tree/primary%3A")
+            val sdPath = SAFPath.build("content://com.android.externalstorage.documents/tree/ABCD-EF12%3A")
 
-            useAdb.value = true
-            advanceUntilIdle()
-            results.last().paths shouldBe emptyList()
-        } finally {
-            moduleScope.cancel()
+            every { storageManager2.storageVolumes } returns
+                listOf(
+                    volume(directory = primaryDir, isMounted = true, isRemovable = false),
+                    volume(directory = sdDir, isMounted = true, isRemovable = true),
+                    volume(directory = File("/storage/unmounted"), isMounted = false),
+                    volume(directory = null, isMounted = true),
+                )
+            coEvery { pathMapper.toSAFPath(LocalPath.build(primaryDir)) } returns primaryPath
+            coEvery { pathMapper.toSAFPath(LocalPath.build(sdDir)) } returns sdPath
+            every {
+                contentResolver.persistedUriPermissions
+            } returns listOf(uriPermissionFor(primaryPath.pathUri))
+
+            val result = newModule(backgroundScope).awaitCurrent()
+
+            result.paths shouldHaveSize 2
+            result.paths.map { it.label.get(context) } shouldContainExactly
+                listOf(
+                    context.getString(R.string.data_area_public_storage_label),
+                    context.getString(R.string.data_area_sdcard_label),
+                )
+            result.paths.map { it.hasAccess } shouldContainExactly listOf(true, false)
         }
-    }
 
     @Test
-    fun `below API 30 keeps volume targets while root is in use`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 29
-        every { rootManager.useRoot } returns flowOf(true)
+    fun `below API 30 skips unmappable mounted volumes`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 29
+            every { storageManager2.storageVolumes } returns
+                listOf(
+                    volume(directory = File("/storage/emulated/0"), isMounted = true),
+                )
+            coEvery { pathMapper.toSAFPath(any()) } returns null
 
-        val primaryDir = File("/storage/emulated/0")
-        val sdDir = File("/storage/ABCD-EF12")
-        val primaryPath = SAFPath.build("content://com.android.externalstorage.documents/tree/primary%3A")
-        val sdPath = SAFPath.build("content://com.android.externalstorage.documents/tree/ABCD-EF12%3A")
+            val result = newModule(backgroundScope).awaitCurrent()
 
-        every { storageManager2.storageVolumes } returns listOf(
-            volume(directory = primaryDir, isMounted = true, isRemovable = false),
-            volume(directory = sdDir, isMounted = true, isRemovable = true),
-        )
-        coEvery { pathMapper.toSAFPath(LocalPath.build(primaryDir)) } returns primaryPath
-        coEvery { pathMapper.toSAFPath(LocalPath.build(sdDir)) } returns sdPath
-
-        val result = newModule(backgroundScope).awaitCurrent()
-
-        result.paths.map { it.safPath } shouldContainExactly listOf(primaryPath, sdPath)
-    }
-
-    @Test
-    fun `takePermission accepts Android data while root is in use`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-        val targets = setupDataObbTargets()
-        every { rootManager.useRoot } returns flowOf(true)
-
-        newModule(backgroundScope).takePermission(targets.dataSaf.pathUri)
-
-        verify { pathMapper.takePermission(targets.dataSaf.pathUri) }
-    }
-
-    @Test
-    fun `evaluation started before root becomes usable is not published`() = runTest {
-        every { BuildWrap.VERSION.SDK_INT } returns 31
-        val targets = setupDataObbTargets()
-        val existsGate = CompletableDeferred<Boolean>()
-        coEvery { gatewaySwitch.exists(targets.dataDir) } coAnswers { existsGate.await() }
-        val useRoot = MutableStateFlow(false)
-        every { rootManager.useRoot } returns useRoot
-
-        val moduleScope = foregroundScope()
-        try {
-            val results = moduleScope.collectResults(newModule(moduleScope))
-            advanceUntilIdle()
-            coVerify { gatewaySwitch.exists(targets.dataDir) }
-            results shouldBe emptyList()
-
-            useRoot.value = true
-            advanceUntilIdle()
-
-            existsGate.complete(true)
-            advanceUntilIdle()
-
-            results.none { it.paths.isNotEmpty() } shouldBe true
-            results.last().paths shouldBe emptyList()
-        } finally {
-            moduleScope.cancel()
+            result.paths shouldBe emptyList()
         }
-    }
+
+    @Test
+    fun `API 30 to 32 adds Android data and obb targets when DocumentsUI is unrestricted`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+
+            val baseDir = LocalPath.build(File("/storage/emulated/0"))
+            val dataDir = baseDir.child("Android", "data")
+            val obbDir = baseDir.child("Android", "obb")
+            val dataSaf =
+                SAFPath.build(
+                    "content://com.android.externalstorage.documents/tree/primary",
+                    "Android",
+                    "data",
+                )
+            val obbSaf =
+                SAFPath.build(
+                    "content://com.android.externalstorage.documents/tree/primary",
+                    "Android",
+                    "obb",
+                )
+
+            every { storageEnvironment.externalDirs } returns listOf(baseDir)
+            coEvery { gatewaySwitch.exists(dataDir) } returns true
+            coEvery { gatewaySwitch.exists(obbDir) } returns true
+            coEvery { pathMapper.toSAFPath(dataDir) } returns dataSaf
+            coEvery { pathMapper.toSAFPath(obbDir) } returns obbSaf
+            coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns
+                documentsUiPkg(
+                    targetSdkVersion = 33,
+                    longVersionCode = 1L,
+                )
+
+            val result = newModule(backgroundScope).awaitCurrent()
+
+            result.paths shouldHaveSize 2
+            result.paths.map { it.label.get(context) } shouldContainExactly
+                listOf(
+                    context.getString(R.string.data_area_public_app_data_official_label),
+                    context.getString(R.string.data_area_public_app_assets_official_label),
+                )
+        }
+
+    @Test
+    fun `API 30 to 32 suppresses Android data and obb targets when DocumentsUI is restricted`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+
+            val baseDir = LocalPath.build(File("/storage/emulated/0"))
+            every { storageEnvironment.externalDirs } returns listOf(baseDir)
+            coEvery { gatewaySwitch.exists(any()) } returns true
+            coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns
+                documentsUiPkg(
+                    targetSdkVersion = 34,
+                    longVersionCode = 1L,
+                )
+
+            val result = newModule(backgroundScope).awaitCurrent()
+
+            result.paths shouldBe emptyList()
+            coVerify(exactly = 0) { pathMapper.toSAFPath(any()) }
+        }
+
+    @Test
+    fun `API 33 plus skips Android data and obb SAF targets entirely`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 33
+
+            val baseDir = LocalPath.build(File("/storage/emulated/0"))
+            every { storageEnvironment.externalDirs } returns listOf(baseDir)
+            coEvery { gatewaySwitch.exists(any()) } returns true
+            coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns
+                documentsUiPkg(
+                    targetSdkVersion = 33,
+                    longVersionCode = 1L,
+                )
+
+            val result = newModule(backgroundScope).awaitCurrent()
+
+            result.paths shouldBe emptyList()
+            coVerify(exactly = 0) { pathMapper.toSAFPath(any()) }
+        }
+
+    @Test
+    fun `API 30 to 32 skips Android data and obb targets while root is in use`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+            setupDataObbTargets()
+            every { rootManager.useRoot } returns flowOf(true)
+
+            val result = newModule(backgroundScope).awaitCurrent()
+
+            result.paths shouldBe emptyList()
+            result.isComplete shouldBe true
+        }
+
+    @Test
+    fun `API 30 to 32 skips Android data and obb targets while ADB is in use`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+            setupDataObbTargets()
+            every { adbManager.useAdb } returns flowOf(true)
+
+            val result = newModule(backgroundScope).awaitCurrent()
+
+            result.paths shouldBe emptyList()
+        }
+
+    @Test
+    fun `API 30 to 32 restores Android data and obb targets once neither root nor ADB is in use`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+            val targets = setupDataObbTargets()
+            val useRoot = MutableStateFlow(true)
+            val useAdb = MutableStateFlow(true)
+            every { rootManager.useRoot } returns useRoot
+            every { adbManager.useAdb } returns useAdb
+
+            val moduleScope = foregroundScope()
+            try {
+                val results = moduleScope.collectResults(newModule(moduleScope))
+                advanceUntilIdle()
+                results.last().paths shouldBe emptyList()
+
+                useRoot.value = false
+                advanceUntilIdle()
+                results.last().paths shouldBe emptyList()
+                results.all { it.paths.isEmpty() } shouldBe true
+
+                useAdb.value = false
+                advanceUntilIdle()
+                results.last().paths.map { it.safPath } shouldContainExactly listOf(targets.dataSaf, targets.obbSaf)
+                results.last().isComplete shouldBe false
+            } finally {
+                moduleScope.cancel()
+            }
+        }
+
+    @Test
+    fun `API 30 to 32 drops Android data and obb targets when root or ADB becomes usable without refresh`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+            val targets = setupDataObbTargets()
+            val useRoot = MutableStateFlow(false)
+            val useAdb = MutableStateFlow(false)
+            every { rootManager.useRoot } returns useRoot
+            every { adbManager.useAdb } returns useAdb
+
+            val moduleScope = foregroundScope()
+            try {
+                val results = moduleScope.collectResults(newModule(moduleScope))
+                advanceUntilIdle()
+                results.last().paths.map { it.safPath } shouldContainExactly listOf(targets.dataSaf, targets.obbSaf)
+
+                useAdb.value = true
+                advanceUntilIdle()
+                results.last().paths shouldBe emptyList()
+            } finally {
+                moduleScope.cancel()
+            }
+        }
+
+    @Test
+    fun `below API 30 keeps volume targets while root is in use`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 29
+            every { rootManager.useRoot } returns flowOf(true)
+
+            val primaryDir = File("/storage/emulated/0")
+            val sdDir = File("/storage/ABCD-EF12")
+            val primaryPath = SAFPath.build("content://com.android.externalstorage.documents/tree/primary%3A")
+            val sdPath = SAFPath.build("content://com.android.externalstorage.documents/tree/ABCD-EF12%3A")
+
+            every { storageManager2.storageVolumes } returns
+                listOf(
+                    volume(directory = primaryDir, isMounted = true, isRemovable = false),
+                    volume(directory = sdDir, isMounted = true, isRemovable = true),
+                )
+            coEvery { pathMapper.toSAFPath(LocalPath.build(primaryDir)) } returns primaryPath
+            coEvery { pathMapper.toSAFPath(LocalPath.build(sdDir)) } returns sdPath
+
+            val result = newModule(backgroundScope).awaitCurrent()
+
+            result.paths.map { it.safPath } shouldContainExactly listOf(primaryPath, sdPath)
+        }
+
+    @Test
+    fun `takePermission accepts Android data while root is in use`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+            val targets = setupDataObbTargets()
+            every { rootManager.useRoot } returns flowOf(true)
+
+            newModule(backgroundScope).takePermission(targets.dataSaf.pathUri)
+
+            verify { pathMapper.takePermission(targets.dataSaf.pathUri) }
+        }
+
+    @Test
+    fun `evaluation started before root becomes usable is not published`() =
+        runTest {
+            every { BuildWrap.VERSION.SDK_INT } returns 31
+            val targets = setupDataObbTargets()
+            val existsGate = CompletableDeferred<Boolean>()
+            coEvery { gatewaySwitch.exists(targets.dataDir) } coAnswers { existsGate.await() }
+            val useRoot = MutableStateFlow(false)
+            every { rootManager.useRoot } returns useRoot
+
+            val moduleScope = foregroundScope()
+            try {
+                val results = moduleScope.collectResults(newModule(moduleScope))
+                advanceUntilIdle()
+                coVerify { gatewaySwitch.exists(targets.dataDir) }
+                results shouldBe emptyList()
+
+                useRoot.value = true
+                advanceUntilIdle()
+
+                existsGate.complete(true)
+                advanceUntilIdle()
+
+                results.none { it.paths.isNotEmpty() } shouldBe true
+                results.last().paths shouldBe emptyList()
+            } finally {
+                moduleScope.cancel()
+            }
+        }
 
     private class DataObbTargets(
         val dataDir: LocalPath,
@@ -388,30 +411,34 @@ class SAFSetupModuleTest {
 
     private fun setupDataObbTargets(): DataObbTargets {
         val baseDir = LocalPath.build(File("/storage/emulated/0"))
-        val targets = DataObbTargets(
-            dataDir = baseDir.child("Android", "data"),
-            obbDir = baseDir.child("Android", "obb"),
-            dataSaf = SAFPath.build(
-                "content://com.android.externalstorage.documents/tree/primary",
-                "Android",
-                "data",
-            ),
-            obbSaf = SAFPath.build(
-                "content://com.android.externalstorage.documents/tree/primary",
-                "Android",
-                "obb",
-            ),
-        )
+        val targets =
+            DataObbTargets(
+                dataDir = baseDir.child("Android", "data"),
+                obbDir = baseDir.child("Android", "obb"),
+                dataSaf =
+                    SAFPath.build(
+                        "content://com.android.externalstorage.documents/tree/primary",
+                        "Android",
+                        "data",
+                    ),
+                obbSaf =
+                    SAFPath.build(
+                        "content://com.android.externalstorage.documents/tree/primary",
+                        "Android",
+                        "obb",
+                    ),
+            )
 
         every { storageEnvironment.externalDirs } returns listOf(baseDir)
         coEvery { gatewaySwitch.exists(targets.dataDir) } returns true
         coEvery { gatewaySwitch.exists(targets.obbDir) } returns true
         coEvery { pathMapper.toSAFPath(targets.dataDir) } returns targets.dataSaf
         coEvery { pathMapper.toSAFPath(targets.obbDir) } returns targets.obbSaf
-        coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns documentsUiPkg(
-            targetSdkVersion = 33,
-            longVersionCode = 1L,
-        )
+        coEvery { pkgOps.queryPkg(any(), any(), any(), any()) } returns
+            documentsUiPkg(
+                targetSdkVersion = 33,
+                longVersionCode = 1L,
+            )
         return targets
     }
 
@@ -426,48 +453,52 @@ class SAFSetupModuleTest {
         return results
     }
 
-    private fun newModule(appScope: CoroutineScope) = SAFSetupModule(
-        appScope = appScope,
-        contentResolver = contentResolver,
-        storageManager2 = storageManager2,
-        storageEnvironment = storageEnvironment,
-        pathMapper = pathMapper,
-        dataAreaManager = dataAreaManager,
-        gatewaySwitch = gatewaySwitch,
-        deviceDetective = deviceDetective,
-        pkgOps = pkgOps,
-        userManager = userManager,
-        rootManager = rootManager,
-        adbManager = adbManager,
-    )
+    private fun newModule(appScope: CoroutineScope) =
+        SAFSetupModule(
+            appScope = appScope,
+            contentResolver = contentResolver,
+            storageManager2 = storageManager2,
+            storageEnvironment = storageEnvironment,
+            pathMapper = pathMapper,
+            dataAreaManager = dataAreaManager,
+            gatewaySwitch = gatewaySwitch,
+            deviceDetective = deviceDetective,
+            pkgOps = pkgOps,
+            userManager = userManager,
+            rootManager = rootManager,
+            adbManager = adbManager,
+        )
 
-    private suspend fun SAFSetupModule.awaitCurrent(): SAFSetupModule.Result =
-        state.filterIsInstance<SAFSetupModule.Result>().first()
+    private suspend fun SAFSetupModule.awaitCurrent(): SAFSetupModule.Result = state.filterIsInstance<SAFSetupModule.Result>().first()
 
     private fun volume(
         directory: File?,
         isMounted: Boolean,
         isRemovable: Boolean = false,
-    ): StorageVolumeX = mockk {
-        every { this@mockk.directory } returns directory
-        every { this@mockk.isMounted } returns isMounted
-        every { this@mockk.isRemovable } returns isRemovable
-    }
+    ): StorageVolumeX =
+        mockk {
+            every { this@mockk.directory } returns directory
+            every { this@mockk.isMounted } returns isMounted
+            every { this@mockk.isRemovable } returns isRemovable
+        }
 
-    private fun uriPermissionFor(uri: android.net.Uri): UriPermission = mockk {
-        every { this@mockk.uri } returns uri
-        every { this@mockk.isReadPermission } returns true
-        every { this@mockk.isWritePermission } returns true
-    }
+    private fun uriPermissionFor(uri: android.net.Uri): UriPermission =
+        mockk {
+            every { this@mockk.uri } returns uri
+            every { this@mockk.isReadPermission } returns true
+            every { this@mockk.isWritePermission } returns true
+        }
 
     private fun documentsUiPkg(
         targetSdkVersion: Int,
         longVersionCode: Long,
-    ): PackageInfo = PackageInfo().apply {
-        applicationInfo = ApplicationInfo().apply {
-            this.targetSdkVersion = targetSdkVersion
+    ): PackageInfo =
+        PackageInfo().apply {
+            applicationInfo =
+                ApplicationInfo().apply {
+                    this.targetSdkVersion = targetSdkVersion
+                }
+            versionName = "test"
+            this.longVersionCode = longVersionCode
         }
-        versionName = "test"
-        this.longVersionCode = longVersionCode
-    }
 }

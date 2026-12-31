@@ -50,24 +50,27 @@ class StorageScannerTest : BaseTest() {
     @Test
     fun `the private volume's negative sentinel is not a user`() {
         // The private volume reports mountUserId=-10000, taking it at face value invents a user.
-        StorageScanner.otherUserHandles(
-            storageType = DeviceStorage.Type.PRIMARY,
-            volumes = listOf(volume(mountUserId = -10000), volume(mountUserId = -1)),
-            currentUser = currentUser,
-        ).shouldBeEmpty()
+        StorageScanner
+            .otherUserHandles(
+                storageType = DeviceStorage.Type.PRIMARY,
+                volumes = listOf(volume(mountUserId = -10000), volume(mountUserId = -1)),
+                currentUser = currentUser,
+            ).shouldBeEmpty()
     }
 
     @Test
     fun `non-emulated and non-primary volumes are ignored`() {
-        StorageScanner.otherUserHandles(
-            storageType = DeviceStorage.Type.PRIMARY,
-            volumes = listOf(
-                volume(mountUserId = 11, isEmulated = false),
-                volume(mountUserId = 12, isPrimary = false),
-                volume(mountUserId = 13, isPrimary = null),
-            ),
-            currentUser = currentUser,
-        ).shouldBeEmpty()
+        StorageScanner
+            .otherUserHandles(
+                storageType = DeviceStorage.Type.PRIMARY,
+                volumes =
+                    listOf(
+                        volume(mountUserId = 11, isEmulated = false),
+                        volume(mountUserId = 12, isPrimary = false),
+                        volume(mountUserId = 13, isPrimary = null),
+                    ),
+                currentUser = currentUser,
+            ).shouldBeEmpty()
     }
 
     @Test
@@ -81,11 +84,12 @@ class StorageScannerTest : BaseTest() {
 
     @Test
     fun `an unavailable volume list yields no users`() {
-        StorageScanner.otherUserHandles(
-            storageType = DeviceStorage.Type.PRIMARY,
-            volumes = null,
-            currentUser = currentUser,
-        ).shouldBeEmpty()
+        StorageScanner
+            .otherUserHandles(
+                storageType = DeviceStorage.Type.PRIMARY,
+                volumes = null,
+                currentUser = currentUser,
+            ).shouldBeEmpty()
     }
 
     @Test
@@ -125,31 +129,34 @@ class StorageScannerTest : BaseTest() {
             volumes = listOf(volume(mountUserId = 10), volume(mountUserId = 11)),
             named = setOf(UserProfile2(handle = UserHandle2(10), label = "Second user")),
             currentUser = currentUser,
-        ) shouldBe setOf(
-            UserProfile2(handle = UserHandle2(10), label = "Second user"),
-            UserProfile2(handle = UserHandle2(11)),
-        )
+        ) shouldBe
+            setOf(
+                UserProfile2(handle = UserHandle2(10), label = "Second user"),
+                UserProfile2(handle = UserHandle2(11)),
+            )
     }
 
     @Test
     fun `the current user is not an other user, from either source`() {
-        StorageScanner.mergeOtherUsers(
-            storageType = DeviceStorage.Type.PRIMARY,
-            volumes = listOf(volume(mountUserId = 0)),
-            named = setOf(UserProfile2(handle = currentUser, label = "Owner")),
-            currentUser = currentUser,
-        ).shouldBeEmpty()
+        StorageScanner
+            .mergeOtherUsers(
+                storageType = DeviceStorage.Type.PRIMARY,
+                volumes = listOf(volume(mountUserId = 0)),
+                named = setOf(UserProfile2(handle = currentUser, label = "Owner")),
+                currentUser = currentUser,
+            ).shouldBeEmpty()
     }
 
     @Test
     fun `negative handles from either source are not users`() {
         // -1 is the "unknown" sentinel of the pre-API29 emulated volume, -10000 the private volume.
-        StorageScanner.mergeOtherUsers(
-            storageType = DeviceStorage.Type.PRIMARY,
-            volumes = listOf(volume(mountUserId = -10000)),
-            named = setOf(UserProfile2(handle = UserHandle2(-1), label = "System")),
-            currentUser = currentUser,
-        ).shouldBeEmpty()
+        StorageScanner
+            .mergeOtherUsers(
+                storageType = DeviceStorage.Type.PRIMARY,
+                volumes = listOf(volume(mountUserId = -10000)),
+                named = setOf(UserProfile2(handle = UserHandle2(-1), label = "System")),
+                currentUser = currentUser,
+            ).shouldBeEmpty()
     }
 
     @Test
@@ -162,15 +169,17 @@ class StorageScannerTest : BaseTest() {
 
     @Test
     fun `app scan targets are limited to the current user`() {
-        val targets = StorageScanner.scanTargets(
-            pkgs = listOf(
-                pkg("com.example.mine"),
-                pkg("com.example.theirs", userHandle = UserHandle2(10)),
-                pkg("android"),
-                pkg("com.example.noinfo", appInfo = null),
-            ),
-            currentUser = currentUser,
-        )
+        val targets =
+            StorageScanner.scanTargets(
+                pkgs =
+                    listOf(
+                        pkg("com.example.mine"),
+                        pkg("com.example.theirs", userHandle = UserHandle2(10)),
+                        pkg("android"),
+                        pkg("com.example.noinfo", appInfo = null),
+                    ),
+                currentUser = currentUser,
+            )
 
         targets.map { it.packageName } shouldBe listOf("com.example.mine")
     }

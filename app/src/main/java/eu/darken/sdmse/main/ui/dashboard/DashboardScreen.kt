@@ -1,6 +1,7 @@
 package eu.darken.sdmse.main.ui.dashboard
 
 import android.content.ActivityNotFoundException
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -44,15 +45,13 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.activity.compose.LocalActivity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.SdmMascot
 import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
 import eu.darken.sdmse.common.compose.tour.guidedTourTarget
@@ -70,11 +69,10 @@ import eu.darken.sdmse.main.ui.dashboard.tour.DashboardTour
 import eu.darken.sdmse.main.ui.navigation.SettingsRoute
 import eu.darken.sdmse.squeezer.ui.SqueezerSetupRoute
 import kotlin.math.abs
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun DashboardScreenHost(
-    vm: DashboardViewModel = hiltViewModel(),
-) {
+fun DashboardScreenHost(vm: DashboardViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -104,17 +102,19 @@ fun DashboardScreenHost(
                 }
 
                 is DashboardEvents.DeduplicatorDeleteConfirmation -> {
-                    dialogState = DashboardDialogState.DeduplicatorDelete(
-                        clusters = event.clusters ?: emptyList(),
-                    )
+                    dialogState =
+                        DashboardDialogState.DeduplicatorDelete(
+                            clusters = event.clusters ?: emptyList(),
+                        )
                 }
 
                 DashboardEvents.SetupDismissHint -> {
-                    val result = snackbarHostState.showSnackbar(
-                        message = activity.getString(R.string.setup_dismiss_hint),
-                        actionLabel = activity.getString(CommonR.string.general_undo_action),
-                        duration = SnackbarDuration.Long,
-                    )
+                    val result =
+                        snackbarHostState.showSnackbar(
+                            message = activity.getString(R.string.setup_dismiss_hint),
+                            actionLabel = activity.getString(CommonR.string.general_undo_action),
+                            duration = SnackbarDuration.Long,
+                        )
                     if (result == SnackbarResult.ActionPerformed) {
                         vm.undoSetupHide()
                     }
@@ -141,11 +141,12 @@ fun DashboardScreenHost(
                 }
 
                 is DashboardEvents.ShowUnknownFolders -> {
-                    dialogState = DashboardDialogState.UnknownFolders(
-                        scannedCount = event.scannedCount,
-                        skippedCount = event.skippedCount,
-                        unknownPaths = event.unknownPaths,
-                    )
+                    dialogState =
+                        DashboardDialogState.UnknownFolders(
+                            scannedCount = event.scannedCount,
+                            skippedCount = event.skippedCount,
+                            unknownPaths = event.unknownPaths,
+                        )
                 }
             }
         }
@@ -162,7 +163,12 @@ fun DashboardScreenHost(
         onShowAppCleaner = vm::showAppCleaner,
         onConfirmDeduplicator = vm::confirmDeduplicatorDeletion,
         onShowDeduplicator = vm::showDeduplicator,
-        onPreviewDeduplicator = { options -> vm.navTo(eu.darken.sdmse.common.previews.PreviewRoute(options = options)) },
+        onPreviewDeduplicator = { options ->
+            vm.navTo(
+                eu.darken.sdmse.common.previews
+                    .PreviewRoute(options = options),
+            )
+        },
         onStopShortRecording = vm::confirmStopRecording,
         onConfirmMainAction = vm::mainAction,
     )
@@ -219,68 +225,72 @@ internal fun DashboardScreen(
     val topBumpLargeScrollPx = with(density) { MASCOT_TOP_BUMP_LARGE_SCROLL_DISTANCE.roundToPx() }
     val topBumpFastDeltaPx = with(density) { MASCOT_TOP_BUMP_FAST_DELTA.toPx() }
     val topBumpFastFlingPx = with(density) { MASCOT_TOP_BUMP_FAST_FLING_VELOCITY.toPx() }
-    val topBumpConnection = remember(
-        gridState,
-        topBumpLargeScrollPx,
-        topBumpFastDeltaPx,
-        topBumpFastFlingPx,
-    ) {
-        val detector = DashboardTopBumpDetector(topBumpLargeScrollPx)
-        object : NestedScrollConnection {
-            // Compose reports fling frames as SideEffect scrolls. Remember that they originated
-            // with the user's gesture so a fast return to the top still gets the same reaction.
-            var userFlingInProgress = false
-            var isFastReturnFling = false
+    val topBumpConnection =
+        remember(
+            gridState,
+            topBumpLargeScrollPx,
+            topBumpFastDeltaPx,
+            topBumpFastFlingPx,
+        ) {
+            val detector = DashboardTopBumpDetector(topBumpLargeScrollPx)
+            object : NestedScrollConnection {
+                // Compose reports fling frames as SideEffect scrolls. Remember that they originated
+                // with the user's gesture so a fast return to the top still gets the same reaction.
+                var userFlingInProgress = false
+                var isFastReturnFling = false
 
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                val isUserMotion = source == NestedScrollSource.UserInput || userFlingInProgress
-                if (!isUserMotion) {
-                    detector.onNonUserScroll()
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    val isUserMotion = source == NestedScrollSource.UserInput || userFlingInProgress
+                    if (!isUserMotion) {
+                        detector.onNonUserScroll()
+                        return Offset.Zero
+                    }
+
+                    val deltaY = consumed.y + available.y
+                    if (
+                        detector.onScroll(
+                            firstVisibleItemIndex = gridState.firstVisibleItemIndex,
+                            firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
+                            deltaY = deltaY,
+                            isFastReturn = isFastReturnFling || deltaY >= topBumpFastDeltaPx,
+                        )
+                    ) {
+                        mascotTopBump++
+                    }
                     return Offset.Zero
                 }
 
-                val deltaY = consumed.y + available.y
-                if (
-                    detector.onScroll(
-                        firstVisibleItemIndex = gridState.firstVisibleItemIndex,
-                        firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
-                        deltaY = deltaY,
-                        isFastReturn = isFastReturnFling || deltaY >= topBumpFastDeltaPx,
-                    )
-                ) {
-                    mascotTopBump++
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    userFlingInProgress = true
+                    isFastReturnFling = available.y >= topBumpFastFlingPx
+                    return Velocity.Zero
                 }
-                return Offset.Zero
-            }
 
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                userFlingInProgress = true
-                isFastReturnFling = available.y >= topBumpFastFlingPx
-                return Velocity.Zero
-            }
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                val deltaY = consumed.y + available.y
-                if (
-                    detector.onScroll(
-                        firstVisibleItemIndex = gridState.firstVisibleItemIndex,
-                        firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
-                        deltaY = deltaY,
-                        isFastReturn = isFastReturnFling || deltaY >= topBumpFastDeltaPx,
-                    )
-                ) {
-                    mascotTopBump++
+                override suspend fun onPostFling(
+                    consumed: Velocity,
+                    available: Velocity,
+                ): Velocity {
+                    val deltaY = consumed.y + available.y
+                    if (
+                        detector.onScroll(
+                            firstVisibleItemIndex = gridState.firstVisibleItemIndex,
+                            firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
+                            deltaY = deltaY,
+                            isFastReturn = isFastReturnFling || deltaY >= topBumpFastDeltaPx,
+                        )
+                    ) {
+                        mascotTopBump++
+                    }
+                    userFlingInProgress = false
+                    isFastReturnFling = false
+                    return Velocity.Zero
                 }
-                userFlingInProgress = false
-                isFastReturnFling = false
-                return Velocity.Zero
             }
         }
-    }
 
     val tourController = LocalGuidedTourController.current
     // Tour-aware screens watch this and freeze any transient dock (auto-hiding bottom bar,
@@ -326,40 +336,44 @@ internal fun DashboardScreen(
     val dockVisible = dockPinned || isBottomBarVisible
 
     val items = listState?.items
-    val hasSetup = remember(items) {
-        items?.any { it is SetupDashboardCardItem } == true
-    }
-    val hasSwiper = remember(items) {
-        items?.any { it is SwiperDashboardCardItem } == true
-    }
-    val firstToolIndex = remember(items) {
-        items?.indexOfFirst { it is ToolDashboardCardItem }?.takeIf { it >= 0 }
-    }
+    val hasSetup =
+        remember(items) {
+            items?.any { it is SetupDashboardCardItem } == true
+        }
+    val hasSwiper =
+        remember(items) {
+            items?.any { it is SwiperDashboardCardItem } == true
+        }
+    val firstToolIndex =
+        remember(items) {
+            items?.indexOfFirst { it is ToolDashboardCardItem }?.takeIf { it >= 0 }
+        }
     // Prepare callbacks resolve indices at *invocation* time rather than capturing them when
     // the tour starts. Otherwise an item-list refresh mid-tour (a new card appears or order
     // shifts) could leave the lambdas scrolling to a stale index.
     val itemsState = rememberUpdatedState(items)
-    val tourDef = remember(gridState, hasSetup, hasSwiper) {
-        DashboardTour.definition(
-            includeSetup = hasSetup,
-            includeManualTool = hasSwiper,
-            // Scroll the LazyVerticalGrid to each step's target before it renders: with a tall
-            // setup card or compact device, the target card can be off-screen and otherwise
-            // wouldn't register a target rect (LazyGrid composes only visible items).
-            prepareSetup = {
-                scrollToFirstMatching(gridState, itemsState.value) { it is SetupDashboardCardItem }
-            },
-            prepareTools = {
-                scrollToFirstMatching(gridState, itemsState.value) { it is ToolDashboardCardItem }
-            },
-            prepareManualTool = {
-                scrollToFirstMatching(gridState, itemsState.value) { it is SwiperDashboardCardItem }
-            },
-            // Leave the dashboard in its natural starting position after the user successfully
-            // finishes the tour. The framework does not invoke this for skip/dismiss/disable.
-            onComplete = { gridState.animateScrollToItem(0) },
-        )
-    }
+    val tourDef =
+        remember(gridState, hasSetup, hasSwiper) {
+            DashboardTour.definition(
+                includeSetup = hasSetup,
+                includeManualTool = hasSwiper,
+                // Scroll the LazyVerticalGrid to each step's target before it renders: with a tall
+                // setup card or compact device, the target card can be off-screen and otherwise
+                // wouldn't register a target rect (LazyGrid composes only visible items).
+                prepareSetup = {
+                    scrollToFirstMatching(gridState, itemsState.value) { it is SetupDashboardCardItem }
+                },
+                prepareTools = {
+                    scrollToFirstMatching(gridState, itemsState.value) { it is ToolDashboardCardItem }
+                },
+                prepareManualTool = {
+                    scrollToFirstMatching(gridState, itemsState.value) { it is SwiperDashboardCardItem }
+                },
+                // Leave the dashboard in its natural starting position after the user successfully
+                // finishes the tour. The framework does not invoke this for skip/dismiss/disable.
+                onComplete = { gridState.animateScrollToItem(0) },
+            )
+        }
     // Don't start the tour until at least one tool card exists: the tools step targets the
     // first ToolDashboardCardItem and would otherwise grace-skip, leaving the overview followed
     // by a visibly missing anchor step.
@@ -390,10 +404,11 @@ internal fun DashboardScreen(
     // left composition (requestFocus throws on an unattached requester) fall back to the
     // default group enter.
     val returnToGrid: () -> Unit = {
-        val restored = lastFocusedCardId
-            ?.let { cardFocusRequesters[it] }
-            ?.let { runCatching { it.requestFocus() }.isSuccess }
-            ?: false
+        val restored =
+            lastFocusedCardId
+                ?.let { cardFocusRequesters[it] }
+                ?.let { runCatching { it.requestFocus() }.isSuccess }
+                ?: false
         if (!restored) gridFocusRequester.requestFocus()
     }
 
@@ -409,8 +424,9 @@ internal fun DashboardScreen(
     // could therefore reach runCleanup() and delete for real on a screen that deliberately skipped
     // the confirmation. Navigating is the only outcome the UI's own decision can justify.
     val mainAction: () -> Unit = {
-        val lockedDelete = bottomBarState?.actionState == BottomBarState.Action.DELETE &&
-            bottomBarState?.heroSummary?.mode == HeroSummary.Mode.LOCKED_ONLY
+        val lockedDelete =
+            bottomBarState?.actionState == BottomBarState.Action.DELETE &&
+                bottomBarState?.heroSummary?.mode == HeroSummary.Mode.LOCKED_ONLY
         if (lockedDelete) onUpgrade() else onMainAction()
     }
 
@@ -446,52 +462,53 @@ internal fun DashboardScreen(
                 // Focus group so the grid's UP wrap can target "the dock" as a whole: the
                 // requester enters the group and lands on whichever control is actually present
                 // (the FAB is absent before ready and inert while WORKING).
-                modifier = Modifier
-                    .focusRequester(dockFocusRequester)
-                    // Directional moves that would leave the dock spatially (overlapping grid
-                    // cards can qualify as "left of the FAB") are cancelled; the onKeyEvent below
-                    // then sees the failed move and performs the restoring return instead. Only
-                    // while the grid actually has cards — with a loading/empty grid the dock must
-                    // not trap focus (the onKeyEvent below leaves those keys unconsumed too).
-                    .focusProperties {
-                        onExit = {
-                            if (requestedFocusDirection != FocusDirection.Enter && items?.isNotEmpty() == true) {
-                                cancelFocusChange()
+                modifier =
+                    Modifier
+                        .focusRequester(dockFocusRequester)
+                        // Directional moves that would leave the dock spatially (overlapping grid
+                        // cards can qualify as "left of the FAB") are cancelled; the onKeyEvent below
+                        // then sees the failed move and performs the restoring return instead. Only
+                        // while the grid actually has cards — with a loading/empty grid the dock must
+                        // not trap focus (the onKeyEvent below leaves those keys unconsumed too).
+                        .focusProperties {
+                            onExit = {
+                                if (requestedFocusDirection != FocusDirection.Enter && items?.isNotEmpty() == true) {
+                                    cancelFocusChange()
+                                }
                             }
-                        }
-                    }
-                    .focusGroup()
-                    // The single return path from the dock to the grid. DOWN and LEFT/RIGHT
-                    // first move within the dock and return once they hit its edge — left-left
-                    // bounces between a list row and the bar. UP is hero-gated: with the hero
-                    // shown it climbs the dock spatially first (bar → Discard → Dismiss → grid),
-                    // making the hero's top-right controls reachable; without a hero it stays
-                    // the instant one-press escape (the visible state justifies the modal
-                    // behavior — an extra FAB hop for geometric purity would not). Every return
-                    // restores the remembered card via returnToGrid.
-                    .onKeyEvent { event ->
-                        if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                        val wantsReturn = when (event.key) {
-                            Key.DirectionUp ->
-                                if (heroVisible) !focusManager.moveFocus(FocusDirection.Up) else true
-                            Key.DirectionDown -> !focusManager.moveFocus(FocusDirection.Down)
-                            Key.DirectionLeft -> !focusManager.moveFocus(FocusDirection.Left)
-                            Key.DirectionRight -> !focusManager.moveFocus(FocusDirection.Right)
-                            else -> return@onKeyEvent false
-                        }
-                        when {
-                            !wantsReturn -> true
-                            // Grid has cards to return to: restore the remembered card and consume.
-                            items?.isNotEmpty() == true -> {
-                                returnToGrid()
-                                true
+                        }.focusGroup()
+                        // The single return path from the dock to the grid. DOWN and LEFT/RIGHT
+                        // first move within the dock and return once they hit its edge — left-left
+                        // bounces between a list row and the bar. UP is hero-gated: with the hero
+                        // shown it climbs the dock spatially first (bar → Discard → Dismiss → grid),
+                        // making the hero's top-right controls reachable; without a hero it stays
+                        // the instant one-press escape (the visible state justifies the modal
+                        // behavior — an extra FAB hop for geometric purity would not). Every return
+                        // restores the remembered card via returnToGrid.
+                        .onKeyEvent { event ->
+                            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                            val wantsReturn =
+                                when (event.key) {
+                                    Key.DirectionUp ->
+                                        if (heroVisible) !focusManager.moveFocus(FocusDirection.Up) else true
+                                    Key.DirectionDown -> !focusManager.moveFocus(FocusDirection.Down)
+                                    Key.DirectionLeft -> !focusManager.moveFocus(FocusDirection.Left)
+                                    Key.DirectionRight -> !focusManager.moveFocus(FocusDirection.Right)
+                                    else -> return@onKeyEvent false
+                                }
+                            when {
+                                !wantsReturn -> true
+                                // Grid has cards to return to: restore the remembered card and consume.
+                                items?.isNotEmpty() == true -> {
+                                    returnToGrid()
+                                    true
+                                }
+                                // Loading/empty grid: don't swallow the key — fall through to default
+                                // geometric focus search so the dock never becomes a focus trap while
+                                // listState is null (spinner) or the list is empty.
+                                else -> false
                             }
-                            // Loading/empty grid: don't swallow the key — fall through to default
-                            // geometric focus search so the dock never becomes a focus trap while
-                            // listState is null (spinner) or the list is empty.
-                            else -> false
-                        }
-                    },
+                        },
                 state = bottomBarState,
                 isVisible = dockVisible,
                 heroVisible = heroVisible,
@@ -504,12 +521,12 @@ internal fun DashboardScreen(
                 onExpandHero = onExpandHero,
                 onDiscardResults = onDiscardResults,
                 canExpandHero = !dashboardTourActive,
-                mainActionModifier = Modifier
-                    .onFocusEvent {
-                        if (fabHasFocus && !it.hasFocus && fabWorking) fabFocusLosses++
-                        fabHasFocus = it.hasFocus
-                    }
-                    .guidedTourTarget(DashboardTour.MAIN_ACTION_TARGET),
+                mainActionModifier =
+                    Modifier
+                        .onFocusEvent {
+                            if (fabHasFocus && !it.hasFocus && fabWorking) fabFocusLosses++
+                            fabHasFocus = it.hasFocus
+                        }.guidedTourTarget(DashboardTour.MAIN_ACTION_TARGET),
                 settingsModifier = Modifier.guidedTourTarget(DashboardTour.SETTINGS_TARGET),
             )
         },
@@ -517,17 +534,19 @@ internal fun DashboardScreen(
     ) { paddingValues ->
         if (items == null) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
         } else {
-            val firstToolStableId = remember(items) {
-                items.firstOrNull { it is ToolDashboardCardItem }?.stableId
-            }
+            val firstToolStableId =
+                remember(items) {
+                    items.firstOrNull { it is ToolDashboardCardItem }?.stableId
+                }
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 // While the dashboard tour is active, inflate the grid's bottom contentPadding to
                 // (at least) the viewport height. Without that headroom, animateScrollToItem on
@@ -537,50 +556,53 @@ internal fun DashboardScreen(
                 // Clear the bottom dock — which now grows when the hero card is shown — by
                 // consuming the Scaffold's measured bottom inset, with a floor for breathing room.
                 val dockBottom = maxOf(paddingValues.calculateBottomPadding(), DASHBOARD_BOTTOM_CONTENT_PADDING)
-                val bottomContentPadding = if (dashboardTourActive) {
-                    maxOf(dockBottom, maxHeight)
-                } else {
-                    dockBottom
-                }
+                val bottomContentPadding =
+                    if (dashboardTourActive) {
+                        maxOf(dockBottom, maxHeight)
+                    } else {
+                        dockBottom
+                    }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(390.dp),
                     state = gridState,
-                    modifier = Modifier
-                        .focusRequester(gridFocusRequester)
-                        .focusGroup()
-                        .nestedScroll(topBumpConnection)
-                        // Edge-to-dock jumps: perform the move ourselves; when it fails the
-                        // cursor sits at a real grid edge — UP at the top row, LEFT/RIGHT at the
-                        // horizontal edges, DOWN below the last row (mid-grid the lazy grid keeps
-                        // scrolling or hops columns) — so jump to the dock instead of
-                        // dead-ending. Gated on the effective dock visibility so a hidden
-                        // (offscreen but still composed) dock can't swallow focus; on TV the dock
-                        // is pinned, so the jump is always live.
-                        .onKeyEvent { event ->
-                            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                            val direction = when (event.key) {
-                                Key.DirectionUp -> FocusDirection.Up
-                                Key.DirectionDown -> FocusDirection.Down
-                                Key.DirectionLeft -> FocusDirection.Left
-                                Key.DirectionRight -> FocusDirection.Right
-                                else -> return@onKeyEvent false
-                            }
-                            when {
-                                focusManager.moveFocus(direction) -> true
-                                dockVisible -> {
-                                    dockFocusRequester.requestFocus()
-                                    true
+                    modifier =
+                        Modifier
+                            .focusRequester(gridFocusRequester)
+                            .focusGroup()
+                            .nestedScroll(topBumpConnection)
+                            // Edge-to-dock jumps: perform the move ourselves; when it fails the
+                            // cursor sits at a real grid edge — UP at the top row, LEFT/RIGHT at the
+                            // horizontal edges, DOWN below the last row (mid-grid the lazy grid keeps
+                            // scrolling or hops columns) — so jump to the dock instead of
+                            // dead-ending. Gated on the effective dock visibility so a hidden
+                            // (offscreen but still composed) dock can't swallow focus; on TV the dock
+                            // is pinned, so the jump is always live.
+                            .onKeyEvent { event ->
+                                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                                val direction =
+                                    when (event.key) {
+                                        Key.DirectionUp -> FocusDirection.Up
+                                        Key.DirectionDown -> FocusDirection.Down
+                                        Key.DirectionLeft -> FocusDirection.Left
+                                        Key.DirectionRight -> FocusDirection.Right
+                                        else -> return@onKeyEvent false
+                                    }
+                                when {
+                                    focusManager.moveFocus(direction) -> true
+                                    dockVisible -> {
+                                        dockFocusRequester.requestFocus()
+                                        true
+                                    }
+                                    else -> true
                                 }
-                                else -> true
-                            }
-                        }
-                        .fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 8.dp,
-                        end = 8.dp,
-                        top = paddingValues.calculateTopPadding(),
-                        bottom = bottomContentPadding,
-                    ),
+                            }.fillMaxSize(),
+                    contentPadding =
+                        PaddingValues(
+                            start = 8.dp,
+                            end = 8.dp,
+                            top = paddingValues.calculateTopPadding(),
+                            bottom = bottomContentPadding,
+                        ),
                 ) {
                     items(
                         items = items,
@@ -589,29 +611,32 @@ internal fun DashboardScreen(
                         // and reuses a matching node tree instead of rebuilding mid-fling.
                         contentType = { it::class },
                     ) { item ->
-                        val tourModifier = when {
-                            item is SetupDashboardCardItem ->
-                                Modifier.guidedTourTarget(DashboardTour.SETUP_TARGET)
-                            item.stableId == firstToolStableId ->
-                                Modifier.guidedTourTarget(DashboardTour.TOOLS_TARGET)
-                            item is SwiperDashboardCardItem ->
-                                Modifier.guidedTourTarget(DashboardTour.MANUAL_TOOL_TARGET)
-                            else -> Modifier
-                        }
+                        val tourModifier =
+                            when {
+                                item is SetupDashboardCardItem ->
+                                    Modifier.guidedTourTarget(DashboardTour.SETUP_TARGET)
+                                item.stableId == firstToolStableId ->
+                                    Modifier.guidedTourTarget(DashboardTour.TOOLS_TARGET)
+                                item is SwiperDashboardCardItem ->
+                                    Modifier.guidedTourTarget(DashboardTour.MANUAL_TOOL_TARGET)
+                                else -> Modifier
+                            }
                         // Wrapper Box because DashboardListCard doesn't forward the modifier to
                         // every card type; this guarantees all late-arriving cards animate in.
                         // The per-item requester targets the card's focusable for dock→grid
                         // returns; onFocusEvent keeps the focus memory current (it fires for any
                         // focus gained within the item, including via plain spatial navigation).
-                        val focusRequester = remember(item.stableId) {
-                            cardFocusRequesters.getOrPut(item.stableId) { FocusRequester() }
-                        }
+                        val focusRequester =
+                            remember(item.stableId) {
+                                cardFocusRequesters.getOrPut(item.stableId) { FocusRequester() }
+                            }
                         Box(
-                            modifier = Modifier
-                                .animateItem()
-                                .then(tourModifier)
-                                .focusRequester(focusRequester)
-                                .onFocusEvent { if (it.hasFocus) lastFocusedCardId = item.stableId },
+                            modifier =
+                                Modifier
+                                    .animateItem()
+                                    .then(tourModifier)
+                                    .focusRequester(focusRequester)
+                                    .onFocusEvent { if (it.hasFocus) lastFocusedCardId = item.stableId },
                         ) {
                             DashboardListCard(
                                 item = item,

@@ -35,136 +35,147 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.debug.toVisualStrings
 import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.device.RomType
+import eu.darken.sdmse.common.device.RomTypeProvider
 import eu.darken.sdmse.common.funnel.IPCFunnel
 import eu.darken.sdmse.common.hasApiLevel
 import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.progress.withProgress
-import eu.darken.sdmse.common.device.RomTypeProvider
 import javax.inject.Inject
 
 @Reusable
-class ColorOSSpecs @Inject constructor(
-    private val ipcFunnel: IPCFunnel,
-    private val deviceDetective: DeviceDetective,
-    private val colorOSLabels: ColorOSLabels,
-    private val storageEntryFinder: StorageEntryFinder,
-    private val romTypeProvider: RomTypeProvider,
-    private val stepper: Stepper,
-) : AppCleanerSpecGenerator {
-    override val tag: String = TAG
-
-    // https://github.com/d4rken/sdmaid-public/issues/2910
-    override suspend fun isResponsible(pkg: Installed): Boolean {
-        val romType = romTypeProvider.getRomType()
-        if (romType == RomType.COLOROS) return true
-        if (romType != RomType.AUTO) return false
-
-        return hasApiLevel(26) && deviceDetective.getROMType() == RomType.COLOROS
-    }
-
-
-    override suspend fun getClearCache(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
+class ColorOSSpecs
+    @Inject
+    constructor(
+        private val ipcFunnel: IPCFunnel,
+        private val deviceDetective: DeviceDetective,
+        private val colorOSLabels: ColorOSLabels,
+        private val storageEntryFinder: StorageEntryFinder,
+        private val romTypeProvider: RomTypeProvider,
+        private val stepper: Stepper,
+    ) : AppCleanerSpecGenerator {
         override val tag: String = TAG
-        override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
-            mainPlan(pkg)
-        }
-    }
 
-    private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
-        log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
+        // https://github.com/d4rken/sdmaid-public/issues/2910
+        override suspend fun isResponsible(pkg: Installed): Boolean {
+            val romType = romTypeProvider.getRomType()
+            if (romType == RomType.COLOROS) return true
+            if (romType != RomType.AUTO) return false
 
-        run {
-            /**
-             * 13: className=android.widget.LinearLayout, text=null, isClickable=true, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
-             *  14: className=android.widget.RelativeLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
-             *   15: className=android.widget.TextView, text=Storage Usage, isClickable=false, isEnabled=true, viewIdResourceName=android:id/title, pkgName=com.android.settings
-             *   15: className=android.widget.TextView, text=715 MB, isClickable=false, isEnabled=true, viewIdResourceName=android:id/summary, pkgName=com.android.settings
-             *  14: className=android.widget.LinearLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=android:id/widget_frame, pkgName=com.android.settings
-             *   15: className=android.widget.LinearLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
-             *    16: className=android.widget.LinearLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
-             *    16: className=android.widget.ImageView, text=null, isClickable=false, isEnabled=true, viewIdResourceName=com.android.settings:id/color_preference_widget_jump, pkgName=com.android.settings
-             */
-
-            val storageEntryLabels =
-                colorOSLabels.getStorageEntryDynamic(this) + colorOSLabels.getStorageEntryLabels(this)
-            log(TAG) { "storageEntryLabels=${storageEntryLabels.toVisualStrings()}" }
-
-            val storageFinder = storageEntryFinder.storageFinderAOSP(storageEntryLabels, pkg)
-
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Storage entry for $pkg",
-                label = R.string.appcleaner_automation_progress_find_storage.toCaString(storageEntryLabels),
-                windowLaunch = windowLauncherDefaultSettings(pkg),
-                windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
-                nodeRecovery = defaultNodeRecovery(pkg),
-                nodeAction = defaultFindAndClick(finder = storageFinder),
-            )
-
-            stepper.withProgress(this) { process(this@plan, step) }
+            return hasApiLevel(26) && deviceDetective.getROMType() == RomType.COLOROS
         }
 
-        run {
-            val clearCacheButtonLabels =
-                colorOSLabels.getClearCacheDynamic(this) + colorOSLabels.getClearCacheLabels(this)
-            log(TAG) { "clearCacheButtonLabels=${clearCacheButtonLabels.toVisualStrings()}" }
+        override suspend fun getClearCache(pkg: Installed): AutomationSpec =
+            object : AutomationSpec.Explorer {
+                override val tag: String = TAG
 
-            val windowCheck = windowCheck { _, root ->
-                if (root.pkgId != SETTINGS_PKG) return@windowCheck false
-                if (checkIdentifiers(ipcFunnel, pkg)(root)) return@windowCheck true
-
-                // https://github.com/d4rken/sdmaid-public/issues/4939
-                val hasClearCacheButton = root.crawl().map { it.node }.any { toTest ->
-                    toTest.idMatches("com.android.settings:id/clear_cache_button")
-                }
-                if (hasClearCacheButton) return@windowCheck true
-
-                false
+                override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit =
+                    {
+                        mainPlan(pkg)
+                    }
             }
 
+        private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
+            log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
 
-            val action: suspend StepContext.() -> Boolean = action@{
-                //------------12: text='null', className=android.widget.FrameLayout, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings, identity=ebb882b
-                //-------------13: text='null', className=android.widget.LinearLayout, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings, identity=7f41bda
-                //--------------14: text='null', className=android.widget.RelativeLayout, isClickable=true, isEnabled=true, viewIdResourceName=com.android.settings:id/content_rl, pkgName=com.android.settings, identity=808780b
-                //---------------15: text='Clear cache', className=android.widget.Button, isClickable=false, isEnabled=true, viewIdResourceName=com.android.settings:id/button, pkgName=com.android.settings, identity=3b0a6e8
-                // 16: className=android.widget.Button, text=Clear Cache, isClickable=true, isEnabled=true, viewIdResourceName=com.android.settings:id/button, pkgName=com.android.settings
-                val target = when {
-                    hasApiLevel(35) -> findNodeByLabel(clearCacheButtonLabels)
-                    else -> findNodeByLabel(clearCacheButtonLabels) { it.isClickyButton() }
-                } ?: return@action false
+            run {
+                /**
+                 * 13: className=android.widget.LinearLayout, text=null, isClickable=true, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
+                 *  14: className=android.widget.RelativeLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
+                 *   15: className=android.widget.TextView, text=Storage Usage, isClickable=false, isEnabled=true, viewIdResourceName=android:id/title, pkgName=com.android.settings
+                 *   15: className=android.widget.TextView, text=715 MB, isClickable=false, isEnabled=true, viewIdResourceName=android:id/summary, pkgName=com.android.settings
+                 *  14: className=android.widget.LinearLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=android:id/widget_frame, pkgName=com.android.settings
+                 *   15: className=android.widget.LinearLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
+                 *    16: className=android.widget.LinearLayout, text=null, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings
+                 *    16: className=android.widget.ImageView, text=null, isClickable=false, isEnabled=true, viewIdResourceName=com.android.settings:id/color_preference_widget_jump, pkgName=com.android.settings
+                 */
 
-                // On API 35+, button text may be nested in non-clickable wrapper, find clickable parent.
-                // If no clickable parent exists (e.g., disabled button when cache=0), fall back to target
-                // and let clickClearCache() handle the disabled state.
-                val mapped = when {
-                    hasApiLevel(35) && !target.isClickyButton() -> findClickableParent(node = target) ?: target
-                    else -> target
-                }
+                val storageEntryLabels =
+                    colorOSLabels.getStorageEntryDynamic(this) + colorOSLabels.getStorageEntryLabels(this)
+                log(TAG) { "storageEntryLabels=${storageEntryLabels.toVisualStrings()}" }
 
-                clickClearCache(isDryRun = Bugs.isDryRun, pkg, node = mapped)
+                val storageFinder = storageEntryFinder.storageFinderAOSP(storageEntryLabels, pkg)
+
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Storage entry for $pkg",
+                        label = R.string.appcleaner_automation_progress_find_storage.toCaString(storageEntryLabels),
+                        windowLaunch = windowLauncherDefaultSettings(pkg),
+                        windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
+                        nodeRecovery = defaultNodeRecovery(pkg),
+                        nodeAction = defaultFindAndClick(finder = storageFinder),
+                    )
+
+                stepper.withProgress(this) { process(this@plan, step) }
             }
 
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Clear cache button for $pkg",
-                label = R.string.appcleaner_automation_progress_find_clear_cache.toCaString(clearCacheButtonLabels),
-                windowCheck = windowCheck,
-                nodeRecovery = defaultNodeRecovery(pkg),
-                nodeAction = action,
-            )
-            stepper.withProgress(this) { process(this@plan, step) }
+            run {
+                val clearCacheButtonLabels =
+                    colorOSLabels.getClearCacheDynamic(this) + colorOSLabels.getClearCacheLabels(this)
+                log(TAG) { "clearCacheButtonLabels=${clearCacheButtonLabels.toVisualStrings()}" }
+
+                val windowCheck =
+                    windowCheck { _, root ->
+                        if (root.pkgId != SETTINGS_PKG) return@windowCheck false
+                        if (checkIdentifiers(ipcFunnel, pkg)(root)) return@windowCheck true
+
+                        // https://github.com/d4rken/sdmaid-public/issues/4939
+                        val hasClearCacheButton =
+                            root.crawl().map { it.node }.any { toTest ->
+                                toTest.idMatches("com.android.settings:id/clear_cache_button")
+                            }
+                        if (hasClearCacheButton) return@windowCheck true
+
+                        false
+                    }
+
+                val action: suspend StepContext.() -> Boolean = action@{
+                    // ------------12: text='null', className=android.widget.FrameLayout, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings, identity=ebb882b
+                    // -------------13: text='null', className=android.widget.LinearLayout, isClickable=false, isEnabled=true, viewIdResourceName=null, pkgName=com.android.settings, identity=7f41bda
+                    // --------------14: text='null', className=android.widget.RelativeLayout, isClickable=true, isEnabled=true, viewIdResourceName=com.android.settings:id/content_rl, pkgName=com.android.settings, identity=808780b
+                    // ---------------15: text='Clear cache', className=android.widget.Button, isClickable=false, isEnabled=true, viewIdResourceName=com.android.settings:id/button, pkgName=com.android.settings, identity=3b0a6e8
+                    // 16: className=android.widget.Button, text=Clear Cache, isClickable=true, isEnabled=true, viewIdResourceName=com.android.settings:id/button, pkgName=com.android.settings
+                    val target =
+                        when {
+                            hasApiLevel(35) -> findNodeByLabel(clearCacheButtonLabels)
+                            else -> findNodeByLabel(clearCacheButtonLabels) { it.isClickyButton() }
+                        } ?: return@action false
+
+                    // On API 35+, button text may be nested in non-clickable wrapper, find clickable parent.
+                    // If no clickable parent exists (e.g., disabled button when cache=0), fall back to target
+                    // and let clickClearCache() handle the disabled state.
+                    val mapped =
+                        when {
+                            hasApiLevel(35) && !target.isClickyButton() -> findClickableParent(node = target) ?: target
+                            else -> target
+                        }
+
+                    clickClearCache(isDryRun = Bugs.isDryRun, pkg, node = mapped)
+                }
+
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Clear cache button for $pkg",
+                        label = R.string.appcleaner_automation_progress_find_clear_cache.toCaString(clearCacheButtonLabels),
+                        windowCheck = windowCheck,
+                        nodeRecovery = defaultNodeRecovery(pkg),
+                        nodeAction = action,
+                    )
+                stepper.withProgress(this) { process(this@plan, step) }
+            }
+        }
+
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: ColorOSSpecs): AppCleanerSpecGenerator
+        }
+
+        companion object {
+            private val TAG: String = logTag("AppCleaner", "Automation", "ColorOS", "Specs")
+            val SETTINGS_PKG = "com.android.settings".toPkgId()
         }
     }
-
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: ColorOSSpecs): AppCleanerSpecGenerator
-    }
-
-    companion object {
-        private val TAG: String = logTag("AppCleaner", "Automation", "ColorOS", "Specs")
-        val SETTINGS_PKG = "com.android.settings".toPkgId()
-    }
-}

@@ -1,9 +1,7 @@
 package eu.darken.sdmse.common.compose.layout
 
-import android.view.KeyEvent as NativeKeyEvent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,13 +16,11 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
@@ -41,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import android.view.KeyEvent as NativeKeyEvent
+import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 
 /**
  * D-pad bridges on [SdmScaffold]: every chrome slot (top bar, FAB, snackbar) is a focus pocket
@@ -217,10 +215,11 @@ private fun TestScreen(
                 items(rowCount) { index ->
                     Text(
                         text = "Row $index",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {}
-                            .padding(24.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {}
+                                .padding(24.dp),
                     )
                 }
             }

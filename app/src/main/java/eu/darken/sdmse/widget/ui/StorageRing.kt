@@ -16,8 +16,8 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.layout.size
 import eu.darken.sdmse.common.hasApiLevel
-import eu.darken.sdmse.common.ui.R as CommonUiR
 import kotlin.math.roundToInt
+import eu.darken.sdmse.common.ui.R as CommonUiR
 
 /**
  * A determinate storage "donut" that fills to the used ratio, with the percentage in the centre.
@@ -29,7 +29,11 @@ import kotlin.math.roundToInt
  * only storage indicator in the narrow single-row layout, so it has to carry that signal itself.
  */
 @Composable
-internal fun StorageRing(ratio: Float, diameter: Dp, isLow: Boolean = false) {
+internal fun StorageRing(
+    ratio: Float,
+    diameter: Dp,
+    isLow: Boolean = false,
+) {
     val context = LocalContext.current
     val px = (diameter.value * context.resources.displayMetrics.density).roundToInt().coerceAtLeast(1)
     Image(
@@ -47,15 +51,25 @@ internal fun StorageRing(ratio: Float, diameter: Dp, isLow: Boolean = false) {
  * override the warning colour, otherwise a device with an amber-ish accent shows no difference at all.
  */
 @ColorInt
-internal fun storageArcColor(context: Context, isLow: Boolean): Int = when {
-    isLow -> context.getColor(CommonUiR.color.md_theme_storageLow)
-    hasApiLevel(31) -> context.getColor(android.R.color.system_accent1_500)
-    else -> context.getColor(CommonUiR.color.md_theme_primary)
-}
+internal fun storageArcColor(
+    context: Context,
+    isLow: Boolean,
+): Int =
+    when {
+        isLow -> context.getColor(CommonUiR.color.md_theme_storageLow)
+        hasApiLevel(31) -> context.getColor(android.R.color.system_accent1_500)
+        else -> context.getColor(CommonUiR.color.md_theme_primary)
+    }
 
-private fun storageRingBitmap(context: Context, ratio: Float, sizePx: Int, isLow: Boolean): Bitmap {
-    val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-        Configuration.UI_MODE_NIGHT_YES
+private fun storageRingBitmap(
+    context: Context,
+    ratio: Float,
+    sizePx: Int,
+    isLow: Boolean,
+): Bitmap {
+    val night =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
 
     val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
@@ -70,22 +84,24 @@ private fun storageRingBitmap(context: Context, ratio: Float, sizePx: Int, isLow
     val trackColor = if (night) 0x33FFFFFF else 0x1F000000
     val textColor = if (night) 0xFFECECEC.toInt() else 0xFF1B1B1B.toInt()
 
-    val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = stroke
-        strokeCap = Paint.Cap.ROUND
-    }
+    val ring =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            strokeCap = Paint.Cap.ROUND
+        }
     ring.color = trackColor
     canvas.drawArc(bounds, 0f, 360f, false, ring)
     ring.color = arcColor
     canvas.drawArc(bounds, -90f, 360f * ratio.coerceIn(0f, 1f), false, ring)
 
-    val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = textColor
-        textAlign = Paint.Align.CENTER
-        textSize = sizePx * 0.30f
-        typeface = Typeface.DEFAULT_BOLD
-    }
+    val text =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = textColor
+            textAlign = Paint.Align.CENTER
+            textSize = sizePx * 0.30f
+            typeface = Typeface.DEFAULT_BOLD
+        }
     val label = "${(ratio.coerceIn(0f, 1f) * 100).roundToInt()}%"
     val fm = text.fontMetrics
     canvas.drawText(label, sizePx / 2f, sizePx / 2f - (fm.ascent + fm.descent) / 2f, text)

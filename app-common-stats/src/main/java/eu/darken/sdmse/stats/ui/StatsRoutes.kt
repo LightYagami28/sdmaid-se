@@ -20,12 +20,14 @@ data class AffectedFilesRoute(
     val reportId: String,
 ) : NavigationDestination {
     constructor(uuid: UUID) : this(reportId = uuid.toString())
+
     val reportIdUUID: UUID
-        get() = try {
-            UUID.fromString(reportId)
-        } catch (e: IllegalArgumentException) {
-            throw IllegalStateException("Invalid report ID: $reportId", e)
-        }
+        get() =
+            try {
+                UUID.fromString(reportId)
+            } catch (e: IllegalArgumentException) {
+                throw IllegalStateException("Invalid report ID: $reportId", e)
+            }
 }
 
 @Serializable
@@ -35,9 +37,10 @@ data class AffectedPkgsRoute(
     constructor(uuid: UUID) : this(reportId = uuid.toString())
 
     val reportIdUUID: UUID
-        get() = try {
-            UUID.fromString(reportId)
-        } catch (e: IllegalArgumentException) {
-            throw IllegalStateException("Invalid report ID: $reportId", e)
-        }
+        get() =
+            try {
+                UUID.fromString(reportId)
+            } catch (e: IllegalArgumentException) {
+                throw IllegalStateException("Invalid report ID: $reportId", e)
+            }
 }

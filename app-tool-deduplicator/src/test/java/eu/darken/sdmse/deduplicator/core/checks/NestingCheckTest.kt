@@ -14,36 +14,40 @@ import testhelpers.BaseTest
 class NestingCheckTest : BaseTest() {
     private fun create() = NestingCheck()
 
-    private val dupeShallow = mockk<Duplicate>().apply {
-        every { path } returns LocalPath.build("/seg1/seg2")
-    }
-    private val dupeDeep = mockk<Duplicate>().apply {
-        every { path } returns LocalPath.build("/seg1/seg2/seg3/seg4")
-    }
+    private val dupeShallow =
+        mockk<Duplicate>().apply {
+            every { path } returns LocalPath.build("/seg1/seg2")
+        }
+    private val dupeDeep =
+        mockk<Duplicate>().apply {
+            every { path } returns LocalPath.build("/seg1/seg2/seg3/seg4")
+        }
 
     @Test
-    fun `check mode - prefer deeper`() = runTest {
-        create().favorite(
-            listOf(dupeShallow, dupeDeep),
-            ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_DEEPER),
-        ) shouldBe listOf(dupeDeep, dupeShallow)
+    fun `check mode - prefer deeper`() =
+        runTest {
+            create().favorite(
+                listOf(dupeShallow, dupeDeep),
+                ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_DEEPER),
+            ) shouldBe listOf(dupeDeep, dupeShallow)
 
-        create().favorite(
-            listOf(dupeDeep, dupeShallow),
-            ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_DEEPER),
-        ) shouldBe listOf(dupeDeep, dupeShallow)
-    }
+            create().favorite(
+                listOf(dupeDeep, dupeShallow),
+                ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_DEEPER),
+            ) shouldBe listOf(dupeDeep, dupeShallow)
+        }
 
     @Test
-    fun `check mode - prefer shallow`() = runTest {
-        create().favorite(
-            listOf(dupeShallow, dupeDeep),
-            ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_SHALLOW),
-        ) shouldBe listOf(dupeShallow, dupeDeep)
+    fun `check mode - prefer shallow`() =
+        runTest {
+            create().favorite(
+                listOf(dupeShallow, dupeDeep),
+                ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_SHALLOW),
+            ) shouldBe listOf(dupeShallow, dupeDeep)
 
-        create().favorite(
-            listOf(dupeDeep, dupeShallow),
-            ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_SHALLOW),
-        ) shouldBe listOf(dupeShallow, dupeDeep)
-    }
+            create().favorite(
+                listOf(dupeDeep, dupeShallow),
+                ArbiterCriterium.Nesting(ArbiterCriterium.Nesting.Mode.PREFER_SHALLOW),
+            ) shouldBe listOf(dupeShallow, dupeDeep)
+        }
 }

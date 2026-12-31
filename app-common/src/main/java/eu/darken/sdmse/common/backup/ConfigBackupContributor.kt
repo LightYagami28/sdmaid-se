@@ -39,7 +39,10 @@ interface ConfigBackupContributor {
     }
 
     /** Apply a previously [snapshot]ed section back onto the live configuration. */
-    suspend fun restore(data: JsonElement, mode: RestoreMode)
+    suspend fun restore(
+        data: JsonElement,
+        mode: RestoreMode,
+    )
 
     companion object {
         const val ORDER_CONTENT = 0

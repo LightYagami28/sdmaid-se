@@ -66,40 +66,43 @@ private const val SESSION_KEY_STEP = "step"
  * [rememberSaveable] can't save an arbitrary data class, and [TextFieldValue] isn't Parcelable,
  * so the session is stored field-wise (criterium and mode are Parcelable, the rest primitives).
  */
-internal val EditorSessionSaver: Saver<EditorSession?, Any> = mapSaver(
-    save = { session ->
-        if (session == null) {
-            emptyMap()
-        } else {
-            mapOf(
-                SESSION_KEY_ORIGINAL to session.original,
-                SESSION_KEY_TEXT to session.draftText.text,
-                SESSION_KEY_SELECTION_START to session.draftText.selection.start,
-                SESSION_KEY_SELECTION_END to session.draftText.selection.end,
-                SESSION_KEY_MODE to session.draftMode,
-                SESSION_KEY_STEP to session.step.name,
-            )
-        }
-    },
-    restore = { saved ->
-        if (saved.isEmpty()) {
-            null
-        } else {
-            EditorSession(
-                original = saved[SESSION_KEY_ORIGINAL] as SieveCriterium?,
-                draftText = TextFieldValue(
-                    text = saved[SESSION_KEY_TEXT] as String,
-                    selection = TextRange(
-                        saved[SESSION_KEY_SELECTION_START] as Int,
-                        saved[SESSION_KEY_SELECTION_END] as Int,
-                    ),
-                ),
-                draftMode = saved[SESSION_KEY_MODE] as SieveCriterium.Mode,
-                step = EditorStep.valueOf(saved[SESSION_KEY_STEP] as String),
-            )
-        }
-    },
-)
+internal val EditorSessionSaver: Saver<EditorSession?, Any> =
+    mapSaver(
+        save = { session ->
+            if (session == null) {
+                emptyMap()
+            } else {
+                mapOf(
+                    SESSION_KEY_ORIGINAL to session.original,
+                    SESSION_KEY_TEXT to session.draftText.text,
+                    SESSION_KEY_SELECTION_START to session.draftText.selection.start,
+                    SESSION_KEY_SELECTION_END to session.draftText.selection.end,
+                    SESSION_KEY_MODE to session.draftMode,
+                    SESSION_KEY_STEP to session.step.name,
+                )
+            }
+        },
+        restore = { saved ->
+            if (saved.isEmpty()) {
+                null
+            } else {
+                EditorSession(
+                    original = saved[SESSION_KEY_ORIGINAL] as SieveCriterium?,
+                    draftText =
+                        TextFieldValue(
+                            text = saved[SESSION_KEY_TEXT] as String,
+                            selection =
+                                TextRange(
+                                    saved[SESSION_KEY_SELECTION_START] as Int,
+                                    saved[SESSION_KEY_SELECTION_END] as Int,
+                                ),
+                        ),
+                    draftMode = saved[SESSION_KEY_MODE] as SieveCriterium.Mode,
+                    step = EditorStep.valueOf(saved[SESSION_KEY_STEP] as String),
+                )
+            }
+        },
+    )
 
 /**
  * Renders one criteria section: the existing entries as chips plus an add button. Every mutation
@@ -132,9 +135,10 @@ internal fun TaggedInputField(
         // and the rows drift far apart. 40dp keeps the remove target comfortably tappable.
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
             FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -143,11 +147,12 @@ internal fun TaggedInputField(
                         criterium = criterium,
                         onEdit = {
                             val text = criteriumValue(criterium)
-                            session = EditorSession(
-                                original = criterium,
-                                draftText = TextFieldValue(text, TextRange(text.length)),
-                                draftMode = criteriumMode(criterium),
-                            )
+                            session =
+                                EditorSession(
+                                    original = criterium,
+                                    draftText = TextFieldValue(text, TextRange(text.length)),
+                                    draftMode = criteriumMode(criterium),
+                                )
                         },
                         onRemove = { onRemove(criterium) },
                         onShowModeSwitcher = { modeSwitcherFor = criterium },
@@ -156,11 +161,12 @@ internal fun TaggedInputField(
                 AddCriteriumChip(
                     section = section,
                     onClick = {
-                        session = EditorSession(
-                            original = null,
-                            draftText = TextFieldValue(""),
-                            draftMode = defaultModeFor(type),
-                        )
+                        session =
+                            EditorSession(
+                                original = null,
+                                draftText = TextFieldValue(""),
+                                draftMode = defaultModeFor(type),
+                            )
                     },
                 )
             }
@@ -171,36 +177,38 @@ internal fun TaggedInputField(
         val original = active.original
         val siblings = tags.filter { it != original }
         when (active.step) {
-            EditorStep.EDITOR -> CriteriumEditorDialog(
-                section = section,
-                type = type,
-                original = original,
-                value = active.draftText,
-                mode = active.draftMode,
-                siblings = siblings,
-                onValueChange = { session = active.copy(draftText = it) },
-                onChangeMode = { session = active.copy(step = EditorStep.MODE) },
-                onSave = { candidate ->
-                    if (original == null) onAdd(candidate) else onSwap(original, candidate)
-                    session = null
-                },
-                // Only offered while editing, so original is non-null; routed through the same
-                // remove path as the chip's own remove button.
-                onRemove = {
-                    original?.let { onRemove(it) }
-                    session = null
-                },
-                onDismiss = { session = null },
-            )
+            EditorStep.EDITOR ->
+                CriteriumEditorDialog(
+                    section = section,
+                    type = type,
+                    original = original,
+                    value = active.draftText,
+                    mode = active.draftMode,
+                    siblings = siblings,
+                    onValueChange = { session = active.copy(draftText = it) },
+                    onChangeMode = { session = active.copy(step = EditorStep.MODE) },
+                    onSave = { candidate ->
+                        if (original == null) onAdd(candidate) else onSwap(original, candidate)
+                        session = null
+                    },
+                    // Only offered while editing, so original is non-null; routed through the same
+                    // remove path as the chip's own remove button.
+                    onRemove = {
+                        original?.let { onRemove(it) }
+                        session = null
+                    },
+                    onDismiss = { session = null },
+                )
 
-            EditorStep.MODE -> ChipModeSwitcherDialog(
-                type = type,
-                selectedMode = active.draftMode,
-                unavailableModes = collidingModes(active.draftText.text, type, siblings),
-                // Only the mode changes: the draft text and the edited entry's identity survive.
-                onModeSelected = { session = active.copy(draftMode = it, step = EditorStep.EDITOR) },
-                onDismiss = { session = active.copy(step = EditorStep.EDITOR) },
-            )
+            EditorStep.MODE ->
+                ChipModeSwitcherDialog(
+                    type = type,
+                    selectedMode = active.draftMode,
+                    unavailableModes = collidingModes(active.draftText.text, type, siblings),
+                    // Only the mode changes: the draft text and the edited entry's identity survive.
+                    onModeSelected = { session = active.copy(draftMode = it, step = EditorStep.EDITOR) },
+                    onDismiss = { session = active.copy(step = EditorStep.EDITOR) },
+                )
         }
     }
 
@@ -210,9 +218,10 @@ internal fun TaggedInputField(
         // chip's text (which trims/normalises) while saving a withMode() copy (which doesn't) lets a
         // collision slip past the check for entries carrying e.g. surrounding whitespace — the save
         // then writes an exact duplicate and swapPreservingOrder collapses it, losing a chip.
-        val candidatesByMode = availableModesFor(type)
-            .map { it.first }
-            .associateWith { withMode(target, it) }
+        val candidatesByMode =
+            availableModesFor(type)
+                .map { it.first }
+                .associateWith { withMode(target, it) }
         ChipModeSwitcherDialog(
             type = type,
             selectedMode = criteriumMode(target),
@@ -259,10 +268,11 @@ private fun TaggedInputFieldPreview() {
             type = TagType.SEGMENTS,
             section = CriteriaSection.PATH,
             hint = "Path criteria",
-            tags = listOf(
-                SegmentCriterium(listOf("Downloads"), SegmentCriterium.Mode.Contain(allowPartial = true)),
-                SegmentCriterium(listOf("tmp"), SegmentCriterium.Mode.Equal()),
-            ),
+            tags =
+                listOf(
+                    SegmentCriterium(listOf("Downloads"), SegmentCriterium.Mode.Contain(allowPartial = true)),
+                    SegmentCriterium(listOf("tmp"), SegmentCriterium.Mode.Equal()),
+                ),
             onAdd = {},
             onRemove = {},
             onSwap = { _, _ -> },

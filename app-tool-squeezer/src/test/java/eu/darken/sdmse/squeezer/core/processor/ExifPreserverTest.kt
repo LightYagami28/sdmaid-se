@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import androidx.exifinterface.media.ExifInterface
 import eu.darken.sdmse.squeezer.core.MetadataPreservationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.After
@@ -208,9 +207,10 @@ class ExifPreserverTest : BaseTest() {
 
     @Test
     fun `applyExif throws on non-existent target`() {
-        val exifData = ExifPreserver.ExifData(
-            attributes = mapOf(ExifInterface.TAG_MAKE to "TestCamera")
-        )
+        val exifData =
+            ExifPreserver.ExifData(
+                attributes = mapOf(ExifInterface.TAG_MAKE to "TestCamera"),
+            )
 
         shouldThrow<java.io.FileNotFoundException> {
             exifPreserver.applyExif("/non/existent/path.jpg", exifData)

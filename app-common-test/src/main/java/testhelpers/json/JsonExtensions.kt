@@ -14,9 +14,10 @@ fun String.toComparableJson(): String {
     return prettyJson.encodeToString(JsonElement.serializer(), element)
 }
 
-fun String.writeToFile(file: File) = encode().let { text ->
-    require(!file.exists())
-    file.parentFile?.mkdirs()
-    file.createNewFile()
-    file.sink().buffer().use { it.write(text) }
-}
+fun String.writeToFile(file: File) =
+    encode().let { text ->
+        require(!file.exists())
+        file.parentFile?.mkdirs()
+        file.createNewFile()
+        file.sink().buffer().use { it.write(text) }
+    }

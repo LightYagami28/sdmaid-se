@@ -19,41 +19,47 @@ import javax.inject.Inject
 import javax.inject.Provider
 
 @Reusable
-class PublicDataCorpseFilter @Inject constructor(
-    areaManager: DataAreaManager,
-    gatewaySwitch: GatewaySwitch,
-    fileForensics: FileForensics,
-    corpseFinderSettings: CorpseFinderSettings,
-    exclusionManager: ExclusionManager,
-) : StandardCorpseFilter(
-    filterTag = TAG,
-    areaType = DataArea.Type.PUBLIC_DATA,
-    defaultProgressLabel = R.string.corpsefinder_filter_publicdata_label,
-    scanProgressLabel = R.string.corpsefinder_filter_publicdata_label,
-    capabilityPolicy = CapabilityPolicy.RootOrAdbFromApi(33),
-    excludedNames = setOf(".nomedia", "hosts", "lost+found"),
-    areaManager = areaManager,
-    gatewaySwitch = gatewaySwitch,
-    fileForensics = fileForensics,
-    corpseFinderSettings = corpseFinderSettings,
-    exclusionManager = exclusionManager,
-) {
-    @Reusable
-    class Factory @Inject constructor(
-        private val settings: CorpseFinderSettings,
-        private val filterProvider: Provider<PublicDataCorpseFilter>
-    ) : CorpseFilter.Factory {
-        override suspend fun isEnabled(): Boolean = settings.filterPublicDataEnabled.value()
-        override suspend fun create(): CorpseFilter = filterProvider.get()
-    }
+class PublicDataCorpseFilter
+    @Inject
+    constructor(
+        areaManager: DataAreaManager,
+        gatewaySwitch: GatewaySwitch,
+        fileForensics: FileForensics,
+        corpseFinderSettings: CorpseFinderSettings,
+        exclusionManager: ExclusionManager,
+    ) : StandardCorpseFilter(
+            filterTag = TAG,
+            areaType = DataArea.Type.PUBLIC_DATA,
+            defaultProgressLabel = R.string.corpsefinder_filter_publicdata_label,
+            scanProgressLabel = R.string.corpsefinder_filter_publicdata_label,
+            capabilityPolicy = CapabilityPolicy.RootOrAdbFromApi(33),
+            excludedNames = setOf(".nomedia", "hosts", "lost+found"),
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        ) {
+        @Reusable
+        class Factory
+            @Inject
+            constructor(
+                private val settings: CorpseFinderSettings,
+                private val filterProvider: Provider<PublicDataCorpseFilter>,
+            ) : CorpseFilter.Factory {
+                override suspend fun isEnabled(): Boolean = settings.filterPublicDataEnabled.value()
 
-    @InstallIn(SingletonComponent::class)
-    @Module
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: Factory): CorpseFilter.Factory
-    }
+                override suspend fun create(): CorpseFilter = filterProvider.get()
+            }
 
-    companion object {
-        val TAG: String = logTag("CorpseFinder", "Filter", "PublicData")
+        @InstallIn(SingletonComponent::class)
+        @Module
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: Factory): CorpseFilter.Factory
+        }
+
+        companion object {
+            val TAG: String = logTag("CorpseFinder", "Filter", "PublicData")
+        }
     }
-}

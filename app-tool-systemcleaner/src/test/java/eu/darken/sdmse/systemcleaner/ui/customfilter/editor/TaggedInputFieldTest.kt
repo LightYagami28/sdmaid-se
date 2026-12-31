@@ -15,8 +15,8 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
@@ -54,10 +54,11 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 
-    private val downloads = SegmentCriterium(
-        segments = listOf("Downloads"),
-        mode = SegmentCriterium.Mode.Contain(allowPartial = true),
-    )
+    private val downloads =
+        SegmentCriterium(
+            segments = listOf("Downloads"),
+            mode = SegmentCriterium.Mode.Contain(allowPartial = true),
+        )
 
     /** Which section the field under test renders — drives the section-specific add button. */
     private var renderedSection: CriteriaSection = CriteriaSection.PATH
@@ -88,7 +89,8 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         // Not the editor: the icon is a shortcut, not a detour.
         composeRule
             .onAllNodesWithText(string(CommonR.string.general_edit_action))
-            .fetchSemanticsNodes().size shouldBe 0
+            .fetchSemanticsNodes()
+            .size shouldBe 0
     }
 
     @Test
@@ -107,10 +109,11 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         composeRule.runOnIdle {
             val (old, new) = swaps.single()
             old shouldBe downloads
-            new shouldBe SegmentCriterium(
-                segments = listOf("Downloads"),
-                mode = SegmentCriterium.Mode.End(allowPartial = true),
-            )
+            new shouldBe
+                SegmentCriterium(
+                    segments = listOf("Downloads"),
+                    mode = SegmentCriterium.Mode.End(allowPartial = true),
+                )
         }
     }
 
@@ -128,10 +131,12 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         composeRule.runOnIdle { removed shouldBe listOf(downloads) }
         composeRule
             .onAllNodesWithText(string(SystemCleanerR.string.systemcleaner_customfilter_editor_segments_matching_mode_label))
-            .fetchSemanticsNodes().size shouldBe 0
+            .fetchSemanticsNodes()
+            .size shouldBe 0
         composeRule
             .onAllNodesWithText(string(CommonR.string.general_edit_action))
-            .fetchSemanticsNodes().size shouldBe 0
+            .fetchSemanticsNodes()
+            .size shouldBe 0
     }
 
     @Test
@@ -227,9 +232,10 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
 
         composeRule.runOnIdle {
             swaps shouldBe emptyList()
-            added shouldBe listOf(
-                SegmentCriterium(listOf("Pictures"), SegmentCriterium.Mode.End(allowPartial = true)),
-            )
+            added shouldBe
+                listOf(
+                    SegmentCriterium(listOf("Pictures"), SegmentCriterium.Mode.End(allowPartial = true)),
+                )
         }
     }
 
@@ -277,9 +283,10 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         tapSave()
 
         composeRule.runOnIdle {
-            added shouldBe listOf(
-                SegmentCriterium(listOf("Pictures"), SegmentCriterium.Mode.Contain(allowPartial = true)),
-            )
+            added shouldBe
+                listOf(
+                    SegmentCriterium(listOf("Pictures"), SegmentCriterium.Mode.Contain(allowPartial = true)),
+                )
         }
     }
 
@@ -391,9 +398,10 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         tapSave()
 
         composeRule.runOnIdle {
-            added shouldBe listOf(
-                SegmentCriterium(listOf("Pictures"), SegmentCriterium.Mode.End(allowPartial = true)),
-            )
+            added shouldBe
+                listOf(
+                    SegmentCriterium(listOf("Pictures"), SegmentCriterium.Mode.End(allowPartial = true)),
+                )
         }
     }
 
@@ -414,11 +422,12 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
 
         tapChipBody(downloads)
 
-        modeRowClickLabel() shouldBe string(
-            SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_x_action,
-            "Downloads",
-            string(criteriumModeLabelRes(downloads)),
-        )
+        modeRowClickLabel() shouldBe
+            string(
+                SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_x_action,
+                "Downloads",
+                string(criteriumModeLabelRes(downloads)),
+            )
     }
 
     @Test
@@ -485,7 +494,8 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         saveNode().assertIsNotEnabled()
         composeRule
             .onAllNodesWithText(string(CommonR.string.general_remove_action))
-            .fetchSemanticsNodes().size shouldBe 0
+            .fetchSemanticsNodes()
+            .size shouldBe 0
     }
 
     @Test
@@ -512,7 +522,8 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         // Dismissed, not left open.
         composeRule
             .onAllNodesWithText(string(CommonR.string.general_edit_action))
-            .fetchSemanticsNodes().size shouldBe 0
+            .fetchSemanticsNodes()
+            .size shouldBe 0
     }
 
     @Test
@@ -525,7 +536,8 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
 
         composeRule
             .onAllNodesWithText(string(CommonR.string.general_close_action))
-            .fetchSemanticsNodes().size shouldBe 0
+            .fetchSemanticsNodes()
+            .size shouldBe 0
         tapSave()
 
         composeRule.runOnIdle {
@@ -549,7 +561,8 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
 
         composeRule
             .onAllNodesWithText(string(CommonR.string.general_close_action))
-            .fetchSemanticsNodes().size shouldBe 0
+            .fetchSemanticsNodes()
+            .size shouldBe 0
         tapSave()
 
         composeRule.runOnIdle {
@@ -607,9 +620,10 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
 
         // Only an all-whitespace value is kept verbatim; stray padding around real text is noise.
         composeRule.runOnIdle {
-            added shouldBe listOf(
-                SegmentCriterium(listOf("Downloads"), SegmentCriterium.Mode.Contain(allowPartial = true)),
-            )
+            added shouldBe
+                listOf(
+                    SegmentCriterium(listOf("Downloads"), SegmentCriterium.Mode.Contain(allowPartial = true)),
+                )
         }
     }
 
@@ -631,7 +645,11 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         renderField(type = TagType.NAME, section = CriteriaSection.NAME, tags = listOf(twoSpaces))
 
         // Built from the raw value these would be spoken as a dangling "Edit  " / "Remove  ".
-        chipNode(twoSpaces).fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick)?.label shouldBe
+        chipNode(twoSpaces)
+            .fetchSemanticsNode()
+            .config
+            .getOrNull(SemanticsActions.OnClick)
+            ?.label shouldBe
             string(CommonR.string.general_edit_x_action, whitespaceLabel(2))
         removeNode(twoSpaces).assertIsDisplayed()
     }
@@ -709,48 +727,55 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithTag(CRITERIUM_EDITOR_INPUT_TEST_TAG).assertTextContains("Pictures")
     }
 
-    private fun string(resId: Int, vararg args: Any): String =
-        if (args.isEmpty()) context.getString(resId) else context.getString(resId, *args)
+    private fun string(
+        resId: Int,
+        vararg args: Any,
+    ): String = if (args.isEmpty()) context.getString(resId) else context.getString(resId, *args)
 
     /** "N spaces" for an all-whitespace value, the raw value otherwise — what the chip renders. */
-    private fun whitespaceLabel(count: Int): String = context.resources.getQuantityString(
-        SystemCleanerR.plurals.systemcleaner_customfilter_editor_criterium_whitespace_label,
-        count,
-        count,
-    )
+    private fun whitespaceLabel(count: Int): String =
+        context.resources.getQuantityString(
+            SystemCleanerR.plurals.systemcleaner_customfilter_editor_criterium_whitespace_label,
+            count,
+            count,
+        )
 
     private fun displayLabel(criterium: SieveCriterium): String {
         val raw = criteriumValue(criterium)
         return if (raw.isNotEmpty() && raw.isBlank()) whitespaceLabel(raw.length) else raw
     }
 
-    private fun chipNode(criterium: SieveCriterium) = composeRule
-        .onAllNodes(hasClickAction() and hasAnyDescendant(hasText(displayLabel(criterium))), useUnmergedTree = true)
-        .onFirst()
+    private fun chipNode(criterium: SieveCriterium) =
+        composeRule
+            .onAllNodes(hasClickAction() and hasAnyDescendant(hasText(displayLabel(criterium))), useUnmergedTree = true)
+            .onFirst()
 
-    private fun modeNode(criterium: SieveCriterium) = composeRule.onNodeWithContentDescription(
-        string(
-            SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_x_action,
-            displayLabel(criterium),
-            string(criteriumModeLabelRes(criterium)),
-        ),
-        useUnmergedTree = true,
-    )
+    private fun modeNode(criterium: SieveCriterium) =
+        composeRule.onNodeWithContentDescription(
+            string(
+                SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_x_action,
+                displayLabel(criterium),
+                string(criteriumModeLabelRes(criterium)),
+            ),
+            useUnmergedTree = true,
+        )
 
-    private fun removeNode(criterium: SieveCriterium) = composeRule.onNodeWithContentDescription(
-        string(CommonR.string.general_remove_x_action, displayLabel(criterium)),
-        useUnmergedTree = true,
-    )
+    private fun removeNode(criterium: SieveCriterium) =
+        composeRule.onNodeWithContentDescription(
+            string(CommonR.string.general_remove_x_action, displayLabel(criterium)),
+            useUnmergedTree = true,
+        )
 
     private fun saveNode() = composeRule.onNodeWithText(string(CommonR.string.general_save_action))
 
     /** The accessibility click label of the editor's mode row, or null if it exposes none. */
-    private fun modeRowClickLabel(): String? = composeRule
-        .onNodeWithTag(CRITERIUM_EDITOR_MODE_ROW_TEST_TAG)
-        .fetchSemanticsNode()
-        .config
-        .getOrNull(SemanticsActions.OnClick)
-        ?.label
+    private fun modeRowClickLabel(): String? =
+        composeRule
+            .onNodeWithTag(CRITERIUM_EDITOR_MODE_ROW_TEST_TAG)
+            .fetchSemanticsNode()
+            .config
+            .getOrNull(SemanticsActions.OnClick)
+            ?.label
 
     /**
      * Real touch injection (never a semantics action): what has to hold is that a pointer landing
@@ -772,40 +797,47 @@ class TaggedInputFieldTest : BaseComposeRobolectricTest() {
         chipNode(criterium).performTouchInput { click(Offset(x, chipBounds.height / 2f)) }
     }
 
-    private fun tapModeTarget(criterium: SieveCriterium) = modeNode(criterium).performTouchInput {
-        click(center)
-    }
+    private fun tapModeTarget(criterium: SieveCriterium) =
+        modeNode(criterium).performTouchInput {
+            click(center)
+        }
 
     /** Width of the chip's own label node, i.e. excluding the mode target and remove button. */
-    private fun labelWidth(criterium: SieveCriterium) = composeRule
-        .onNodeWithText(criteriumValue(criterium), useUnmergedTree = true)
-        .fetchSemanticsNode()
-        .size
-        .width
+    private fun labelWidth(criterium: SieveCriterium) =
+        composeRule
+            .onNodeWithText(criteriumValue(criterium), useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .size
+            .width
 
-    private fun addNode() = composeRule
-        .onNodeWithContentDescription(string(criteriumAddDescriptionRes(renderedSection)))
+    private fun addNode() =
+        composeRule
+            .onNodeWithContentDescription(string(criteriumAddDescriptionRes(renderedSection)))
 
     private fun tapAdd() = addNode().performClick()
 
     private fun criteriumInput() = composeRule.onNodeWithTag(CRITERIUM_EDITOR_INPUT_TEST_TAG)
 
-    private fun criteriumText(): String = criteriumInput()
-        .fetchSemanticsNode()
-        .config[SemanticsProperties.EditableText]
-        .text
+    private fun criteriumText(): String =
+        criteriumInput()
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.EditableText]
+            .text
 
-    private fun criteriumSelection(): TextRange = criteriumInput()
-        .fetchSemanticsNode()
-        .config[SemanticsProperties.TextSelectionRange]
+    private fun criteriumSelection(): TextRange =
+        criteriumInput()
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.TextSelectionRange]
 
-    private fun typeCriterium(text: String) = composeRule
-        .onNodeWithTag(CRITERIUM_EDITOR_INPUT_TEST_TAG)
-        .performTextReplacement(text)
+    private fun typeCriterium(text: String) =
+        composeRule
+            .onNodeWithTag(CRITERIUM_EDITOR_INPUT_TEST_TAG)
+            .performTextReplacement(text)
 
-    private fun tapModeRow() = composeRule
-        .onNodeWithTag(CRITERIUM_EDITOR_MODE_ROW_TEST_TAG)
-        .performClick()
+    private fun tapModeRow() =
+        composeRule
+            .onNodeWithTag(CRITERIUM_EDITOR_MODE_ROW_TEST_TAG)
+            .performClick()
 
     private fun tapSave() = saveNode().performClick()
 

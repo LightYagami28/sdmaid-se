@@ -14,37 +14,39 @@ import javax.inject.Singleton
 import kotlin.concurrent.withLock
 
 @Singleton
-class ClipboardHelper @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
-    private val clipboard: ClipboardManager by lazy {
-        return@lazy if (Looper.getMainLooper() == Looper.myLooper()) {
-            context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        } else {
-            // java.lang.RuntimeException · Can't create handler inside thread that has not called Looper.prepare()
-            log(TAG) { "Clipboard is not initialized on the main thread, applying workaround" }
-            val lock = ReentrantLock()
-            val lockCondition = lock.newCondition()
+class ClipboardHelper
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val clipboard: ClipboardManager by lazy {
+            return@lazy if (Looper.getMainLooper() == Looper.myLooper()) {
+                context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            } else {
+                // java.lang.RuntimeException · Can't create handler inside thread that has not called Looper.prepare()
+                log(TAG) { "Clipboard is not initialized on the main thread, applying workaround" }
+                val lock = ReentrantLock()
+                val lockCondition = lock.newCondition()
 
-            var clipboardManager: ClipboardManager? = null
+                var clipboardManager: ClipboardManager? = null
 
-            Handler(Looper.getMainLooper()).postAtFrontOfQueue {
-                clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                lock.withLock { lockCondition.signal() }
+                Handler(Looper.getMainLooper()).postAtFrontOfQueue {
+                    clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    lock.withLock { lockCondition.signal() }
+                }
+
+                lock.withLock { lockCondition.await() }
+
+                clipboardManager!!
             }
+        }
 
-            lock.withLock { lockCondition.await() }
+        fun copyToClipboard(text: String) {
+            val clip = ClipData.newPlainText(context.getString(R.string.app_name), text)
+            clipboard.setPrimaryClip(clip)
+        }
 
-            clipboardManager!!
+        companion object {
+            private val TAG = logTag("ClipboardHelper")
         }
     }
-
-    fun copyToClipboard(text: String) {
-        val clip = ClipData.newPlainText(context.getString(R.string.app_name), text)
-        clipboard.setPrimaryClip(clip)
-    }
-
-    companion object {
-        private val TAG = logTag("ClipboardHelper")
-    }
-}

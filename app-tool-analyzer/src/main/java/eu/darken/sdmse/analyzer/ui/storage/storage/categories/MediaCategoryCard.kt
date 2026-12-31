@@ -42,9 +42,12 @@ internal fun MediaCategoryCard(
     val context = LocalContext.current
     val storage = row.storage
     val content = row.category
-    val percentUsed: Int = if (storage.spaceUsed > 0L) {
-        ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
-    } else 0
+    val percentUsed: Int =
+        if (storage.spaceUsed > 0L) {
+            ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
+        } else {
+            0
+        }
     val usedText = Formatter.formatShortFileSize(context, content.spaceUsed)
 
     Card(
@@ -72,9 +75,10 @@ internal fun MediaCategoryCard(
                 modifier = Modifier.padding(top = 4.dp),
             )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -98,13 +102,15 @@ private fun MediaCategoryCardPreview() {
     val storage = previewDeviceStorage()
     PreviewWrapper {
         MediaCategoryCard(
-            row = StorageContentViewModel.Row.Media(
-                storage = storage,
-                category = MediaCategory(
-                    storageId = storage.id,
-                    groups = listOf(previewContentGroup(label = "Media")),
+            row =
+                StorageContentViewModel.Row.Media(
+                    storage = storage,
+                    category =
+                        MediaCategory(
+                            storageId = storage.id,
+                            groups = listOf(previewContentGroup(label = "Media")),
+                        ),
                 ),
-            ),
             onClick = {},
         )
     }

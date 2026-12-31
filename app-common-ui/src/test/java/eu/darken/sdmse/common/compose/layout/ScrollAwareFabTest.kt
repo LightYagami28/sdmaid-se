@@ -31,9 +31,10 @@ class ScrollAwareFabTest : BaseComposeRobolectricTest() {
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier
-                        .testTag("list")
-                        .fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .testTag("list")
+                            .fillMaxSize(),
                 ) {
                     items((0 until itemCount).toList()) { i ->
                         Text(text = "Item $i", modifier = Modifier.height(80.dp))

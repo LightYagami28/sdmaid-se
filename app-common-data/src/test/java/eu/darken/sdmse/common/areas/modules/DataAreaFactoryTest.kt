@@ -28,16 +28,18 @@ class DataAreaFactoryTest : BaseTest() {
     private val shellOps: ShellOps = mockk()
     private val leases = mutableListOf<Resource<Any>>()
 
-    private val sdcardArea = DataArea(
-        type = DataArea.Type.SDCARD,
-        path = LocalPath.build("/storage/emulated/0"),
-        userHandle = UserHandle2(0),
-    )
-    private val publicDataArea = DataArea(
-        type = DataArea.Type.PUBLIC_DATA,
-        path = LocalPath.build("/storage/emulated/0/Android/data"),
-        userHandle = UserHandle2(0),
-    )
+    private val sdcardArea =
+        DataArea(
+            type = DataArea.Type.SDCARD,
+            path = LocalPath.build("/storage/emulated/0"),
+            userHandle = UserHandle2(0),
+        )
+    private val publicDataArea =
+        DataArea(
+            type = DataArea.Type.PUBLIC_DATA,
+            path = LocalPath.build("/storage/emulated/0/Android/data"),
+            userHandle = UserHandle2(0),
+        )
     private val failingPath = LocalPath.build("/data/misc")
 
     @BeforeEach
@@ -49,21 +51,23 @@ class DataAreaFactoryTest : BaseTest() {
     }
 
     private fun mockSharedResource(): SharedResource<Any> {
-        val lease = mockk<Resource<Any>>().apply {
-            every { close() } returns Unit
-        }
+        val lease =
+            mockk<Resource<Any>>().apply {
+                every { close() } returns Unit
+            }
         leases.add(lease)
         return mockk<SharedResource<Any>>().apply {
             coEvery { get() } returns lease
         }
     }
 
-    private fun create(vararg modules: DataAreaModule) = DataAreaFactory(
-        pkgOps = pkgOps,
-        gatewaySwitch = gatewaySwitch,
-        shellOps = shellOps,
-        areaModules = modules.toSet(),
-    )
+    private fun create(vararg modules: DataAreaModule) =
+        DataAreaFactory(
+            pkgOps = pkgOps,
+            gatewaySwitch = gatewaySwitch,
+            shellOps = shellOps,
+            areaModules = modules.toSet(),
+        )
 
     private fun verifyLeasesClosed() {
         leases.size shouldBe 3
@@ -80,53 +84,60 @@ class DataAreaFactoryTest : BaseTest() {
     }
 
     @Test
-    fun `module whose first pass throws an IOException contributes no areas`() = runTest {
-        val working = FakeModule(first = { setOf(sdcardArea) })
-        val failing = FakeModule(
-            first = { throw ReadException(path = failingPath, cause = IOException("adb down")) },
-        )
+    fun `module whose first pass throws an IOException contributes no areas`() =
+        runTest {
+            val working = FakeModule(first = { setOf(sdcardArea) })
+            val failing =
+                FakeModule(
+                    first = { throw ReadException(path = failingPath, cause = IOException("adb down")) },
+                )
 
-        create(working, failing).build() shouldBe setOf(sdcardArea)
+            create(working, failing).build() shouldBe setOf(sdcardArea)
 
-        verifyLeasesClosed()
-    }
-
-    @Test
-    fun `module whose second pass throws an IOException contributes no areas`() = runTest {
-        val working = FakeModule(
-            first = { setOf(sdcardArea) },
-            second = { setOf(publicDataArea) },
-        )
-        val failing = FakeModule(
-            second = { throw ReadException(path = failingPath, cause = IOException("adb down")) },
-        )
-
-        create(working, failing).build() shouldBe setOf(sdcardArea, publicDataArea)
-
-        verifyLeasesClosed()
-    }
-
-    @Test
-    fun `IllegalArgumentException from a pass propagates`() = runTest {
-        val working = FakeModule(first = { setOf(sdcardArea) })
-        val failing = FakeModule(first = { throw IllegalArgumentException("bad") })
-
-        shouldThrow<IllegalArgumentException> {
-            create(working, failing).build()
+            verifyLeasesClosed()
         }
 
-        verifyLeasesClosed()
-    }
-
     @Test
-    fun `cancellation from a pass propagates`() = runTest {
-        val working = FakeModule(first = { setOf(sdcardArea) })
-        val failing = FakeModule(second = { throw CancellationException("cancelled") })
+    fun `module whose second pass throws an IOException contributes no areas`() =
+        runTest {
+            val working =
+                FakeModule(
+                    first = { setOf(sdcardArea) },
+                    second = { setOf(publicDataArea) },
+                )
+            val failing =
+                FakeModule(
+                    second = { throw ReadException(path = failingPath, cause = IOException("adb down")) },
+                )
 
-        shouldThrow<CancellationException> {
-            create(working, failing).build()
+            create(working, failing).build() shouldBe setOf(sdcardArea, publicDataArea)
+
+            verifyLeasesClosed()
         }
 
-        verifyLeasesClosed()
-    }
+    @Test
+    fun `IllegalArgumentException from a pass propagates`() =
+        runTest {
+            val working = FakeModule(first = { setOf(sdcardArea) })
+            val failing = FakeModule(first = { throw IllegalArgumentException("bad") })
+
+            shouldThrow<IllegalArgumentException> {
+                create(working, failing).build()
+            }
+
+            verifyLeasesClosed()
+        }
+
+    @Test
+    fun `cancellation from a pass propagates`() =
+        runTest {
+            val working = FakeModule(first = { setOf(sdcardArea) })
+            val failing = FakeModule(second = { throw CancellationException("cancelled") })
+
+            shouldThrow<CancellationException> {
+                create(working, failing).build()
+            }
+
+            verifyLeasesClosed()
+        }
 }

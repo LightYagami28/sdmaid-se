@@ -11,12 +11,13 @@ class SortOrderConverterTest : BaseTest() {
 
     // Changing any string below is a breaking DB schema change.
     // See "Intentional rename workflow" before editing.
-    private val golden = mapOf(
-        SortOrder.OLDEST_FIRST to "OLDEST_FIRST",
-        SortOrder.NEWEST_FIRST to "NEWEST_FIRST",
-        SortOrder.NAME_ASC to "NAME_ASC",
-        SortOrder.SIZE_DESC to "SIZE_DESC",
-    )
+    private val golden =
+        mapOf(
+            SortOrder.OLDEST_FIRST to "OLDEST_FIRST",
+            SortOrder.NEWEST_FIRST to "NEWEST_FIRST",
+            SortOrder.NAME_ASC to "NAME_ASC",
+            SortOrder.SIZE_DESC to "SIZE_DESC",
+        )
 
     @Test
     fun `golden mappings cover every enum value`() {

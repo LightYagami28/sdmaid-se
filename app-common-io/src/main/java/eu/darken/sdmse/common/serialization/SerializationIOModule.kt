@@ -19,17 +19,19 @@ class SerializationIOModule {
     @SerializationIO
     fun serializersModule(
         @SerializationCommon commonModule: SerializersModule = SerializationCommonModule().serializersModule(),
-    ): SerializersModule = SerializersModule {
-        include(commonModule)
-        contextual(APath::class, APathSerializer)
-    }
+    ): SerializersModule =
+        SerializersModule {
+            include(commonModule)
+            contextual(APath::class, APathSerializer)
+        }
 
-    fun json(): Json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-        explicitNulls = false
-        serializersModule = serializersModule()
-    }
+    fun json(): Json =
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+            explicitNulls = false
+            serializersModule = serializersModule()
+        }
 }
 
 @Qualifier

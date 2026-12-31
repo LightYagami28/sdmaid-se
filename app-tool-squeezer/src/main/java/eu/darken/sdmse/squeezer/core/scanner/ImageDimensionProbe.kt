@@ -13,23 +13,29 @@ import javax.inject.Inject
  * unreadable is `null`, and the scanner treats that as "no downscale marker".
  */
 @Reusable
-class ImageDimensionProbe @Inject constructor() {
-    data class Dimensions(val width: Int, val height: Int)
+class ImageDimensionProbe
+    @Inject
+    constructor() {
+        data class Dimensions(
+            val width: Int,
+            val height: Int,
+        )
 
-    fun read(file: File): Dimensions? = try {
-        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        file.inputStream().use { BitmapFactory.decodeStream(it, null, options) }
-        if (options.outWidth > 0 && options.outHeight > 0) {
-            Dimensions(options.outWidth, options.outHeight)
-        } else {
-            null
+        fun read(file: File): Dimensions? =
+            try {
+                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                file.inputStream().use { BitmapFactory.decodeStream(it, null, options) }
+                if (options.outWidth > 0 && options.outHeight > 0) {
+                    Dimensions(options.outWidth, options.outHeight)
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                log(TAG, WARN) { "Dimension probe failed for ${file.path}: ${e.message}" }
+                null
+            }
+
+        companion object {
+            private val TAG = logTag("Squeezer", "Scanner", "Dimensions")
         }
-    } catch (e: Exception) {
-        log(TAG, WARN) { "Dimension probe failed for ${file.path}: ${e.message}" }
-        null
     }
-
-    companion object {
-        private val TAG = logTag("Squeezer", "Scanner", "Dimensions")
-    }
-}

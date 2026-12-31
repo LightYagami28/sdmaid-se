@@ -9,10 +9,12 @@ import eu.darken.sdmse.common.error.causes
  * the full budget and nothing happened. Repeating that attempt right away cannot fail differently, it
  * just spends the budget again, so callers may treat it as terminal instead of retryable.
  */
-class AdbConnectTimeoutException @JvmOverloads constructor(
-    message: String? = null,
-    cause: Throwable? = null,
-) : AdbException(message = message, cause = cause)
+class AdbConnectTimeoutException
+    @JvmOverloads
+    constructor(
+        message: String? = null,
+        cause: Throwable? = null,
+    ) : AdbException(message = message, cause = cause)
 
 /**
  * Did this failure come from a spent connect budget?
@@ -22,7 +24,8 @@ class AdbConnectTimeoutException @JvmOverloads constructor(
  * without tracking identity, so a cyclic chain would spin forever - and both callers sit on paths
  * whose whole job is to stop things from hanging.
  */
-fun Throwable.isAdbConnectTimeout(): Boolean = this is AdbConnectTimeoutException ||
+fun Throwable.isAdbConnectTimeout(): Boolean =
+    this is AdbConnectTimeoutException ||
         causes.take(MAX_CAUSE_DEPTH).any { it is AdbConnectTimeoutException }
 
 /** Our own chains are 2 deep; this only has to stop a pathological one. */

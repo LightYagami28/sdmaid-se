@@ -98,11 +98,12 @@ class AnalyzerSettingsScreenTest : BaseComposeRobolectricTest() {
         var captured: Long? = -1L
         var calls = 0
         composeRule.setSettingsScreen(
-            state = AnalyzerSettingsViewModel.State(
-                customThresholdBytes = 10_000_000_000L,
-                primaryCapacityBytes = 128_000_000_000L,
-                effectiveThresholdBytes = 10_000_000_000L,
-            ),
+            state =
+                AnalyzerSettingsViewModel.State(
+                    customThresholdBytes = 10_000_000_000L,
+                    primaryCapacityBytes = 128_000_000_000L,
+                    effectiveThresholdBytes = 10_000_000_000L,
+                ),
             onThresholdChanged = {
                 captured = it
                 calls++
@@ -122,11 +123,12 @@ class AnalyzerSettingsScreenTest : BaseComposeRobolectricTest() {
     fun `cancelling the dialog changes nothing`() {
         var calls = 0
         composeRule.setSettingsScreen(
-            state = AnalyzerSettingsViewModel.State(
-                customThresholdBytes = 10_000_000_000L,
-                primaryCapacityBytes = 128_000_000_000L,
-                effectiveThresholdBytes = 10_000_000_000L,
-            ),
+            state =
+                AnalyzerSettingsViewModel.State(
+                    customThresholdBytes = 10_000_000_000L,
+                    primaryCapacityBytes = 128_000_000_000L,
+                    effectiveThresholdBytes = 10_000_000_000L,
+                ),
             onThresholdChanged = { calls++ },
         )
 

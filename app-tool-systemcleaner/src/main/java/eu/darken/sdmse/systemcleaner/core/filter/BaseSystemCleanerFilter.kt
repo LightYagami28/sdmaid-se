@@ -22,7 +22,7 @@ abstract class BaseSystemCleanerFilter : SystemCleanerFilter {
     }
 
     suspend fun Collection<SystemCleanerFilter.Match.Deletion>.deleteAll(
-        gatewaySwitch: GatewaySwitch
+        gatewaySwitch: GatewaySwitch,
     ): Collection<SystemCleanerFilter.Processed> {
         val uniqueRoots = this.map { it.lookup }.filterDistinctRoots()
         val uniqueMatches = this.filter { it.lookup in uniqueRoots }

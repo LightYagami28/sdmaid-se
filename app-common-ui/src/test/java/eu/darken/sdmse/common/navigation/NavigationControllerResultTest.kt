@@ -17,58 +17,63 @@ class NavigationControllerResultTest : BaseTest() {
     }
 
     @Test
-    fun `setResult then resultFlow emits the value`() = runTest {
-        val ctrl = NavigationController()
+    fun `setResult then resultFlow emits the value`() =
+        runTest {
+            val ctrl = NavigationController()
 
-        ctrl.setResult(TestStringKey, "hello")
+            ctrl.setResult(TestStringKey, "hello")
 
-        ctrl.resultFlow(TestStringKey).filterNotNull().first() shouldBe "hello"
-    }
-
-    @Test
-    fun `consumeResult clears the stored value`() = runTest {
-        val ctrl = NavigationController()
-
-        ctrl.setResult(TestStringKey, "hello")
-        ctrl.resultFlow(TestStringKey).filterNotNull().first() shouldBe "hello"
-
-        ctrl.consumeResult(TestStringKey)
-        ctrl.resultFlow(TestStringKey).first() shouldBe null
-    }
+            ctrl.resultFlow(TestStringKey).filterNotNull().first() shouldBe "hello"
+        }
 
     @Test
-    fun `different keys do not interfere`() = runTest {
-        val ctrl = NavigationController()
+    fun `consumeResult clears the stored value`() =
+        runTest {
+            val ctrl = NavigationController()
 
-        ctrl.setResult(TestStringKey, "hello")
-        ctrl.setResult(TestIntKey, 42)
+            ctrl.setResult(TestStringKey, "hello")
+            ctrl.resultFlow(TestStringKey).filterNotNull().first() shouldBe "hello"
 
-        ctrl.resultFlow(TestStringKey).filterNotNull().first() shouldBe "hello"
-        ctrl.resultFlow(TestIntKey).filterNotNull().first() shouldBe 42
-
-        ctrl.consumeResult(TestStringKey)
-        ctrl.resultFlow(TestStringKey).first() shouldBe null
-        ctrl.resultFlow(TestIntKey).filterNotNull().first() shouldBe 42
-    }
+            ctrl.consumeResult(TestStringKey)
+            ctrl.resultFlow(TestStringKey).first() shouldBe null
+        }
 
     @Test
-    fun `late subscriber sees pre-written value`() = runTest {
-        val ctrl = NavigationController()
+    fun `different keys do not interfere`() =
+        runTest {
+            val ctrl = NavigationController()
 
-        ctrl.setResult(TestStringKey, "pre-written")
+            ctrl.setResult(TestStringKey, "hello")
+            ctrl.setResult(TestIntKey, 42)
 
-        val collected = ctrl.resultFlow(TestStringKey).filterNotNull().first()
-        collected shouldBe "pre-written"
-    }
+            ctrl.resultFlow(TestStringKey).filterNotNull().first() shouldBe "hello"
+            ctrl.resultFlow(TestIntKey).filterNotNull().first() shouldBe 42
+
+            ctrl.consumeResult(TestStringKey)
+            ctrl.resultFlow(TestStringKey).first() shouldBe null
+            ctrl.resultFlow(TestIntKey).filterNotNull().first() shouldBe 42
+        }
 
     @Test
-    fun `consumeResults flow clears the slot after emission`() = runTest {
-        val ctrl = NavigationController()
+    fun `late subscriber sees pre-written value`() =
+        runTest {
+            val ctrl = NavigationController()
 
-        ctrl.setResult(TestStringKey, "first")
-        ctrl.consumeResults(TestStringKey).first() shouldBe "first"
+            ctrl.setResult(TestStringKey, "pre-written")
 
-        // Slot is cleared after the consumeResults collector processes the emission.
-        ctrl.resultFlow(TestStringKey).first() shouldBe null
-    }
+            val collected = ctrl.resultFlow(TestStringKey).filterNotNull().first()
+            collected shouldBe "pre-written"
+        }
+
+    @Test
+    fun `consumeResults flow clears the slot after emission`() =
+        runTest {
+            val ctrl = NavigationController()
+
+            ctrl.setResult(TestStringKey, "first")
+            ctrl.consumeResults(TestStringKey).first() shouldBe "first"
+
+            // Slot is cleared after the consumeResults collector processes the emission.
+            ctrl.resultFlow(TestStringKey).first() shouldBe null
+        }
 }

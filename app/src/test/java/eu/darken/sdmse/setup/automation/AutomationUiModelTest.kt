@@ -55,11 +55,12 @@ class AutomationUiModelTest : BaseTest() {
 
     @Test
     fun `fully enabled and running reports primary chips and no allow action`() {
-        val ui = result(
-            hasConsent = true,
-            isServiceEnabled = true,
-            isServiceRunning = true,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                isServiceEnabled = true,
+                isServiceRunning = true,
+            ).toUiModel()
         ui.enabledState?.tint shouldBe AutomationUiModel.ChipTint.PRIMARY
         ui.enabledState?.textRes shouldBe R.string.setup_acs_state_enabled
         ui.runningState?.tint shouldBe AutomationUiModel.ChipTint.PRIMARY
@@ -71,11 +72,12 @@ class AutomationUiModelTest : BaseTest() {
 
     @Test
     fun `can self enable shows secondary chip and hides allow action`() {
-        val ui = result(
-            hasConsent = true,
-            canSelfEnable = true,
-            isServiceEnabled = false,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                canSelfEnable = true,
+                isServiceEnabled = false,
+            ).toUiModel()
         ui.enabledState?.tint shouldBe AutomationUiModel.ChipTint.SECONDARY
         ui.enabledState?.textRes shouldBe R.string.setup_acs_state_ondemand
         ui.runningState shouldBe null
@@ -84,12 +86,13 @@ class AutomationUiModelTest : BaseTest() {
 
     @Test
     fun `enabled but not running shows error running chip and enable service action`() {
-        val ui = result(
-            hasConsent = true,
-            isServiceEnabled = true,
-            isServiceRunning = false,
-            canSelfEnable = false,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                isServiceEnabled = true,
+                isServiceRunning = false,
+                canSelfEnable = false,
+            ).toUiModel()
         ui.enabledState?.tint shouldBe AutomationUiModel.ChipTint.PRIMARY
         ui.runningState?.tint shouldBe AutomationUiModel.ChipTint.ERROR
         ui.runningState?.textRes shouldBe R.string.setup_acs_state_stopped
@@ -101,106 +104,117 @@ class AutomationUiModelTest : BaseTest() {
 
     @Test
     fun `MIUI hint only shows when not enabled and autostart needed`() {
-        val enabled = result(
-            hasConsent = true,
-            isServiceEnabled = true,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val enabled =
+            result(
+                hasConsent = true,
+                isServiceEnabled = true,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         enabled.showMiuiAutostartHint shouldBe false
         enabled.showMiuiStoppedHint shouldBe true
 
-        val disabled = result(
-            hasConsent = true,
-            isServiceEnabled = false,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val disabled =
+            result(
+                hasConsent = true,
+                isServiceEnabled = false,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         disabled.showMiuiAutostartHint shouldBe true
         disabled.showMiuiStoppedHint shouldBe false
     }
 
     @Test
     fun `stopped MIUI hint needs enabled, not running and autostart`() {
-        val stopped = result(
-            hasConsent = true,
-            isServiceEnabled = true,
-            isServiceRunning = false,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val stopped =
+            result(
+                hasConsent = true,
+                isServiceEnabled = true,
+                isServiceRunning = false,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         stopped.showMiuiStoppedHint shouldBe true
 
-        val running = result(
-            hasConsent = true,
-            isServiceEnabled = true,
-            isServiceRunning = true,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val running =
+            result(
+                hasConsent = true,
+                isServiceEnabled = true,
+                isServiceRunning = true,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         running.showMiuiStoppedHint shouldBe false
 
-        val notXiaomi = result(
-            hasConsent = true,
-            isServiceEnabled = true,
-            isServiceRunning = false,
-            needsXiaomiAutostart = false,
-        ).toUiModel()
+        val notXiaomi =
+            result(
+                hasConsent = true,
+                isServiceEnabled = true,
+                isServiceRunning = false,
+                needsXiaomiAutostart = false,
+            ).toUiModel()
         notXiaomi.showMiuiStoppedHint shouldBe false
     }
 
     @Test
     fun `stopped MIUI hint requires consent`() {
-        val undecided = result(
-            hasConsent = null,
-            isServiceEnabled = true,
-            isServiceRunning = false,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val undecided =
+            result(
+                hasConsent = null,
+                isServiceEnabled = true,
+                isServiceRunning = false,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         undecided.showMiuiStoppedHint shouldBe false
 
-        val denied = result(
-            hasConsent = false,
-            isServiceEnabled = true,
-            isServiceRunning = false,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val denied =
+            result(
+                hasConsent = false,
+                isServiceEnabled = true,
+                isServiceRunning = false,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         denied.showMiuiStoppedHint shouldBe false
     }
 
     @Test
     fun `stopped MIUI hint is suppressed while Advanced Protection blocks the service`() {
-        val ui = result(
-            hasConsent = true,
-            isServiceEnabled = true,
-            isServiceRunning = false,
-            needsXiaomiAutostart = true,
-            isAdvancedProtectionBlocked = true,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                isServiceEnabled = true,
+                isServiceRunning = false,
+                needsXiaomiAutostart = true,
+                isAdvancedProtectionBlocked = true,
+            ).toUiModel()
         ui.showMiuiStoppedHint shouldBe false
     }
 
     @Test
     fun `MIUI hint requires consent`() {
-        val undecided = result(
-            hasConsent = null,
-            isServiceEnabled = false,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val undecided =
+            result(
+                hasConsent = null,
+                isServiceEnabled = false,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         undecided.showMiuiAutostartHint shouldBe false
 
-        val denied = result(
-            hasConsent = false,
-            isServiceEnabled = false,
-            needsXiaomiAutostart = true,
-        ).toUiModel()
+        val denied =
+            result(
+                hasConsent = false,
+                isServiceEnabled = false,
+                needsXiaomiAutostart = true,
+            ).toUiModel()
         denied.showMiuiAutostartHint shouldBe false
     }
 
     @Test
     fun `MIUI hint is suppressed while Advanced Protection blocks the service`() {
-        val ui = result(
-            hasConsent = true,
-            isServiceEnabled = false,
-            needsXiaomiAutostart = true,
-            isAdvancedProtectionBlocked = true,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                isServiceEnabled = false,
+                needsXiaomiAutostart = true,
+                isAdvancedProtectionBlocked = true,
+            ).toUiModel()
         ui.showMiuiAutostartHint shouldBe false
     }
 
@@ -222,19 +236,21 @@ class AutomationUiModelTest : BaseTest() {
 
     @Test
     fun `appops restriction hint propagates directly`() {
-        val ui = result(
-            hasConsent = true,
-            showAppOpsRestrictionHint = true,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                showAppOpsRestrictionHint = true,
+            ).toUiModel()
         ui.showAppOpsRestrictionHint shouldBe true
     }
 
     @Test
     fun `advanced protection hint propagates directly`() {
-        val ui = result(
-            hasConsent = true,
-            showAdvancedProtectionHint = true,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                showAdvancedProtectionHint = true,
+            ).toUiModel()
         ui.showAdvancedProtectionHint shouldBe true
     }
 
@@ -252,11 +268,12 @@ class AutomationUiModelTest : BaseTest() {
 
     @Test
     fun `disabled state reports error chip when no self-enable`() {
-        val ui = result(
-            hasConsent = true,
-            isServiceEnabled = false,
-            canSelfEnable = false,
-        ).toUiModel()
+        val ui =
+            result(
+                hasConsent = true,
+                isServiceEnabled = false,
+                canSelfEnable = false,
+            ).toUiModel()
         ui.enabledState?.tint shouldBe AutomationUiModel.ChipTint.ERROR
         ui.enabledState?.textRes shouldBe R.string.setup_acs_state_disabled
         ui.runningState shouldBe null

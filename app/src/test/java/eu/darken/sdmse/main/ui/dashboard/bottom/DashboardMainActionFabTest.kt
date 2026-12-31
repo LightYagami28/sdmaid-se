@@ -28,14 +28,15 @@ class DashboardMainActionFabTest : BaseComposeRobolectricTest() {
         composeRule.setContent {
             PreviewWrapper {
                 BottomBar(
-                    state = BottomBarState(
-                        isReady = true,
-                        actionState = BottomBarState.Action.DELETE,
-                        activeTasks = 0,
-                        queuedTasks = 0,
-                        heroSummary = null,
-                        upgradeInfo = null,
-                    ),
+                    state =
+                        BottomBarState(
+                            isReady = true,
+                            actionState = BottomBarState.Action.DELETE,
+                            activeTasks = 0,
+                            queuedTasks = 0,
+                            heroSummary = null,
+                            upgradeInfo = null,
+                        ),
                     isVisible = true,
                     heroVisible = false,
                     onMainAction = onMainAction,
@@ -56,8 +57,10 @@ class DashboardMainActionFabTest : BaseComposeRobolectricTest() {
     fun `the hit rect is larger than the visual FAB`() {
         setDock {}
 
-        val hitRect = composeRule.onNodeWithContentDescription(deleteLabel)
-            .getBoundsInRoot()
+        val hitRect =
+            composeRule
+                .onNodeWithContentDescription(deleteLabel)
+                .getBoundsInRoot()
         val width = hitRect.right - hitRect.left
         val height = hitRect.bottom - hitRect.top
 
@@ -72,7 +75,8 @@ class DashboardMainActionFabTest : BaseComposeRobolectricTest() {
         var invoked = 0
         setDock { invoked++ }
 
-        composeRule.onNodeWithContentDescription(deleteLabel)
+        composeRule
+            .onNodeWithContentDescription(deleteLabel)
             .performTouchInput { longClick() }
 
         composeRule.runOnIdle { assertEquals(1, invoked) }

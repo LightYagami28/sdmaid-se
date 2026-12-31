@@ -56,24 +56,28 @@ object BuildWrap {
  * [Build.UNKNOWN] is the documented sentinel for "the vendor did not set this", and some vendors
  * leave the property blank instead. Neither is a usable value, so both read as absent.
  */
-internal fun String?.normalizeBuildValue(): String? = this
-    ?.trim()
-    ?.takeUnless { it.isEmpty() || it.equals(Build.UNKNOWN, ignoreCase = true) }
+internal fun String?.normalizeBuildValue(): String? =
+    this
+        ?.trim()
+        ?.takeUnless { it.isEmpty() || it.equals(Build.UNKNOWN, ignoreCase = true) }
 
 @ChecksSdkIntAtLeast(parameter = 0)
-fun hasApiLevel(level: Int): Boolean = when {
-    BuildWrap.VERSION.SDK_INT >= level -> true
-    level == 34 && BuildWrap.VERSION.CODENAME == "UpsideDownCake" -> true
-    level == 35 && BuildWrap.VERSION.CODENAME == "VanillaIceCream" -> true
-    level == 36 && BuildWrap.VERSION.CODENAME == "Baklava" -> true
-    level == 37 && BuildWrap.VERSION.CODENAME == "CinnamonBun" -> true
-    else -> false
-}
+fun hasApiLevel(level: Int): Boolean =
+    when {
+        BuildWrap.VERSION.SDK_INT >= level -> true
+        level == 34 && BuildWrap.VERSION.CODENAME == "UpsideDownCake" -> true
+        level == 35 && BuildWrap.VERSION.CODENAME == "VanillaIceCream" -> true
+        level == 36 && BuildWrap.VERSION.CODENAME == "Baklava" -> true
+        level == 37 && BuildWrap.VERSION.CODENAME == "CinnamonBun" -> true
+        else -> false
+    }
 
 const val UNTESTED_API = 37
 
 // lambda = 1: without it lint only knows hasApiLevel() gates something, not that THIS lambda is the
 // gated code, and flags API-restricted calls inside it as NewApi.
 @ChecksSdkIntAtLeast(parameter = 0, lambda = 1)
-inline fun <reified R> ifApiLevel(level: Int, block: () -> R): R? = if (hasApiLevel(level)) block() else null
-
+inline fun <reified R> ifApiLevel(
+    level: Int,
+    block: () -> R,
+): R? = if (hasApiLevel(level)) block() else null

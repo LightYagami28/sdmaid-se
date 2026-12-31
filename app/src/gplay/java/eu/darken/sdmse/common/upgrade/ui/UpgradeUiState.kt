@@ -68,13 +68,15 @@ internal enum class SubscriptionAction {
 // the sub SKU still claims auto-renew (e.g. a retained purchase event next to fresher query data),
 // treat it as renewing — that can only under-offer the one-time purchase, never enable it wrongly;
 // the actual purchase gate re-verifies against a fresh SUBS query in the ViewModel.
-internal fun UpgradeRepoGplay.Info.toOwnership() = Ownership(
-    hasIap = upgrades.any { it.sku == OurSku.Iap.PRO_UPGRADE },
-    subscription = upgrades
-        .filter { it.sku == OurSku.Sub.PRO_UPGRADE }
-        .takeIf { it.isNotEmpty() }
-        ?.let { subs -> SubscriptionOwnership(isAutoRenewing = subs.any { it.purchase.isAutoRenewing }) },
-)
+internal fun UpgradeRepoGplay.Info.toOwnership() =
+    Ownership(
+        hasIap = upgrades.any { it.sku == OurSku.Iap.PRO_UPGRADE },
+        subscription =
+            upgrades
+                .filter { it.sku == OurSku.Sub.PRO_UPGRADE }
+                .takeIf { it.isNotEmpty() }
+                ?.let { subs -> SubscriptionOwnership(isAutoRenewing = subs.any { it.purchase.isAutoRenewing }) },
+    )
 
 // Any Pro payment Play is still processing. No per-product flag: the one-time purchase and the
 // subscription are alternatives, so a pending payment for either one must lock both — completing
@@ -91,27 +93,40 @@ internal fun toLoadedState(
     busy: BusyOp? = null,
 ): GplayUpgradeUiState.Loaded {
     val iapOffer = iap?.details?.oneTimePurchaseOfferDetails
-    val subOffer = sub?.details?.subscriptionOfferDetails?.singleOrNull { offer ->
-        OurSku.Sub.PRO_UPGRADE.BASE_OFFER.matches(offer)
-    }
-    val subOfferTrial = sub?.details?.subscriptionOfferDetails?.singleOrNull { offer ->
-        OurSku.Sub.PRO_UPGRADE.TRIAL_OFFER.matches(offer)
-    }
+    val subOffer =
+        sub?.details?.subscriptionOfferDetails?.singleOrNull { offer ->
+            OurSku.Sub.PRO_UPGRADE.BASE_OFFER
+                .matches(offer)
+        }
+    val subOfferTrial =
+        sub?.details?.subscriptionOfferDetails?.singleOrNull { offer ->
+            OurSku.Sub.PRO_UPGRADE.TRIAL_OFFER
+                .matches(offer)
+        }
 
     return GplayUpgradeUiState.Loaded(
-        subscriptionAction = when {
-            subOfferTrial != null -> SubscriptionAction.TRIAL
-            subOffer != null -> SubscriptionAction.STANDARD
-            else -> SubscriptionAction.UNAVAILABLE
-        },
+        subscriptionAction =
+            when {
+                subOfferTrial != null -> SubscriptionAction.TRIAL
+                subOffer != null -> SubscriptionAction.STANDARD
+                else -> SubscriptionAction.UNAVAILABLE
+            },
         // Any running entitlement operation (restore, manual or the invisible already-owned
         // recovery, and purchases) pauses the buy actions too — starting a purchase while an
         // entitlement is being reconciled just races Play into ITEM_ALREADY_OWNED. A pending
         // payment locks BOTH offers for the same reason the card explains: Play refuses the
         // re-purchase, and the alternative product would double-charge for the same features.
-        subscriptionEnabled = (subOffer != null || subOfferTrial != null) &&
-            ownership.subscription == null && busy == null && !hasPendingPurchase,
-        subscriptionPrice = subOffer?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice,
+        subscriptionEnabled =
+            (subOffer != null || subOfferTrial != null) &&
+                ownership.subscription == null &&
+                busy == null &&
+                !hasPendingPurchase,
+        subscriptionPrice =
+            subOffer
+                ?.pricingPhases
+                ?.pricingPhaseList
+                ?.lastOrNull()
+                ?.formattedPrice,
         iapEnabled = iapOffer != null && !ownership.hasIap && busy == null && !hasPendingPurchase,
         iapPrice = iapOffer?.formattedPrice,
         ownership = ownership,

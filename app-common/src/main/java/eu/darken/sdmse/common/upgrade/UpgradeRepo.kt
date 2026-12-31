@@ -40,6 +40,6 @@ interface UpgradeRepo {
 
     enum class Type {
         GPLAY,
-        FOSS
+        FOSS,
     }
 }

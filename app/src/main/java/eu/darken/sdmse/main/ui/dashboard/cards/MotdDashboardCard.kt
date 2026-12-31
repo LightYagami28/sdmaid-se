@@ -24,7 +24,6 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.main.core.motd.Motd
@@ -33,9 +32,9 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledTonalActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
-
 import java.util.Locale
 import java.util.UUID
+import eu.darken.sdmse.common.R as CommonR
 
 private val URL_REGEX = Regex("""https?://\S+""")
 
@@ -99,24 +98,26 @@ internal fun MotdDashboardCard(item: MotdDashboardCardItem) {
 private fun MotdBody(message: String) {
     val linkColor = MaterialTheme.colorScheme.primary
     val uriHandler = LocalUriHandler.current
-    val annotatedText = remember(message, linkColor) {
-        buildAnnotatedString {
-            append(message)
-            URL_REGEX.findAll(message).forEach { match ->
-                val start = match.range.first
-                val end = match.range.last + 1
-                addLink(
-                    url = LinkAnnotation.Url(
-                        url = match.value,
-                        styles = TextLinkStyles(style = SpanStyle(color = linkColor)),
-                        linkInteractionListener = { (it as? LinkAnnotation.Url)?.url?.let(uriHandler::openUri) },
-                    ),
-                    start = start,
-                    end = end,
-                )
+    val annotatedText =
+        remember(message, linkColor) {
+            buildAnnotatedString {
+                append(message)
+                URL_REGEX.findAll(message).forEach { match ->
+                    val start = match.range.first
+                    val end = match.range.last + 1
+                    addLink(
+                        url =
+                            LinkAnnotation.Url(
+                                url = match.value,
+                                styles = TextLinkStyles(style = SpanStyle(color = linkColor)),
+                                linkInteractionListener = { (it as? LinkAnnotation.Url)?.url?.let(uriHandler::openUri) },
+                            ),
+                        start = start,
+                        end = end,
+                    )
+                }
             }
         }
-    }
 
     Text(
         text = annotatedText,
@@ -131,19 +132,22 @@ private fun MotdBody(message: String) {
 private fun MotdDashboardCardPreview() {
     PreviewWrapper {
         MotdDashboardCard(
-            item = MotdDashboardCardItem(
-                state = MotdState(
-                    motd = Motd(
-                        id = UUID.randomUUID(),
-                        message = "Compose dashboard cards now live here. Check https://example.com for details.",
-                        primaryLink = "https://example.com",
-                    ),
-                    locale = Locale.ENGLISH,
+            item =
+                MotdDashboardCardItem(
+                    state =
+                        MotdState(
+                            motd =
+                                Motd(
+                                    id = UUID.randomUUID(),
+                                    message = "Compose dashboard cards now live here. Check https://example.com for details.",
+                                    primaryLink = "https://example.com",
+                                ),
+                            locale = Locale.ENGLISH,
+                        ),
+                    onPrimary = {},
+                    onTranslate = {},
+                    onDismiss = {},
                 ),
-                onPrimary = {},
-                onTranslate = {},
-                onDismiss = {},
-            ),
         )
     }
 }

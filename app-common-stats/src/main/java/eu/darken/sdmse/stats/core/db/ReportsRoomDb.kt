@@ -36,7 +36,10 @@ import eu.darken.sdmse.stats.core.db.converter.ReportStatusConverter
 )
 abstract class ReportsRoomDb : RoomDatabase() {
     abstract fun reports(): ReportsDao
+
     abstract fun paths(): AffectedPathsDao
+
     abstract fun pkgs(): AffectedPkgsDao
+
     abstract fun spaceSnapshots(): SpaceSnapshotDao
 }

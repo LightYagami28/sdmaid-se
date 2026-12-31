@@ -22,68 +22,81 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
-
 @Singleton
-class PackageEventListener @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @AppScope private val appScope: CoroutineScope,
-) {
-    sealed class Event {
-        data class PackageInstalled(val packageId: Pkg.Id) : Event()
-        data class PackageRemoved(val packageId: Pkg.Id) : Event()
-    }
+class PackageEventListener
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        @AppScope private val appScope: CoroutineScope,
+    ) {
+        sealed class Event {
+            data class PackageInstalled(
+                val packageId: Pkg.Id,
+            ) : Event()
 
-    val events: Flow<Event> = callbackFlow {
-        fun sendAsync(intent: Intent) {
-            launch {
-                try {
-                    val event = when (intent.action) {
-                        Intent.ACTION_PACKAGE_ADDED -> {
-                            val pkgId = intent.data?.encodedSchemeSpecificPart?.toPkgId()
-                                ?: throw IllegalArgumentException("Package Info is missing in ${intent.data}")
-                            Event.PackageInstalled(pkgId)
+            data class PackageRemoved(
+                val packageId: Pkg.Id,
+            ) : Event()
+        }
+
+        val events: Flow<Event> =
+            callbackFlow {
+                fun sendAsync(intent: Intent) {
+                    launch {
+                        try {
+                            val event =
+                                when (intent.action) {
+                                    Intent.ACTION_PACKAGE_ADDED -> {
+                                        val pkgId =
+                                            intent.data?.encodedSchemeSpecificPart?.toPkgId()
+                                                ?: throw IllegalArgumentException("Package Info is missing in ${intent.data}")
+                                        Event.PackageInstalled(pkgId)
+                                    }
+
+                                    Intent.ACTION_PACKAGE_REMOVED -> {
+                                        val pkgId =
+                                            intent.data?.encodedSchemeSpecificPart?.toPkgId()
+                                                ?: throw IllegalArgumentException("Package Info is missing in ${intent.data}")
+                                        Event.PackageRemoved(pkgId)
+                                    }
+
+                                    else -> throw IllegalArgumentException("Unknown intent action: ${intent.action}")
+                                }
+                            send(event)
+                        } catch (e: Exception) {
+                            log(TAG, ERROR) { "Sending event failed: ${e.asLog()}" }
                         }
-
-                        Intent.ACTION_PACKAGE_REMOVED -> {
-                            val pkgId = intent.data?.encodedSchemeSpecificPart?.toPkgId()
-                                ?: throw IllegalArgumentException("Package Info is missing in ${intent.data}")
-                            Event.PackageRemoved(pkgId)
-                        }
-
-                        else -> throw IllegalArgumentException("Unknown intent action: ${intent.action}")
                     }
-                    send(event)
-                } catch (e: Exception) {
-                    log(TAG, ERROR) { "Sending event failed: ${e.asLog()}" }
                 }
-            }
-        }
 
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                log(TAG) { "onReceive(context=$context, intent=$intent)" }
-                sendAsync(intent)
-            }
-        }
+                val receiver =
+                    object : BroadcastReceiver() {
+                        override fun onReceive(
+                            context: Context,
+                            intent: Intent,
+                        ) {
+                            log(TAG) { "onReceive(context=$context, intent=$intent)" }
+                            sendAsync(intent)
+                        }
+                    }
 
-        val intentFilter = IntentFilter().apply {
-            addAction(Intent.ACTION_PACKAGE_ADDED)
-            addAction(Intent.ACTION_PACKAGE_REMOVED)
-            addDataScheme("package")
-        }
+                val intentFilter =
+                    IntentFilter().apply {
+                        addAction(Intent.ACTION_PACKAGE_ADDED)
+                        addAction(Intent.ACTION_PACKAGE_REMOVED)
+                        addDataScheme("package")
+                    }
 
-        ContextCompat.registerReceiver(context, receiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
+                ContextCompat.registerReceiver(context, receiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
-        awaitClose {
-            log(TAG) { "unregisterReceiver($receiver)" }
-            context.unregisterReceiver(receiver)
+                awaitClose {
+                    log(TAG) { "unregisterReceiver($receiver)" }
+                    context.unregisterReceiver(receiver)
+                }
+            }.shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 3000), 0)
+                .setupCommonEventHandlers(TAG) { "events" }
+
+        companion object {
+            private val TAG = logTag("Pkg", "EventListener")
         }
     }
-        .shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 3000), 0)
-        .setupCommonEventHandlers(TAG) { "events" }
-
-
-    companion object {
-        private val TAG = logTag("Pkg", "EventListener")
-    }
-}

@@ -12,27 +12,30 @@ import okio.buffer
 import javax.inject.Inject
 
 @Reusable
-class JsonMarkerParser @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val json: Json,
-) {
-    fun fromAssets(assetPath: String): List<JsonMarkerGroup> {
-        val startTime = System.currentTimeMillis()
+class JsonMarkerParser
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val json: Json,
+    ) {
+        fun fromAssets(assetPath: String): List<JsonMarkerGroup> {
+            val startTime = System.currentTimeMillis()
 
-        val markers: List<JsonMarkerGroup> = try {
-            context.openAsset(assetPath).buffer().use { source ->
-                json.decodeFromString<List<JsonMarkerGroup>>(source.readUtf8())
-            }
-        } catch (e: Exception) {
-            throw IOException("Failed to load asset: $assetPath", e)
+            val markers: List<JsonMarkerGroup> =
+                try {
+                    context.openAsset(assetPath).buffer().use { source ->
+                        json.decodeFromString<List<JsonMarkerGroup>>(source.readUtf8())
+                    }
+                } catch (e: Exception) {
+                    throw IOException("Failed to load asset: $assetPath", e)
+                }
+
+            val stopTimeDeserialization = System.currentTimeMillis()
+            log(TAG) { "Deserialization took ${stopTimeDeserialization - startTime}ms for ${markers.size} entries" }
+            return markers
         }
 
-        val stopTimeDeserialization = System.currentTimeMillis()
-        log(TAG) { "Deserialization took ${stopTimeDeserialization - startTime}ms for ${markers.size} entries" }
-        return markers
+        companion object {
+            val TAG: String = logTag("Clutter", "RawManualMarkerParser")
+        }
     }
-
-    companion object {
-        val TAG: String = logTag("Clutter", "RawManualMarkerParser")
-    }
-}

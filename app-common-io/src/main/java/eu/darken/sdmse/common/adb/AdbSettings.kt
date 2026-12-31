@@ -11,19 +11,21 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AdbSettings @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
-    private val Context.dataStore by preferencesDataStore(name = "settings_shizuku")
+class AdbSettings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val Context.dataStore by preferencesDataStore(name = "settings_shizuku")
 
-    val dataStore: DataStore<Preferences>
-        get() = context.dataStore
+        val dataStore: DataStore<Preferences>
+            get() = context.dataStore
 
-    val useShizuku = dataStore.createValue("core.shizuku.enabled", null as Boolean?)
+        val useShizuku = dataStore.createValue("core.shizuku.enabled", null as Boolean?)
 
-    val useAdb = useShizuku
+        val useAdb = useShizuku
 
-    companion object {
-        internal val TAG = logTag("ADB", "Settings")
+        companion object {
+            internal val TAG = logTag("ADB", "Settings")
+        }
     }
-}

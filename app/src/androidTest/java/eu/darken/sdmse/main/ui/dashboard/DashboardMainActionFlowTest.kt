@@ -45,7 +45,10 @@ class DashboardMainActionFlowTest : BaseAppFlowTest() {
     }
 
     // The default swipes start at the list's bottom edge, which is inside the scan button's touch area.
-    private fun swipeList(times: Int, up: Boolean) = repeat(times) {
+    private fun swipeList(
+        times: Int,
+        up: Boolean,
+    ) = repeat(times) {
         composeRule.onNode(hasScrollToNodeAction()).performTouchInput {
             val low = Offset(width * 0.2f, height * 0.8f)
             val high = Offset(width * 0.2f, height * 0.2f)
@@ -56,11 +59,16 @@ class DashboardMainActionFlowTest : BaseAppFlowTest() {
 
     private fun corpseFinderResult(): SemanticsMatcher {
         val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
-        val results = (0..100).map {
-            resources.getQuantityString(CorpseFinderR.plurals.corpsefinder_result_x_corpses_found, it, it)
-        }.toSet()
+        val results =
+            (0..100)
+                .map {
+                    resources.getQuantityString(CorpseFinderR.plurals.corpsefinder_result_x_corpses_found, it, it)
+                }.toSet()
         return SemanticsMatcher("CorpseFinder scan result") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text in results }
+            node.config
+                .getOrNull(SemanticsProperties.Text)
+                .orEmpty()
+                .any { it.text in results }
         }
     }
 

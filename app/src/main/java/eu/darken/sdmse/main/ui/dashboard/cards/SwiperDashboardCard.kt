@@ -18,20 +18,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
-
-import eu.darken.sdmse.swiper.R as SwiperR
 import eu.darken.sdmse.swiper.core.SessionState
 import eu.darken.sdmse.swiper.core.SwipeSession
 import eu.darken.sdmse.swiper.core.Swiper
 import java.time.Duration
 import java.time.Instant
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.swiper.R as SwiperR
 
 data class SwiperDashboardCardItem(
     val sessionsWithStats: List<Swiper.SessionWithStats>,
@@ -48,42 +47,46 @@ internal fun SwiperDashboardCard(
     item: SwiperDashboardCardItem,
 ) {
     val context = LocalContext.current
-    val subtitle = when {
-        item.sessionsWithStats.isEmpty() -> stringResource(SwiperR.string.swiper_dashcard_description)
-        item.sessionsWithStats.size == 1 -> {
-            val sessionWithStats = item.sessionsWithStats.first()
-            val session = sessionWithStats.session
-            val daysAgo = Duration.between(session.lastModifiedAt, Instant.now()).toDays().toInt()
-            val finished = sessionWithStats.keepCount + sessionWithStats.deleteCount
-            val percent = if (session.totalItems > 0) (finished * 100 / session.totalItems) else 0
-            context.resources.getQuantityString(
-                SwiperR.plurals.swiper_dashcard_session_context,
-                daysAgo,
-                daysAgo,
-                percent,
-            )
-        }
+    val subtitle =
+        when {
+            item.sessionsWithStats.isEmpty() -> stringResource(SwiperR.string.swiper_dashcard_description)
+            item.sessionsWithStats.size == 1 -> {
+                val sessionWithStats = item.sessionsWithStats.first()
+                val session = sessionWithStats.session
+                val daysAgo = Duration.between(session.lastModifiedAt, Instant.now()).toDays().toInt()
+                val finished = sessionWithStats.keepCount + sessionWithStats.deleteCount
+                val percent = if (session.totalItems > 0) (finished * 100 / session.totalItems) else 0
+                context.resources.getQuantityString(
+                    SwiperR.plurals.swiper_dashcard_session_context,
+                    daysAgo,
+                    daysAgo,
+                    percent,
+                )
+            }
 
-        else -> {
-            val totalUndecided = item.sessionsWithStats.sumOf { it.undecidedCount }
-            val sessionsText = context.resources.getQuantityString(
-                SwiperR.plurals.swiper_dashcard_x_sessions,
-                item.sessionsWithStats.size,
-                item.sessionsWithStats.size,
-            )
-            val undecidedText = context.resources.getQuantityString(
-                SwiperR.plurals.swiper_dashcard_x_undecided_items,
-                totalUndecided,
-                totalUndecided,
-            )
-            "$sessionsText, $undecidedText"
+            else -> {
+                val totalUndecided = item.sessionsWithStats.sumOf { it.undecidedCount }
+                val sessionsText =
+                    context.resources.getQuantityString(
+                        SwiperR.plurals.swiper_dashcard_x_sessions,
+                        item.sessionsWithStats.size,
+                        item.sessionsWithStats.size,
+                    )
+                val undecidedText =
+                    context.resources.getQuantityString(
+                        SwiperR.plurals.swiper_dashcard_x_undecided_items,
+                        totalUndecided,
+                        totalUndecided,
+                    )
+                "$sessionsText, $undecidedText"
+            }
         }
-    }
-    val actionText = when {
-        item.isInitializing -> stringResource(CommonR.string.general_open_action)
-        item.sessionsWithStats.isEmpty() -> stringResource(SwiperR.string.swiper_start_action)
-        else -> stringResource(CommonR.string.general_open_action)
-    }
+    val actionText =
+        when {
+            item.isInitializing -> stringResource(CommonR.string.general_open_action)
+            item.sessionsWithStats.isEmpty() -> stringResource(SwiperR.string.swiper_start_action)
+            else -> stringResource(CommonR.string.general_open_action)
+        }
 
     DashboardCard(modifier = modifier, onClick = item.onViewDetails) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -136,28 +139,31 @@ internal fun SwiperDashboardCard(
 private fun SwiperDashboardCardPreview() {
     PreviewWrapper {
         SwiperDashboardCard(
-            item = SwiperDashboardCardItem(
-                sessionsWithStats = listOf(
-                    Swiper.SessionWithStats(
-                        session = SwipeSession(
-                            sessionId = "preview",
-                            sourcePaths = emptyList(),
-                            currentIndex = 42,
-                            totalItems = 100,
-                            createdAt = Instant.now().minusSeconds(60L * 60L * 24L * 2L),
-                            lastModifiedAt = Instant.now().minusSeconds(60L * 60L * 24L),
-                            state = SessionState.READY,
+            item =
+                SwiperDashboardCardItem(
+                    sessionsWithStats =
+                        listOf(
+                            Swiper.SessionWithStats(
+                                session =
+                                    SwipeSession(
+                                        sessionId = "preview",
+                                        sourcePaths = emptyList(),
+                                        currentIndex = 42,
+                                        totalItems = 100,
+                                        createdAt = Instant.now().minusSeconds(60L * 60L * 24L * 2L),
+                                        lastModifiedAt = Instant.now().minusSeconds(60L * 60L * 24L),
+                                        state = SessionState.READY,
+                                    ),
+                                keepCount = 28,
+                                deleteCount = 14,
+                                undecidedCount = 58,
+                                deletedCount = 0,
+                                deleteFailedCount = 0,
+                            ),
                         ),
-                        keepCount = 28,
-                        deleteCount = 14,
-                        undecidedCount = 58,
-                        deletedCount = 0,
-                        deleteFailedCount = 0,
-                    ),
+                    progress = null,
+                    onViewDetails = {},
                 ),
-                progress = null,
-                onViewDetails = {},
-            ),
         )
     }
 }
@@ -167,11 +173,12 @@ private fun SwiperDashboardCardPreview() {
 private fun SwiperDashboardCardSyncingPreview() {
     PreviewWrapper {
         SwiperDashboardCard(
-            item = SwiperDashboardCardItem(
-                sessionsWithStats = emptyList(),
-                progress = Progress.Data(),
-                onViewDetails = {},
-            ),
+            item =
+                SwiperDashboardCardItem(
+                    sessionsWithStats = emptyList(),
+                    progress = Progress.Data(),
+                    onViewDetails = {},
+                ),
         )
     }
 }

@@ -6,7 +6,7 @@ import eu.darken.sdmse.common.progress.Progress
 import kotlinx.coroutines.CoroutineScope
 
 abstract class AutomationModule(
-    val host: AutomationHost
+    val host: AutomationHost,
 ) : Progress.Client {
     val context: Context get() = host.service
 
@@ -20,10 +20,10 @@ abstract class AutomationModule(
 
     interface Factory {
         fun isResponsible(task: AutomationTask): Boolean
+
         fun create(
             host: AutomationHost,
             moduleScope: CoroutineScope,
         ): AutomationModule
     }
-
 }

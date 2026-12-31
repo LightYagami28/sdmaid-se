@@ -25,12 +25,13 @@ class WidgetIntentsTest : BaseTest() {
 
     @Test
     fun `widget tap intents are all filterEquals-distinct so their PendingIntents don't collapse`() {
-        val intents = listOf(
-            widgetOpenAppIntent(context),
-            widgetOpenAnalyzerIntent(context),
-            widgetCleanIntent(context),
-            widgetCancelIntent(context),
-        )
+        val intents =
+            listOf(
+                widgetOpenAppIntent(context),
+                widgetOpenAnalyzerIntent(context),
+                widgetCleanIntent(context),
+                widgetCancelIntent(context),
+            )
 
         intents.forEachIndexed { i, a ->
             intents.forEachIndexed { j, b ->

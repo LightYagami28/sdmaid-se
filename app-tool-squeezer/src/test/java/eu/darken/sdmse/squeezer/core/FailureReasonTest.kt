@@ -46,20 +46,22 @@ class FailureReasonTest : BaseTest() {
 
     @Test
     fun `aggregation via groupingBy - counts per reason`() {
-        val failures: List<Throwable> = listOf(
-            InsufficientStorageException(100L, 10L),
-            InsufficientStorageException(200L, 20L),
-            UnsupportedFormatException("bad codec"),
-            IOException("generic io"),
-            IOException("another io"),
-            IOException("more io"),
-            RuntimeException("weird"),
-        )
+        val failures: List<Throwable> =
+            listOf(
+                InsufficientStorageException(100L, 10L),
+                InsufficientStorageException(200L, 20L),
+                UnsupportedFormatException("bad codec"),
+                IOException("generic io"),
+                IOException("another io"),
+                IOException("more io"),
+                RuntimeException("weird"),
+            )
 
-        val counts: Map<FailureReason, Int> = failures
-            .map { it.toFailureReason() }
-            .groupingBy { it }
-            .eachCount()
+        val counts: Map<FailureReason, Int> =
+            failures
+                .map { it.toFailureReason() }
+                .groupingBy { it }
+                .eachCount()
 
         counts[FailureReason.INSUFFICIENT_STORAGE] shouldBe 2
         counts[FailureReason.CODEC_UNSUPPORTED] shouldBe 1

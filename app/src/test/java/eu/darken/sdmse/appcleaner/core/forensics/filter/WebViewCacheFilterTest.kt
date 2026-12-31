@@ -22,108 +22,112 @@ class WebViewCacheFilterTest : BaseFilterTest() {
         super.teardown()
     }
 
-    private fun create() = WebViewCacheFilter(
-        jsonBasedSieveFactory = createJsonSieveFactory(),
-        gatewaySwitch = gatewaySwitch,
-    )
-
-    @Test fun `test general`() = runTest {
-        addDefaultNegatives()
-        neg(
-            "eu.thedarken.sdm.test",
-            SDCARD,
-            "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric/com.crashlytics.settings.json"
-        )
-        neg(
-            "eu.thedarken.sdm.test",
-            PUBLIC_DATA,
-            "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric/com.crashlytics.settings.json"
-        )
-        neg(
-            "eu.thedarken.sdm.test",
-            PRIVATE_DATA,
-            "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric/com.crashlytics.settings.json"
+    private fun create() =
+        WebViewCacheFilter(
+            jsonBasedSieveFactory = createJsonSieveFactory(),
+            gatewaySwitch = gatewaySwitch,
         )
 
-        neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric")
-        neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric")
-        neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric")
+    @Test fun `test general`() =
+        runTest {
+            addDefaultNegatives()
+            neg(
+                "eu.thedarken.sdm.test",
+                SDCARD,
+                "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric/com.crashlytics.settings.json",
+            )
+            neg(
+                "eu.thedarken.sdm.test",
+                PUBLIC_DATA,
+                "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric/com.crashlytics.settings.json",
+            )
+            neg(
+                "eu.thedarken.sdm.test",
+                PRIVATE_DATA,
+                "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric/com.crashlytics.settings.json",
+            )
 
-        neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/files/.Fabric")
-        neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/files/.Fabric")
-        neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/files/.Fabric")
+            neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric")
+            neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric")
+            neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/files/.Fabric/io.fabric.sdk.android:fabric")
 
-        neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/files")
-        neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/files")
-        neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/files")
+            neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/files/.Fabric")
+            neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/files/.Fabric")
+            neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/files/.Fabric")
 
-        neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/app_webview/Cache")
-        neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/app_webview/Cache")
-        neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/app_webview/Cache")
+            neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/files")
+            neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/files")
+            neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/files")
 
-        pos("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd")
-        pos("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd")
-        pos("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd")
+            neg("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/app_webview/Cache")
+            neg("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/app_webview/Cache")
+            neg("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/app_webview/Cache")
 
-        pos("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd/asdasd/Cache")
-        pos(
-            "eu.thedarken.sdm.test",
-            PUBLIC_DATA,
-            "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd/asdasd/Cache"
-        )
-        pos(
-            "eu.thedarken.sdm.test",
-            PRIVATE_DATA,
-            "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd/asdasd/Cache"
-        )
-        
-        confirm(create())
-    }
+            pos("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd")
+            pos("eu.thedarken.sdm.test", PUBLIC_DATA, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd")
+            pos("eu.thedarken.sdm.test", PRIVATE_DATA, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd")
 
-    @Test fun `test amazon`() = runTest {
-        addDefaultNegatives()
-        neg("com.amazon.mShop.android.shopping", PUBLIC_DATA, "com.amazon.mShop.android.shopping/app_mashWebViewState")
-        neg("com.amazon.mShop.android.shopping", PRIVATE_DATA, "com.amazon.mShop.android.shopping/app_mashWebViewState")
+            pos("eu.thedarken.sdm.test", SDCARD, "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd/asdasd/Cache")
+            pos(
+                "eu.thedarken.sdm.test",
+                PUBLIC_DATA,
+                "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd/asdasd/Cache",
+            )
+            pos(
+                "eu.thedarken.sdm.test",
+                PRIVATE_DATA,
+                "eu.thedarken.sdm.test/app_webview/Cache/asdkjalsjdlasdasd/asdasd/Cache",
+            )
 
-        pos(
-            "com.amazon.mShop.android.shopping",
-            PUBLIC_DATA,
-            "com.amazon.mShop.android.shopping/app_mashWebViewState/1531151908029MASHWebFragment1.0"
-        )
-        pos(
-            "com.amazon.mShop.android.shopping",
-            PRIVATE_DATA,
-            "com.amazon.mShop.android.shopping/app_mashWebViewState/1531151908029MASHWebFragment1.0"
-        )
+            confirm(create())
+        }
 
-        pos(
-            "com.amazon.mShop.android.shopping",
-            PUBLIC_DATA,
-            "com.amazon.mShop.android.shopping/app_mashWebViewState/asdasd/Cache"
-        )
-        pos(
-            "com.amazon.mShop.android.shopping",
-            PRIVATE_DATA,
-            "com.amazon.mShop.android.shopping/app_mashWebViewState/asdasd/Cache"
-        )
-        
-        confirm(create())
-    }
+    @Test fun `test amazon`() =
+        runTest {
+            addDefaultNegatives()
+            neg("com.amazon.mShop.android.shopping", PUBLIC_DATA, "com.amazon.mShop.android.shopping/app_mashWebViewState")
+            neg("com.amazon.mShop.android.shopping", PRIVATE_DATA, "com.amazon.mShop.android.shopping/app_mashWebViewState")
 
-    @Test fun `test puffin`() = runTest {
-        addDefaultNegatives()
-        neg("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache")
-        neg("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache")
+            pos(
+                "com.amazon.mShop.android.shopping",
+                PUBLIC_DATA,
+                "com.amazon.mShop.android.shopping/app_mashWebViewState/1531151908029MASHWebFragment1.0",
+            )
+            pos(
+                "com.amazon.mShop.android.shopping",
+                PRIVATE_DATA,
+                "com.amazon.mShop.android.shopping/app_mashWebViewState/1531151908029MASHWebFragment1.0",
+            )
 
-        pos("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache/html5test.com")
-        pos("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache/html5test.com")
+            pos(
+                "com.amazon.mShop.android.shopping",
+                PUBLIC_DATA,
+                "com.amazon.mShop.android.shopping/app_mashWebViewState/asdasd/Cache",
+            )
+            pos(
+                "com.amazon.mShop.android.shopping",
+                PRIVATE_DATA,
+                "com.amazon.mShop.android.shopping/app_mashWebViewState/asdasd/Cache",
+            )
 
-        pos("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/else")
-        pos("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/else")
+            confirm(create())
+        }
 
-        neg("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/.nomedia")
-        neg("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/.nomedia")
-        
-        confirm(create())
-    }
+    @Test fun `test puffin`() =
+        runTest {
+            addDefaultNegatives()
+            neg("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache")
+            neg("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache")
+
+            pos("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache/html5test.com")
+            pos("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache/html5test.com")
+
+            pos("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/else")
+            pos("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/else")
+
+            neg("com.cloudmosa.puffin", PUBLIC_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/.nomedia")
+            neg("com.cloudmosa.puffin", PRIVATE_DATA, "com.cloudmosa.puffin/app_favicon_cache/something/.nomedia")
+
+            confirm(create())
+        }
 }

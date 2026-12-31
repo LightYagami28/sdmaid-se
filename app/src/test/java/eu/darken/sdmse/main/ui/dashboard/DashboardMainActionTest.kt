@@ -21,21 +21,25 @@ import testhelpers.BaseTest
 class DashboardMainActionTest : BaseTest() {
     private val idle = TaskSubmitter.State()
 
-    private fun corpse() = mockk<CorpseFinder.Data> {
-        every { corpses } returns setOf(mockk())
-    }
+    private fun corpse() =
+        mockk<CorpseFinder.Data> {
+            every { corpses } returns setOf(mockk())
+        }
 
-    private fun system() = mockk<SystemCleaner.Data> {
-        every { filterContents } returns setOf(mockk())
-    }
+    private fun system() =
+        mockk<SystemCleaner.Data> {
+            every { filterContents } returns setOf(mockk())
+        }
 
-    private fun app(unclearable: Boolean = false) = mockk<AppCleaner.Data> {
-        every { junks } returns setOf(mockk { every { isUnclearable } returns unclearable })
-    }
+    private fun app(unclearable: Boolean = false) =
+        mockk<AppCleaner.Data> {
+            every { junks } returns setOf(mockk { every { isUnclearable } returns unclearable })
+        }
 
-    private fun dedupe() = mockk<Deduplicator.Data> {
-        every { clusters } returns setOf(mockk<Duplicate.Cluster>())
-    }
+    private fun dedupe() =
+        mockk<Deduplicator.Data> {
+            every { clusters } returns setOf(mockk<Duplicate.Cluster>())
+        }
 
     private fun oneClick(
         corpse: Boolean = true,
@@ -159,19 +163,21 @@ class DashboardMainActionTest : BaseTest() {
 
     @Test
     fun `running tasks take precedence over results`() {
-        val cancellable = mockk<TaskSubmitter.State> {
-            every { hasCancellable } returns true
-            every { isIdle } returns false
-        }
+        val cancellable =
+            mockk<TaskSubmitter.State> {
+                every { hasCancellable } returns true
+                every { isIdle } returns false
+            }
         resolve(
             taskState = cancellable,
             corpse = corpse(),
         ) shouldBe BottomBarState.Action.WORKING_CANCELABLE
 
-        val working = mockk<TaskSubmitter.State> {
-            every { hasCancellable } returns false
-            every { isIdle } returns false
-        }
+        val working =
+            mockk<TaskSubmitter.State> {
+                every { hasCancellable } returns false
+                every { isIdle } returns false
+            }
         resolve(
             taskState = working,
             corpse = corpse(),
@@ -187,10 +193,11 @@ class DashboardMainActionTest : BaseTest() {
 
     @Test
     fun `cancel stays available while the batch is unsettled`() {
-        val cancellable = mockk<TaskSubmitter.State> {
-            every { hasCancellable } returns true
-            every { isIdle } returns false
-        }
+        val cancellable =
+            mockk<TaskSubmitter.State> {
+                every { hasCancellable } returns true
+                every { isIdle } returns false
+            }
         resolve(taskState = cancellable, isSettled = false) shouldBe BottomBarState.Action.WORKING_CANCELABLE
     }
 }

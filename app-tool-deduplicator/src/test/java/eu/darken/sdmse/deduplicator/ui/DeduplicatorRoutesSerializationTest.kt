@@ -13,12 +13,14 @@ class DeduplicatorRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `DeduplicatorDetailsRoute with non-null identifier serialization round-trip`() {
-        val original = DeduplicatorDetailsRoute(
-            identifier = Duplicate.Cluster.Id(value = "cluster-abc-123"),
-        )
+        val original =
+            DeduplicatorDetailsRoute(
+                identifier = Duplicate.Cluster.Id(value = "cluster-abc-123"),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "identifier": {
                     "value": "cluster-abc-123"
@@ -35,12 +37,12 @@ class DeduplicatorRoutesSerializationTest : BaseTest() {
         val original = DeduplicatorDetailsRoute(identifier = null)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {}
         """.toComparableKotlinxJson()
 
         val deserialized = json.decodeFromString<DeduplicatorDetailsRoute>(serialized)
         deserialized shouldBe original
     }
-
 }

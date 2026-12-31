@@ -8,10 +8,12 @@ import eu.darken.sdmse.corpsefinder.ui.list.CorpseFinderListScreenHost
 import eu.darken.sdmse.corpsefinder.ui.settings.CorpseFinderSettingsScreenHost
 import javax.inject.Inject
 
-class CorpseFinderNavigation @Inject constructor() : NavigationEntry {
-    override fun EntryProviderScope<NavKey>.setup() {
-        entry<CorpseFinderSettingsRoute> { CorpseFinderSettingsScreenHost() }
-        entry<CorpseFinderListRoute> { CorpseFinderListScreenHost() }
-        entry<CorpseDetailsRoute> { route -> CorpseDetailsScreenHost(route = route) }
+class CorpseFinderNavigation
+    @Inject
+    constructor() : NavigationEntry {
+        override fun EntryProviderScope<NavKey>.setup() {
+            entry<CorpseFinderSettingsRoute> { CorpseFinderSettingsScreenHost() }
+            entry<CorpseFinderListRoute> { CorpseFinderListScreenHost() }
+            entry<CorpseDetailsRoute> { route -> CorpseDetailsScreenHost(route = route) }
+        }
     }
-}

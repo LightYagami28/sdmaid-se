@@ -28,60 +28,69 @@ class LogDropboxFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = LogDropboxFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        LogDropboxFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
 
-        neg(Type.DATA, "dropbox", Flag.Dir)
-        neg(Type.DATA, "dropbox", Flag.File)
-        neg(Type.DATA, "dropbox/event_data@1483828487669.txt", Flag.File)
+            neg(Type.DATA, "dropbox", Flag.Dir)
+            neg(Type.DATA, "dropbox", Flag.File)
+            neg(Type.DATA, "dropbox/event_data@1483828487669.txt", Flag.File)
 
-        neg(Type.DATA, "system/dropbox", Flag.Dir)
-        neg(Type.DATA, "system/dropbox/$rngString", Flag.Dir)
-        neg(Type.DATA_SYSTEM, "dropbox/$rngString", Flag.Dir)
+            neg(Type.DATA, "system/dropbox", Flag.Dir)
+            neg(Type.DATA, "system/dropbox/$rngString", Flag.Dir)
+            neg(Type.DATA_SYSTEM, "dropbox/$rngString", Flag.Dir)
 
-        neg(Type.DATA_SYSTEM_CE, "dropbox", Flag.Dir)
-        neg(Type.DATA_SYSTEM_CE, "dropbox/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM_CE, "dropbox", Flag.Dir)
+            neg(Type.DATA_SYSTEM_CE, "dropbox/$rngString", Flag.File)
 
-        neg(Type.DATA_SYSTEM_DE, "dropbox", Flag.Dir)
-        neg(Type.DATA_SYSTEM_DE, "dropbox/$rngString", Flag.File)
+            neg(Type.DATA_SYSTEM_DE, "dropbox", Flag.Dir)
+            neg(Type.DATA_SYSTEM_DE, "dropbox/$rngString", Flag.File)
 
-        pos(Type.DATA_SYSTEM, "dropbox/$rngString", Flag.File)
-        val someDir = rngString
-        neg(Type.DATA_SYSTEM, "dropbox/$someDir", Flag.Dir)
-        pos(Type.DATA_SYSTEM, "dropbox/$someDir/something", Flag.File)
-        pos(Type.DATA_SYSTEM, "dropbox/event_data@1483828487660.txt", Flag.File)
-        pos(Type.DATA_SYSTEM, "dropbox/platform_stats_bookmark@1483690326366.txt", Flag.File)
+            pos(Type.DATA_SYSTEM, "dropbox/$rngString", Flag.File)
+            val someDir = rngString
+            neg(Type.DATA_SYSTEM, "dropbox/$someDir", Flag.Dir)
+            pos(Type.DATA_SYSTEM, "dropbox/$someDir/something", Flag.File)
+            pos(Type.DATA_SYSTEM, "dropbox/event_data@1483828487660.txt", Flag.File)
+            pos(Type.DATA_SYSTEM, "dropbox/platform_stats_bookmark@1483690326366.txt", Flag.File)
 
-        confirm(create())
-    }
+            confirm(create())
+        }
 
-    @Test fun `only with root`() = runTest {
-        LogDropboxFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterLogDropboxEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(true)
-            }
-        ).isEnabled() shouldBe true
+    @Test fun `only with root`() =
+        runTest {
+            LogDropboxFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterLogDropboxEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(true)
+                        },
+                ).isEnabled() shouldBe true
 
-        LogDropboxFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterLogDropboxEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(false)
-            }
-        ).isEnabled() shouldBe false
-    }
+            LogDropboxFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterLogDropboxEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(false)
+                        },
+                ).isEnabled() shouldBe false
+        }
 }

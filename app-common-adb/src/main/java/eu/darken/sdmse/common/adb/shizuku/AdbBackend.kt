@@ -6,7 +6,9 @@ package eu.darken.sdmse.common.adb.shizuku
  *
  * [label] is a product name and deliberately not translated.
  */
-enum class AdbBackend(val label: String) {
+enum class AdbBackend(
+    val label: String,
+) {
     PORTER("Porter"),
     SHIZUKU("Shizuku"),
 }

@@ -79,12 +79,12 @@ class SegmentsExtensionTest : BaseTest() {
         segs("abc", "DEF", "ghi").containsSegments(
             segs("c", "def", "g"),
             ignoreCase = false,
-            allowPartial = true
+            allowPartial = true,
         ) shouldBe false
         segs("abc", "DEF", "ghi").containsSegments(
             segs("c", "def", "g"),
             ignoreCase = true,
-            allowPartial = true
+            allowPartial = true,
         ) shouldBe true
 
         segs("abc", "def", "ghi").containsSegments(segs("def"), allowPartial = false) shouldBe true
@@ -168,21 +168,21 @@ class SegmentsExtensionTest : BaseTest() {
             ignoreCase = true,
             backwards = true,
             allowPartial = true,
-            index = 1
+            index = 1,
         ) shouldBe false
         segs("abc").segmentContains(
             "abc",
             ignoreCase = true,
             backwards = true,
             allowPartial = true,
-            index = 0
+            index = 0,
         ) shouldBe true
         segs("abc").segmentContains(
             "abc",
             ignoreCase = false,
             backwards = false,
             allowPartial = false,
-            index = 0
+            index = 0,
         ) shouldBe true
 
         segs("", "abc", "").segmentContains("", 0) shouldBe true
@@ -191,7 +191,6 @@ class SegmentsExtensionTest : BaseTest() {
 
         segs("ab", "", "cd").segmentContains("", 1) shouldBe true
         segs("ab", "", "cd").segmentContains("", 1, backwards = true) shouldBe true
-
 
         segs("abc", "def", "ghi").segmentContains("def", 1, backwards = false) shouldBe true
         segs("abc", "def", "ghi").segmentContains("def", 1, backwards = true) shouldBe true

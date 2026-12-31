@@ -157,13 +157,14 @@ class FakeDocumentsProvider(
         require(!opaqueFixtureIds || idMode == IdMode.OPAQUE) {
             "opaqueFixtureIds only makes sense together with IdMode.OPAQUE"
         }
-        nodes[ROOT_ID] = Node(
-            documentId = ROOT_ID,
-            parentId = null,
-            displayName = "root",
-            mimeType = Document.MIME_TYPE_DIR,
-            flags = DEFAULT_DIR_FLAGS,
-        )
+        nodes[ROOT_ID] =
+            Node(
+                documentId = ROOT_ID,
+                parentId = null,
+                displayName = "root",
+                mimeType = Document.MIME_TYPE_DIR,
+                flags = DEFAULT_DIR_FLAGS,
+            )
     }
 
     override fun onCreate(): Boolean = true
@@ -181,9 +182,10 @@ class FakeDocumentsProvider(
     fun nodeById(documentId: String): Node? = nodes[normalize(documentId)]
 
     /** Follows the explicit parent links by display name, so it works in either [IdMode]. */
-    fun resolve(vararg segments: String): Node? = segments.fold(nodes[ROOT_ID]) { parent, name ->
-        parent?.let { p -> childrenOf(p.documentId).firstOrNull { it.displayName == name } }
-    }
+    fun resolve(vararg segments: String): Node? =
+        segments.fold(nodes[ROOT_ID]) { parent, name ->
+            parent?.let { p -> childrenOf(p.documentId).firstOrNull { it.displayName == name } }
+        }
 
     fun children(documentId: String): List<Node> = childrenOf(normalize(documentId))
 
@@ -220,7 +222,10 @@ class FakeDocumentsProvider(
         return cursor
     }
 
-    override fun queryDocument(documentId: String, projection: Array<out String>?): Cursor {
+    override fun queryDocument(
+        documentId: String,
+        projection: Array<out String>?,
+    ): Cursor {
         consumeQueryFailure()
         val id = normalize(documentId)
         queriedDocuments.add(id)
@@ -247,7 +252,11 @@ class FakeDocumentsProvider(
         return cursor
     }
 
-    override fun createDocument(parentDocumentId: String, mimeType: String, displayName: String): String {
+    override fun createDocument(
+        parentDocumentId: String,
+        mimeType: String,
+        displayName: String,
+    ): String {
         val parentId = normalize(parentDocumentId)
         createdDocuments.add(parentId to displayName)
         val parent = nodes[parentId] ?: throw FileNotFoundException("No such document: $parentId")
@@ -259,21 +268,23 @@ class FakeDocumentsProvider(
             throw FileNotFoundException("Already exists: $effectiveName below $parentId")
         }
 
-        val childId = when (idMode) {
-            IdMode.PATH_DERIVED -> childIdOf(parentId, effectiveName)
-            IdMode.OPAQUE -> "$OPAQUE_ID_PREFIX${++opaqueIdCounter}"
-        }
+        val childId =
+            when (idMode) {
+                IdMode.PATH_DERIVED -> childIdOf(parentId, effectiveName)
+                IdMode.OPAQUE -> "$OPAQUE_ID_PREFIX${++opaqueIdCounter}"
+            }
         if (nodes.containsKey(childId)) throw FileNotFoundException("Already exists: $childId")
 
         val isDir = mimeType == Document.MIME_TYPE_DIR
-        nodes[childId] = Node(
-            documentId = childId,
-            parentId = parentId,
-            displayName = if (withoutDisplayName) null else effectiveName,
-            mimeType = mimeType,
-            flags = if (isDir) DEFAULT_DIR_FLAGS else DEFAULT_FILE_FLAGS,
-            file = if (isDir) null else newBackingFile(""),
-        )
+        nodes[childId] =
+            Node(
+                documentId = childId,
+                parentId = parentId,
+                displayName = if (withoutDisplayName) null else effectiveName,
+                mimeType = mimeType,
+                flags = if (isDir) DEFAULT_DIR_FLAGS else DEFAULT_FILE_FLAGS,
+                file = if (isDir) null else newBackingFile(""),
+            )
         createdDocumentIds.add(childId)
         return childId
     }
@@ -295,9 +306,10 @@ class FakeDocumentsProvider(
             when (dirDeleteMode) {
                 DirDeleteMode.CASCADE -> descendants.forEach { drop(it) }
 
-                DirDeleteMode.REJECT_NONEMPTY -> if (descendants.isNotEmpty()) {
-                    throw IllegalStateException("Directory not empty: $id")
-                }
+                DirDeleteMode.REJECT_NONEMPTY ->
+                    if (descendants.isNotEmpty()) {
+                        throw IllegalStateException("Directory not empty: $id")
+                    }
 
                 DirDeleteMode.CASCADE_PARTIAL_FAILURE -> {
                     dirDeleteMode = DirDeleteMode.REJECT_NONEMPTY
@@ -316,7 +328,11 @@ class FakeDocumentsProvider(
         }
     }
 
-    override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
+    override fun openDocument(
+        documentId: String,
+        mode: String,
+        signal: CancellationSignal?,
+    ): ParcelFileDescriptor {
         val id = normalize(documentId)
         openedDocuments.add(id to mode)
         val node = nodes[id] ?: throw FileNotFoundException("No such document: $id")
@@ -324,7 +340,10 @@ class FakeDocumentsProvider(
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
     }
 
-    override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean {
+    override fun isChildDocument(
+        parentDocumentId: String,
+        documentId: String,
+    ): Boolean {
         val parentId = normalize(parentDocumentId)
         val childId = normalize(documentId)
         return when (idMode) {
@@ -357,14 +376,17 @@ class FakeDocumentsProvider(
 
     private fun childrenOf(parentId: String): List<Node> = nodes.values.filter { it.parentId == parentId }
 
-    private fun ancestorsOf(documentId: String): Sequence<String> =
-        generateSequence(nodes[documentId]?.parentId) { nodes[it]?.parentId }
+    private fun ancestorsOf(documentId: String): Sequence<String> = generateSequence(nodes[documentId]?.parentId) { nodes[it]?.parentId }
 
-    private fun descendantsOf(parentId: String): List<String> = nodes.values
-        .filter { it.documentId != parentId && ancestorsOf(it.documentId).any { id -> id == parentId } }
-        .map { it.documentId }
+    private fun descendantsOf(parentId: String): List<String> =
+        nodes.values
+            .filter { it.documentId != parentId && ancestorsOf(it.documentId).any { id -> id == parentId } }
+            .map { it.documentId }
 
-    private fun cursorFor(projection: Array<out String>?, rows: List<Node>): MatrixCursor {
+    private fun cursorFor(
+        projection: Array<out String>?,
+        rows: List<Node>,
+    ): MatrixCursor {
         val columns = projection ?: DOCUMENT_PROJECTION
         val cursor = MatrixCursor(Array(columns.size) { columns[it] })
         rows.forEach { node ->
@@ -374,33 +396,37 @@ class FakeDocumentsProvider(
         return cursor
     }
 
-    private fun valueFor(node: Node, column: String): Any? = when (column) {
-        Document.COLUMN_DOCUMENT_ID -> node.documentId
-        Document.COLUMN_DISPLAY_NAME -> node.displayName
-        Document.COLUMN_MIME_TYPE -> node.mimeType
-        Document.COLUMN_SIZE -> node.size ?: node.file?.length() ?: 0L
-        Document.COLUMN_LAST_MODIFIED -> node.lastModified
-        Document.COLUMN_FLAGS -> node.flags
-        else -> null
-    }
+    private fun valueFor(
+        node: Node,
+        column: String,
+    ): Any? =
+        when (column) {
+            Document.COLUMN_DOCUMENT_ID -> node.documentId
+            Document.COLUMN_DISPLAY_NAME -> node.displayName
+            Document.COLUMN_MIME_TYPE -> node.mimeType
+            Document.COLUMN_SIZE -> node.size ?: node.file?.length() ?: 0L
+            Document.COLUMN_LAST_MODIFIED -> node.lastModified
+            Document.COLUMN_FLAGS -> node.flags
+            else -> null
+        }
 
     /** Declares the tree shape a test needs, creating missing ancestors as directories. */
     inner class Builder internal constructor() {
-
         fun dir(
             path: String,
             flags: Int = DEFAULT_DIR_FLAGS,
             lastModified: Long = 0L,
-        ): Node = put(
-            segments = pathSegments(path),
-            mimeType = Document.MIME_TYPE_DIR,
-            flags = flags,
-            lastModified = lastModified,
-            size = null,
-            content = null,
-            nullDisplayName = false,
-            openable = false,
-        )
+        ): Node =
+            put(
+                segments = pathSegments(path),
+                mimeType = Document.MIME_TYPE_DIR,
+                flags = flags,
+                lastModified = lastModified,
+                size = null,
+                content = null,
+                nullDisplayName = false,
+                openable = false,
+            )
 
         /**
          * A file document. It gets a backing temp file unless [openable] says otherwise, so it can be
@@ -445,26 +471,28 @@ class FakeDocumentsProvider(
                 val ancestor = segments.take(index + 1)
                 val ancestorId = fixtureId(ancestor)
                 if (!nodes.containsKey(ancestorId)) {
-                    nodes[ancestorId] = Node(
-                        documentId = ancestorId,
-                        parentId = fixtureId(ancestor.dropLast(1)),
-                        displayName = ancestor.last(),
-                        mimeType = Document.MIME_TYPE_DIR,
-                        flags = DEFAULT_DIR_FLAGS,
-                    )
+                    nodes[ancestorId] =
+                        Node(
+                            documentId = ancestorId,
+                            parentId = fixtureId(ancestor.dropLast(1)),
+                            displayName = ancestor.last(),
+                            mimeType = Document.MIME_TYPE_DIR,
+                            flags = DEFAULT_DIR_FLAGS,
+                        )
                 }
             }
             val documentId = fixtureId(segments)
-            val node = Node(
-                documentId = documentId,
-                parentId = fixtureId(segments.dropLast(1)),
-                displayName = if (nullDisplayName) null else segments.last(),
-                mimeType = mimeType,
-                size = size,
-                lastModified = lastModified,
-                flags = flags,
-                file = if (openable) newBackingFile(content.orEmpty()) else null,
-            )
+            val node =
+                Node(
+                    documentId = documentId,
+                    parentId = fixtureId(segments.dropLast(1)),
+                    displayName = if (nullDisplayName) null else segments.last(),
+                    mimeType = mimeType,
+                    size = size,
+                    lastModified = lastModified,
+                    flags = flags,
+                    file = if (openable) newBackingFile(content.orEmpty()) else null,
+                )
             nodes[documentId] = node
             return node
         }
@@ -478,14 +506,15 @@ class FakeDocumentsProvider(
         const val DEFAULT_DIR_FLAGS = Document.FLAG_DIR_SUPPORTS_CREATE or Document.FLAG_SUPPORTS_DELETE
         const val DEFAULT_FILE_FLAGS = Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE
 
-        private val DOCUMENT_PROJECTION = arrayOf(
-            Document.COLUMN_DOCUMENT_ID,
-            Document.COLUMN_DISPLAY_NAME,
-            Document.COLUMN_MIME_TYPE,
-            Document.COLUMN_SIZE,
-            Document.COLUMN_LAST_MODIFIED,
-            Document.COLUMN_FLAGS,
-        )
+        private val DOCUMENT_PROJECTION =
+            arrayOf(
+                Document.COLUMN_DOCUMENT_ID,
+                Document.COLUMN_DISPLAY_NAME,
+                Document.COLUMN_MIME_TYPE,
+                Document.COLUMN_SIZE,
+                Document.COLUMN_LAST_MODIFIED,
+                Document.COLUMN_FLAGS,
+            )
 
         fun tree(
             idMode: IdMode = IdMode.PATH_DERIVED,
@@ -495,8 +524,7 @@ class FakeDocumentsProvider(
 
         fun pathSegments(path: String): List<String> = path.split('/').filter { it.isNotEmpty() }
 
-        fun segmentsOf(documentId: String): List<String> =
-            documentId.substringAfter(':').split('/').filter { it.isNotEmpty() }
+        fun segmentsOf(documentId: String): List<String> = documentId.substringAfter(':').split('/').filter { it.isNotEmpty() }
 
         fun docIdOf(segments: List<String>): String = ROOT_ID + segments.joinToString("/")
 
@@ -504,9 +532,15 @@ class FakeDocumentsProvider(
         fun normalize(documentId: String): String =
             if (documentId.startsWith(OPAQUE_ID_PREFIX)) documentId else docIdOf(segmentsOf(documentId))
 
-        private fun childIdOf(parentId: String, name: String): String = docIdOf(segmentsOf(parentId) + name)
+        private fun childIdOf(
+            parentId: String,
+            name: String,
+        ): String = docIdOf(segmentsOf(parentId) + name)
 
-        private fun isDescendant(parentId: String, documentId: String): Boolean {
+        private fun isDescendant(
+            parentId: String,
+            documentId: String,
+        ): Boolean {
             val parent = segmentsOf(parentId)
             val child = segmentsOf(documentId)
             return child.size > parent.size && child.take(parent.size) == parent

@@ -47,24 +47,31 @@ class StatsDbBackupContributorTest : BaseTest() {
     private lateinit var database: ReportsDatabase
     private lateinit var contributor: StatsDbBackupContributor
 
-    private val statsSettings: StatsSettings = mockk {
-        every { retentionReports } returns mockDataStoreValue(Duration.ofDays(30))
-        every { retentionPaths } returns mockDataStoreValue(Duration.ofDays(7))
-        every { retentionSnapshots } returns mockDataStoreValue(Duration.ofDays(90))
-    }
+    private val statsSettings: StatsSettings =
+        mockk {
+            every { retentionReports } returns mockDataStoreValue(Duration.ofDays(30))
+            every { retentionPaths } returns mockDataStoreValue(Duration.ofDays(7))
+            every { retentionSnapshots } returns mockDataStoreValue(Duration.ofDays(90))
+        }
 
     @Before
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
         appScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        database = ReportsDatabase(
-            appScope = appScope,
-            context = context,
-            statsSettings = statsSettings,
-            aPathTypeConverter = APathTypeConverter(Json),
-            dispatcherProvider = TestDispatcherProvider(),
-        )
-        runBlocking { appScope.coroutineContext[Job]!!.children.toList().joinAll() }
+        database =
+            ReportsDatabase(
+                appScope = appScope,
+                context = context,
+                statsSettings = statsSettings,
+                aPathTypeConverter = APathTypeConverter(Json),
+                dispatcherProvider = TestDispatcherProvider(),
+            )
+        runBlocking {
+            appScope.coroutineContext[Job]!!
+                .children
+                .toList()
+                .joinAll()
+        }
         contributor = StatsDbBackupContributor(context, database)
     }
 
@@ -75,20 +82,24 @@ class StatsDbBackupContributorTest : BaseTest() {
         context.deleteDatabase("reports")
     }
 
-    private fun report(endAt: Instant) = ReportEntity(
-        startAt = endAt.minusSeconds(1),
-        endAt = endAt,
-        tool = SDMTool.Type.CORPSEFINDER,
-        status = Report.Status.SUCCESS,
-        primaryMessage = null,
-        secondaryMessage = null,
-        errorMessage = null,
-        affectedCount = 1,
-        affectedSpace = 1L,
-        extra = null,
-    )
+    private fun report(endAt: Instant) =
+        ReportEntity(
+            startAt = endAt.minusSeconds(1),
+            endAt = endAt,
+            tool = SDMTool.Type.CORPSEFINDER,
+            status = Report.Status.SUCCESS,
+            primaryMessage = null,
+            secondaryMessage = null,
+            errorMessage = null,
+            affectedCount = 1,
+            affectedSpace = 1L,
+            extra = null,
+        )
 
-    private fun withBackupOf(vararg reports: ReportEntity, block: suspend (File) -> Unit) = runBlocking<Unit>(Dispatchers.IO) {
+    private fun withBackupOf(
+        vararg reports: ReportEntity,
+        block: suspend (File) -> Unit,
+    ) = runBlocking<Unit>(Dispatchers.IO) {
         reports.forEach { database.addReport(it) }
         val backup = File.createTempFile("stats-", ".db")
         try {

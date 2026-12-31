@@ -19,27 +19,33 @@ import testhelpers.BaseTest
 class AppCleanerTaskFactoryTest : BaseTest() {
     private val installId = mockk<InstallId>(relaxed = true)
 
-    private fun path(value: String): APath = mockk {
-        every { this@mockk.path } returns value
-        every { this@mockk.equals(any()) } answers {
-            val other = it.invocation.args.firstOrNull() as? APath
-            other?.path == value
+    private fun path(value: String): APath =
+        mockk {
+            every { this@mockk.path } returns value
+            every { this@mockk.equals(any()) } answers {
+                val other = it.invocation.args.firstOrNull() as? APath
+                other?.path == value
+            }
+            every { this@mockk.hashCode() } returns value.hashCode()
         }
-        every { this@mockk.hashCode() } returns value.hashCode()
-    }
 
-    private fun match(path: APath, gain: Long = 100): ExpendablesFilter.Match = mockk {
-        every { this@mockk.path } returns path
-        every { expectedGain } returns gain
-    }
+    private fun match(
+        path: APath,
+        gain: Long = 100,
+    ): ExpendablesFilter.Match =
+        mockk {
+            every { this@mockk.path } returns path
+            every { expectedGain } returns gain
+        }
 
     private fun junk(
         expendables: Map<ExpendablesFilterIdentifier, Collection<ExpendablesFilter.Match>>? = null,
         inaccessibleCache: InaccessibleCache? = null,
-    ): AppJunk = mockk {
-        every { this@mockk.expendables } returns expendables
-        every { this@mockk.inaccessibleCache } returns inaccessibleCache
-    }
+    ): AppJunk =
+        mockk {
+            every { this@mockk.expendables } returns expendables
+            every { this@mockk.inaccessibleCache } returns inaccessibleCache
+        }
 
     @Test
     fun `WholeJunk produces task with includeInaccessible default true`() {
@@ -74,17 +80,19 @@ class AppCleanerTaskFactoryTest : BaseTest() {
     fun `Category drops targetContents and forces includeInaccessible false`() {
         val a = path("/a")
         val b = path("/b")
-        val spec = DeleteSpec.Category(
-            installId = installId,
-            category = ThumbnailsFilter::class,
-            matchCount = 2,
-            appLabel = "App",
-            categoryLabel = "Thumbnails",
-        )
-        val task = buildAppCleanerTask(
-            spec,
-            junk(expendables = mapOf(ThumbnailsFilter::class to listOf(match(a), match(b)))),
-        )!!
+        val spec =
+            DeleteSpec.Category(
+                installId = installId,
+                category = ThumbnailsFilter::class,
+                matchCount = 2,
+                appLabel = "App",
+                categoryLabel = "Thumbnails",
+            )
+        val task =
+            buildAppCleanerTask(
+                spec,
+                junk(expendables = mapOf(ThumbnailsFilter::class to listOf(match(a), match(b)))),
+            )!!
 
         task.targetPkgs shouldBe setOf(installId)
         task.targetFilters shouldBe setOf(ThumbnailsFilter::class)
@@ -101,29 +109,32 @@ class AppCleanerTaskFactoryTest : BaseTest() {
 
     @Test
     fun `Category against empty live matches returns null`() {
-        val spec = DeleteSpec.Category(
-            installId = installId,
-            category = ThumbnailsFilter::class,
-            matchCount = 0,
-            appLabel = "App",
-            categoryLabel = "Thumbnails",
-        )
+        val spec =
+            DeleteSpec.Category(
+                installId = installId,
+                category = ThumbnailsFilter::class,
+                matchCount = 0,
+                appLabel = "App",
+                categoryLabel = "Thumbnails",
+            )
         buildAppCleanerTask(spec, junk(expendables = emptyMap())) shouldBe null
     }
 
     @Test
     fun `SingleFile produces single-path task with includeInaccessible false`() {
         val a = path("/a")
-        val spec = DeleteSpec.SingleFile(
-            installId = installId,
-            category = ThumbnailsFilter::class,
-            path = a,
-            displayName = "/a",
-        )
-        val task = buildAppCleanerTask(
-            spec,
-            junk(expendables = mapOf(ThumbnailsFilter::class to listOf(match(a)))),
-        )!!
+        val spec =
+            DeleteSpec.SingleFile(
+                installId = installId,
+                category = ThumbnailsFilter::class,
+                path = a,
+                displayName = "/a",
+            )
+        val task =
+            buildAppCleanerTask(
+                spec,
+                junk(expendables = mapOf(ThumbnailsFilter::class to listOf(match(a)))),
+            )!!
 
         task.targetPkgs shouldBe setOf(installId)
         task.targetFilters shouldBe setOf(ThumbnailsFilter::class)
@@ -134,12 +145,13 @@ class AppCleanerTaskFactoryTest : BaseTest() {
     @Test
     fun `SingleFile whose path is no longer in the snapshot returns null`() {
         val a = path("/a")
-        val spec = DeleteSpec.SingleFile(
-            installId = installId,
-            category = ThumbnailsFilter::class,
-            path = a,
-            displayName = "/a",
-        )
+        val spec =
+            DeleteSpec.SingleFile(
+                installId = installId,
+                category = ThumbnailsFilter::class,
+                path = a,
+                displayName = "/a",
+            )
         buildAppCleanerTask(spec, junk(expendables = mapOf(ThumbnailsFilter::class to emptyList()))) shouldBe null
     }
 
@@ -147,19 +159,22 @@ class AppCleanerTaskFactoryTest : BaseTest() {
     fun `SelectedFiles across two categories reconstructs targetFilters from snapshot`() {
         val a = path("/a")
         val b = path("/b")
-        val spec = DeleteSpec.SelectedFiles(
-            installId = installId,
-            paths = setOf(a, b),
-        )
-        val task = buildAppCleanerTask(
-            spec,
-            junk(
-                expendables = mapOf(
-                    ThumbnailsFilter::class to listOf(match(a)),
-                    AdvertisementFilter::class to listOf(match(b)),
+        val spec =
+            DeleteSpec.SelectedFiles(
+                installId = installId,
+                paths = setOf(a, b),
+            )
+        val task =
+            buildAppCleanerTask(
+                spec,
+                junk(
+                    expendables =
+                        mapOf(
+                            ThumbnailsFilter::class to listOf(match(a)),
+                            AdvertisementFilter::class to listOf(match(b)),
+                        ),
                 ),
-            ),
-        )!!
+            )!!
 
         task.targetPkgs shouldBe setOf(installId)
         task.targetFilters shouldBe setOf(ThumbnailsFilter::class, AdvertisementFilter::class)
@@ -171,14 +186,16 @@ class AppCleanerTaskFactoryTest : BaseTest() {
     fun `SelectedFiles drops paths whose category vanished`() {
         val a = path("/a")
         val gone = path("/gone")
-        val spec = DeleteSpec.SelectedFiles(
-            installId = installId,
-            paths = setOf(a, gone),
-        )
-        val task = buildAppCleanerTask(
-            spec,
-            junk(expendables = mapOf(DefaultCachesPublicFilter::class to listOf(match(a)))),
-        )!!
+        val spec =
+            DeleteSpec.SelectedFiles(
+                installId = installId,
+                paths = setOf(a, gone),
+            )
+        val task =
+            buildAppCleanerTask(
+                spec,
+                junk(expendables = mapOf(DefaultCachesPublicFilter::class to listOf(match(a)))),
+            )!!
 
         task.targetFilters shouldBe setOf(DefaultCachesPublicFilter::class)
         task.targetContents shouldBe setOf(a)
@@ -200,18 +217,21 @@ class AppCleanerTaskFactoryTest : BaseTest() {
             mapOf(ThumbnailsFilter::class to listOf(match(a)))
         val live = junk(expendables = expendables)
 
-        val category = buildAppCleanerTask(
-            DeleteSpec.Category(installId, ThumbnailsFilter::class, 1, "App", "Thumbnails"),
-            live,
-        )
-        val singleFile = buildAppCleanerTask(
-            DeleteSpec.SingleFile(installId, ThumbnailsFilter::class, a, "/a"),
-            live,
-        )
-        val selected = buildAppCleanerTask(
-            DeleteSpec.SelectedFiles(installId, setOf(a)),
-            live,
-        )
+        val category =
+            buildAppCleanerTask(
+                DeleteSpec.Category(installId, ThumbnailsFilter::class, 1, "App", "Thumbnails"),
+                live,
+            )
+        val singleFile =
+            buildAppCleanerTask(
+                DeleteSpec.SingleFile(installId, ThumbnailsFilter::class, a, "/a"),
+                live,
+            )
+        val selected =
+            buildAppCleanerTask(
+                DeleteSpec.SelectedFiles(installId, setOf(a)),
+                live,
+            )
 
         category shouldNotBe null
         singleFile shouldNotBe null

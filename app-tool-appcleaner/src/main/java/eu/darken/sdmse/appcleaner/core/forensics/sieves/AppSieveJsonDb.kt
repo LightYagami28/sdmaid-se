@@ -18,7 +18,6 @@ data class AppSieveJsonDb(
         @SerialName("packages") val packageNames: Set<String>?,
         @SerialName("fileFilter") val fileFilters: List<FileFilter>,
     ) {
-
         init {
             if (fileFilters.isEmpty()) throw IllegalStateException("File filters are empty")
         }
@@ -35,7 +34,5 @@ data class AppSieveJsonDb(
                 if (startsWith == null && contains == null) throw IllegalStateException("Underdefined filter")
             }
         }
-
     }
-
 }

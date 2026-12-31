@@ -73,61 +73,73 @@ interface RootLaunchCommandFactory {
     ): RootLaunchCommand
 }
 
-internal class DefaultRootSessionFactory @Inject constructor() : RootSessionFactory {
-    override suspend fun open(scope: CoroutineScope): RootSession {
-        val session = FlowCmdShell("su").openSession(scope).first
-        return object : RootSession {
-            override suspend fun execute(cmd: FlowCmd): FlowCmd.Result = cmd.execute(session)
-            override suspend fun close() = session.close()
-            override suspend fun cancel() = session.cancel()
-        }
-    }
-}
+internal class DefaultRootSessionFactory
+    @Inject
+    constructor() : RootSessionFactory {
+        override suspend fun open(scope: CoroutineScope): RootSession {
+            val session = FlowCmdShell("su").openSession(scope).first
+            return object : RootSession {
+                override suspend fun execute(cmd: FlowCmd): FlowCmd.Result = cmd.execute(session)
 
-internal class DefaultRootIpcReceiverFactory @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : RootIpcReceiverFactory {
-    override fun create(
-        pairingCode: String,
-        onConnect: (RootConnection) -> Unit,
-        onDisconnect: (RootConnection) -> Unit,
-    ): RootIpcReceiver {
-        val receiver = object : RootConnectionReceiver(pairingCode) {
-            override fun onConnect(connection: RootConnection) = onConnect(connection)
-            override fun onDisconnect(connection: RootConnection) = onDisconnect(connection)
-        }
-        return object : RootIpcReceiver {
-            override fun connect() = receiver.connect(context)
-            override fun release() = receiver.release()
-        }
-    }
-}
+                override suspend fun close() = session.close()
 
-internal class DefaultRootLaunchCommandFactory @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : RootLaunchCommandFactory {
-    override fun <Host : BaseRootHost> create(
-        hostClass: KClass<Host>,
-        pairingCode: String,
-        options: RootHostOptions,
-    ): RootLaunchCommand {
-        // Captured once per connection — both launch attempts reuse these.
-        val initArgs = RootHostInitArgs(
-            pairingCode = pairingCode,
-            packageName = context.packageName,
-            waitForDebugger = options.isTrace && Debug.isDebuggerConnected(),
-            isDebug = options.isDebug,
-            isTrace = options.isTrace,
-            isDryRun = options.isDryRun,
-            recorderPath = options.recorderPath,
-        )
-        val cmdBuilder = RootHostCmdBuilder(context, hostClass)
-        return object : RootLaunchCommand {
-            override fun build(withRelocation: Boolean): FlowCmd =
-                cmdBuilder.build(withRelocation = withRelocation, initialOptions = initArgs)
+                override suspend fun cancel() = session.cancel()
+            }
         }
     }
-}
+
+internal class DefaultRootIpcReceiverFactory
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : RootIpcReceiverFactory {
+        override fun create(
+            pairingCode: String,
+            onConnect: (RootConnection) -> Unit,
+            onDisconnect: (RootConnection) -> Unit,
+        ): RootIpcReceiver {
+            val receiver =
+                object : RootConnectionReceiver(pairingCode) {
+                    override fun onConnect(connection: RootConnection) = onConnect(connection)
+
+                    override fun onDisconnect(connection: RootConnection) = onDisconnect(connection)
+                }
+            return object : RootIpcReceiver {
+                override fun connect() = receiver.connect(context)
+
+                override fun release() = receiver.release()
+            }
+        }
+    }
+
+internal class DefaultRootLaunchCommandFactory
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : RootLaunchCommandFactory {
+        override fun <Host : BaseRootHost> create(
+            hostClass: KClass<Host>,
+            pairingCode: String,
+            options: RootHostOptions,
+        ): RootLaunchCommand {
+            // Captured once per connection — both launch attempts reuse these.
+            val initArgs =
+                RootHostInitArgs(
+                    pairingCode = pairingCode,
+                    packageName = context.packageName,
+                    waitForDebugger = options.isTrace && Debug.isDebuggerConnected(),
+                    isDebug = options.isDebug,
+                    isTrace = options.isTrace,
+                    isDryRun = options.isDryRun,
+                    recorderPath = options.recorderPath,
+                )
+            val cmdBuilder = RootHostCmdBuilder(context, hostClass)
+            return object : RootLaunchCommand {
+                override fun build(withRelocation: Boolean): FlowCmd =
+                    cmdBuilder.build(withRelocation = withRelocation, initialOptions = initArgs)
+            }
+        }
+    }
 
 @InstallIn(SingletonComponent::class)
 @Module

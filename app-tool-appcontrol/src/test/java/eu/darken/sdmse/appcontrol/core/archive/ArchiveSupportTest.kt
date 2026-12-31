@@ -30,8 +30,11 @@ import testhelpers.coroutine.runTest2
 
 class ArchiveSupportTest : BaseTest() {
     @MockK lateinit var context: Context
+
     @MockK lateinit var packageManager: PackageManager
+
     @MockK lateinit var userManager2: UserManager2
+
     @MockK lateinit var pkgOps: PkgOps
 
     private val currentUser = UserHandle2(handleId = 0)
@@ -66,18 +69,21 @@ class ArchiveSupportTest : BaseTest() {
         pkgName: String,
         user: UserHandle2,
         isSystem: Boolean = false,
-    ): Installed = mockk<Installed>(moreInterfaces = arrayOf(InstallDetails::class)).apply {
-        val pkgId = Pkg.Id(pkgName)
-        every { id } returns pkgId
-        every { packageName } returns pkgName
-        every { userHandle } returns user
-        every { installId } returns InstallId(pkgId, user)
-        every { (this@apply as InstallDetails).isSystemApp } returns isSystem
-        every { (this@apply as InstallDetails).isUpdatedSystemApp } returns false
-        every { (this@apply as InstallDetails).installerInfo } returns InstallerInfo()
-    }
+    ): Installed =
+        mockk<Installed>(moreInterfaces = arrayOf(InstallDetails::class)).apply {
+            val pkgId = Pkg.Id(pkgName)
+            every { id } returns pkgId
+            every { packageName } returns pkgName
+            every { userHandle } returns user
+            every { installId } returns InstallId(pkgId, user)
+            every { (this@apply as InstallDetails).isSystemApp } returns isSystem
+            every { (this@apply as InstallDetails).isUpdatedSystemApp } returns false
+            every { (this@apply as InstallDetails).installerInfo } returns InstallerInfo()
+        }
 
-    private class Supplier(private val pkgs: Set<String>) {
+    private class Supplier(
+        private val pkgs: Set<String>,
+    ) {
         val calls = mutableListOf<UserHandle2>()
         val fn: suspend (UserHandle2) -> Set<String> = { user ->
             calls += user
@@ -111,68 +117,74 @@ class ArchiveSupportTest : BaseTest() {
     }
 
     @Test
-    fun `current user app follows isAppArchivable`() = runTest2 {
-        enableArchiving()
-        val supplier = Supplier(setOf("eu.thlab.target"))
+    fun `current user app follows isAppArchivable`() =
+        runTest2 {
+            enableArchiving()
+            val supplier = Supplier(setOf("eu.thlab.target"))
 
-        every { packageManager.isAppArchivable("eu.thlab.target") } returns true
-        archiveSupport.isArchivable(installed("eu.thlab.target", currentUser), supplier.fn) shouldBe true
+            every { packageManager.isAppArchivable("eu.thlab.target") } returns true
+            archiveSupport.isArchivable(installed("eu.thlab.target", currentUser), supplier.fn) shouldBe true
 
-        every { packageManager.isAppArchivable("eu.thlab.target") } returns false
-        archiveSupport.isArchivable(installed("eu.thlab.target", currentUser), supplier.fn) shouldBe false
+            every { packageManager.isAppArchivable("eu.thlab.target") } returns false
+            archiveSupport.isArchivable(installed("eu.thlab.target", currentUser), supplier.fn) shouldBe false
 
-        supplier.calls shouldBe emptyList()
-    }
-
-    @Test
-    fun `current user app is not archivable when isAppArchivable throws`() = runTest2 {
-        enableArchiving()
-        every { packageManager.isAppArchivable(any()) } throws PackageManager.NameNotFoundException()
-
-        archiveSupport.isArchivable(installed("eu.thlab.target", currentUser), Supplier(emptySet()).fn) shouldBe false
-    }
+            supplier.calls shouldBe emptyList()
+        }
 
     @Test
-    fun `other user app is archivable only when in the user's archivable set`() = runTest2 {
-        enableArchiving()
-        val supplier = Supplier(setOf("eu.thlab.target"))
+    fun `current user app is not archivable when isAppArchivable throws`() =
+        runTest2 {
+            enableArchiving()
+            every { packageManager.isAppArchivable(any()) } throws PackageManager.NameNotFoundException()
 
-        archiveSupport.isArchivable(installed("eu.thlab.target", otherUser), supplier.fn) shouldBe true
-        archiveSupport.isArchivable(installed("eu.thlab.other", otherUser), supplier.fn) shouldBe false
-
-        supplier.calls shouldBe listOf(otherUser, otherUser)
-        verify(exactly = 0) { packageManager.isAppArchivable(any()) }
-    }
+            archiveSupport.isArchivable(installed("eu.thlab.target", currentUser), Supplier(emptySet()).fn) shouldBe false
+        }
 
     @Test
-    fun `system app is not archivable and skips both lookups`() = runTest2 {
-        enableArchiving()
-        val supplier = Supplier(setOf("eu.thlab.target"))
+    fun `other user app is archivable only when in the user's archivable set`() =
+        runTest2 {
+            enableArchiving()
+            val supplier = Supplier(setOf("eu.thlab.target"))
 
-        archiveSupport.isArchivable(
-            installed("eu.thlab.target", currentUser, isSystem = true),
-            supplier.fn,
-        ) shouldBe false
-        archiveSupport.isArchivable(
-            installed("eu.thlab.target", otherUser, isSystem = true),
-            supplier.fn,
-        ) shouldBe false
+            archiveSupport.isArchivable(installed("eu.thlab.target", otherUser), supplier.fn) shouldBe true
+            archiveSupport.isArchivable(installed("eu.thlab.other", otherUser), supplier.fn) shouldBe false
 
-        supplier.calls shouldBe emptyList()
-        verify(exactly = 0) { packageManager.isAppArchivable(any()) }
-    }
+            supplier.calls shouldBe listOf(otherUser, otherUser)
+            verify(exactly = 0) { packageManager.isAppArchivable(any()) }
+        }
 
     @Test
-    fun `archivable package lookup failure yields an empty set`() = runTest2 {
-        coEvery { pkgOps.getArchivablePackages(otherUser, any()) } throws PkgOpsException("Mode AUTO is unavailable")
+    fun `system app is not archivable and skips both lookups`() =
+        runTest2 {
+            enableArchiving()
+            val supplier = Supplier(setOf("eu.thlab.target"))
 
-        archiveSupport.getArchivablePackages(otherUser) shouldBe emptySet()
-    }
+            archiveSupport.isArchivable(
+                installed("eu.thlab.target", currentUser, isSystem = true),
+                supplier.fn,
+            ) shouldBe false
+            archiveSupport.isArchivable(
+                installed("eu.thlab.target", otherUser, isSystem = true),
+                supplier.fn,
+            ) shouldBe false
+
+            supplier.calls shouldBe emptyList()
+            verify(exactly = 0) { packageManager.isAppArchivable(any()) }
+        }
 
     @Test
-    fun `archivable package lookup passes the result through`() = runTest2 {
-        coEvery { pkgOps.getArchivablePackages(otherUser, any()) } returns setOf("eu.thlab.target")
+    fun `archivable package lookup failure yields an empty set`() =
+        runTest2 {
+            coEvery { pkgOps.getArchivablePackages(otherUser, any()) } throws PkgOpsException("Mode AUTO is unavailable")
 
-        archiveSupport.getArchivablePackages(otherUser) shouldBe setOf("eu.thlab.target")
-    }
+            archiveSupport.getArchivablePackages(otherUser) shouldBe emptySet()
+        }
+
+    @Test
+    fun `archivable package lookup passes the result through`() =
+        runTest2 {
+            coEvery { pkgOps.getArchivablePackages(otherUser, any()) } returns setOf("eu.thlab.target")
+
+            archiveSupport.getArchivablePackages(otherUser) shouldBe setOf("eu.thlab.target")
+        }
 }

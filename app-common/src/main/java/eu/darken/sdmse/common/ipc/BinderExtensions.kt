@@ -15,10 +15,11 @@ import kotlin.reflect.KClass
 fun <T : Any> IBinder.getInterface(clazz: KClass<T>): T? {
     // PROGUARD RULE REQUIRED: the `Stub` class and its DESCRIPTOR field are otherwise removed/renamed
     // see app-common-io/consumer-rules.pro
-    val fDescriptor = Class
-        .forName(clazz.qualifiedName + "\$Stub")
-        .getField("DESCRIPTOR")
-        .apply { isAccessible = true }
+    val fDescriptor =
+        Class
+            .forName(clazz.qualifiedName + "\$Stub")
+            .getField("DESCRIPTOR")
+            .apply { isAccessible = true }
 
     val intf = queryLocalInterface(fDescriptor[this] as String)
     log(TAG, VERBOSE) { "Queried interface is $intf" }
@@ -34,13 +35,13 @@ fun <T : Any> IBinder.getInterface(clazz: KClass<T>): T? {
     // PROGUARD RULE REQUIRED: the `Proxy` class and its IBinder constructor are otherwise removed/renamed
     // see app-common-io/consumer-rules.pro
     log(TAG, VERBOSE) { "Creating class $className" }
-    val ctorProxy = Class
-        .forName(className)
-        .getDeclaredConstructor(IBinder::class.java)
-        .apply { isAccessible = true }
+    val ctorProxy =
+        Class
+            .forName(className)
+            .getDeclaredConstructor(IBinder::class.java)
+            .apply { isAccessible = true }
 
     return ctorProxy.newInstance(this) as T
 }
-
 
 private val TAG = logTag("IPC", "Binder", "Extensions")

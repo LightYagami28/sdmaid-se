@@ -17,12 +17,11 @@ import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,10 +33,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.analyzer.R
 import eu.darken.sdmse.analyzer.ui.storage.device.tour.AnalyzerStorageTour
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.AppIconExtraSlot
 import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.layout.plusBottom
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -50,11 +49,10 @@ import eu.darken.sdmse.common.getSpanCount
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun DeviceStorageScreenHost(
-    vm: DeviceStorageViewModel = hiltViewModel(),
-) {
+fun DeviceStorageScreenHost(vm: DeviceStorageViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -141,17 +139,19 @@ internal fun DeviceStorageScreen(
     ) { paddingValues ->
         ProgressOverlay(
             data = state.progress,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
             extraSlot = AppIconExtraSlot,
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(context.getSpanCount(widthDp = 360)),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                    .plusBottom(SdmListDefaults.FabClearance),
+                contentPadding =
+                    PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        .plusBottom(SdmListDefaults.FabClearance),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -165,11 +165,12 @@ internal fun DeviceStorageScreen(
                 }
                 itemsIndexed(state.storages, key = { _, it -> it.storage.id.hashCode() }) { index, row ->
                     DeviceStorageItemCard(
-                        modifier = if (index == 0) {
-                            Modifier.guidedTourTarget(AnalyzerStorageTour.STORAGE_CARD_TARGET)
-                        } else {
-                            Modifier
-                        },
+                        modifier =
+                            if (index == 0) {
+                                Modifier.guidedTourTarget(AnalyzerStorageTour.STORAGE_CARD_TARGET)
+                            } else {
+                                Modifier
+                            },
                         row = row,
                         onClick = { onStorageClick(row) },
                         onTrendClick = { onTrendClick(row) },

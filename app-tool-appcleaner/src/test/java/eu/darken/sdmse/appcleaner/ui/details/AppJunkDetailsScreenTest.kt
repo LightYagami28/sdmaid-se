@@ -48,33 +48,51 @@ class AppJunkDetailsScreenTest : BaseComposeRobolectricTest() {
 
     // Same axis filter, but every rendered pager page contributes one vertical scrollable, so the
     // page has to be addressed by index once more than one is on screen.
-    private fun ComposeContentTestRule.scrollPageTo(pageIndex: Int, text: String) {
+    private fun ComposeContentTestRule.scrollPageTo(
+        pageIndex: Int,
+        text: String,
+    ) {
         onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))[pageIndex]
             .performScrollToNode(hasText(text))
     }
 
     // previewExpendables() hardcodes com.example.app paths, which would collide across pages and
     // make the file row ambiguous. Each junk needs its own package-scoped cache file.
-    private fun junkWithOwnCacheFile(pkgName: String, label: String): AppJunk = previewAppJunk(
-        pkg = previewInstalled(pkgName = pkgName, label = label),
-        expendables = mapOf(
-            DefaultCachesPublicFilter::class to listOf(
-                ExpendablesFilter.Match.Deletion(
-                    identifier = DefaultCachesPublicFilter::class,
-                    lookup = LocalPathLookup(
-                        lookedUp = LocalPath.build(
-                            "storage", "emulated", "0", "Android", "data", pkgName, "cache", "blob.bin",
+    private fun junkWithOwnCacheFile(
+        pkgName: String,
+        label: String,
+    ): AppJunk =
+        previewAppJunk(
+            pkg = previewInstalled(pkgName = pkgName, label = label),
+            expendables =
+                mapOf(
+                    DefaultCachesPublicFilter::class to
+                        listOf(
+                            ExpendablesFilter.Match.Deletion(
+                                identifier = DefaultCachesPublicFilter::class,
+                                lookup =
+                                    LocalPathLookup(
+                                        lookedUp =
+                                            LocalPath.build(
+                                                "storage",
+                                                "emulated",
+                                                "0",
+                                                "Android",
+                                                "data",
+                                                pkgName,
+                                                "cache",
+                                                "blob.bin",
+                                            ),
+                                        fileType = FileType.FILE,
+                                        size = 6L * 1024 * 1024,
+                                        modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
+                                        target = null,
+                                    ),
+                            ),
                         ),
-                        fileType = FileType.FILE,
-                        size = 6L * 1024 * 1024,
-                        modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
-                        target = null,
-                    ),
                 ),
-            ),
-        ),
-        inaccessibleCache = null,
-    )
+            inaccessibleCache = null,
+        )
 
     @Test
     fun `empty state shows the Empty placeholder`() {
@@ -114,7 +132,12 @@ class AppJunkDetailsScreenTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithText("Exclude").assertIsEnabled()
         composeRule.onNodeWithText("Delete").assertIsEnabled()
 
-        val filePath = a.expendables!!.values.first().first().path.path
+        val filePath =
+            a.expendables!!
+                .values
+                .first()
+                .first()
+                .path.path
         composeRule.scrollTo(filePath)
         composeRule.onNodeWithText(filePath).performTouchInput { longClick() }
 
@@ -141,7 +164,12 @@ class AppJunkDetailsScreenTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodesWithText("Exclude").assertCountEquals(2)
         composeRule.onAllNodesWithText("Delete").assertCountEquals(2)
 
-        val filePath = focused.expendables!!.values.first().first().path.path
+        val filePath =
+            focused.expendables!!
+                .values
+                .first()
+                .first()
+                .path.path
         composeRule.scrollPageTo(0, filePath)
         composeRule.onNodeWithText(filePath).performTouchInput { longClick() }
         composeRule.scrollPageTo(0, "Exclude")

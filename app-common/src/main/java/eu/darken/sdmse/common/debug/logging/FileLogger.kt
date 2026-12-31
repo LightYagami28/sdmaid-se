@@ -8,8 +8,9 @@ import java.io.IOException
 import java.io.OutputStreamWriter
 import java.time.Instant
 
-
-class FileLogger(private val logFile: File) : Logging.Logger {
+class FileLogger(
+    private val logFile: File,
+) : Logging.Logger {
     private var logWriter: OutputStreamWriter? = null
 
     @Suppress("SetWorldWritable", "SetWorldReadable")
@@ -46,7 +47,6 @@ class FileLogger(private val logFile: File) : Logging.Logger {
             logFile.delete()
             if (logWriter != null) logWriter!!.close()
         }
-
     }
 
     @Synchronized
@@ -62,7 +62,12 @@ class FileLogger(private val logFile: File) : Logging.Logger {
         }
     }
 
-    override fun log(priority: Logging.Priority, tag: String, message: String, metaData: Map<String, Any>?) {
+    override fun log(
+        priority: Logging.Priority,
+        tag: String,
+        message: String,
+        metaData: Map<String, Any>?,
+    ) {
         logWriter?.let {
             try {
                 it.write("${Instant.ofEpochMilli(System.currentTimeMillis())}  ${priority.shortLabel}/$tag: $message\n")
@@ -84,4 +89,3 @@ class FileLogger(private val logFile: File) : Logging.Logger {
         private val TAG = logTag("Debug", "FileLogger")
     }
 }
-

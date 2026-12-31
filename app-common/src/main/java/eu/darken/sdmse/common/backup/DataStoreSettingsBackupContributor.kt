@@ -44,8 +44,12 @@ abstract class DataStoreSettingsBackupContributor(
     open val excludedKeys: Set<String> = emptySet()
 
     override suspend fun snapshot(): JsonElement? {
-        val entries = dataStore.data.first().asMap().entries
-            .filter { it.key.name !in excludedKeys }
+        val entries =
+            dataStore.data
+                .first()
+                .asMap()
+                .entries
+                .filter { it.key.name !in excludedKeys }
         log(TAG) { "snapshot($key): ${entries.size} keys" }
         if (entries.isEmpty()) return null
         return buildJsonObject {
@@ -60,13 +64,18 @@ abstract class DataStoreSettingsBackupContributor(
         data.jsonObject.forEach { (name, element) -> checkTagged(name, element.jsonObject) }
     }
 
-    override suspend fun restore(data: JsonElement, mode: RestoreMode) {
+    override suspend fun restore(
+        data: JsonElement,
+        mode: RestoreMode,
+    ) {
         val section = data.jsonObject
         log(TAG) { "restore($key, mode=$mode): ${section.size} keys" }
         dataStore.edit { prefs ->
             if (mode == RestoreMode.REPLACE) {
                 // Reset only the keys we manage; excluded keys keep their on-device value.
-                prefs.asMap().keys
+                prefs
+                    .asMap()
+                    .keys
                     .filter { it.name !in excludedKeys }
                     .forEach { prefs.remove(it) }
             }
@@ -77,26 +86,35 @@ abstract class DataStoreSettingsBackupContributor(
         }
     }
 
-    private fun Any.toTagged(): JsonObject = when (this) {
-        is Boolean -> tagged(TAG_BOOL, JsonPrimitive(this))
-        is String -> tagged(TAG_STRING, JsonPrimitive(this))
-        is Int -> tagged(TAG_INT, JsonPrimitive(this))
-        is Long -> tagged(TAG_LONG, JsonPrimitive(this))
-        is Float -> tagged(TAG_FLOAT, JsonPrimitive(this))
-        else -> throw IllegalArgumentException("Unsupported preference type: ${this::class} ($this)")
-    }
+    private fun Any.toTagged(): JsonObject =
+        when (this) {
+            is Boolean -> tagged(TAG_BOOL, JsonPrimitive(this))
+            is String -> tagged(TAG_STRING, JsonPrimitive(this))
+            is Int -> tagged(TAG_INT, JsonPrimitive(this))
+            is Long -> tagged(TAG_LONG, JsonPrimitive(this))
+            is Float -> tagged(TAG_FLOAT, JsonPrimitive(this))
+            else -> throw IllegalArgumentException("Unsupported preference type: ${this::class} ($this)")
+        }
 
-    private fun tagged(tag: String, value: JsonPrimitive) = buildJsonObject {
+    private fun tagged(
+        tag: String,
+        value: JsonPrimitive,
+    ) = buildJsonObject {
         put(KEY_TYPE, tag)
         put(KEY_VALUE, value)
     }
 
     /** Dry-run of [applyTagged]: throws for anything it would reject, writes nothing. */
-    private fun checkTagged(name: String, entry: JsonObject) {
-        val tag = entry[KEY_TYPE]?.jsonPrimitive?.content
-            ?: throw IllegalArgumentException("Missing type tag for '$name'")
-        val raw = entry[KEY_VALUE]?.jsonPrimitive
-            ?: throw IllegalArgumentException("Missing value for '$name'")
+    private fun checkTagged(
+        name: String,
+        entry: JsonObject,
+    ) {
+        val tag =
+            entry[KEY_TYPE]?.jsonPrimitive?.content
+                ?: throw IllegalArgumentException("Missing type tag for '$name'")
+        val raw =
+            entry[KEY_VALUE]?.jsonPrimitive
+                ?: throw IllegalArgumentException("Missing value for '$name'")
         when (tag) {
             TAG_BOOL -> raw.boolean
             TAG_STRING -> raw.content
@@ -108,11 +126,16 @@ abstract class DataStoreSettingsBackupContributor(
         }
     }
 
-    private fun MutablePreferences.applyTagged(name: String, entry: JsonObject) {
-        val tag = entry[KEY_TYPE]?.jsonPrimitive?.content
-            ?: throw IllegalArgumentException("Missing type tag for '$name'")
-        val raw = entry[KEY_VALUE]?.jsonPrimitive
-            ?: throw IllegalArgumentException("Missing value for '$name'")
+    private fun MutablePreferences.applyTagged(
+        name: String,
+        entry: JsonObject,
+    ) {
+        val tag =
+            entry[KEY_TYPE]?.jsonPrimitive?.content
+                ?: throw IllegalArgumentException("Missing type tag for '$name'")
+        val raw =
+            entry[KEY_VALUE]?.jsonPrimitive
+                ?: throw IllegalArgumentException("Missing value for '$name'")
         when (tag) {
             TAG_BOOL -> set(booleanPreferencesKey(name), raw.boolean)
             TAG_STRING -> set(stringPreferencesKey(name), raw.content)

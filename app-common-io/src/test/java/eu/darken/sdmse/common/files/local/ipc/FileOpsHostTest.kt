@@ -60,15 +60,17 @@ class FileOpsHostTest : BaseTest() {
         testDir.deleteRecursively()
     }
 
-    private fun host() = FileOpsHost(
-        appScope = hostScope,
-        dispatcherProvider = TestDispatcherProvider(Dispatchers.IO),
-        libcoreTool = mockk<LibcoreTool> {
-            every { getNameForUid(any()) } returns null
-            every { getNameForGid(any()) } returns null
-        },
-        ipcFunnel = mockk<IPCFunnel>(),
-    )
+    private fun host() =
+        FileOpsHost(
+            appScope = hostScope,
+            dispatcherProvider = TestDispatcherProvider(Dispatchers.IO),
+            libcoreTool =
+                mockk<LibcoreTool> {
+                    every { getNameForUid(any()) } returns null
+                    every { getNameForGid(any()) } returns null
+                },
+            ipcFunnel = mockk<IPCFunnel>(),
+        )
 
     private fun path(file: File) = LocalPath.build(file)
 
@@ -213,9 +215,10 @@ class FileOpsHostTest : BaseTest() {
 
     @Test
     fun `lookUp of a missing path fails`() {
-        val thrown = shouldThrow<UnsupportedOperationException> {
-            host().lookUp(path(File(testDir, "gone")))
-        }
+        val thrown =
+            shouldThrow<UnsupportedOperationException> {
+                host().lookUp(path(File(testDir, "gone")))
+            }
         thrown.message!! shouldStartWith "eu.darken.sdmse.common.files.ReadException: "
     }
 
@@ -270,10 +273,11 @@ class FileOpsHostTest : BaseTest() {
         File(root, "top.txt").writeText("top")
 
         runBlocking {
-            val collected = host()
-                .walkStream(path(root), emptyList(), false)
-                .toLocalPathLookupFlow()
-                .toList()
+            val collected =
+                host()
+                    .walkStream(path(root), emptyList(), false)
+                    .toLocalPathLookupFlow()
+                    .toList()
             collected.map { it.name } shouldContainExactlyInAnyOrder listOf("sub", "deeper", "leaf.txt", "top.txt")
         }
     }
@@ -286,10 +290,11 @@ class FileOpsHostTest : BaseTest() {
         File(root, "keep.txt").writeText("keep")
 
         runBlocking {
-            val collected = host()
-                .walkStream(path(root), listOf("skipme"), false)
-                .toLocalPathLookupFlow()
-                .toList()
+            val collected =
+                host()
+                    .walkStream(path(root), listOf("skipme"), false)
+                    .toLocalPathLookupFlow()
+                    .toList()
             // Filtered entries are not descended into either.
             collected.map { it.name } shouldContainExactlyInAnyOrder listOf("keep.txt")
         }
@@ -303,10 +308,11 @@ class FileOpsHostTest : BaseTest() {
         Files.createSymbolicLink(File(root, "link").toPath(), outside.toPath())
 
         runBlocking {
-            val collected = host()
-                .walkStream(path(root), emptyList(), false)
-                .toLocalPathLookupFlow()
-                .toList()
+            val collected =
+                host()
+                    .walkStream(path(root), emptyList(), false)
+                    .toLocalPathLookupFlow()
+                    .toList()
             collected.map { it.name } shouldContainExactlyInAnyOrder listOf("link")
         }
     }
@@ -331,9 +337,10 @@ class FileOpsHostTest : BaseTest() {
 
         // Parcel.writeException() only supports a handful of types, so the host encodes the original
         // class + message into an UnsupportedOperationException (IpcHostModule.wrapToPropagate).
-        val thrown = shouldThrow<UnsupportedOperationException> {
-            host().createNewFile(path(dir))
-        }
+        val thrown =
+            shouldThrow<UnsupportedOperationException> {
+                host().createNewFile(path(dir))
+            }
         thrown.message!! shouldStartWith "java.io.IOException: "
 
         // ...which the client side turns back into the original exception type.

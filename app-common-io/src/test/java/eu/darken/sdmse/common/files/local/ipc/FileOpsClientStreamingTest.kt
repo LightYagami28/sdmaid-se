@@ -39,19 +39,21 @@ class FileOpsClientStreamingTest : BaseTest() {
 
     private fun path(name: String) = LocalPath.build("test", name)
 
-    private fun lookup(name: String) = LocalPathLookup(
-        lookedUp = path(name),
-        fileType = FileType.FILE,
-        size = 16L,
-        modifiedAt = Instant.EPOCH,
-        target = null,
-    )
+    private fun lookup(name: String) =
+        LocalPathLookup(
+            lookedUp = path(name),
+            fileType = FileType.FILE,
+            size = 16L,
+            modifiedAt = Instant.EPOCH,
+            target = null,
+        )
 
-    private fun lookupExtended(name: String) = LocalPathLookupExtended(
-        lookup = lookup(name),
-        ownership = null,
-        permissions = null,
-    )
+    private fun lookupExtended(name: String) =
+        LocalPathLookupExtended(
+            lookup = lookup(name),
+            ownership = null,
+            permissions = null,
+        )
 
     /**
      * Stub that pretends to be an AIDL FileOpsConnection, counting how often each enumeration
@@ -118,12 +120,13 @@ class FileOpsClientStreamingTest : BaseTest() {
             runBlocking {
                 val itemCount = 100_000
                 val emitted = AtomicInteger()
-                val source: Flow<LocalPathLookup> = flow {
-                    repeat(itemCount) {
-                        emitted.incrementAndGet()
-                        emit(lookup("file$it"))
+                val source: Flow<LocalPathLookup> =
+                    flow {
+                        repeat(itemCount) {
+                            emitted.incrementAndGet()
+                            emit(lookup("file$it"))
+                        }
                     }
-                }
                 val client = FileOpsClient(FakeConnection { source.toRemoteInputStream(scope) })
 
                 val collected = client.lookupFiles(path("dir")).take(3).toList()
@@ -146,11 +149,12 @@ class FileOpsClientStreamingTest : BaseTest() {
 
             // refineException() promotes DeadObjectException, which is what drives the
             // "Service Connection Lost" handling instead of a generic crash.
-            val flows = listOf(
-                client.listFiles(path("dir")),
-                client.lookupFiles(path("dir")),
-                client.lookupFilesExtended(path("dir")),
-            )
+            val flows =
+                listOf(
+                    client.listFiles(path("dir")),
+                    client.lookupFiles(path("dir")),
+                    client.lookupFilesExtended(path("dir")),
+                )
 
             flows.forEach { flow ->
                 val thrown = runCatching { flow.toList() }.exceptionOrNull()

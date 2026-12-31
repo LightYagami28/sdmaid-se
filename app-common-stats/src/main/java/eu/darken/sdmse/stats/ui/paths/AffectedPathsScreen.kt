@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -22,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -34,6 +33,7 @@ import eu.darken.sdmse.stats.ui.paths.items.AffectedPathRow
 import eu.darken.sdmse.stats.ui.paths.items.AffectedPathsHeaderItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AffectedPathsScreenHost(
@@ -81,44 +81,49 @@ internal fun AffectedPathsScreen(
         },
     ) { paddingValues ->
         when (val s = state) {
-            AffectedPathsViewModel.State.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            AffectedPathsViewModel.State.Loading ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
 
-            AffectedPathsViewModel.State.NotFound -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(CommonR.string.general_empty_label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            is AffectedPathsViewModel.State.Ready -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = paddingValues,
-            ) {
-                item(key = "header") {
-                    AffectedPathsHeaderItem(
-                        report = s.report,
+            AffectedPathsViewModel.State.NotFound ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(CommonR.string.general_empty_label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                // Composite key: the same path can appear with different actions (DELETED vs
-                // COMPRESSED); keying on path alone would throw "two items with the same key".
-                items(s.rows, key = { "${it.affectedPath.path.path}:${it.affectedPath.action.name}" }) { row ->
-                    AffectedPathRow(row = row)
+
+            is AffectedPathsViewModel.State.Ready ->
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = paddingValues,
+                ) {
+                    item(key = "header") {
+                        AffectedPathsHeaderItem(
+                            report = s.report,
+                        )
+                    }
+                    // Composite key: the same path can appear with different actions (DELETED vs
+                    // COMPRESSED); keying on path alone would throw "two items with the same key".
+                    items(s.rows, key = { "${it.affectedPath.path.path}:${it.affectedPath.action.name}" }) { row ->
+                        AffectedPathRow(row = row)
+                    }
                 }
-            }
         }
     }
 }

@@ -13,7 +13,8 @@ import javax.inject.Singleton
 class RomTypeModule {
     @Provides
     @Singleton
-    fun provideRomTypeProvider(generalSettings: GeneralSettings): RomTypeProvider = RomTypeProvider {
-        generalSettings.romTypeDetection.value()
-    }
+    fun provideRomTypeProvider(generalSettings: GeneralSettings): RomTypeProvider =
+        RomTypeProvider {
+            generalSettings.romTypeDetection.value()
+        }
 }

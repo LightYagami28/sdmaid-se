@@ -17,7 +17,6 @@ android {
 
     setupCompileOptions()
 
-
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

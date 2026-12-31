@@ -13,12 +13,13 @@ data class UserProfile2(
     val code: String? = null,
     val isRunning: Boolean = true,
 ) : Parcelable {
-    fun getHumanLabel(): CaString = caString {
-        when {
-            label != null -> label
-            handle.handleId == 0 -> getString(R.string.general_user_label_owner)
-            handle.handleId == -1 -> getString(R.string.general_user_label_system)
-            else -> "User-${handle.handleId}"
+    fun getHumanLabel(): CaString =
+        caString {
+            when {
+                label != null -> label
+                handle.handleId == 0 -> getString(R.string.general_user_label_owner)
+                handle.handleId == -1 -> getString(R.string.general_user_label_system)
+                else -> "User-${handle.handleId}"
+            }
         }
-    }
 }

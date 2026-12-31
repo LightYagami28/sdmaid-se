@@ -87,10 +87,11 @@ class SqueezerSetupScreenTest : BaseComposeRobolectricTest() {
     fun `Start Scan click triggers onStartScan when enabled`() {
         var clicked = 0
         composeRule.setSetupScreen(
-            state = SqueezerSetupViewModel.State(
-                scanPaths = listOf(LocalPath.build("storage", "dcim")),
-                canStartScan = true,
-            ),
+            state =
+                SqueezerSetupViewModel.State(
+                    scanPaths = listOf(LocalPath.build("storage", "dcim")),
+                    canStartScan = true,
+                ),
             onStartScan = { clicked++ },
         )
 
@@ -99,10 +100,15 @@ class SqueezerSetupScreenTest : BaseComposeRobolectricTest() {
         // (which has no click action of its own). The button sits at the bottom of a Column
         // inside a verticalScroll; under Robolectric's compact default viewport it may not be
         // composed at first frame — call performScrollTo() first to materialise it.
-        val button = composeRule.onNode(
-            androidx.compose.ui.test.hasText("Start Scan")
-                .and(androidx.compose.ui.test.hasClickAction()),
-        )
+        val button =
+            composeRule.onNode(
+                androidx.compose.ui.test
+                    .hasText("Start Scan")
+                    .and(
+                        androidx.compose.ui.test
+                            .hasClickAction(),
+                    ),
+            )
         button.performScrollTo()
         button.performClick()
         composeRule.waitForIdle()
@@ -131,8 +137,10 @@ class SqueezerSetupScreenTest : BaseComposeRobolectricTest() {
         // that branch — switching to the next branch would surface "saves more space" instead.
         composeRule.setSetupScreen(SqueezerSetupViewModel.State(quality = 25))
 
-        composeRule.onAllNodesWithText("unusable", substring = true)
-            .fetchSemanticsNodes().size shouldBeAtLeastInt 1
+        composeRule
+            .onAllNodesWithText("unusable", substring = true)
+            .fetchSemanticsNodes()
+            .size shouldBeAtLeastInt 1
     }
 
     @Test
@@ -142,8 +150,10 @@ class SqueezerSetupScreenTest : BaseComposeRobolectricTest() {
             SqueezerSetupViewModel.State(quality = 65, estimatedSavingsPercent = 50),
         )
 
-        composeRule.onAllNodesWithText("savings", substring = true)
-            .fetchSemanticsNodes().size shouldBeAtLeastInt 1
+        composeRule
+            .onAllNodesWithText("savings", substring = true)
+            .fetchSemanticsNodes()
+            .size shouldBeAtLeastInt 1
     }
 
     @Test
@@ -153,8 +163,10 @@ class SqueezerSetupScreenTest : BaseComposeRobolectricTest() {
         )
 
         // squeezer_min_age_x_days plural renders "90 days" for quantity 90.
-        composeRule.onAllNodesWithText("90", substring = true)
-            .fetchSemanticsNodes().size shouldBeAtLeastInt 1
+        composeRule
+            .onAllNodesWithText("90", substring = true)
+            .fetchSemanticsNodes()
+            .size shouldBeAtLeastInt 1
     }
 
     private infix fun <T> T.shouldBe(expected: T) {

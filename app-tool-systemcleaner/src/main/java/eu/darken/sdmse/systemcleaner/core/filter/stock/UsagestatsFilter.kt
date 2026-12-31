@@ -9,7 +9,6 @@ import dagger.Reusable
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
-import eu.darken.sdmse.systemcleaner.R
 import eu.darken.sdmse.common.areas.DataArea
 import eu.darken.sdmse.common.ca.CaString
 import eu.darken.sdmse.common.ca.toCaString
@@ -24,6 +23,7 @@ import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.root.canUseRootNow
 import eu.darken.sdmse.common.sieve.SegmentCriterium
 import eu.darken.sdmse.common.sieve.TypeCriterium
+import eu.darken.sdmse.systemcleaner.R
 import eu.darken.sdmse.systemcleaner.core.SystemCleanerSettings
 import eu.darken.sdmse.systemcleaner.core.filter.BaseSystemCleanerFilter
 import eu.darken.sdmse.systemcleaner.core.filter.SystemCleanerFilter
@@ -32,74 +32,76 @@ import eu.darken.sdmse.systemcleaner.core.sieve.SystemCrawlerSieve
 import javax.inject.Inject
 import javax.inject.Provider
 
-class UsagestatsFilter @Inject constructor(
-    private val sieveFactory: SystemCrawlerSieve.Factory,
-    private val gatewaySwitch: GatewaySwitch,
-) : BaseSystemCleanerFilter() {
-    override val icon: ImageVector = Icons.TwoTone.QueryStats
+class UsagestatsFilter
+    @Inject
+    constructor(
+        private val sieveFactory: SystemCrawlerSieve.Factory,
+        private val gatewaySwitch: GatewaySwitch,
+    ) : BaseSystemCleanerFilter() {
+        override val icon: ImageVector = Icons.TwoTone.QueryStats
 
-    override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_usagestats_label.toCaString()
+        override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_usagestats_label.toCaString()
 
-    override suspend fun getDescription(): CaString = R.string.systemcleaner_filter_usagestats_summary.toCaString()
+        override suspend fun getDescription(): CaString = R.string.systemcleaner_filter_usagestats_summary.toCaString()
 
-    override suspend fun targetAreas(): Set<DataArea.Type> = setOf(
-        DataArea.Type.DATA_SYSTEM,
-    )
-
-    private lateinit var sieve: SystemCrawlerSieve
-
-    override suspend fun initialize() {
-        val config = SystemCrawlerSieve.Config(
-            targetTypes = setOf(TypeCriterium.FILE),
-            areaTypes = targetAreas(),
-            pfpCriteria = setOf(
-                SegmentCriterium(segs("usagestats"), mode = SegmentCriterium.Mode.Ancestor()),
-            ),
-            pathRegexes = setOf(
-                Regex(".+/usagestats/[0-9]+/.+")
+        override suspend fun targetAreas(): Set<DataArea.Type> =
+            setOf(
+                DataArea.Type.DATA_SYSTEM,
             )
-        )
-        sieve = sieveFactory.create(config)
-        log(TAG) { "initialized() with $config" }
-    }
 
+        private lateinit var sieve: SystemCrawlerSieve
 
-    override suspend fun match(item: APathLookup<*>): SystemCleanerFilter.Match? {
-        return sieve.match(item).toDeletion()
-    }
-
-    override suspend fun process(
-        matches: Collection<SystemCleanerFilter.Match>
-    ): Collection<SystemCleanerFilter.Processed> {
-        return matches.filterIsInstance<SystemCleanerFilter.Match.Deletion>().deleteAll(gatewaySwitch)
-    }
-
-    override fun toString(): String = "${this::class.simpleName}(${hashCode()})"
-
-    @Reusable
-    class Factory @Inject constructor(
-        private val settings: SystemCleanerSettings,
-        private val filterProvider: Provider<UsagestatsFilter>,
-        private val rootManager: RootManager,
-    ) : SystemCleanerFilter.Factory {
-
-        override suspend fun isEnabled(): Boolean {
-            val enabled = settings.filterUsageStatsEnabled.value()
-            val useRoot = rootManager.canUseRootNow()
-            if (enabled && !useRoot) log(TAG, INFO) { "Filter is enabled, but requires root, which is unavailable." }
-            return enabled && useRoot
+        override suspend fun initialize() {
+            val config =
+                SystemCrawlerSieve.Config(
+                    targetTypes = setOf(TypeCriterium.FILE),
+                    areaTypes = targetAreas(),
+                    pfpCriteria =
+                        setOf(
+                            SegmentCriterium(segs("usagestats"), mode = SegmentCriterium.Mode.Ancestor()),
+                        ),
+                    pathRegexes =
+                        setOf(
+                            Regex(".+/usagestats/[0-9]+/.+"),
+                        ),
+                )
+            sieve = sieveFactory.create(config)
+            log(TAG) { "initialized() with $config" }
         }
 
-        override suspend fun create(): SystemCleanerFilter = filterProvider.get()
-    }
+        override suspend fun match(item: APathLookup<*>): SystemCleanerFilter.Match? = sieve.match(item).toDeletion()
 
-    @InstallIn(SingletonComponent::class)
-    @Module
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: Factory): SystemCleanerFilter.Factory
-    }
+        override suspend fun process(matches: Collection<SystemCleanerFilter.Match>): Collection<SystemCleanerFilter.Processed> =
+            matches.filterIsInstance<SystemCleanerFilter.Match.Deletion>().deleteAll(gatewaySwitch)
 
-    companion object {
-        private val TAG = logTag("SystemCleaner", "Filter", "UsageStats")
+        override fun toString(): String = "${this::class.simpleName}(${hashCode()})"
+
+        @Reusable
+        class Factory
+            @Inject
+            constructor(
+                private val settings: SystemCleanerSettings,
+                private val filterProvider: Provider<UsagestatsFilter>,
+                private val rootManager: RootManager,
+            ) : SystemCleanerFilter.Factory {
+                override suspend fun isEnabled(): Boolean {
+                    val enabled = settings.filterUsageStatsEnabled.value()
+                    val useRoot = rootManager.canUseRootNow()
+                    if (enabled && !useRoot) log(TAG, INFO) { "Filter is enabled, but requires root, which is unavailable." }
+                    return enabled && useRoot
+                }
+
+                override suspend fun create(): SystemCleanerFilter = filterProvider.get()
+            }
+
+        @InstallIn(SingletonComponent::class)
+        @Module
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: Factory): SystemCleanerFilter.Factory
+        }
+
+        companion object {
+            private val TAG = logTag("SystemCleaner", "Filter", "UsageStats")
+        }
     }
-}

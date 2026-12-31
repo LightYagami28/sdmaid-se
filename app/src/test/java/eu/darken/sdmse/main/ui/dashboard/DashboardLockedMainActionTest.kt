@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.tour.GuidedTourController
 import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
@@ -22,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * The main action button for a LOCKED_ONLY hero must navigate to the upgrade screen, never re-enter
@@ -33,55 +33,60 @@ class DashboardLockedMainActionTest : BaseComposeRobolectricTest() {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val deleteLabel get() = context.getString(CommonR.string.general_delete_action)
 
-    private fun items() = listOf(
-        ToolDashboardCardItem(
-            toolType = SDMTool.Type.CORPSEFINDER,
-            isInitializing = false,
-            result = null,
-            progress = null,
-            showProRequirement = false,
-            onScan = {},
-            onDelete = {},
-            onViewTool = {},
-            onViewDetails = {},
-            onCancel = {},
-            onDismissResult = null,
-        ),
-    )
+    private fun items() =
+        listOf(
+            ToolDashboardCardItem(
+                toolType = SDMTool.Type.CORPSEFINDER,
+                isInitializing = false,
+                result = null,
+                progress = null,
+                showProRequirement = false,
+                onScan = {},
+                onDelete = {},
+                onViewTool = {},
+                onViewDetails = {},
+                onCancel = {},
+                onDismissResult = null,
+            ),
+        )
 
-    private fun barState(hero: HeroSummary) = BottomBarState(
-        isReady = true,
-        actionState = BottomBarState.Action.DELETE,
-        activeTasks = 0,
-        queuedTasks = 0,
-        heroSummary = hero,
-        upgradeInfo = null,
-    )
+    private fun barState(hero: HeroSummary) =
+        BottomBarState(
+            isReady = true,
+            actionState = BottomBarState.Action.DELETE,
+            activeTasks = 0,
+            queuedTasks = 0,
+            heroSummary = hero,
+            upgradeInfo = null,
+        )
 
-    private fun lockedOnlyHero() = HeroSummary(
-        mode = HeroSummary.Mode.LOCKED_ONLY,
-        totalSize = 0L,
-        itemCount = 0,
-        tools = emptyList(),
-        lockedTools = listOf(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 512L * 1024 * 1024, 9)),
-    )
+    private fun lockedOnlyHero() =
+        HeroSummary(
+            mode = HeroSummary.Mode.LOCKED_ONLY,
+            totalSize = 0L,
+            itemCount = 0,
+            tools = emptyList(),
+            lockedTools = listOf(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 512L * 1024 * 1024, 9)),
+        )
 
-    private fun freeableHero() = HeroSummary(
-        mode = HeroSummary.Mode.FREEABLE,
-        totalSize = 1024L * 1024L,
-        itemCount = 3,
-        tools = listOf(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1024L * 1024L, 3)),
-    )
+    private fun freeableHero() =
+        HeroSummary(
+            mode = HeroSummary.Mode.FREEABLE,
+            totalSize = 1024L * 1024L,
+            itemCount = 3,
+            tools = listOf(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1024L * 1024L, 3)),
+        )
 
     private fun setContent(
         hero: HeroSummary,
         onMainAction: () -> Unit,
         onUpgrade: () -> Unit,
     ) {
-        val controller = mockk<GuidedTourController>(relaxed = true).also {
-            coEvery { it.shouldStart(any()) } returns false
-            every { it.session } returns MutableStateFlow(null)
-        }
+        val controller =
+            mockk<GuidedTourController>(relaxed = true).also {
+                coEvery { it.shouldStart(any()) } returns false
+                every { it.session } returns MutableStateFlow(null)
+            }
         composeRule.setContent {
             PreviewWrapper {
                 CompositionLocalProvider(
@@ -107,7 +112,8 @@ class DashboardLockedMainActionTest : BaseComposeRobolectricTest() {
         var upgrades = 0
         setContent(lockedOnlyHero(), onMainAction = { mainActions++ }, onUpgrade = { upgrades++ })
 
-        composeRule.onNodeWithContentDescription(deleteLabel)
+        composeRule
+            .onNodeWithContentDescription(deleteLabel)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
 
@@ -124,7 +130,8 @@ class DashboardLockedMainActionTest : BaseComposeRobolectricTest() {
         var upgrades = 0
         setContent(freeableHero(), onMainAction = { mainActions++ }, onUpgrade = { upgrades++ })
 
-        composeRule.onNodeWithContentDescription(deleteLabel)
+        composeRule
+            .onNodeWithContentDescription(deleteLabel)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
 

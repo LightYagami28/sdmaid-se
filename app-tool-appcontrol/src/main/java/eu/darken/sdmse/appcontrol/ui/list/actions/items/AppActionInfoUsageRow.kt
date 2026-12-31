@@ -22,12 +22,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.appcontrol.R
 import eu.darken.sdmse.appcontrol.core.usage.UsageInfo
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.formatDuration
 import eu.darken.sdmse.common.toSystemTimezone
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AppActionInfoUsageRow(
@@ -42,28 +42,32 @@ fun AppActionInfoUsageRow(
     val sinceFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     val naLabel = stringResource(CommonR.string.general_na_label)
 
-    val installedText = stringResource(
-        R.string.appcontrol_item_installedat_x_label,
-        installedAt?.toSystemTimezone()?.format(dateFormatter) ?: naLabel,
-    )
-    val updatedText = stringResource(
-        R.string.appcontrol_item_lastupdate_x_label,
-        updatedAt?.toSystemTimezone()?.format(dateFormatter) ?: naLabel,
-    )
-    val screenTimeText = if (usage == null) {
-        null
-    } else {
-        @Suppress("DEPRECATION")
-        val durationTxt = usage.screenTime.formatDuration(abbrev = DateUtils.LENGTH_LONG)
-        val sinceTxt = usage.screenTimeSince.toSystemTimezone().format(sinceFormatter)
-        stringResource(R.string.appcontrol_item_screentime_x_since_y_label, durationTxt, sinceTxt)
-    }
+    val installedText =
+        stringResource(
+            R.string.appcontrol_item_installedat_x_label,
+            installedAt?.toSystemTimezone()?.format(dateFormatter) ?: naLabel,
+        )
+    val updatedText =
+        stringResource(
+            R.string.appcontrol_item_lastupdate_x_label,
+            updatedAt?.toSystemTimezone()?.format(dateFormatter) ?: naLabel,
+        )
+    val screenTimeText =
+        if (usage == null) {
+            null
+        } else {
+            @Suppress("DEPRECATION")
+            val durationTxt = usage.screenTime.formatDuration(abbrev = DateUtils.LENGTH_LONG)
+            val sinceTxt = usage.screenTimeSince.toSystemTimezone().format(sinceFormatter)
+            stringResource(R.string.appcontrol_item_screentime_x_since_y_label, durationTxt, sinceTxt)
+        }
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (usage != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(if (usage != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

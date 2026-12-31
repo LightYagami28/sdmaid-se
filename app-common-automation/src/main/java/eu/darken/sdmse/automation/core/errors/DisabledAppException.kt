@@ -12,10 +12,12 @@ import eu.darken.sdmse.common.error.LocalizedError
  */
 class DisabledAppException(
     message: String,
-) : PlanAbortException(message), HasLocalizedError {
-    override fun getLocalizedError() = LocalizedError(
-        throwable = this,
-        label = R.string.automation_error_disabled_app_title.toCaString(),
-        description = R.string.automation_error_disabled_app_body.toCaString()
-    )
+) : PlanAbortException(message),
+    HasLocalizedError {
+    override fun getLocalizedError() =
+        LocalizedError(
+            throwable = this,
+            label = R.string.automation_error_disabled_app_title.toCaString(),
+            description = R.string.automation_error_disabled_app_body.toCaString(),
+        )
 }

@@ -26,9 +26,10 @@ class FileTypeFilterConverterTest : BaseTest() {
 
     @Test
     fun `round trip with categories`() {
-        val filter = FileTypeFilter(
-            categories = setOf(FileTypeCategory.IMAGES, FileTypeCategory.VIDEOS),
-        )
+        val filter =
+            FileTypeFilter(
+                categories = setOf(FileTypeCategory.IMAGES, FileTypeCategory.VIDEOS),
+            )
         val json = converter.from(filter)
         val restored = converter.to(json!!)
         restored shouldBe filter
@@ -36,9 +37,10 @@ class FileTypeFilterConverterTest : BaseTest() {
 
     @Test
     fun `round trip with custom extensions`() {
-        val filter = FileTypeFilter(
-            customExtensions = setOf("apk", "log"),
-        )
+        val filter =
+            FileTypeFilter(
+                customExtensions = setOf("apk", "log"),
+            )
         val json = converter.from(filter)
         val restored = converter.to(json!!)
         restored shouldBe filter
@@ -46,10 +48,11 @@ class FileTypeFilterConverterTest : BaseTest() {
 
     @Test
     fun `round trip with combined filter`() {
-        val filter = FileTypeFilter(
-            categories = setOf(FileTypeCategory.AUDIO),
-            customExtensions = setOf("wma"),
-        )
+        val filter =
+            FileTypeFilter(
+                categories = setOf(FileTypeCategory.AUDIO),
+                customExtensions = setOf("wma"),
+            )
         val json = converter.from(filter)
         val restored = converter.to(json!!)
         restored shouldBe filter

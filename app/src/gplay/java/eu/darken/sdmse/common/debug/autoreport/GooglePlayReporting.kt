@@ -6,16 +6,18 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class GooglePlayReporting @Inject constructor() : AutomaticBugReporter {
-    override fun setup(application: Application) {
-        // NOOP
-    }
+class GooglePlayReporting
+    @Inject
+    constructor() : AutomaticBugReporter {
+        override fun setup(application: Application) {
+            // NOOP
+        }
 
-    override fun leaveBreadCrumb(crumb: String) {
-        // NOOP
-    }
+        override fun leaveBreadCrumb(crumb: String) {
+            // NOOP
+        }
 
-    override fun notify(throwable: Throwable) {
-        // NOOP
+        override fun notify(throwable: Throwable) {
+            // NOOP
+        }
     }
-}

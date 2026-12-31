@@ -29,15 +29,16 @@ class FilterDistinctRootsScaleTest : BaseTest() {
     @Test
     fun `flat sibling lookups`() {
         val photos = LocalPath.build(appBase, "files", "photos")
-        val lookups: List<APathLookup<*>> = (0 until FLAT_COUNT).map {
-            LocalPathLookup(
-                lookedUp = LocalPath.build(photos, "file$it"),
-                fileType = FileType.FILE,
-                size = 0,
-                modifiedAt = Instant.EPOCH,
-                target = null,
-            )
-        }
+        val lookups: List<APathLookup<*>> =
+            (0 until FLAT_COUNT).map {
+                LocalPathLookup(
+                    lookedUp = LocalPath.build(photos, "file$it"),
+                    fileType = FileType.FILE,
+                    size = 0,
+                    modifiedAt = Instant.EPOCH,
+                    target = null,
+                )
+            }
 
         val roots = assertTimeoutPreemptively(BOUND) { lookups.filterDistinctRoots() }
 
@@ -48,12 +49,14 @@ class FilterDistinctRootsScaleTest : BaseTest() {
     fun `nested matches below matched directories`() {
         val cache = LocalPath.build(appBase, "cache")
         val dirs = (0 until DIR_COUNT).map { LocalPath.build(cache, "dir$it") }
-        val nested = dirs.flatMap { dir ->
-            val sub = LocalPath.build(dir, "sub")
-            listOf(sub) + (0 until FILES_PER_DIR).flatMap {
-                listOf(LocalPath.build(dir, "file$it"), LocalPath.build(sub, "file$it"))
+        val nested =
+            dirs.flatMap { dir ->
+                val sub = LocalPath.build(dir, "sub")
+                listOf(sub) +
+                    (0 until FILES_PER_DIR).flatMap {
+                        listOf(LocalPath.build(dir, "file$it"), LocalPath.build(sub, "file$it"))
+                    }
             }
-        }
         // The parent of these files is not part of the input.
         val photos = LocalPath.build(appBase, "files", "photos")
         val loose = (0 until LOOSE_COUNT).map { LocalPath.build(photos, "loose$it") }

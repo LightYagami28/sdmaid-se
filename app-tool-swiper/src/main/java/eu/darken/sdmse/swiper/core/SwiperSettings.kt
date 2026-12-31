@@ -11,21 +11,23 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SwiperSettings @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
-    private val Context.dataStore by preferencesDataStore(name = "settings_swiper")
+class SwiperSettings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val Context.dataStore by preferencesDataStore(name = "settings_swiper")
 
-    val dataStore: DataStore<Preferences>
-        get() = context.dataStore
+        val dataStore: DataStore<Preferences>
+            get() = context.dataStore
 
-    val swapSwipeDirections = dataStore.createValue("swipe.directions.swapped", false)
-    val showFileDetailsOverlay = dataStore.createValue("swipe.details.overlay.enabled", true)
-    val hapticFeedbackEnabled = dataStore.createValue("swipe.haptic.enabled", true)
+        val swapSwipeDirections = dataStore.createValue("swipe.directions.swapped", false)
+        val showFileDetailsOverlay = dataStore.createValue("swipe.details.overlay.enabled", true)
+        val hapticFeedbackEnabled = dataStore.createValue("swipe.haptic.enabled", true)
 
-    companion object {
-        const val FREE_VERSION_LIMIT = 50
-        const val FREE_VERSION_SESSION_LIMIT = 2
-        internal val TAG = logTag("Swiper", "Settings")
+        companion object {
+            const val FREE_VERSION_LIMIT = 50
+            const val FREE_VERSION_SESSION_LIMIT = 2
+            internal val TAG = logTag("Swiper", "Settings")
+        }
     }
-}

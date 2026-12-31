@@ -19,11 +19,12 @@ import testhelpers.compose.BaseComposeRobolectricTest
 class PreviewDeletionDialogTest : BaseComposeRobolectricTest() {
     private val toggleText = "Delete all copies. No file is left over!"
 
-    private fun dupe(name: String): Duplicate = previewChecksumDuplicate(
-        pathSegments = arrayOf("storage", "emulated", "0", "Pictures", name),
-        size = 1024L,
-        hashSeed = "seed",
-    )
+    private fun dupe(name: String): Duplicate =
+        previewChecksumDuplicate(
+            pathSegments = arrayOf("storage", "emulated", "0", "Pictures", name),
+            size = 1024L,
+            hashSeed = "seed",
+        )
 
     private val a = dupe("a.jpg")
     private val b = dupe("b.jpg")
@@ -31,11 +32,15 @@ class PreviewDeletionDialogTest : BaseComposeRobolectricTest() {
 
     // Preview tiles are the dialog's only clickable nodes without text (buttons carry labels) that
     // aren't the toggle.
-    private val previewTile = hasClickAction() and
-        SemanticsMatcher.keyNotDefined(SemanticsProperties.Text) and
-        SemanticsMatcher.keyNotDefined(SemanticsProperties.ToggleableState)
+    private val previewTile =
+        hasClickAction() and
+            SemanticsMatcher.keyNotDefined(SemanticsProperties.Text) and
+            SemanticsMatcher.keyNotDefined(SemanticsProperties.ToggleableState)
 
-    private fun setDialog(mode: PreviewDeletionMode, onConfirm: (Boolean) -> Unit = {}) {
+    private fun setDialog(
+        mode: PreviewDeletionMode,
+        onConfirm: (Boolean) -> Unit = {},
+    ) {
         composeRule.setContent {
             PreviewWrapper {
                 PreviewDeletionDialog(
@@ -48,11 +53,12 @@ class PreviewDeletionDialogTest : BaseComposeRobolectricTest() {
         }
     }
 
-    private fun folderModeWholeSetOfThree() = PreviewDeletionMode.Duplicates(
-        duplicates = listOf(a, b),
-        allowDeleteAll = true,
-        deleteAllDuplicates = listOf(a, b, c),
-    )
+    private fun folderModeWholeSetOfThree() =
+        PreviewDeletionMode.Duplicates(
+            duplicates = listOf(a, b),
+            allowDeleteAll = true,
+            deleteAllDuplicates = listOf(a, b, c),
+        )
 
     @Test
     fun `duplicates without allowDeleteAll show no toggle`() {

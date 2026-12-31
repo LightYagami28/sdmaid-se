@@ -14,7 +14,7 @@ object ExclusionSerializer : JsonContentPolymorphicSerializer<Exclusion>(Exclusi
             "path" in keys -> PathExclusion.serializer()
             "segments" in keys -> SegmentExclusion.serializer()
             else -> throw SerializationException(
-                "Unknown Exclusion type. Expected one of: pkgId, path, segments. Got keys: $keys"
+                "Unknown Exclusion type. Expected one of: pkgId, path, segments. Got keys: $keys",
             )
         }
     }

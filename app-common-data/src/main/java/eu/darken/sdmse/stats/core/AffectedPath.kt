@@ -10,6 +10,5 @@ interface AffectedPath {
     enum class Action {
         DELETED,
         COMPRESSED,
-        ;
     }
 }

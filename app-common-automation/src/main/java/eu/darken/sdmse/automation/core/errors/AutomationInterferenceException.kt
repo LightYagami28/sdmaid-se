@@ -19,13 +19,15 @@ class AutomationInterferenceException(
     val blockerPkg: Pkg.Id,
     val blockerLabel: String?,
 ) : InvalidSystemStateException(
-    "System settings window is being blocked by $blockerPkg (${blockerLabel ?: "?"})"
-), HasLocalizedError {
+        "System settings window is being blocked by $blockerPkg (${blockerLabel ?: "?"})",
+    ),
+    HasLocalizedError {
     private val displayName: String = blockerLabel ?: blockerPkg.name
 
-    override fun getLocalizedError() = LocalizedError(
-        throwable = this,
-        label = R.string.automation_error_interference_title.toCaString(),
-        description = R.string.automation_error_interference_body.toCaString(displayName),
-    )
+    override fun getLocalizedError() =
+        LocalizedError(
+            throwable = this,
+            label = R.string.automation_error_interference_title.toCaString(),
+            description = R.string.automation_error_interference_body.toCaString(displayName),
+        )
 }

@@ -14,9 +14,15 @@ class DocsUrlsDataTest : BaseTest() {
 
     @Test
     fun `language paths match the docs site languages`() {
-        val languages = readJson("../docs/_data/languages.json").jsonArray.associate {
-            it.jsonObject.getValue("code").jsonPrimitive.content to it.jsonObject.getValue("path").jsonPrimitive.content
-        }
+        val languages =
+            readJson("../docs/_data/languages.json").jsonArray.associate {
+                it.jsonObject
+                    .getValue("code")
+                    .jsonPrimitive.content to
+                    it.jsonObject
+                        .getValue("path")
+                        .jsonPrimitive.content
+            }
 
         DocsUrls.LANGUAGE_PATHS shouldBe languages
     }

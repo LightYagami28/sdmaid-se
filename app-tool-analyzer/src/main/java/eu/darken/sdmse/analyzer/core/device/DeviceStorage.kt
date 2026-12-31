@@ -10,7 +10,7 @@ data class DeviceStorage(
     val hardware: Hardware,
     val spaceCapacity: Long,
     val spaceFree: Long,
-    val setupIncomplete: Boolean
+    val setupIncomplete: Boolean,
 ) {
     val spaceUsed: Long
         get() = spaceCapacity - spaceFree
@@ -19,16 +19,11 @@ data class DeviceStorage(
         PRIMARY,
         SECONDARY,
         PORTABLE,
-        ;
     }
 
     enum class Hardware {
         BUILT_IN,
         SDCARD,
         USB,
-        ;
     }
-
 }
-
-

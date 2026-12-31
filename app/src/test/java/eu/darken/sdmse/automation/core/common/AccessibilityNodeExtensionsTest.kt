@@ -18,9 +18,12 @@ class AccessibilityNodeExtensionsTest : BaseTest() {
 
     private fun createNodeWithId(id: String?) = TestACSNodeInfo(viewIdResourceName = id)
 
-    private fun createTypedNode(className: String, isClickable: Boolean = false) = TestACSNodeInfo(
+    private fun createTypedNode(
+        className: String,
+        isClickable: Boolean = false,
+    ) = TestACSNodeInfo(
         className = className,
-        isClickable = isClickable
+        isClickable = isClickable,
     )
 
     // Tests for textVariants property
@@ -262,9 +265,10 @@ class AccessibilityNodeExtensionsTest : BaseTest() {
     fun `children filters out null children`() {
         // Create a TestACSNodeInfo with an array that includes a null child
         val validChild = TestACSNodeInfo(text = "Valid Child")
-        val parentWithNullChild = TestACSNodeInfo(
-            childrenArray = arrayOf(validChild, null)
-        )
+        val parentWithNullChild =
+            TestACSNodeInfo(
+                childrenArray = arrayOf(validChild, null),
+            )
 
         val children = parentWithNullChild.children()
         children shouldHaveSize 1
@@ -390,9 +394,9 @@ class AccessibilityNodeExtensionsTest : BaseTest() {
         nodeTexts shouldContain "Child 2"
         nodeTexts shouldContain "Grandchild"
 
-        nodeLevels shouldContain 0  // Root
-        nodeLevels shouldContain 1  // Children
-        nodeLevels shouldContain 2  // Grandchild
+        nodeLevels shouldContain 0 // Root
+        nodeLevels shouldContain 1 // Children
+        nodeLevels shouldContain 2 // Grandchild
     }
 
     @Test
@@ -407,10 +411,10 @@ class AccessibilityNodeExtensionsTest : BaseTest() {
 
         val crawledNodes = root.crawl().toList()
 
-        crawledNodes[0].level shouldBe 0  // Root
-        crawledNodes[1].level shouldBe 1  // Child
-        crawledNodes[2].level shouldBe 2  // Grandchild
-        crawledNodes[3].level shouldBe 3  // GreatGrandchild
+        crawledNodes[0].level shouldBe 0 // Root
+        crawledNodes[1].level shouldBe 1 // Child
+        crawledNodes[2].level shouldBe 2 // Grandchild
+        crawledNodes[3].level shouldBe 3 // GreatGrandchild
     }
 
     // Tests for scrollNode()

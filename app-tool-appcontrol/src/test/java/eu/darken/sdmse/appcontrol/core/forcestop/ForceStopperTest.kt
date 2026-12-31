@@ -43,13 +43,14 @@ class ForceStopperTest : BaseTest() {
 
     private fun appInfo(pkgName: String): AppInfo {
         val pkgId = Pkg.Id(pkgName)
-        val pkg = mockk<Installed>(relaxed = true, moreInterfaces = arrayOf(InstallDetails::class)).apply {
-            every { id } returns pkgId
-            every { packageName } returns pkgName
-            every { label } returns null
-            every { userHandle } returns systemUserHandle
-            every { installId } returns InstallId(pkgId, systemUserHandle)
-        }
+        val pkg =
+            mockk<Installed>(relaxed = true, moreInterfaces = arrayOf(InstallDetails::class)).apply {
+                every { id } returns pkgId
+                every { packageName } returns pkgName
+                every { label } returns null
+                every { userHandle } returns systemUserHandle
+                every { installId } returns InstallId(pkgId, systemUserHandle)
+            }
         return AppInfo(
             pkg = pkg,
             isActive = null,
@@ -75,99 +76,113 @@ class ForceStopperTest : BaseTest() {
         useRoot: Boolean = false,
         useAdb: Boolean = false,
         automationComplete: Boolean = false,
-        automationResult: ForceStopAutomationTask.Result = ForceStopAutomationTask.Result(
-            successful = emptySet(),
-            failed = emptySet(),
-        ),
+        automationResult: ForceStopAutomationTask.Result =
+            ForceStopAutomationTask.Result(
+                successful = emptySet(),
+                failed = emptySet(),
+            ),
     ): Setup {
-        val pkgOps = mockk<PkgOps>(relaxed = true).apply {
-            every { sharedResource } returns SharedResource.createKeepAlive("pkgOps", keepAliveScope)
-        }
-        val automation = mockk<AutomationSubmitter>().apply {
-            coEvery { submit(any()) } returns automationResult
-        }
-        val rootManager = mockk<RootManager>().apply {
-            every { this@apply.useRoot } returns flowOf(useRoot)
-        }
-        val adbManager = mockk<AdbManager>().apply {
-            every { this@apply.useAdb } returns flowOf(useAdb)
-        }
-        val automationSetupModule = mockk<SetupModule>().apply {
-            every { state } returns flowOf(
-                object : SetupModule.State.Current {
-                    override val type = SetupModule.Type.AUTOMATION
-                    override val isComplete: Boolean = automationComplete
-                },
-            )
-            coJustRun { refresh() }
-        }
+        val pkgOps =
+            mockk<PkgOps>(relaxed = true).apply {
+                every { sharedResource } returns SharedResource.createKeepAlive("pkgOps", keepAliveScope)
+            }
+        val automation =
+            mockk<AutomationSubmitter>().apply {
+                coEvery { submit(any()) } returns automationResult
+            }
+        val rootManager =
+            mockk<RootManager>().apply {
+                every { this@apply.useRoot } returns flowOf(useRoot)
+            }
+        val adbManager =
+            mockk<AdbManager>().apply {
+                every { this@apply.useAdb } returns flowOf(useAdb)
+            }
+        val automationSetupModule =
+            mockk<SetupModule>().apply {
+                every { state } returns
+                    flowOf(
+                        object : SetupModule.State.Current {
+                            override val type = SetupModule.Type.AUTOMATION
+                            override val isComplete: Boolean = automationComplete
+                        },
+                    )
+                coJustRun { refresh() }
+            }
 
-        val forceStopper = ForceStopper(
-            appScope = keepAliveScope,
-            dispatcherProvider = TestDispatcherProvider(),
-            pkgOps = pkgOps,
-            automation = automation,
-            adbManager = adbManager,
-            rootManager = rootManager,
-            automationSetupModule = automationSetupModule,
-        )
+        val forceStopper =
+            ForceStopper(
+                appScope = keepAliveScope,
+                dispatcherProvider = TestDispatcherProvider(),
+                pkgOps = pkgOps,
+                automation = automation,
+                adbManager = adbManager,
+                rootManager = rootManager,
+                automationSetupModule = automationSetupModule,
+            )
         return Setup(forceStopper = forceStopper, pkgOps = pkgOps, automation = automation)
     }
 
     @Test
-    fun `no available method reports every target as failed`() = runTest2 {
-        val target = appInfo("eu.thlab.target")
-        val setup = setupForceStopper(useRoot = false, useAdb = false, automationComplete = false)
+    fun `no available method reports every target as failed`() =
+        runTest2 {
+            val target = appInfo("eu.thlab.target")
+            val setup = setupForceStopper(useRoot = false, useAdb = false, automationComplete = false)
 
-        val result = setup.forceStopper.forceStop(listOf(target))
+            val result = setup.forceStopper.forceStop(listOf(target))
 
-        result.success shouldBe emptySet()
-        result.failed shouldBe setOf(target.installId)
-        coVerify(exactly = 0) { setup.pkgOps.forceStop(any()) }
-        coVerify(exactly = 0) { setup.automation.submit(any()) }
-    }
-
-    @Test
-    fun `a complete automation setup dispatches the automation task`() = runTest2 {
-        val target = appInfo("eu.thlab.target")
-        val setup = setupForceStopper(
-            automationComplete = true,
-            automationResult = ForceStopAutomationTask.Result(
-                successful = setOf(target.installId),
-                failed = emptySet(),
-            ),
-        )
-
-        val result = setup.forceStopper.forceStop(listOf(target))
-
-        result.success shouldBe setOf(target.installId)
-        result.failed shouldBe emptySet()
-        coVerify(exactly = 1) { setup.automation.submit(any()) }
-    }
+            result.success shouldBe emptySet()
+            result.failed shouldBe setOf(target.installId)
+            coVerify(exactly = 0) { setup.pkgOps.forceStop(any()) }
+            coVerify(exactly = 0) { setup.automation.submit(any()) }
+        }
 
     @Test
-    fun `root uses pkgOps force stop`() = runTest2 {
-        val target = appInfo("eu.thlab.target")
-        val targetId = target.installId
-        val setup = setupForceStopper(useRoot = true)
+    fun `a complete automation setup dispatches the automation task`() =
+        runTest2 {
+            val target = appInfo("eu.thlab.target")
+            val setup =
+                setupForceStopper(
+                    automationComplete = true,
+                    automationResult =
+                        ForceStopAutomationTask.Result(
+                            successful = setOf(target.installId),
+                            failed = emptySet(),
+                        ),
+                )
 
-        val result = setup.forceStopper.forceStop(listOf(target))
+            val result = setup.forceStopper.forceStop(listOf(target))
 
-        result.success shouldBe setOf(targetId)
-        result.failed shouldBe emptySet()
-        coVerify(exactly = 1) { setup.pkgOps.forceStop(targetId) }
-        coVerify(exactly = 0) { setup.automation.submit(any()) }
-    }
+            result.success shouldBe setOf(target.installId)
+            result.failed shouldBe emptySet()
+            coVerify(exactly = 1) { setup.automation.submit(any()) }
+        }
 
     @Test
-    fun `the dead end branch keeps the off limit entries found before it`() = runTest2 {
-        val offLimit = appInfo("com.android.systemui")
-        val target = appInfo("eu.thlab.target")
-        val setup = setupForceStopper(useRoot = false, useAdb = false, automationComplete = false)
+    fun `root uses pkgOps force stop`() =
+        runTest2 {
+            val target = appInfo("eu.thlab.target")
+            val targetId = target.installId
+            val setup = setupForceStopper(useRoot = true)
 
-        val result = setup.forceStopper.forceStop(listOf(offLimit, target))
+            val result = setup.forceStopper.forceStop(listOf(target))
 
-        result.success shouldBe emptySet()
-        result.failed shouldBe setOf(offLimit.installId, target.installId)
-    }
+            result.success shouldBe setOf(targetId)
+            result.failed shouldBe emptySet()
+            coVerify(exactly = 1) { setup.pkgOps.forceStop(targetId) }
+            coVerify(exactly = 0) { setup.automation.submit(any()) }
+        }
+
+    @Test
+    fun `the dead end branch keeps the off limit entries found before it`() =
+        runTest2 {
+            val offLimit = appInfo("com.android.systemui")
+            val target = appInfo("eu.thlab.target")
+            val setup = setupForceStopper(useRoot = false, useAdb = false, automationComplete = false)
+
+            val result = setup.forceStopper.forceStop(listOf(offLimit, target))
+
+            result.success shouldBe emptySet()
+            result.failed shouldBe setOf(offLimit.installId, target.installId)
+        }
 }

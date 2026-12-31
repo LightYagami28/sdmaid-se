@@ -8,15 +8,17 @@ import eu.darken.sdmse.common.uix.ViewModel4
 import javax.inject.Inject
 
 @HiltViewModel
-class AcknowledgementsViewModel @Inject constructor(
-    dispatcherProvider: DispatcherProvider,
-    private val webpageTool: WebpageTool,
-) : ViewModel4(dispatcherProvider, TAG) {
-    fun openUrl(url: String) {
-        webpageTool.open(url)
-    }
+class AcknowledgementsViewModel
+    @Inject
+    constructor(
+        dispatcherProvider: DispatcherProvider,
+        private val webpageTool: WebpageTool,
+    ) : ViewModel4(dispatcherProvider, TAG) {
+        fun openUrl(url: String) {
+            webpageTool.open(url)
+        }
 
-    companion object {
-        private val TAG = logTag("Settings", "Acknowledgements", "ViewModel")
+        companion object {
+            private val TAG = logTag("Settings", "Acknowledgements", "ViewModel")
+        }
     }
-}

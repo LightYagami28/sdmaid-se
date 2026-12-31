@@ -12,15 +12,20 @@ import eu.darken.sdmse.common.clutter.dynamic.NestedPackageMatcher
 import javax.inject.Inject
 
 @Reusable
-class SamsungTrashDynamicMarker @Inject constructor() : NestedPackageMatcher(
-    DataArea.Type.SDCARD,
-    listOf("Android", ".Trash"),
-    setOf(".nomedia")
-) {
-    override fun toString(): String = "SamsungTrashDynamicMarker"
+class SamsungTrashDynamicMarker
+    @Inject
+    constructor() :
+    NestedPackageMatcher(
+            DataArea.Type.SDCARD,
+            listOf("Android", ".Trash"),
+            setOf(".nomedia"),
+        ) {
+        override fun toString(): String = "SamsungTrashDynamicMarker"
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun source(source: SamsungTrashDynamicMarker): MarkerSource
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun source(source: SamsungTrashDynamicMarker): MarkerSource
+        }
     }
-}

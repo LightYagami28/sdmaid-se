@@ -19,12 +19,9 @@ import java.time.Instant
 class DynamicAppSieve2Test : BaseTest() {
     @BeforeEach
     fun setup() {
-
     }
 
-    fun create(
-        configs: Set<DynamicAppSieve2.MatchConfig>
-    ): DynamicAppSieve2 = DynamicAppSieve2(configs)
+    fun create(configs: Set<DynamicAppSieve2.MatchConfig>): DynamicAppSieve2 = DynamicAppSieve2(configs)
 
     private fun DynamicAppSieve2.matches(
         rawPkg: String,
@@ -34,15 +31,16 @@ class DynamicAppSieve2Test : BaseTest() {
         val pfpSegs = rawSegs.toSegs()
         return matches(
             pkgId = rawPkg.toPkgId(),
-            target = LocalPathLookup(
-                lookedUp = LocalPath.build("sdcard").child(*pfpSegs.toTypedArray()),
-                fileType = FileType.FILE,
-                size = 16,
-                modifiedAt = Instant.EPOCH,
-                target = null,
-            ),
+            target =
+                LocalPathLookup(
+                    lookedUp = LocalPath.build("sdcard").child(*pfpSegs.toTypedArray()),
+                    fileType = FileType.FILE,
+                    size = 16,
+                    modifiedAt = Instant.EPOCH,
+                    target = null,
+                ),
             areaType = areaType,
-            pfpSegs = pfpSegs
+            pfpSegs = pfpSegs,
         )
     }
 
@@ -59,12 +57,14 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun `location condition`() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD),
-            pfpCriteria = setOf(
-                SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain())
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD),
+                pfpCriteria =
+                    setOf(
+                        SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain()),
+                    ),
             )
-        )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.PRIVATE_DATA, "a/test/path") shouldBe false
@@ -73,12 +73,14 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun testBadMatch() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD),
-            pfpCriteria = setOf(
-                SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain())
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD),
+                pfpCriteria =
+                    setOf(
+                        SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain()),
+                    ),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "a/test/path") shouldBe true
@@ -87,12 +89,14 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun testCaseSensitivity() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA),
-            pfpCriteria = setOf(
-                SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain())
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA),
+                pfpCriteria =
+                    setOf(
+                        SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain()),
+                    ),
+            )
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "a/test/path") shouldBe true
             matches("any.pkg", Type.SDCARD, "A/test/PATH") shouldBe true
@@ -100,12 +104,14 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun `startsWith ie inclusive`() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD),
-            pfpCriteria = setOf(
-                SegmentCriterium("a/test/path", SegmentCriterium.Mode.Start())
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD),
+                pfpCriteria =
+                    setOf(
+                        SegmentCriterium("a/test/path", SegmentCriterium.Mode.Start()),
+                    ),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "a/test/path") shouldBe true
@@ -115,12 +121,14 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun `ancestors ie exclusive`() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD),
-            pfpCriteria = setOf(
-                SegmentCriterium("a/test/path", SegmentCriterium.Mode.Ancestor())
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD),
+                pfpCriteria =
+                    setOf(
+                        SegmentCriterium("a/test/path", SegmentCriterium.Mode.Ancestor()),
+                    ),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "a/test/path") shouldBe false
@@ -130,12 +138,14 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun testContains() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
-            pfpCriteria = setOf(
-                SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain(allowPartial = true))
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
+                pfpCriteria =
+                    setOf(
+                        SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain(allowPartial = true)),
+                    ),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "a/test/path") shouldBe true
@@ -146,13 +156,15 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun testRegex() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
-            pfpCriteria = setOf(
-                SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain(allowPartial = true))
-            ),
-            pfpRegexes = setOf(Regex("^(?>a*/[0-9a-z-]+/pa.+)$")),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
+                pfpCriteria =
+                    setOf(
+                        SegmentCriterium("a/test/path", SegmentCriterium.Mode.Contain(allowPartial = true)),
+                    ),
+                pfpRegexes = setOf(Regex("^(?>a*/[0-9a-z-]+/pa.+)$")),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "a/test/path") shouldBe true
@@ -163,12 +175,14 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun `name criteria`() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
-            pfpCriteria = setOf(
-                NameCriterium("testname", NameCriterium.Mode.Equal()),
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
+                pfpCriteria =
+                    setOf(
+                        NameCriterium("testname", NameCriterium.Mode.Equal()),
+                    ),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "abc/test/testname") shouldBe true
@@ -178,15 +192,18 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun `name exclusion`() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
-            pfpCriteria = setOf(
-                NameCriterium("test", NameCriterium.Mode.Contain()),
-            ),
-            pfpExclusions = setOf(
-                NameCriterium("name", NameCriterium.Mode.Contain()),
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
+                pfpCriteria =
+                    setOf(
+                        NameCriterium("test", NameCriterium.Mode.Contain()),
+                    ),
+                pfpExclusions =
+                    setOf(
+                        NameCriterium("name", NameCriterium.Mode.Contain()),
+                    ),
             )
-        )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "abc/test") shouldBe true
@@ -196,15 +213,17 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun `and criteria operator`() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
-            pfpCriteria = setOf(
-                CriteriaOperator.And(
-                    SegmentCriterium("test/path", SegmentCriterium.Mode.Contain()),
-                    SegmentCriterium("abc", SegmentCriterium.Mode.Start()),
-                )
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD, Type.PRIVATE_DATA, Type.SYSTEM),
+                pfpCriteria =
+                    setOf(
+                        CriteriaOperator.And(
+                            SegmentCriterium("test/path", SegmentCriterium.Mode.Contain()),
+                            SegmentCriterium("abc", SegmentCriterium.Mode.Start()),
+                        ),
+                    ),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "abc/test/path") shouldBe true
@@ -216,18 +235,20 @@ class DynamicAppSieve2Test : BaseTest() {
     }
 
     @Test fun `nested criteria operator`() {
-        val config = DynamicAppSieve2.MatchConfig(
-            areaTypes = setOf(Type.SDCARD),
-            pfpCriteria = setOf(
-                CriteriaOperator.And(
-                    SegmentCriterium("test/path", SegmentCriterium.Mode.Ancestor()),
-                    CriteriaOperator.Or(
-                        SegmentCriterium("abc", SegmentCriterium.Mode.Specific(1, backwards = true)),
-                        SegmentCriterium("def", SegmentCriterium.Mode.Specific(1, backwards = true)),
-                    )
-                )
-            ),
-        )
+        val config =
+            DynamicAppSieve2.MatchConfig(
+                areaTypes = setOf(Type.SDCARD),
+                pfpCriteria =
+                    setOf(
+                        CriteriaOperator.And(
+                            SegmentCriterium("test/path", SegmentCriterium.Mode.Ancestor()),
+                            CriteriaOperator.Or(
+                                SegmentCriterium("abc", SegmentCriterium.Mode.Specific(1, backwards = true)),
+                                SegmentCriterium("def", SegmentCriterium.Mode.Specific(1, backwards = true)),
+                            ),
+                        ),
+                    ),
+            )
 
         create(setOf(config)).apply {
             matches("any.pkg", Type.SDCARD, "test/path/abc") shouldBe false

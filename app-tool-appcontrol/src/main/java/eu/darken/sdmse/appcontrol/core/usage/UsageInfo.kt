@@ -11,10 +11,11 @@ data class UsageInfo(
     val stats: List<UsageStats>,
 ) {
     val screenTime: Duration
-        get() = Duration.ofMillis(
-            @Suppress("NewApi")
-            stats.sumOf { if (hasApiLevel(29)) it.totalTimeVisible else it.totalTimeInForeground }
-        )
+        get() =
+            Duration.ofMillis(
+                @Suppress("NewApi")
+                stats.sumOf { if (hasApiLevel(29)) it.totalTimeVisible else it.totalTimeInForeground },
+            )
 
     val screenTimeSince: Instant
         get() = Instant.ofEpochMilli(stats.minOf { it.firstTimeStamp })

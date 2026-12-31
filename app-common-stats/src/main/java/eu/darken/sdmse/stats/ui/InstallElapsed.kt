@@ -10,13 +10,21 @@ import java.time.temporal.ChronoUnit
 
 object InstallElapsed {
     enum class Span { DAYS, WEEKS, MONTHS, YEARS }
-    data class Value(val span: Span, val count: Int)
+
+    data class Value(
+        val span: Span,
+        val count: Int,
+    )
 
     /**
      * Largest sensible unit elapsed between [installedAt] and [now], or null below a full day —
      * the caller renders no caption at all then rather than claim time that hasn't passed.
      */
-    fun of(installedAt: Instant, now: Instant, zone: ZoneId = ZoneId.systemDefault()): Value? {
+    fun of(
+        installedAt: Instant,
+        now: Instant,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Value? {
         // Both guards are needed. The duration check stops "1 day" appearing minutes after a
         // late-evening install once the clock rolls past midnight, and absorbs a backwards-
         // corrected device clock (negative duration). The calendar check stops a "0 days" result
@@ -53,14 +61,18 @@ object InstallElapsed {
         return if (!plus(start, approx + 1).isAfter(today)) approx + 1 else approx
     }
 
-    fun format(context: Context, value: Value): String = context.resources.getQuantityString(
-        when (value.span) {
-            Span.DAYS -> R.plurals.stats_dash_since_days
-            Span.WEEKS -> R.plurals.stats_dash_since_weeks
-            Span.MONTHS -> R.plurals.stats_dash_since_months
-            Span.YEARS -> R.plurals.stats_dash_since_years
-        },
-        value.count,
-        value.count,
-    )
+    fun format(
+        context: Context,
+        value: Value,
+    ): String =
+        context.resources.getQuantityString(
+            when (value.span) {
+                Span.DAYS -> R.plurals.stats_dash_since_days
+                Span.WEEKS -> R.plurals.stats_dash_since_weeks
+                Span.MONTHS -> R.plurals.stats_dash_since_months
+                Span.YEARS -> R.plurals.stats_dash_since_years
+            },
+            value.count,
+            value.count,
+        )
 }

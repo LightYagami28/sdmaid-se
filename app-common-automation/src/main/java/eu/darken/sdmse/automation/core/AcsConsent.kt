@@ -24,16 +24,18 @@ class AcsConsent(
     scope: CoroutineScope,
 ) {
     /** The stored consent can legitimately be `null`, so "not loaded yet" needs its own wrapper level. */
-    data class Cached(val consent: Boolean?)
+    data class Cached(
+        val consent: Boolean?,
+    )
 
-    private val cache: StateFlow<Cached?> = source
-        .map { Cached(it) }
-        .retry {
-            log(TAG, ERROR) { "Consent read failed: ${it.asLog()}" }
-            delay(1000)
-            true
-        }
-        .stateIn(scope, SharingStarted.Eagerly, null)
+    private val cache: StateFlow<Cached?> =
+        source
+            .map { Cached(it) }
+            .retry {
+                log(TAG, ERROR) { "Consent read failed: ${it.asLog()}" }
+                delay(1000)
+                true
+            }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /** Non-suspending, for the main-thread event hot path. null = not loaded yet OR stored null, both fail closed. */
     val current: Boolean?

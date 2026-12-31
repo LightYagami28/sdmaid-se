@@ -13,24 +13,27 @@ import javax.inject.Inject
  * Ignores [exifData] — EXIF for JPEG/WebP is applied post-encode by [ImageCompressor] via
  * the [ExifPreserver] path.
  */
-class BitmapCompressEncoder @Inject constructor() : ImageEncoder {
-    override fun encode(
-        bitmap: Bitmap,
-        mimeType: String,
-        quality: Int,
-        outputFile: File,
-        exifData: ByteArray?,
-        rotationDegreesCw: Int,
-    ) {
-        require(rotationDegreesCw == 0) {
-            "BitmapCompressEncoder can't write container rotation ($rotationDegreesCw° requested)"
-        }
-        val format = CompressibleImage.compressFormat(mimeType)
-        val ok = outputFile.outputStream().buffered().use { out ->
-            bitmap.compress(format, quality, out)
-        }
-        if (!ok) {
-            throw IOException("bitmap.compress($format) returned false for ${outputFile.path}")
+class BitmapCompressEncoder
+    @Inject
+    constructor() : ImageEncoder {
+        override fun encode(
+            bitmap: Bitmap,
+            mimeType: String,
+            quality: Int,
+            outputFile: File,
+            exifData: ByteArray?,
+            rotationDegreesCw: Int,
+        ) {
+            require(rotationDegreesCw == 0) {
+                "BitmapCompressEncoder can't write container rotation ($rotationDegreesCw° requested)"
+            }
+            val format = CompressibleImage.compressFormat(mimeType)
+            val ok =
+                outputFile.outputStream().buffered().use { out ->
+                    bitmap.compress(format, quality, out)
+                }
+            if (!ok) {
+                throw IOException("bitmap.compress($format) returned false for ${outputFile.path}")
+            }
         }
     }
-}

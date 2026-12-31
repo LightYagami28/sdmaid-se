@@ -3,8 +3,6 @@ package eu.darken.sdmse.common.compose
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -39,16 +37,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import kotlin.math.roundToInt
+import eu.darken.sdmse.common.R as CommonR
 
 val SdmFastScrollerLaneWidth = 32.dp
 internal val ThumbWidth = 8.dp
@@ -88,28 +88,36 @@ fun SdmFastScroller(
     )
 }
 
-data class FastScrollSection(val itemIndex: Int, val label: String)
+data class FastScrollSection(
+    val itemIndex: Int,
+    val label: String,
+)
 
 internal interface FastScrollAdapter {
     val totalItems: Int
     val viewportItems: Int
     val firstVisibleIndex: Int
+
     fun requestScrollToItem(index: Int)
 }
 
-internal fun LazyListState.asFastScrollAdapter(): FastScrollAdapter = object : FastScrollAdapter {
-    override val totalItems: Int get() = layoutInfo.totalItemsCount
-    override val viewportItems: Int get() = layoutInfo.visibleItemsInfo.size
-    override val firstVisibleIndex: Int get() = firstVisibleItemIndex
-    override fun requestScrollToItem(index: Int) = this@asFastScrollAdapter.requestScrollToItem(index)
-}
+internal fun LazyListState.asFastScrollAdapter(): FastScrollAdapter =
+    object : FastScrollAdapter {
+        override val totalItems: Int get() = layoutInfo.totalItemsCount
+        override val viewportItems: Int get() = layoutInfo.visibleItemsInfo.size
+        override val firstVisibleIndex: Int get() = firstVisibleItemIndex
 
-internal fun LazyGridState.asFastScrollAdapter(): FastScrollAdapter = object : FastScrollAdapter {
-    override val totalItems: Int get() = layoutInfo.totalItemsCount
-    override val viewportItems: Int get() = layoutInfo.visibleItemsInfo.size
-    override val firstVisibleIndex: Int get() = firstVisibleItemIndex
-    override fun requestScrollToItem(index: Int) = this@asFastScrollAdapter.requestScrollToItem(index)
-}
+        override fun requestScrollToItem(index: Int) = this@asFastScrollAdapter.requestScrollToItem(index)
+    }
+
+internal fun LazyGridState.asFastScrollAdapter(): FastScrollAdapter =
+    object : FastScrollAdapter {
+        override val totalItems: Int get() = layoutInfo.totalItemsCount
+        override val viewportItems: Int get() = layoutInfo.visibleItemsInfo.size
+        override val firstVisibleIndex: Int get() = firstVisibleItemIndex
+
+        override fun requestScrollToItem(index: Int) = this@asFastScrollAdapter.requestScrollToItem(index)
+    }
 
 @Composable
 private fun SdmFastScrollerImpl(
@@ -136,78 +144,81 @@ private fun SdmFastScrollerImpl(
     var dragFraction by remember { mutableFloatStateOf(0f) }
 
     val scrollableRange = (totalItems - viewportItems).coerceAtLeast(1)
-    val displayFraction = if (dragging) {
-        dragFraction
-    } else {
-        (adapter.firstVisibleIndex.toFloat() / scrollableRange).coerceIn(0f, 1f)
-    }
+    val displayFraction =
+        if (dragging) {
+            dragFraction
+        } else {
+            (adapter.firstVisibleIndex.toFloat() / scrollableRange).coerceIn(0f, 1f)
+        }
 
-    val activeSection = if (!dragging || sections.isEmpty()) {
-        null
-    } else {
-        sections.lastOrNull { it.itemIndex <= dragTargetIndex } ?: sections.first()
-    }
+    val activeSection =
+        if (!dragging || sections.isEmpty()) {
+            null
+        } else {
+            sections.lastOrNull { it.itemIndex <= dragTargetIndex } ?: sections.first()
+        }
 
     val fastScrollerCd = stringResource(CommonR.string.general_fast_scroller_action)
     val statePercent = "${(displayFraction * 100).roundToInt()}%"
 
     Box(
-        modifier = modifier
-            .width(SdmFastScrollerLaneWidth)
-            .fillMaxHeight()
-            .onSizeChanged { trackHeightPx = it.height }
-            .pointerInput(adapter, totalItems) {
-                var lastRequestedIndex = -1
+        modifier =
+            modifier
+                .width(SdmFastScrollerLaneWidth)
+                .fillMaxHeight()
+                .onSizeChanged { trackHeightPx = it.height }
+                .pointerInput(adapter, totalItems) {
+                    var lastRequestedIndex = -1
 
-                fun updateDragPosition(y: Float) {
-                    val count = adapter.totalItems
-                    if (count <= 0) return
+                    fun updateDragPosition(y: Float) {
+                        val count = adapter.totalItems
+                        if (count <= 0) return
 
-                    val fraction = (y / size.height.toFloat()).coerceIn(0f, 1f)
-                    val target = (fraction * (count - 1)).roundToInt().coerceIn(0, count - 1)
-                    dragFraction = fraction
-                    dragTargetIndex = target
+                        val fraction = (y / size.height.toFloat()).coerceIn(0f, 1f)
+                        val target = (fraction * (count - 1)).roundToInt().coerceIn(0, count - 1)
+                        dragFraction = fraction
+                        dragTargetIndex = target
 
-                    if (target != lastRequestedIndex) {
-                        lastRequestedIndex = target
-                        // Unlike scrollToItem(), this schedules a remeasure instead of forcing one
-                        // synchronously. Rapid pointer updates therefore collapse to the newest
-                        // requested position before the next frame is measured.
-                        adapter.requestScrollToItem(target)
+                        if (target != lastRequestedIndex) {
+                            lastRequestedIndex = target
+                            // Unlike scrollToItem(), this schedules a remeasure instead of forcing one
+                            // synchronously. Rapid pointer updates therefore collapse to the newest
+                            // requested position before the next frame is measured.
+                            adapter.requestScrollToItem(target)
+                        }
                     }
-                }
 
-                detectVerticalDragGestures(
-                    onDragStart = { offset ->
-                        dragging = true
-                        // Always submit the first position of a new gesture, even when it matches
-                        // the previous gesture's last target and the list moved in between.
-                        lastRequestedIndex = -1
-                        updateDragPosition(offset.y)
-                    },
-                    onVerticalDrag = { change, _ ->
-                        updateDragPosition(change.position.y)
-                        change.consume()
-                    },
-                    onDragEnd = { dragging = false },
-                    onDragCancel = { dragging = false },
-                )
-            }
-            .semantics {
-                contentDescription = fastScrollerCd
-                stateDescription = statePercent
-            },
+                    detectVerticalDragGestures(
+                        onDragStart = { offset ->
+                            dragging = true
+                            // Always submit the first position of a new gesture, even when it matches
+                            // the previous gesture's last target and the list moved in between.
+                            lastRequestedIndex = -1
+                            updateDragPosition(offset.y)
+                        },
+                        onVerticalDrag = { change, _ ->
+                            updateDragPosition(change.position.y)
+                            change.consume()
+                        },
+                        onDragEnd = { dragging = false },
+                        onDragCancel = { dragging = false },
+                    )
+                }.semantics {
+                    contentDescription = fastScrollerCd
+                    stateDescription = statePercent
+                },
     ) {
         val travelPx = (trackHeightPx - thumbHeightPx).coerceAtLeast(0f)
         val thumbY = (travelPx * displayFraction).roundToInt()
 
         Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset { IntOffset(0, thumbY) }
-                .size(width = ThumbWidth, height = ThumbHeight)
-                .clip(RoundedCornerShape(ThumbWidth / 2))
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+            modifier =
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .offset { IntOffset(0, thumbY) }
+                    .size(width = ThumbWidth, height = ThumbHeight)
+                    .clip(RoundedCornerShape(ThumbWidth / 2))
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
         )
 
         // Bubble: aligned to the END of the lane so its right edge sits at the lane's right
@@ -223,15 +234,17 @@ private fun SdmFastScrollerImpl(
             visible = activeSection != null,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset { IntOffset(x = if (isRtl) bubbleOffsetPx else -bubbleOffsetPx, y = thumbY) },
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset { IntOffset(x = if (isRtl) bubbleOffsetPx else -bubbleOffsetPx, y = thumbY) },
         ) {
             Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Text(
                     text = activeSection?.label ?: "",
@@ -269,9 +282,10 @@ private fun SdmFastScrollerListPreview() {
 private fun SdmFastScrollerGridWithSectionsPreview() {
     PreviewWrapper {
         val state = rememberLazyGridState()
-        val sections = remember {
-            ('A'..'Z').mapIndexed { i, c -> FastScrollSection(itemIndex = i * 8, label = c.toString()) }
-        }
+        val sections =
+            remember {
+                ('A'..'Z').mapIndexed { i, c -> FastScrollSection(itemIndex = i * 8, label = c.toString()) }
+            }
         Box(modifier = Modifier.fillMaxSize()) {
             LazyVerticalGrid(
                 state = state,

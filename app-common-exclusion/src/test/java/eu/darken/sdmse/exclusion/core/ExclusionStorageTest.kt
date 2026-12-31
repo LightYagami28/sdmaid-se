@@ -21,31 +21,36 @@ class ExclusionStorageTest : BaseTest() {
     @TempDir lateinit var testFolder: File
     private val json = SerializationIOModule().json()
 
-    private fun createContext(): Context = mockk<Context>().apply {
-        every { filesDir } returns testFolder
-    }
+    private fun createContext(): Context =
+        mockk<Context>().apply {
+            every { filesDir } returns testFolder
+        }
 
-    fun create() = ExclusionStorage(
-        dispatcherProvider = TestDispatcherProvider(),
-        context = createContext(),
-        json = json,
-    )
-
-    @Test
-    fun `combined serialization`() = runTest {
-        val storage = create()
-
-        val original = setOf(
-            PkgExclusion(
-                pkgId = "test.pkg".toPkgId()
-            ),
-            PathExclusion(LocalPath.build("test", "path"))
+    fun create() =
+        ExclusionStorage(
+            dispatcherProvider = TestDispatcherProvider(),
+            context = createContext(),
+            json = json,
         )
 
-        storage.save(original)
+    @Test
+    fun `combined serialization`() =
+        runTest {
+            val storage = create()
 
-        val saveFile = File(testFolder, "exclusions/exclusions-v1.json")
-        saveFile.readText().toComparableJson() shouldBe """
+            val original =
+                setOf(
+                    PkgExclusion(
+                        pkgId = "test.pkg".toPkgId(),
+                    ),
+                    PathExclusion(LocalPath.build("test", "path")),
+                )
+
+            storage.save(original)
+
+            val saveFile = File(testFolder, "exclusions/exclusions-v1.json")
+            saveFile.readText().toComparableJson() shouldBe
+                """
             [
                 {
                     "pkgId": {
@@ -66,6 +71,6 @@ class ExclusionStorageTest : BaseTest() {
             ]
         """.toComparableJson()
 
-        storage.load() shouldBe original
-    }
+            storage.load() shouldBe original
+        }
 }

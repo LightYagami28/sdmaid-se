@@ -36,5 +36,8 @@ interface ReportsDao {
      * would silently skip a failed deletion and return an older success).
      */
     @Query("SELECT * FROM reports WHERE tool = :tool AND end_at >= :since ORDER BY end_at ASC, id ASC LIMIT 1")
-    suspend fun getReportForToolSince(tool: SDMTool.Type, since: Instant): ReportEntity?
+    suspend fun getReportForToolSince(
+        tool: SDMTool.Type,
+        since: Instant,
+    ): ReportEntity?
 }

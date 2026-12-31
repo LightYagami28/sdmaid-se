@@ -24,5 +24,4 @@ interface Pkg {
     ) : Parcelable {
         override fun toString(): String = name
     }
-
 }

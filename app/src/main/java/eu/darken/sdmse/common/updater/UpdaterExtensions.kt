@@ -8,14 +8,15 @@ import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import io.github.z4kn4fein.semver.Version
 
-fun UpdateChecker.Update.isNewer(): Boolean = try {
-    val current = Version.parse(BuildConfigWrap.VERSION_NAME, strict = false)
-    val latest = Version.parse(versionName, strict = false)
-    latest > current
-} catch (e: Exception) {
-    log(TAG, ERROR) { "Failed version check: ${e.asLog()}" }
-    false
-}
+fun UpdateChecker.Update.isNewer(): Boolean =
+    try {
+        val current = Version.parse(BuildConfigWrap.VERSION_NAME, strict = false)
+        val latest = Version.parse(versionName, strict = false)
+        latest > current
+    } catch (e: Exception) {
+        log(TAG, ERROR) { "Failed version check: ${e.asLog()}" }
+        false
+    }
 
 suspend fun UpdateChecker.getUpdate(betaConsent: Boolean): UpdateChecker.Update? {
     if (!isCheckSupported()) {
@@ -23,11 +24,12 @@ suspend fun UpdateChecker.getUpdate(betaConsent: Boolean): UpdateChecker.Update?
         return null
     }
 
-    val currentChannel = when (BuildConfigWrap.BUILD_TYPE) {
-        BuildConfigWrap.BuildType.RELEASE -> if (betaConsent) UpdateChecker.Channel.BETA else UpdateChecker.Channel.PROD
-        BuildConfigWrap.BuildType.BETA -> UpdateChecker.Channel.BETA
-        BuildConfigWrap.BuildType.DEV -> UpdateChecker.Channel.BETA
-    }
+    val currentChannel =
+        when (BuildConfigWrap.BUILD_TYPE) {
+            BuildConfigWrap.BuildType.RELEASE -> if (betaConsent) UpdateChecker.Channel.BETA else UpdateChecker.Channel.PROD
+            BuildConfigWrap.BuildType.BETA -> UpdateChecker.Channel.BETA
+            BuildConfigWrap.BuildType.DEV -> UpdateChecker.Channel.BETA
+        }
     val update = getLatest(currentChannel)
 
     if (update == null) {
@@ -47,6 +49,5 @@ suspend fun UpdateChecker.getUpdate(betaConsent: Boolean): UpdateChecker.Update?
 
     return update
 }
-
 
 private val TAG = logTag("Updater", "Checker")

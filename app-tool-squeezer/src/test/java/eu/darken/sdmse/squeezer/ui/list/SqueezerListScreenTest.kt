@@ -11,7 +11,6 @@ import androidx.compose.ui.test.performClick
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.tour.GuidedTourController
 import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
-import io.mockk.mockk
 import eu.darken.sdmse.common.files.FileType
 import eu.darken.sdmse.common.files.core.local.File
 import eu.darken.sdmse.common.files.local.LocalPath
@@ -21,6 +20,7 @@ import eu.darken.sdmse.squeezer.core.CompressibleMedia
 import eu.darken.sdmse.squeezer.core.PriorCompression
 import eu.darken.sdmse.squeezer.ui.list.items.SqueezerListGridCardTags
 import eu.darken.sdmse.squeezer.ui.list.items.SqueezerListLinearRowTags
+import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
@@ -38,20 +38,22 @@ class SqueezerListScreenTest : BaseComposeRobolectricTest() {
         hasLossyAux: Boolean = false,
         hasMotionVideo: Boolean = false,
         willDownscale: Boolean = false,
-    ): CompressibleImage = CompressibleImage(
-        lookup = LocalPathLookup(
-            lookedUp = LocalPath(File("/storage/$name")),
-            fileType = FileType.FILE,
-            size = size,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        ),
-        mimeType = CompressibleImage.MIME_TYPE_JPEG,
-        priorCompression = priorCompression,
-        hasLossyAux = hasLossyAux,
-        hasMotionVideo = hasMotionVideo,
-        willDownscale = willDownscale,
-    )
+    ): CompressibleImage =
+        CompressibleImage(
+            lookup =
+                LocalPathLookup(
+                    lookedUp = LocalPath(File("/storage/$name")),
+                    fileType = FileType.FILE,
+                    size = size,
+                    modifiedAt = Instant.EPOCH,
+                    target = null,
+                ),
+            mimeType = CompressibleImage.MIME_TYPE_JPEG,
+            priorCompression = priorCompression,
+            hasLossyAux = hasLossyAux,
+            hasMotionVideo = hasMotionVideo,
+            willDownscale = willDownscale,
+        )
 
     private fun ComposeContentTestRule.setListScreen(state: SqueezerListViewModel.State) {
         setContent {
@@ -145,9 +147,10 @@ class SqueezerListScreenTest : BaseComposeRobolectricTest() {
             CompositionLocalProvider(LocalGuidedTourController provides mockTourController) {
                 PreviewWrapper {
                     SqueezerListScreen(
-                        stateSource = MutableStateFlow(
-                            SqueezerListViewModel.State(media = listOf(image("a.jpg"))),
-                        ),
+                        stateSource =
+                            MutableStateFlow(
+                                SqueezerListViewModel.State(media = listOf(image("a.jpg"))),
+                            ),
                         onCompressAll = { clicked++ },
                     )
                 }
@@ -250,11 +253,12 @@ class SqueezerListScreenTest : BaseComposeRobolectricTest() {
         // a marker container.
         composeRule.setListScreen(
             SqueezerListViewModel.State(
-                media = listOf(
-                    image("a.jpg", priorCompression = PriorCompression.COMPRESSED),
-                    image("b.jpg", priorCompression = PriorCompression.NO_SAVINGS),
-                    image("c.jpg", hasLossyAux = true),
-                ),
+                media =
+                    listOf(
+                        image("a.jpg", priorCompression = PriorCompression.COMPRESSED),
+                        image("b.jpg", priorCompression = PriorCompression.NO_SAVINGS),
+                        image("c.jpg", hasLossyAux = true),
+                    ),
                 layoutMode = eu.darken.sdmse.common.ui.LayoutMode.GRID,
             ),
         )
@@ -295,20 +299,24 @@ class SqueezerListScreenTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodesWithText("Motion Photo").fetchSemanticsNodes().isNotEmpty() shouldBe true
         composeRule.onAllNodesWithText("Downscaled").fetchSemanticsNodes().isNotEmpty() shouldBe true
 
-        composeRule.onNodeWithText(
-            "SD Maid already compressed this file. Compressing it again costs quality and saves little.",
-        ).assertExists()
-        composeRule.onNodeWithText(
-            "This photo has HDR or depth data that compression can't keep. An HDR photo comes back as a " +
-                "normal one, and a portrait photo loses the depth data used for background blur.",
-        ).assertExists()
-        composeRule.onNodeWithText(
-            "This is a Motion Photo. Compression keeps the still image and removes the video clip.",
-        ).assertExists()
-        composeRule.onNodeWithText(
-            "This photo is 8192 pixels or more wide or tall. Compression halves its width and height, " +
-                "and halves them again if needed, until both are below 8192 pixels.",
-        ).assertExists()
+        composeRule
+            .onNodeWithText(
+                "SD Maid already compressed this file. Compressing it again costs quality and saves little.",
+            ).assertExists()
+        composeRule
+            .onNodeWithText(
+                "This photo has HDR or depth data that compression can't keep. An HDR photo comes back as a " +
+                    "normal one, and a portrait photo loses the depth data used for background blur.",
+            ).assertExists()
+        composeRule
+            .onNodeWithText(
+                "This is a Motion Photo. Compression keeps the still image and removes the video clip.",
+            ).assertExists()
+        composeRule
+            .onNodeWithText(
+                "This photo is 8192 pixels or more wide or tall. Compression halves its width and height, " +
+                    "and halves them again if needed, until both are below 8192 pixels.",
+            ).assertExists()
     }
 
     private infix fun <T> T.shouldBe(expected: T) {

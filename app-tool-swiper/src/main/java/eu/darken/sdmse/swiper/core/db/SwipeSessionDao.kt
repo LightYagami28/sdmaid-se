@@ -31,17 +31,35 @@ interface SwipeSessionDao {
     suspend fun update(session: SwipeSessionEntity)
 
     @Query("UPDATE swipe_sessions SET current_index = :index, last_modified_at = :lastModified WHERE session_id = :sessionId")
-    suspend fun updateCurrentIndex(sessionId: String, index: Int, lastModified: Long)
+    suspend fun updateCurrentIndex(
+        sessionId: String,
+        index: Int,
+        lastModified: Long,
+    )
 
     @Query("UPDATE swipe_sessions SET state = :state, last_modified_at = :lastModified WHERE session_id = :sessionId")
-    suspend fun updateState(sessionId: String, state: String, lastModified: Long)
+    suspend fun updateState(
+        sessionId: String,
+        state: String,
+        lastModified: Long,
+    )
 
     @Query("DELETE FROM swipe_sessions WHERE session_id = :sessionId")
     suspend fun delete(sessionId: String)
 
     @Query("UPDATE swipe_sessions SET label = :label WHERE session_id = :sessionId")
-    suspend fun updateLabel(sessionId: String, label: String?)
+    suspend fun updateLabel(
+        sessionId: String,
+        label: String?,
+    )
 
-    @Query("UPDATE swipe_sessions SET kept_count = kept_count + :keptDelta, deleted_count = deleted_count + :deletedDelta, last_modified_at = :lastModified WHERE session_id = :sessionId")
-    suspend fun incrementProcessedCounts(sessionId: String, keptDelta: Int, deletedDelta: Int, lastModified: Long)
+    @Query(
+        "UPDATE swipe_sessions SET kept_count = kept_count + :keptDelta, deleted_count = deleted_count + :deletedDelta, last_modified_at = :lastModified WHERE session_id = :sessionId",
+    )
+    suspend fun incrementProcessedCounts(
+        sessionId: String,
+        keptDelta: Int,
+        deletedDelta: Int,
+        lastModified: Long,
+    )
 }

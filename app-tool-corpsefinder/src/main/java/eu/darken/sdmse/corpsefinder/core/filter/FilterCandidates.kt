@@ -54,13 +54,11 @@ internal suspend fun filterCandidates(
             log(tag) { "Checking $it" }
             progress.increaseProgress()
             fileForensics.findOwners(it)
-        }
-        .filter { ownerInfo ->
+        }.filter { ownerInfo ->
             (ownerInfo.areaInfo.type == areaType).also {
                 if (!it) log(tag, WARN) { "Wrong area: $ownerInfo" }
             }
-        }
-        .onEach { onOwnerFound?.invoke(it) }
+        }.onEach { onOwnerFound?.invoke(it) }
         .filter { it.isCorpse }
         .filter { !it.isKeeper || includeRiskKeeper }
         .filter { !it.isCommon || includeRiskCommon }
@@ -73,12 +71,12 @@ internal suspend fun filterCandidates(
                 lookup = lookup,
                 content = content,
                 isWriteProtected = false,
-                riskLevel = when {
-                    ownerInfo.isKeeper -> RiskLevel.KEEPER
-                    ownerInfo.isCommon -> RiskLevel.COMMON
-                    else -> RiskLevel.NORMAL
-                }
+                riskLevel =
+                    when {
+                        ownerInfo.isKeeper -> RiskLevel.KEEPER
+                        ownerInfo.isCommon -> RiskLevel.COMMON
+                        else -> RiskLevel.NORMAL
+                    },
             ).also { log(tag, INFO) { "Found Corpse: $it" } }
-        }
-        .toList()
+        }.toList()
 }

@@ -20,38 +20,45 @@ import testhelpers.BaseTest
 class AppInfoTest : BaseTest() {
     private val userHandle = UserHandle2(0)
 
-    private fun appInfo(pkg: Installed) = AppInfo(
-        pkg = pkg,
-        isActive = null,
-        sizes = null,
-        usage = null,
-        userProfile = null,
-        canBeToggled = false,
-        canBeStopped = false,
-        canBeExported = false,
-        canBeDeleted = false,
-        canBeArchived = false,
-        canBeRestored = false,
-    )
+    private fun appInfo(pkg: Installed) =
+        AppInfo(
+            pkg = pkg,
+            isActive = null,
+            sizes = null,
+            usage = null,
+            userProfile = null,
+            canBeToggled = false,
+            canBeStopped = false,
+            canBeExported = false,
+            canBeDeleted = false,
+            canBeArchived = false,
+            canBeRestored = false,
+        )
 
-    private fun libraryPkg(longVersion: Long, versionName: String? = "1"): LibraryPkg {
-        val sharedLibraryInfo = mockk<SharedLibraryInfo>().apply {
-            every { name } returns "com.example.lib"
-            every { this@apply.longVersion } returns longVersion
-            // In plain JVM tests Build.VERSION.SDK_INT == 0, so LibraryPkg.versionCode takes the
-            // pre-API-28 branch reading the deprecated int `version`. Stub both, kept consistent.
-            @Suppress("DEPRECATION")
-            every { version } returns longVersion.toInt()
-            every { type } returns SharedLibraryInfo.TYPE_DYNAMIC
-        }
-        val packageInfo = PackageInfo().apply {
-            packageName = "com.example.lib"
-            this.versionName = versionName
-            applicationInfo = ApplicationInfo().apply {
-                packageName = "com.example.lib"
-                enabled = true
+    private fun libraryPkg(
+        longVersion: Long,
+        versionName: String? = "1",
+    ): LibraryPkg {
+        val sharedLibraryInfo =
+            mockk<SharedLibraryInfo>().apply {
+                every { name } returns "com.example.lib"
+                every { this@apply.longVersion } returns longVersion
+                // In plain JVM tests Build.VERSION.SDK_INT == 0, so LibraryPkg.versionCode takes the
+                // pre-API-28 branch reading the deprecated int `version`. Stub both, kept consistent.
+                @Suppress("DEPRECATION")
+                every { version } returns longVersion.toInt()
+                every { type } returns SharedLibraryInfo.TYPE_DYNAMIC
             }
-        }
+        val packageInfo =
+            PackageInfo().apply {
+                packageName = "com.example.lib"
+                this.versionName = versionName
+                applicationInfo =
+                    ApplicationInfo().apply {
+                        packageName = "com.example.lib"
+                        enabled = true
+                    }
+            }
         return LibraryPkg(
             sharedLibraryInfo = sharedLibraryInfo,
             apkPath = mockk<APath>(relaxed = true),
@@ -60,7 +67,10 @@ class AppInfoTest : BaseTest() {
         )
     }
 
-    private fun normalPkg(versionName: String?, versionCode: Long): Installed {
+    private fun normalPkg(
+        versionName: String?,
+        versionCode: Long,
+    ): Installed {
         val pkgId = Pkg.Id("com.test.app")
         return mockk<Installed>(relaxed = true, moreInterfaces = arrayOf(InstallDetails::class)).apply {
             every { id } returns pkgId

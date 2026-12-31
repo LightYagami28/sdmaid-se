@@ -44,7 +44,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.files.local.LocalPath
@@ -55,6 +54,7 @@ import eu.darken.sdmse.swiper.core.SortOrder
 import eu.darken.sdmse.swiper.core.SwipeSession
 import eu.darken.sdmse.swiper.core.Swiper
 import java.time.Instant
+import eu.darken.sdmse.common.R as CommonR
 
 private const val MAX_VISIBLE_PATHS = 5
 
@@ -84,9 +84,10 @@ fun SwiperSessionRow(
     val canContinue = isScanned && session.totalItems > 0
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -96,8 +97,9 @@ fun SwiperSessionRow(
                         modifier = Modifier.padding(vertical = 2.dp),
                     ) {
                         Text(
-                            text = session.label
-                                ?: stringResource(R.string.swiper_session_default_label, position),
+                            text =
+                                session.label
+                                    ?: stringResource(R.string.swiper_session_default_label, position),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f, fill = false),
                         )
@@ -110,18 +112,20 @@ fun SwiperSessionRow(
                             )
                         }
                     }
-                    val createdRel = DateUtils.getRelativeTimeSpanString(
-                        session.createdAt.toEpochMilli(),
-                        System.currentTimeMillis(),
-                        DateUtils.MINUTE_IN_MILLIS,
-                        DateUtils.FORMAT_ABBREV_RELATIVE,
-                    )
-                    val modifiedRel = DateUtils.getRelativeTimeSpanString(
-                        session.lastModifiedAt.toEpochMilli(),
-                        System.currentTimeMillis(),
-                        DateUtils.MINUTE_IN_MILLIS,
-                        DateUtils.FORMAT_ABBREV_RELATIVE,
-                    )
+                    val createdRel =
+                        DateUtils.getRelativeTimeSpanString(
+                            session.createdAt.toEpochMilli(),
+                            System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS,
+                            DateUtils.FORMAT_ABBREV_RELATIVE,
+                        )
+                    val modifiedRel =
+                        DateUtils.getRelativeTimeSpanString(
+                            session.lastModifiedAt.toEpochMilli(),
+                            System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS,
+                            DateUtils.FORMAT_ABBREV_RELATIVE,
+                        )
                     Text(
                         text = stringResource(R.string.swiper_session_timestamps, createdRel, modifiedRel),
                         style = MaterialTheme.typography.bodySmall,
@@ -168,19 +172,20 @@ fun SwiperSessionRow(
                 // user has already opted into a smaller bite. Tone the chip down from error to
                 // tertiary so a focused scan with `images-only` doesn't scream the same red as an
                 // unfiltered "everything on /storage/emulated/0".
-                val chipColors = if (filter.isEmpty) {
-                    AssistChipDefaults.assistChipColors(
-                        labelColor = MaterialTheme.colorScheme.onErrorContainer,
-                        leadingIconContentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                    )
-                } else {
-                    AssistChipDefaults.assistChipColors(
-                        labelColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        leadingIconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    )
-                }
+                val chipColors =
+                    if (filter.isEmpty) {
+                        AssistChipDefaults.assistChipColors(
+                            labelColor = MaterialTheme.colorScheme.onErrorContainer,
+                            leadingIconContentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                        )
+                    } else {
+                        AssistChipDefaults.assistChipColors(
+                            labelColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            leadingIconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        )
+                    }
                 AssistChip(
                     onClick = onRiskyInfo,
                     label = { Text(stringResource(R.string.swiper_session_risky_label)) },
@@ -197,19 +202,21 @@ fun SwiperSessionRow(
 
             if (!filter.isEmpty) {
                 Spacer(Modifier.height(8.dp))
-                val parts = buildList {
-                    filter.categories.sortedBy { it.ordinal }.forEach { category ->
-                        val name = when (category) {
-                            FileTypeCategory.IMAGES -> stringResource(R.string.swiper_file_type_category_images)
-                            FileTypeCategory.VIDEOS -> stringResource(R.string.swiper_file_type_category_videos)
-                            FileTypeCategory.AUDIO -> stringResource(R.string.swiper_file_type_category_audio)
-                            FileTypeCategory.DOCUMENTS -> stringResource(R.string.swiper_file_type_category_documents)
-                            FileTypeCategory.ARCHIVES -> stringResource(R.string.swiper_file_type_category_archives)
+                val parts =
+                    buildList {
+                        filter.categories.sortedBy { it.ordinal }.forEach { category ->
+                            val name =
+                                when (category) {
+                                    FileTypeCategory.IMAGES -> stringResource(R.string.swiper_file_type_category_images)
+                                    FileTypeCategory.VIDEOS -> stringResource(R.string.swiper_file_type_category_videos)
+                                    FileTypeCategory.AUDIO -> stringResource(R.string.swiper_file_type_category_audio)
+                                    FileTypeCategory.DOCUMENTS -> stringResource(R.string.swiper_file_type_category_documents)
+                                    FileTypeCategory.ARCHIVES -> stringResource(R.string.swiper_file_type_category_archives)
+                                }
+                            add(name)
                         }
-                        add(name)
+                        filter.customExtensions.sorted().forEach { add(".$it") }
                     }
-                    filter.customExtensions.sorted().forEach { add(".$it") }
-                }
                 Text(
                     text = stringResource(R.string.swiper_file_type_filter_summary, parts.joinToString(", ")),
                     style = MaterialTheme.typography.labelSmall,
@@ -236,29 +243,32 @@ fun SwiperSessionRow(
                 Spacer(Modifier.height(4.dp))
                 SessionStatRow(
                     icon = Icons.TwoTone.Favorite,
-                    text = pluralStringResource(
-                        R.plurals.swiper_session_status_to_keep,
-                        sessionWithStats.keepCount,
-                        sessionWithStats.keepCount,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.swiper_session_status_to_keep,
+                            sessionWithStats.keepCount,
+                            sessionWithStats.keepCount,
+                        ),
                     color = MaterialTheme.colorScheme.primary,
                 )
                 SessionStatRow(
                     icon = Icons.TwoTone.Delete,
-                    text = pluralStringResource(
-                        R.plurals.swiper_session_status_to_delete,
-                        sessionWithStats.deleteCount,
-                        sessionWithStats.deleteCount,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.swiper_session_status_to_delete,
+                            sessionWithStats.deleteCount,
+                            sessionWithStats.deleteCount,
+                        ),
                     color = MaterialTheme.colorScheme.error,
                 )
                 SessionStatRow(
                     icon = Icons.AutoMirrored.TwoTone.HelpOutline,
-                    text = pluralStringResource(
-                        R.plurals.swiper_session_status_undecided,
-                        sessionWithStats.undecidedCount,
-                        sessionWithStats.undecidedCount,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.swiper_session_status_undecided,
+                            sessionWithStats.undecidedCount,
+                            sessionWithStats.undecidedCount,
+                        ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -275,8 +285,10 @@ fun SwiperSessionRow(
                 }
             }
 
-            val showFilterSort = !isScanning && !isRefreshing &&
-                (session.state == SessionState.CREATED || noMatchingFiles)
+            val showFilterSort =
+                !isScanning &&
+                    !isRefreshing &&
+                    (session.state == SessionState.CREATED || noMatchingFiles)
             Spacer(Modifier.height(12.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -287,10 +299,15 @@ fun SwiperSessionRow(
                     val filterActive = !filter.isEmpty
                     IconButton(
                         onClick = onFilter,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            contentColor = if (filterActive) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
+                        colors =
+                            IconButtonDefaults.iconButtonColors(
+                                contentColor =
+                                    if (filterActive) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                            ),
                     ) {
                         Icon(
                             Icons.TwoTone.FilterList,
@@ -300,10 +317,15 @@ fun SwiperSessionRow(
                     val sortActive = session.sortOrder != SortOrder.DEFAULT
                     IconButton(
                         onClick = onSortOrder,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            contentColor = if (sortActive) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
+                        colors =
+                            IconButtonDefaults.iconButtonColors(
+                                contentColor =
+                                    if (sortActive) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                            ),
                     ) {
                         Icon(
                             Icons.AutoMirrored.TwoTone.Sort,
@@ -343,9 +365,10 @@ private fun SessionStatRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 2.dp),
     ) {
         Icon(
             imageVector = icon,
@@ -374,30 +397,37 @@ private fun SessionActionButton(
     onCancel: () -> Unit,
 ) {
     when {
-        isScanning -> TextButton(onClick = onCancel, enabled = !isCancelling) {
-            Icon(Icons.TwoTone.Cancel, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(CommonR.string.general_cancel_action))
-        }
+        isScanning ->
+            TextButton(onClick = onCancel, enabled = !isCancelling) {
+                Icon(Icons.TwoTone.Cancel, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(CommonR.string.general_cancel_action))
+            }
 
-        isRefreshing -> TextButton(onClick = {}, enabled = false) {
-            Text(stringResource(CommonR.string.general_progress_loading))
-        }
+        isRefreshing ->
+            TextButton(onClick = {}, enabled = false) {
+                Text(stringResource(CommonR.string.general_progress_loading))
+            }
 
-        canContinue -> Button(onClick = onContinue) {
-            Icon(Icons.TwoTone.Swipe, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                if (hasStarted) stringResource(R.string.swiper_continue_action)
-                else stringResource(R.string.swiper_start_action),
-            )
-        }
+        canContinue ->
+            Button(onClick = onContinue) {
+                Icon(Icons.TwoTone.Swipe, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (hasStarted) {
+                        stringResource(R.string.swiper_continue_action)
+                    } else {
+                        stringResource(R.string.swiper_start_action)
+                    },
+                )
+            }
 
-        else -> Button(onClick = onScan) {
-            Icon(Icons.TwoTone.Search, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(CommonR.string.general_scan_action))
-        }
+        else ->
+            Button(onClick = onScan) {
+                Icon(Icons.TwoTone.Search, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(CommonR.string.general_scan_action))
+            }
     }
 }
 
@@ -406,22 +436,24 @@ private fun SessionActionButton(
 private fun SwiperSessionRowScanningPreview() {
     PreviewWrapper {
         SwiperSessionRow(
-            sessionWithStats = Swiper.SessionWithStats(
-                session = SwipeSession(
-                    sessionId = "session-1",
-                    sourcePaths = listOf(LocalPath.build("storage", "emulated", "0", "DCIM")),
-                    currentIndex = 0,
-                    totalItems = 0,
-                    createdAt = Instant.parse("2025-01-01T00:00:00Z"),
-                    lastModifiedAt = Instant.parse("2025-01-01T00:00:00Z"),
-                    state = SessionState.CREATED,
+            sessionWithStats =
+                Swiper.SessionWithStats(
+                    session =
+                        SwipeSession(
+                            sessionId = "session-1",
+                            sourcePaths = listOf(LocalPath.build("storage", "emulated", "0", "DCIM")),
+                            currentIndex = 0,
+                            totalItems = 0,
+                            createdAt = Instant.parse("2025-01-01T00:00:00Z"),
+                            lastModifiedAt = Instant.parse("2025-01-01T00:00:00Z"),
+                            state = SessionState.CREATED,
+                        ),
+                    keepCount = 0,
+                    deleteCount = 0,
+                    undecidedCount = 0,
+                    deletedCount = 0,
+                    deleteFailedCount = 0,
                 ),
-                keepCount = 0,
-                deleteCount = 0,
-                undecidedCount = 0,
-                deletedCount = 0,
-                deleteFailedCount = 0,
-            ),
             position = 1,
             isScanning = true,
             isCancelling = false,

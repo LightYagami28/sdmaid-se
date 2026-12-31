@@ -16,9 +16,10 @@ data class AppCategory(
         get() = pkgStats.values.sumOf { it.totalSize }
 
     override val groups: Collection<ContentGroup>
-        get() = pkgStats.values
-            .map { setOfNotNull(it.appCode, it.appData, it.appMedia, it.extraData) }
-            .flatten()
+        get() =
+            pkgStats.values
+                .map { setOfNotNull(it.appCode, it.appData, it.appMedia, it.extraData) }
+                .flatten()
 
     data class PkgStat(
         val pkg: Installed,
@@ -28,7 +29,6 @@ data class AppCategory(
         val appMedia: ContentGroup?,
         val extraData: ContentGroup?,
     ) {
-
         val id: InstallId
             get() = pkg.installId
 

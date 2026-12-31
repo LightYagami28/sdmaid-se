@@ -15,7 +15,6 @@ import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.BugReport
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -32,9 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -60,13 +59,12 @@ import eu.darken.sdmse.scheduler.ui.manager.items.ScheduleRow
 import eu.darken.sdmse.scheduler.ui.manager.tour.SchedulerManagerTour
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 private val TAG = logTag("Scheduler", "Manager", "Screen")
 
 @Composable
-fun SchedulerManagerScreenHost(
-    vm: SchedulerManagerViewModel = hiltViewModel(),
-) {
+fun SchedulerManagerScreenHost(vm: SchedulerManagerViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -204,9 +202,10 @@ internal fun SchedulerManagerScreen(
     ) { paddingValues ->
         ProgressOverlay(
             data = if (state.isLoading) Progress.Data() else null,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ScheduleListContent(
                 state = state,
@@ -296,12 +295,13 @@ private fun ScheduleListContent(
 private fun SchedulerManagerScreenEmptyPreview() {
     PreviewWrapper {
         SchedulerManagerScreen(
-            stateSource = MutableStateFlow(
-                SchedulerManagerViewModel.State(
-                    schedules = emptyList(),
-                    isLoading = false,
+            stateSource =
+                MutableStateFlow(
+                    SchedulerManagerViewModel.State(
+                        schedules = emptyList(),
+                        isLoading = false,
+                    ),
                 ),
-            ),
         )
     }
 }
@@ -311,22 +311,24 @@ private fun SchedulerManagerScreenEmptyPreview() {
 private fun SchedulerManagerScreenWithSchedulePreview() {
     PreviewWrapper {
         SchedulerManagerScreen(
-            stateSource = MutableStateFlow(
-                SchedulerManagerViewModel.State(
-                    schedules = listOf(
-                        Schedule(
-                            id = "preview-1",
-                            label = "Daily clean",
-                            hour = 22,
-                            minute = 0,
-                        ),
+            stateSource =
+                MutableStateFlow(
+                    SchedulerManagerViewModel.State(
+                        schedules =
+                            listOf(
+                                Schedule(
+                                    id = "preview-1",
+                                    label = "Daily clean",
+                                    hour = 22,
+                                    minute = 0,
+                                ),
+                            ),
+                        showAlarmHint = false,
+                        showBatteryHint = false,
+                        showCommands = false,
+                        isLoading = false,
                     ),
-                    showAlarmHint = false,
-                    showBatteryHint = false,
-                    showCommands = false,
-                    isLoading = false,
                 ),
-            ),
         )
     }
 }
@@ -336,31 +338,33 @@ private fun SchedulerManagerScreenWithSchedulePreview() {
 private fun SchedulerManagerScreenWithAcsHintPreview() {
     PreviewWrapper {
         SchedulerManagerScreen(
-            stateSource = MutableStateFlow(
-                SchedulerManagerViewModel.State(
-                    schedules = listOf(
-                        Schedule(
-                            id = "preview-1",
-                            label = "Nightly clean",
-                            hour = 1,
-                            minute = 0,
-                            useAppCleaner = true,
-                        ),
-                        Schedule(
-                            id = "preview-2",
-                            label = "Weekend clean",
-                            hour = 23,
-                            minute = 30,
-                            useAppCleaner = true,
-                        ),
+            stateSource =
+                MutableStateFlow(
+                    SchedulerManagerViewModel.State(
+                        schedules =
+                            listOf(
+                                Schedule(
+                                    id = "preview-1",
+                                    label = "Nightly clean",
+                                    hour = 1,
+                                    minute = 0,
+                                    useAppCleaner = true,
+                                ),
+                                Schedule(
+                                    id = "preview-2",
+                                    label = "Weekend clean",
+                                    hour = 23,
+                                    minute = 30,
+                                    useAppCleaner = true,
+                                ),
+                            ),
+                        acsScreenLockedRisk = AcsScheduleRisk.ACS_REQUIRED_ALL,
+                        showAlarmHint = true,
+                        showBatteryHint = false,
+                        showCommands = false,
+                        isLoading = false,
                     ),
-                    acsScreenLockedRisk = AcsScheduleRisk.ACS_REQUIRED_ALL,
-                    showAlarmHint = true,
-                    showBatteryHint = false,
-                    showCommands = false,
-                    isLoading = false,
                 ),
-            ),
         )
     }
 }
@@ -370,25 +374,26 @@ private fun SchedulerManagerScreenWithAcsHintPreview() {
 private fun SchedulerManagerScreenWithAcsSystemAppsHintPreview() {
     PreviewWrapper {
         SchedulerManagerScreen(
-            stateSource = MutableStateFlow(
-                SchedulerManagerViewModel.State(
-                    schedules = listOf(
-                        Schedule(
-                            id = "preview-1",
-                            label = "Nightly clean",
-                            hour = 1,
-                            minute = 0,
-                            useAppCleaner = true,
-                        ),
+            stateSource =
+                MutableStateFlow(
+                    SchedulerManagerViewModel.State(
+                        schedules =
+                            listOf(
+                                Schedule(
+                                    id = "preview-1",
+                                    label = "Nightly clean",
+                                    hour = 1,
+                                    minute = 0,
+                                    useAppCleaner = true,
+                                ),
+                            ),
+                        acsScreenLockedRisk = AcsScheduleRisk.ACS_REQUIRED_SYSTEM_APPS_ONLY,
+                        showAlarmHint = true,
+                        showBatteryHint = false,
+                        showCommands = false,
+                        isLoading = false,
                     ),
-                    acsScreenLockedRisk = AcsScheduleRisk.ACS_REQUIRED_SYSTEM_APPS_ONLY,
-                    showAlarmHint = true,
-                    showBatteryHint = false,
-                    showCommands = false,
-                    isLoading = false,
                 ),
-            ),
         )
     }
 }
-

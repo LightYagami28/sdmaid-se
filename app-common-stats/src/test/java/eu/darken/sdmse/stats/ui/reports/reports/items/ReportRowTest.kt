@@ -12,15 +12,16 @@ import java.time.Instant
 import java.util.UUID
 
 class ReportRowTest : BaseComposeRobolectricTest() {
-    private fun partialRow(errorMessage: String?) = ReportsViewModel.Row(
-        reportId = UUID.randomUUID(),
-        tool = SDMTool.Type.APPCLEANER,
-        status = Report.Status.PARTIAL_SUCCESS,
-        endAt = Instant.now(),
-        primaryMessage = "46 expendable items deleted",
-        secondaryMessage = null,
-        errorMessage = errorMessage,
-    )
+    private fun partialRow(errorMessage: String?) =
+        ReportsViewModel.Row(
+            reportId = UUID.randomUUID(),
+            tool = SDMTool.Type.APPCLEANER,
+            status = Report.Status.PARTIAL_SUCCESS,
+            endAt = Instant.now(),
+            primaryMessage = "46 expendable items deleted",
+            secondaryMessage = null,
+            errorMessage = errorMessage,
+        )
 
     @Test
     fun `a partial row shows what was done and what went wrong`() {

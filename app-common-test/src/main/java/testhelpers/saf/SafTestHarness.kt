@@ -58,16 +58,17 @@ class SafTestHarness(
     }
 
     init {
-        val providerInfo = ProviderInfo().apply {
-            this.authority = this@SafTestHarness.authority
-            packageName = context.packageName
-            name = LegacyQueryShimProvider::class.java.name
-            applicationInfo = context.applicationInfo
-            exported = true
-            grantUriPermissions = true
-            readPermission = Manifest.permission.MANAGE_DOCUMENTS
-            writePermission = Manifest.permission.MANAGE_DOCUMENTS
-        }
+        val providerInfo =
+            ProviderInfo().apply {
+                this.authority = this@SafTestHarness.authority
+                packageName = context.packageName
+                name = LegacyQueryShimProvider::class.java.name
+                applicationInfo = context.applicationInfo
+                exported = true
+                grantUriPermissions = true
+                readPermission = Manifest.permission.MANAGE_DOCUMENTS
+                writePermission = Manifest.permission.MANAGE_DOCUMENTS
+            }
 
         provider.attachInfo(context, providerInfo)
         LegacyQueryShimProvider.register(authority, provider)
@@ -97,28 +98,33 @@ class SafTestHarness(
         ShadowContentResolver.registerProviderInternal(authority, null)
     }
 
-    fun treeUriFor(segments: List<String>): Uri =
-        "content://$authority/tree/${Uri.encode(FakeDocumentsProvider.docIdOf(segments))}".toUri()
+    fun treeUriFor(segments: List<String>): Uri = "content://$authority/tree/${Uri.encode(FakeDocumentsProvider.docIdOf(segments))}".toUri()
 
     fun safPath(vararg segments: String): SAFPath = SAFPath.build(treeUri, *segments)
 
-    fun docUri(vararg segments: String): Uri = DocumentsContract.buildDocumentUriUsingTree(
-        treeUri,
-        FakeDocumentsProvider.docIdOf(segments.toList()),
-    )
+    fun docUri(vararg segments: String): Uri =
+        DocumentsContract.buildDocumentUriUsingTree(
+            treeUri,
+            FakeDocumentsProvider.docIdOf(segments.toList()),
+        )
 
-    fun docFile(vararg segments: String, context: Context = this.context): SAFDocFile =
-        SAFDocFile(context, contentResolver, docUri(*segments))
+    fun docFile(
+        vararg segments: String,
+        context: Context = this.context,
+    ): SAFDocFile = SAFDocFile(context, contentResolver, docUri(*segments))
 
     /**
      * Robolectric's `Context.checkCallingOrSelfUriPermission` returns GRANTED unconditionally (it models
      * a single process), so the denied branches of [SAFDocFile.readable] / [SAFDocFile.writable] need
      * a context that says otherwise.
      */
-    fun deniedUriPermissionContext(): Context = object : ContextWrapper(context) {
-        override fun checkCallingOrSelfUriPermission(uri: Uri?, modeFlags: Int): Int =
-            PackageManager.PERMISSION_DENIED
-    }
+    fun deniedUriPermissionContext(): Context =
+        object : ContextWrapper(context) {
+            override fun checkCallingOrSelfUriPermission(
+                uri: Uri?,
+                modeFlags: Int,
+            ): Int = PackageManager.PERMISSION_DENIED
+        }
 
     companion object {
         const val DEFAULT_AUTHORITY = "eu.darken.sdmse.test.documents"

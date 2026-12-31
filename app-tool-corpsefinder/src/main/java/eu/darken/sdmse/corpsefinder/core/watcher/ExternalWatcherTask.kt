@@ -7,6 +7,6 @@ import kotlinx.parcelize.Parcelize
 sealed interface ExternalWatcherTask : Parcelable {
     @Parcelize
     data class Delete(
-        val target: Pkg.Id
+        val target: Pkg.Id,
     ) : ExternalWatcherTask
 }

@@ -22,33 +22,35 @@ import javax.inject.Singleton
 
 @Singleton
 @Keep
-class AdbServiceHost @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val fileOpsHost: Lazy<FileOpsHost>,
-    private val pkgOpsHost: Lazy<PkgOpsHost>,
-    private val shellOpsHost: Lazy<ShellOpsHost>,
-) : AdbServiceConnection.Stub() {
-    init {
-        log(TAG, INFO) { "init()" }
+class AdbServiceHost
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val fileOpsHost: Lazy<FileOpsHost>,
+        private val pkgOpsHost: Lazy<PkgOpsHost>,
+        private val shellOpsHost: Lazy<ShellOpsHost>,
+    ) : AdbServiceConnection.Stub() {
+        init {
+            log(TAG, INFO) { "init()" }
+        }
+
+        override fun checkBase(): String {
+            val sb = StringBuilder()
+            sb.append("Our pkg: ${context.packageName}\n")
+            val ids = runBlocking { FlowCmd("id").execute() }
+            sb.append("Shell ids are: ${ids.merged}\n")
+            val result = sb.toString()
+            log(TAG) { "checkBase(): $result" }
+            return result
+        }
+
+        override fun getFileOps(): FileOpsConnection = fileOpsHost.get()
+
+        override fun getPkgOps(): PkgOpsConnection = pkgOpsHost.get()
+
+        override fun getShellOps(): ShellOpsConnection = shellOpsHost.get()
+
+        companion object {
+            private val TAG = logTag("ADB", "Service", "Host")
+        }
     }
-
-    override fun checkBase(): String {
-        val sb = StringBuilder()
-        sb.append("Our pkg: ${context.packageName}\n")
-        val ids = runBlocking { FlowCmd("id").execute() }
-        sb.append("Shell ids are: ${ids.merged}\n")
-        val result = sb.toString()
-        log(TAG) { "checkBase(): $result" }
-        return result
-    }
-
-    override fun getFileOps(): FileOpsConnection = fileOpsHost.get()
-
-    override fun getPkgOps(): PkgOpsConnection = pkgOpsHost.get()
-
-    override fun getShellOps(): ShellOpsConnection = shellOpsHost.get()
-
-    companion object {
-        private val TAG = logTag("ADB", "Service", "Host")
-    }
-}

@@ -20,15 +20,13 @@ import javax.inject.Singleton
 class AdbModule {
     @Provides
     @Singleton
-    fun sharedShell(@AppScope scope: CoroutineScope, dispatcherProvider: DispatcherProvider): SharedShell {
-        return SharedShell(AdbHost.TAG + "-sharedShell", scope + dispatcherProvider.IO)
-    }
+    fun sharedShell(
+        @AppScope scope: CoroutineScope,
+        dispatcherProvider: DispatcherProvider,
+    ): SharedShell = SharedShell(AdbHost.TAG + "-sharedShell", scope + dispatcherProvider.IO)
 
     @Provides
     @Singleton
     @ApplicationContext
-    fun adbContext(context: Context): Context {
-        return context
-    }
-
+    fun adbContext(context: Context): Context = context
 }

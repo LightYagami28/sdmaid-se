@@ -42,48 +42,57 @@ class DeduplicatorDetailsScreenHostTest : BaseComposeRobolectricTest() {
     private val directoryLabel = "/storage/emulated/0/Pictures"
 
     // Scanned shape: one favorite group with a keeper, every file in the same folder.
-    private val duplicates = listOf("host-a.jpg", "host-b.jpg", "host-c.jpg").map { name ->
-        previewChecksumDuplicate(
-            pathSegments = arrayOf("storage", "emulated", "0", "Pictures", name),
-            size = 1024L,
-            hashSeed = "host",
+    private val duplicates =
+        listOf("host-a.jpg", "host-b.jpg", "host-c.jpg").map { name ->
+            previewChecksumDuplicate(
+                pathSegments = arrayOf("storage", "emulated", "0", "Pictures", name),
+                size = 1024L,
+                hashSeed = "host",
+            )
+        }
+    private val group =
+        ChecksumDuplicate.Group(
+            duplicates = duplicates.toSet(),
+            identifier = Duplicate.Group.Id("host-group"),
+            keeperIdentifier = duplicates.first().identifier,
         )
-    }
-    private val group = ChecksumDuplicate.Group(
-        duplicates = duplicates.toSet(),
-        identifier = Duplicate.Group.Id("host-group"),
-        keeperIdentifier = duplicates.first().identifier,
-    )
-    private val cluster = previewCluster(
-        identifier = Duplicate.Cluster.Id("host"),
-        groups = setOf(group),
-        favoriteGroupIdentifier = group.identifier,
-    )
+    private val cluster =
+        previewCluster(
+            identifier = Duplicate.Cluster.Id("host"),
+            groups = setOf(group),
+            favoriteGroupIdentifier = group.identifier,
+        )
 
-    private val taskSubmitter = mockk<TaskSubmitter>(relaxed = true).apply {
-        every { state } returns MutableStateFlow(TaskSubmitter.State(tasks = emptySet()))
-    }
+    private val taskSubmitter =
+        mockk<TaskSubmitter>(relaxed = true).apply {
+            every { state } returns MutableStateFlow(TaskSubmitter.State(tasks = emptySet()))
+        }
 
     private fun buildVm(): DeduplicatorDetailsViewModel {
-        val deduplicator = mockk<Deduplicator>(relaxed = true).apply {
-            every { state } returns MutableStateFlow(
-                Deduplicator.State(data = Deduplicator.Data(clusters = setOf(cluster)), progress = null),
-            )
-            every { progress } returns MutableStateFlow(null)
-        }
+        val deduplicator =
+            mockk<Deduplicator>(relaxed = true).apply {
+                every { state } returns
+                    MutableStateFlow(
+                        Deduplicator.State(data = Deduplicator.Data(clusters = setOf(cluster)), progress = null),
+                    )
+                every { progress } returns MutableStateFlow(null)
+            }
         val directoryView = mockDataStoreValue(true)
         val allowDeleteAllValue = mockDataStoreValue(false)
-        val settings = mockk<DeduplicatorSettings>().apply {
-            every { isDirectoryViewEnabled } returns directoryView
-            every { allowDeleteAll } returns allowDeleteAllValue
-        }
-        val info = mockk<UpgradeRepo.Info>().apply {
-            every { isPro } returns true
-            every { isSettled } returns true
-        }
-        val upgradeRepo = mockk<UpgradeRepo>().apply {
-            every { upgradeInfo } returns flowOf(info)
-        }
+        val settings =
+            mockk<DeduplicatorSettings>().apply {
+                every { isDirectoryViewEnabled } returns directoryView
+                every { allowDeleteAll } returns allowDeleteAllValue
+            }
+        val info =
+            mockk<UpgradeRepo.Info>().apply {
+                every { isPro } returns true
+                every { isSettled } returns true
+            }
+        val upgradeRepo =
+            mockk<UpgradeRepo>().apply {
+                every { upgradeInfo } returns flowOf(info)
+            }
         return DeduplicatorDetailsViewModel(
             handle = SavedStateHandle(),
             dispatcherProvider = TestDispatcherProvider(),
@@ -95,10 +104,11 @@ class DeduplicatorDetailsScreenHostTest : BaseComposeRobolectricTest() {
         )
     }
 
-    private fun mockTourController(): GuidedTourController = mockk<GuidedTourController>(relaxed = true).apply {
-        coEvery { shouldStart(any()) } returns false
-        every { session } returns MutableStateFlow(null)
-    }
+    private fun mockTourController(): GuidedTourController =
+        mockk<GuidedTourController>(relaxed = true).apply {
+            coEvery { shouldStart(any()) } returns false
+            every { session } returns MutableStateFlow(null)
+        }
 
     @Test
     fun `tapping a folder holding the whole set confirms and submits a capped folder delete`() {
@@ -115,7 +125,8 @@ class DeduplicatorDetailsScreenHostTest : BaseComposeRobolectricTest() {
             }
         }
 
-        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        composeRule
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
             .performScrollToNode(hasText(directoryLabel))
         composeRule.onNode(hasClickAction() and hasText(directoryLabel)).performClick()
 
@@ -128,11 +139,12 @@ class DeduplicatorDetailsScreenHostTest : BaseComposeRobolectricTest() {
         coVerify(exactly = 1) {
             taskSubmitter.submit(
                 DeduplicatorDeleteTask(
-                    mode = DeduplicatorDeleteTask.TargetMode.Directory(
-                        clusterId = cluster.identifier,
-                        targets = duplicates.map { it.identifier }.toSet(),
-                        deleteAll = false,
-                    ),
+                    mode =
+                        DeduplicatorDeleteTask.TargetMode.Directory(
+                            clusterId = cluster.identifier,
+                            targets = duplicates.map { it.identifier }.toSet(),
+                            deleteAll = false,
+                        ),
                 ),
             )
         }

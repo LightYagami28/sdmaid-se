@@ -25,33 +25,34 @@ import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
 
 class FlowShell(
-    process: FlowProcess
+    process: FlowProcess,
 ) {
     constructor(
-        shell: String = "sh"
+        shell: String = "sh",
     ) : this(
-        process = FlowProcess(
-            launch = { ProcessBuilder(shell).start() },
-            kill = { it.killViaPid(shell) }
-        )
+        process =
+            FlowProcess(
+                launch = { ProcessBuilder(shell).start() },
+                kill = { it.killViaPid(shell) },
+            ),
     )
 
-    private val sessionProducer = process.session
-        .onStart { if (isDebug) log(TAG, VERBOSE) { "Starting session..." } }
-        .map { processSession ->
-            if (isDebug) log(TAG, VERBOSE) { "Wrapping to shell session..." }
-            Session(session = processSession)
-        }
-        .onEach { if (isDebug) log(TAG, VERBOSE) { "Emitting $it" } }
-        .onCompletion {
-            if (isDebug) {
-                if (it == null || it is CancellationException) {
-                    log(TAG, VERBOSE) { "Flow is complete. (reason=$it)" }
-                } else {
-                    log(TAG, WARN) { "Flow is completed unexpectedly: ${it.asLog()}" }
+    private val sessionProducer =
+        process.session
+            .onStart { if (isDebug) log(TAG, VERBOSE) { "Starting session..." } }
+            .map { processSession ->
+                if (isDebug) log(TAG, VERBOSE) { "Wrapping to shell session..." }
+                Session(session = processSession)
+            }.onEach { if (isDebug) log(TAG, VERBOSE) { "Emitting $it" } }
+            .onCompletion {
+                if (isDebug) {
+                    if (it == null || it is CancellationException) {
+                        log(TAG, VERBOSE) { "Flow is complete. (reason=$it)" }
+                    } else {
+                        log(TAG, WARN) { "Flow is completed unexpectedly: ${it.asLog()}" }
+                    }
                 }
             }
-        }
 
     val session: Flow<Session> = sessionProducer
 
@@ -64,35 +65,40 @@ class FlowShell(
             OutputStreamWriter(session.input, StandardCharsets.UTF_8)
         }
 
-        private fun InputStream.lineHarvester(tag: String) = flow {
-            if (isDebug) log(_tag, VERBOSE) { "Harverster($tag) is active" }
-            val reader = bufferedReader()
-            try {
-                while (true) {
-                    val line = try {
-                        reader.readLine() ?: break
-                    } catch (e: IOException) {
-                        if (isDebug) log(_tag, WARN) { "Harvester($tag) stream ended: $e" }
-                        break
-                    }
-                    if (isDebug) log(_tag, VERBOSE) { "Harvester($tag) -> $line" }
-                    emit(line)
-                }
-            } finally {
+        private fun InputStream.lineHarvester(tag: String) =
+            flow {
+                if (isDebug) log(_tag, VERBOSE) { "Harverster($tag) is active" }
+                val reader = bufferedReader()
                 try {
-                    reader.close()
-                } catch (e: IOException) {
-                    if (isDebug) log(_tag, WARN) { "Harvester($tag) close failed: $e" }
+                    while (true) {
+                        val line =
+                            try {
+                                reader.readLine() ?: break
+                            } catch (e: IOException) {
+                                if (isDebug) log(_tag, WARN) { "Harvester($tag) stream ended: $e" }
+                                break
+                            }
+                        if (isDebug) log(_tag, VERBOSE) { "Harvester($tag) -> $line" }
+                        emit(line)
+                    }
+                } finally {
+                    try {
+                        reader.close()
+                    } catch (e: IOException) {
+                        if (isDebug) log(_tag, WARN) { "Harvester($tag) close failed: $e" }
+                    }
                 }
-            }
-            if (isDebug) log(_tag, VERBOSE) { "Harverster($tag) is finished" }
-        }.flowOn(Dispatchers.IO)
+                if (isDebug) log(_tag, VERBOSE) { "Harverster($tag) is finished" }
+            }.flowOn(Dispatchers.IO)
 
         val output: Flow<String> = session.output!!.lineHarvester("output")
 
         val error: Flow<String> = session.errors!!.lineHarvester("error")
 
-        suspend fun write(line: String, flush: Boolean = true) = withContext(Dispatchers.IO) {
+        suspend fun write(
+            line: String,
+            flush: Boolean = true,
+        ) = withContext(Dispatchers.IO) {
             if (isDebug) log(_tag) { "write(line=$line, flush=$flush)" }
             try {
                 writer.write(line + System.lineSeparator())
@@ -108,20 +114,23 @@ class FlowShell(
 
         suspend fun isAlive() = session.isAlive()
 
-        suspend fun waitFor(): FlowProcess.ExitCode = withContext(Dispatchers.IO) {
-            exitCode.filterNotNull().first()
-        }
+        suspend fun waitFor(): FlowProcess.ExitCode =
+            withContext(Dispatchers.IO) {
+                exitCode.filterNotNull().first()
+            }
 
-        suspend fun cancel() = withContext(Dispatchers.IO) {
-            if (isDebug) log(_tag) { "kill()" }
-            session.cancel()
-        }
+        suspend fun cancel() =
+            withContext(Dispatchers.IO) {
+                if (isDebug) log(_tag) { "kill()" }
+                session.cancel()
+            }
 
-        suspend fun close() = withContext(Dispatchers.IO) {
-            if (isDebug) log(_tag) { "close()" }
-            write("exit")
-            waitFor()
-        }
+        suspend fun close() =
+            withContext(Dispatchers.IO) {
+                if (isDebug) log(_tag) { "close()" }
+                write("exit")
+                waitFor()
+            }
     }
 
     companion object {

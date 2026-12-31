@@ -42,30 +42,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import eu.darken.sdmse.common.BuildConfigWrap
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.WebpageTool
 import eu.darken.sdmse.common.compose.SdmMascot
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.ui.brandTitle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 @StringRes
-private fun getRngSlogan() = when ((0..8).random()) {
-    0 -> CommonR.string.slogan_message_0
-    1 -> CommonR.string.slogan_message_1
-    2 -> CommonR.string.slogan_message_2
-    3 -> CommonR.string.slogan_message_3
-    4 -> CommonR.string.slogan_message_4
-    5 -> CommonR.string.slogan_message_5
-    6 -> CommonR.string.slogan_message_6
-    7 -> CommonR.string.slogan_message_7
-    8 -> CommonR.string.slogan_message_8
-    else -> throw IllegalArgumentException()
-}
+private fun getRngSlogan() =
+    when ((0..8).random()) {
+        0 -> CommonR.string.slogan_message_0
+        1 -> CommonR.string.slogan_message_1
+        2 -> CommonR.string.slogan_message_2
+        3 -> CommonR.string.slogan_message_3
+        4 -> CommonR.string.slogan_message_4
+        5 -> CommonR.string.slogan_message_5
+        6 -> CommonR.string.slogan_message_6
+        7 -> CommonR.string.slogan_message_7
+        8 -> CommonR.string.slogan_message_8
+        else -> throw IllegalArgumentException()
+    }
 
 internal const val TITLE_MASCOT_TEST_TAG = "dashboard.title.mascot"
 
@@ -109,10 +110,11 @@ internal fun TitleDashboardCard(
         )
         mascotImpact.animateTo(
             targetValue = 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMedium,
-            ),
+            animationSpec =
+                spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
         )
     }
 
@@ -127,10 +129,11 @@ internal fun TitleDashboardCard(
         )
         titleImpact.animateTo(
             targetValue = 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMedium,
-            ),
+            animationSpec =
+                spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
         )
     }
 
@@ -145,67 +148,69 @@ internal fun TitleDashboardCard(
         )
         subtitleImpact.animateTo(
             targetValue = 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium,
-            ),
+            animationSpec =
+                spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
         )
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         TitleHeaderLayout(
             modifier = Modifier.fillMaxWidth(),
             mascot = {
                 SdmMascot(
-                    modifier = Modifier
-                        .testTag(TITLE_MASCOT_TEST_TAG)
-                        .height(56.dp)
-                        .graphicsLayer {
-                            val impact = mascotImpact.value
-                            translationY = impact * 3.dp.toPx()
-                            scaleX = 1f + impact * 0.012f
-                            scaleY = 1f - impact * 0.02f
-                            rotationZ = mascotRotation.value
-                        }
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onPress = {
-                                    try {
-                                        tryAwaitRelease()
-                                    } finally {
-                                        onMascotTriggered(false)
-                                    }
-                                },
-                                onTap = {
-                                    val count = clickCount.intValue + 1
-                                    clickCount.intValue = count
-                                    scope.launch {
-                                        when {
-                                            count % 12 == 0 -> {
-                                                mascotRotation.snapTo(0f)
-                                                mascotRotation.animateTo(360f, tween(800))
-                                                mascotRotation.snapTo(0f)
-                                            }
-
-                                            count % 5 == 0 -> {
-                                                repeat(4) { i ->
-                                                    val target = if (i % 2 == 0) 5f else -5f
-                                                    mascotRotation.animateTo(target, tween(100))
+                    modifier =
+                        Modifier
+                            .testTag(TITLE_MASCOT_TEST_TAG)
+                            .height(56.dp)
+                            .graphicsLayer {
+                                val impact = mascotImpact.value
+                                translationY = impact * 3.dp.toPx()
+                                scaleX = 1f + impact * 0.012f
+                                scaleY = 1f - impact * 0.02f
+                                rotationZ = mascotRotation.value
+                            }.pointerInput(Unit) {
+                                detectTapGestures(
+                                    onPress = {
+                                        try {
+                                            tryAwaitRelease()
+                                        } finally {
+                                            onMascotTriggered(false)
+                                        }
+                                    },
+                                    onTap = {
+                                        val count = clickCount.intValue + 1
+                                        clickCount.intValue = count
+                                        scope.launch {
+                                            when {
+                                                count % 12 == 0 -> {
+                                                    mascotRotation.snapTo(0f)
+                                                    mascotRotation.animateTo(360f, tween(800))
+                                                    mascotRotation.snapTo(0f)
                                                 }
-                                                mascotRotation.animateTo(0f, tween(100))
+
+                                                count % 5 == 0 -> {
+                                                    repeat(4) { i ->
+                                                        val target = if (i % 2 == 0) 5f else -5f
+                                                        mascotRotation.animateTo(target, tween(100))
+                                                    }
+                                                    mascotRotation.animateTo(0f, tween(100))
+                                                }
                                             }
                                         }
-                                    }
-                                },
-                                onLongPress = {
-                                    onMascotTriggered(true)
-                                },
-                            )
-                        },
+                                    },
+                                    onLongPress = {
+                                        onMascotTriggered(true)
+                                    },
+                                )
+                            },
                 )
             },
             title = {
@@ -214,48 +219,50 @@ internal fun TitleDashboardCard(
                         text = titleText,
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.graphicsLayer {
-                            val impact = titleImpact.value
-                            translationY = impact * 2.dp.toPx()
-                            scaleY = 1f - impact * 0.008f
-                        },
+                        modifier =
+                            Modifier.graphicsLayer {
+                                val impact = titleImpact.value
+                                translationY = impact * 2.dp.toPx()
+                                scaleY = 1f - impact * 0.008f
+                            },
                     )
                     Text(
                         text = sloganText,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .graphicsLayer {
-                                val impact = subtitleImpact.value
-                                translationY = impact * 1.25.dp.toPx()
-                                scaleX = 1f + impact * 0.005f
-                            }
-                            .then(
-                                if (slogan == CommonR.string.slogan_message_8) {
-                                    Modifier.pointerInput(item.webpageTool) {
-                                        detectTapGestures(
-                                            onLongPress = {
-                                                item.webpageTool.open("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
-                                            },
-                                        )
-                                    }
-                                } else {
-                                    Modifier
-                                },
-                            ),
+                        modifier =
+                            Modifier
+                                .graphicsLayer {
+                                    val impact = subtitleImpact.value
+                                    translationY = impact * 1.25.dp.toPx()
+                                    scaleX = 1f + impact * 0.005f
+                                }.then(
+                                    if (slogan == CommonR.string.slogan_message_8) {
+                                        Modifier.pointerInput(item.webpageTool) {
+                                            detectTapGestures(
+                                                onLongPress = {
+                                                    item.webpageTool.open("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+                                                },
+                                            )
+                                        }
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
                     )
                 }
             },
             // Hidden in previews/screenshots (LocalInspectionMode) so the build-type ribbon doesn't
             // leak into Play Store screenshots, which render the debug variant.
-            ribbon = if (BuildConfigWrap.BUILD_TYPE != BuildConfigWrap.BuildType.RELEASE && !LocalInspectionMode.current) {
-                {
-                    BuildTypeRibbon(onClick = item.onRibbonClicked)
-                }
-            } else {
-                null
-            },
+            ribbon =
+                if (BuildConfigWrap.BUILD_TYPE != BuildConfigWrap.BuildType.RELEASE && !LocalInspectionMode.current) {
+                    {
+                        BuildTypeRibbon(onClick = item.onRibbonClicked)
+                    }
+                } else {
+                    null
+                },
         )
     }
 }
@@ -292,13 +299,15 @@ internal fun TitleHeaderLayout(
         if (constraints.hasBoundedWidth && fontScale > 1.15f) {
             val w = constraints.maxWidth
             val titlePlaceable = measurables[1].measure(looseConstraints.copy(maxWidth = w))
-            val contentHeight = mascotPlaceable.height + stackSpacing + titlePlaceable.height +
-                (ribbonPlaceable?.let { stackSpacing + it.height } ?: 0)
-            val layoutHeight = if (constraints.hasBoundedHeight) {
-                contentHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
-            } else {
-                contentHeight.coerceAtLeast(constraints.minHeight)
-            }
+            val contentHeight =
+                mascotPlaceable.height + stackSpacing + titlePlaceable.height +
+                    (ribbonPlaceable?.let { stackSpacing + it.height } ?: 0)
+            val layoutHeight =
+                if (constraints.hasBoundedHeight) {
+                    contentHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
+                } else {
+                    contentHeight.coerceAtLeast(constraints.minHeight)
+                }
             return@Layout layout(w, layoutHeight) {
                 var y = 0
                 mascotPlaceable.placeRelative((w - mascotPlaceable.width) / 2, y)
@@ -320,28 +329,31 @@ internal fun TitleHeaderLayout(
         // is reserved against) the floor wins and the reservation stops being honoured, and the
         // mascot's rotation lives in a graphicsLayer, so the tap easter-egg spin reaches past these
         // measured bounds.
-        val titleConstraints = if (constraints.hasBoundedWidth) {
-            val minTitleWidth = 96.dp.roundToPx()
-            val neighbourWidth = maxOf(mascotPlaceable.width, ribbonPlaceable?.width ?: 0)
-            val reserved = 2 * (inlineSpacing + neighbourWidth)
-            val maxTitleWidth = (constraints.maxWidth - reserved)
-                .coerceAtLeast(minTitleWidth)
-                .coerceAtMost(constraints.maxWidth)
-            looseConstraints.copy(maxWidth = maxTitleWidth)
-        } else {
-            looseConstraints
-        }
+        val titleConstraints =
+            if (constraints.hasBoundedWidth) {
+                val minTitleWidth = 96.dp.roundToPx()
+                val neighbourWidth = maxOf(mascotPlaceable.width, ribbonPlaceable?.width ?: 0)
+                val reserved = 2 * (inlineSpacing + neighbourWidth)
+                val maxTitleWidth =
+                    (constraints.maxWidth - reserved)
+                        .coerceAtLeast(minTitleWidth)
+                        .coerceAtMost(constraints.maxWidth)
+                looseConstraints.copy(maxWidth = maxTitleWidth)
+            } else {
+                looseConstraints
+            }
         val titlePlaceable = measurables[1].measure(titleConstraints)
 
-        val width = if (constraints.hasBoundedWidth) {
-            constraints.maxWidth
-        } else {
-            listOfNotNull(
-                mascotPlaceable.width,
-                titlePlaceable.width,
-                ribbonPlaceable?.width,
-            ).maxOrNull() ?: 0
-        }
+        val width =
+            if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                listOfNotNull(
+                    mascotPlaceable.width,
+                    titlePlaceable.width,
+                    ribbonPlaceable?.width,
+                ).maxOrNull() ?: 0
+            }
 
         val titleX = ((width - titlePlaceable.width) / 2).coerceAtLeast(0)
         val titleRight = titleX + titlePlaceable.width
@@ -349,21 +361,24 @@ internal fun TitleHeaderLayout(
         val desiredRibbonX = titleRight + inlineSpacing
         val canPlaceRibbonInline = ribbonPlaceable?.let { desiredRibbonX + it.width <= width } ?: true
 
-        val topRowHeight = maxOf(
-            titlePlaceable.height,
-            mascotPlaceable.height,
-            if (canPlaceRibbonInline) ribbonPlaceable?.height ?: 0 else 0,
-        )
-        val stackedHeight = if (canPlaceRibbonInline) {
-            topRowHeight
-        } else {
-            topRowHeight + stackSpacing + checkNotNull(ribbonPlaceable).height
-        }
-        val layoutHeight = if (constraints.hasBoundedHeight) {
-            stackedHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
-        } else {
-            stackedHeight.coerceAtLeast(constraints.minHeight)
-        }
+        val topRowHeight =
+            maxOf(
+                titlePlaceable.height,
+                mascotPlaceable.height,
+                if (canPlaceRibbonInline) ribbonPlaceable?.height ?: 0 else 0,
+            )
+        val stackedHeight =
+            if (canPlaceRibbonInline) {
+                topRowHeight
+            } else {
+                topRowHeight + stackSpacing + checkNotNull(ribbonPlaceable).height
+            }
+        val layoutHeight =
+            if (constraints.hasBoundedHeight) {
+                stackedHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
+            } else {
+                stackedHeight.coerceAtLeast(constraints.minHeight)
+            }
 
         layout(width, layoutHeight) {
             val topRowY = 0
@@ -388,9 +403,7 @@ internal fun TitleHeaderLayout(
 }
 
 @Composable
-private fun BuildTypeRibbon(
-    onClick: () -> Unit,
-) {
+private fun BuildTypeRibbon(onClick: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -410,11 +423,12 @@ private fun BuildTypeRibbon(
                 )
                 Box(modifier = Modifier.padding(start = 2.dp)) {
                     Text(
-                        text = when (BuildConfigWrap.BUILD_TYPE) {
-                            BuildConfigWrap.BuildType.DEV -> "Dev"
-                            BuildConfigWrap.BuildType.BETA -> "Beta"
-                            BuildConfigWrap.BuildType.RELEASE -> ""
-                        },
+                        text =
+                            when (BuildConfigWrap.BUILD_TYPE) {
+                                BuildConfigWrap.BuildType.DEV -> "Dev"
+                                BuildConfigWrap.BuildType.BETA -> "Beta"
+                                BuildConfigWrap.BuildType.RELEASE -> ""
+                            },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -434,13 +448,14 @@ private fun TitleDashboardCardPreview() {
     val context = LocalContext.current
     PreviewWrapper {
         TitleDashboardCard(
-            item = TitleDashboardCardItem(
-                upgradeInfo = null,
-                isWorking = false,
-                onRibbonClicked = {},
-                webpageTool = WebpageTool(context),
-                onMascotTriggered = {},
-            ),
+            item =
+                TitleDashboardCardItem(
+                    upgradeInfo = null,
+                    isWorking = false,
+                    onRibbonClicked = {},
+                    webpageTool = WebpageTool(context),
+                    onMascotTriggered = {},
+                ),
         )
     }
 }

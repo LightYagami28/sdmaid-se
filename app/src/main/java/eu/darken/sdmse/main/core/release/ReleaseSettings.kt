@@ -11,19 +11,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ReleaseSettings @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
+class ReleaseSettings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val Context.dataStore by preferencesDataStore(name = "settings_release")
 
-    private val Context.dataStore by preferencesDataStore(name = "settings_release")
+        val dataStore: DataStore<Preferences>
+            get() = context.dataStore
 
-    val dataStore: DataStore<Preferences>
-        get() = context.dataStore
+        val wantsBeta = dataStore.createValue("release.prerelease.consent", false)
+        val earlyAdopter = dataStore.createValue("release.earlyadopter", null as Boolean?)
 
-    val wantsBeta = dataStore.createValue("release.prerelease.consent", false)
-    val earlyAdopter = dataStore.createValue("release.earlyadopter", null as Boolean?)
-
-    companion object {
-        internal val TAG = logTag("Release", "Settings")
+        companion object {
+            internal val TAG = logTag("Release", "Settings")
+        }
     }
-}

@@ -68,11 +68,12 @@ internal fun SwiperLeavingCard(
                 else -> {
                     // Keep / Delete fly horizontally. Follow the finger when available, else the
                     // side of the deck the action lives on (button commits have a zero release).
-                    val flyRight = when {
-                        card.releaseX != 0f -> card.releaseX > 0f
-                        card.outcome == SwipeOutcome.Keep -> !card.swapDirections
-                        else -> card.swapDirections
-                    }
+                    val flyRight =
+                        when {
+                            card.releaseX != 0f -> card.releaseX > 0f
+                            card.outcome == SwipeOutcome.Keep -> !card.swapDirections
+                            else -> card.swapDirections
+                        }
                     launch { offsetY.animateTo(0f, tween(EXIT_DURATION_MS)) }
                     offsetX.animateTo(if (flyRight) w * 1.5f else -w * 1.5f, tween(EXIT_DURATION_MS))
                 }
@@ -86,14 +87,15 @@ internal fun SwiperLeavingCard(
     val stampSeeds = remember(card.item.id) { stampSeedsFor(card.item.id) }
 
     Box(
-        modifier = modifier
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .onSizeChanged { cardSize = it }
-            .graphicsLayer {
-                translationX = offsetX.value
-                translationY = offsetY.value
-                rotationZ = rotation
-            },
+        modifier =
+            modifier
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .onSizeChanged { cardSize = it }
+                .graphicsLayer {
+                    translationX = offsetX.value
+                    translationY = offsetY.value
+                    rotationZ = rotation
+                },
     ) {
         SwiperCardContent(
             item = card.item,
@@ -117,16 +119,17 @@ internal fun SwiperLeavingCard(
 private fun SwiperLeavingCardPreview() {
     PreviewWrapper {
         SwiperLeavingCard(
-            card = LeavingCard(
-                key = 0,
-                item = previewSwipeItem(),
-                outcome = SwipeOutcome.Delete,
-                releaseX = 0f,
-                releaseY = 0f,
-                swapDirections = false,
-                showDetails = true,
-                totalItems = 10,
-            ),
+            card =
+                LeavingCard(
+                    key = 0,
+                    item = previewSwipeItem(),
+                    outcome = SwipeOutcome.Delete,
+                    releaseX = 0f,
+                    releaseY = 0f,
+                    swapDirections = false,
+                    showDetails = true,
+                    totalItems = 10,
+                ),
             onExitDone = {},
         )
     }

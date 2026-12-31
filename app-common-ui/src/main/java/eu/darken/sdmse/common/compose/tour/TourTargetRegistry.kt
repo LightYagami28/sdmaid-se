@@ -14,15 +14,25 @@ import androidx.compose.ui.layout.onGloballyPositioned
 
 @Stable
 class TourTargetRegistry {
-    private data class Entry(val rect: Rect, val owner: Any)
+    private data class Entry(
+        val rect: Rect,
+        val owner: Any,
+    )
 
     private val entries = mutableStateMapOf<String, Entry>()
 
-    fun put(id: String, rect: Rect, owner: Any) {
+    fun put(
+        id: String,
+        rect: Rect,
+        owner: Any,
+    ) {
         entries[id] = Entry(rect, owner)
     }
 
-    fun removeIfOwner(id: String, owner: Any) {
+    fun removeIfOwner(
+        id: String,
+        owner: Any,
+    ) {
         if (entries[id]?.owner === owner) entries.remove(id)
     }
 
@@ -34,15 +44,16 @@ class TourTargetRegistry {
 val LocalTourTargetRegistry: ProvidableCompositionLocal<TourTargetRegistry> =
     staticCompositionLocalOf { TourTargetRegistry() }
 
-fun Modifier.guidedTourTarget(id: String): Modifier = composed {
-    val registry = LocalTourTargetRegistry.current
-    val ownerToken = remember { Any() }
-    DisposableEffect(id, registry, ownerToken) {
-        onDispose { registry.removeIfOwner(id, ownerToken) }
+fun Modifier.guidedTourTarget(id: String): Modifier =
+    composed {
+        val registry = LocalTourTargetRegistry.current
+        val ownerToken = remember { Any() }
+        DisposableEffect(id, registry, ownerToken) {
+            onDispose { registry.removeIfOwner(id, ownerToken) }
+        }
+        onGloballyPositioned { coords ->
+            val rect = coords.boundsInRoot()
+            if (!rect.isFinite || rect.width <= 0f || rect.height <= 0f) return@onGloballyPositioned
+            if (rect != registry.get(id)) registry.put(id, rect, ownerToken)
+        }
     }
-    onGloballyPositioned { coords ->
-        val rect = coords.boundsInRoot()
-        if (!rect.isFinite || rect.width <= 0f || rect.height <= 0f) return@onGloballyPositioned
-        if (rect != registry.get(id)) registry.put(id, rect, ownerToken)
-    }
-}

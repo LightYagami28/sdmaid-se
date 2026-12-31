@@ -20,12 +20,13 @@ import java.time.Instant
 class AppActionItemBuilderTest : BaseTest() {
     private val pkgId = Pkg.Id("com.test.app")
     private val installId = InstallId(pkgId, UserHandle2(0))
-    private val sizes = PkgOps.SizeStats(
-        appBytes = 100,
-        cacheBytes = 10,
-        externalCacheBytes = 0,
-        dataBytes = 50,
-    )
+    private val sizes =
+        PkgOps.SizeStats(
+            appBytes = 100,
+            cacheBytes = 10,
+            externalCacheBytes = 0,
+            dataBytes = 50,
+        )
 
     private fun installed(enabled: Boolean = true): Installed {
         // Real packages implement both Installed and InstallDetails. The Pkg.isEnabled extension
@@ -45,48 +46,51 @@ class AppActionItemBuilderTest : BaseTest() {
         sizes: PkgOps.SizeStats? = null,
         usage: UsageInfo? = null,
         enabled: Boolean = true,
-    ): AppInfo = AppInfo(
-        pkg = installed(enabled = enabled),
-        isActive = null,
-        sizes = sizes,
-        usage = usage,
-        userProfile = null,
-        canBeToggled = canBeToggled,
-        canBeStopped = canBeStopped,
-        canBeExported = canBeExported,
-        canBeDeleted = canBeDeleted,
-        canBeArchived = canBeArchived,
-        canBeRestored = canBeRestored,
-    ).also { info ->
-        // installId is computed from pkg.installId; mockk relaxed pkg returns its own InstallId.
-        // We need installId to match `installId`, so override the pkg.installId path.
-        val pkg = info.pkg
-        every { pkg.installId } returns installId
-        every { pkg.id } returns pkgId
-    }
+    ): AppInfo =
+        AppInfo(
+            pkg = installed(enabled = enabled),
+            isActive = null,
+            sizes = sizes,
+            usage = usage,
+            userProfile = null,
+            canBeToggled = canBeToggled,
+            canBeStopped = canBeStopped,
+            canBeExported = canBeExported,
+            canBeDeleted = canBeDeleted,
+            canBeArchived = canBeArchived,
+            canBeRestored = canBeRestored,
+        ).also { info ->
+            // installId is computed from pkg.installId; mockk relaxed pkg returns its own InstallId.
+            // We need installId to match `installId`, so override the pkg.installId path.
+            val pkg = info.pkg
+            every { pkg.installId } returns installId
+            every { pkg.id } returns pkgId
+        }
 
-    private val ctxAllAvailable = AppActionItemContext(
-        isCurrentUser = true,
-        launchAvailable = true,
-        appStoreAvailable = true,
-        canForceStop = true,
-        canArchive = true,
-        canRestore = true,
-        canToggle = true,
-        existingExclusionId = null,
-    )
+    private val ctxAllAvailable =
+        AppActionItemContext(
+            isCurrentUser = true,
+            launchAvailable = true,
+            appStoreAvailable = true,
+            canForceStop = true,
+            canArchive = true,
+            canRestore = true,
+            canToggle = true,
+            existingExclusionId = null,
+        )
 
     @Test
     fun `current-user app with all caps emits info rows then full action set in fixed order`() {
-        val info = appInfo(
-            canBeStopped = true,
-            canBeExported = true,
-            canBeDeleted = true,
-            canBeArchived = true,
-            canBeRestored = true,
-            canBeToggled = true,
-            sizes = sizes,
-        )
+        val info =
+            appInfo(
+                canBeStopped = true,
+                canBeExported = true,
+                canBeDeleted = true,
+                canBeArchived = true,
+                canBeRestored = true,
+                canBeToggled = true,
+                sizes = sizes,
+            )
 
         val items = buildAppActionItems(info, ctxAllAvailable)
 
@@ -108,15 +112,16 @@ class AppActionItemBuilderTest : BaseTest() {
 
     @Test
     fun `cross-user app drops Launch SystemSettings AppStore Exclude Export`() {
-        val info = appInfo(
-            canBeStopped = true,
-            canBeExported = true,
-            canBeDeleted = true,
-            canBeArchived = true,
-            canBeRestored = true,
-            canBeToggled = true,
-            sizes = sizes,
-        )
+        val info =
+            appInfo(
+                canBeStopped = true,
+                canBeExported = true,
+                canBeDeleted = true,
+                canBeArchived = true,
+                canBeRestored = true,
+                canBeToggled = true,
+                sizes = sizes,
+            )
 
         val items = buildAppActionItems(info, ctxAllAvailable.copy(isCurrentUser = false))
 
@@ -135,10 +140,11 @@ class AppActionItemBuilderTest : BaseTest() {
     fun `existing exclusion is carried on the Exclude item`() {
         val info = appInfo(canBeDeleted = true)
 
-        val items = buildAppActionItems(
-            info,
-            ctxAllAvailable.copy(existingExclusionId = "exclusion-id-42"),
-        )
+        val items =
+            buildAppActionItems(
+                info,
+                ctxAllAvailable.copy(existingExclusionId = "exclusion-id-42"),
+            )
 
         val exclude = items.filterIsInstance<AppActionItem.Action.Exclude>().single()
         exclude.existingExclusionId shouldBe "exclusion-id-42"
@@ -200,27 +206,29 @@ class AppActionItemBuilderTest : BaseTest() {
     @Test
     fun `Usage info row carries installedAt and updatedAt and usage when present`() {
         val now = Instant.ofEpochSecond(1_700_000_000)
-        val pkgMock = mockk<Installed>(
-            relaxed = true,
-            moreInterfaces = arrayOf(InstallDetails::class),
-        )
+        val pkgMock =
+            mockk<Installed>(
+                relaxed = true,
+                moreInterfaces = arrayOf(InstallDetails::class),
+            )
         every { (pkgMock as InstallDetails).isEnabled } returns true
         every { (pkgMock as InstallDetails).installedAt } returns now
         every { (pkgMock as InstallDetails).updatedAt } returns now.plusSeconds(60)
         every { pkgMock.installId } returns installId
-        val info = AppInfo(
-            pkg = pkgMock,
-            isActive = null,
-            sizes = null,
-            usage = null,
-            userProfile = null,
-            canBeToggled = false,
-            canBeStopped = false,
-            canBeExported = false,
-            canBeDeleted = false,
-            canBeArchived = false,
-            canBeRestored = false,
-        )
+        val info =
+            AppInfo(
+                pkg = pkgMock,
+                isActive = null,
+                sizes = null,
+                usage = null,
+                userProfile = null,
+                canBeToggled = false,
+                canBeStopped = false,
+                canBeExported = false,
+                canBeDeleted = false,
+                canBeArchived = false,
+                canBeRestored = false,
+            )
 
         val items = buildAppActionItems(info, ctxAllAvailable)
 
@@ -260,10 +268,13 @@ class AppActionItemBuilderTest : BaseTest() {
 
     @Test
     fun `ApkHash info row sits right after Usage when given`() {
-        val apkHash = AppActionItem.Info.ApkHash(
-            state = AppActionItem.Info.ApkHash.State.Ready("ab".repeat(32)),
-            isSplitInstall = false,
-        )
+        val apkHash =
+            AppActionItem.Info.ApkHash(
+                state =
+                    AppActionItem.Info.ApkHash.State
+                        .Ready("ab".repeat(32)),
+                isSplitInstall = false,
+            )
 
         val items = buildAppActionItems(appInfo(sizes = sizes), ctxAllAvailable, apkHash)
 

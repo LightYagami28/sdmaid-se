@@ -36,12 +36,13 @@ object SqueezerEligibility {
         PARENT_NOT_WRITABLE,
     }
 
-    fun check(file: File): Verdict = when {
-        !file.isFile -> Verdict.NOT_A_FILE
-        !file.canRead() -> Verdict.UNREADABLE
-        file.parentFile?.canWrite() != true -> Verdict.PARENT_NOT_WRITABLE
-        else -> Verdict.OK
-    }
+    fun check(file: File): Verdict =
+        when {
+            !file.isFile -> Verdict.NOT_A_FILE
+            !file.canRead() -> Verdict.UNREADABLE
+            file.parentFile?.canWrite() != true -> Verdict.PARENT_NOT_WRITABLE
+            else -> Verdict.OK
+        }
 
     fun check(path: APath?): Verdict {
         val localPath = path as? LocalPath ?: return Verdict.NOT_LOCAL

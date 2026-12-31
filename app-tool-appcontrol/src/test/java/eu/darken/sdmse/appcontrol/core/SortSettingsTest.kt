@@ -16,7 +16,8 @@ class SortSettingsTest : BaseTest() {
 
         val rawJson = json.encodeToString(SortSettings.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "mode": "LAST_UPDATE",
                 "reversed": true
@@ -26,14 +27,16 @@ class SortSettingsTest : BaseTest() {
 
     @Test
     fun `serialize custom values matches golden JSON`() {
-        val obj = SortSettings(
-            mode = SortSettings.Mode.NAME,
-            reversed = false,
-        )
+        val obj =
+            SortSettings(
+                mode = SortSettings.Mode.NAME,
+                reversed = false,
+            )
 
         val rawJson = json.encodeToString(SortSettings.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "mode": "NAME",
                 "reversed": false
@@ -45,10 +48,11 @@ class SortSettingsTest : BaseTest() {
     fun `deserialize from golden JSON`() {
         val jsonStr = """{ "mode": "SIZE", "reversed": true }"""
         val obj = json.decodeFromString(SortSettings.serializer(), jsonStr)
-        obj shouldBe SortSettings(
-            mode = SortSettings.Mode.SIZE,
-            reversed = true,
-        )
+        obj shouldBe
+            SortSettings(
+                mode = SortSettings.Mode.SIZE,
+                reversed = true,
+            )
     }
 
     @Test
@@ -62,10 +66,11 @@ class SortSettingsTest : BaseTest() {
 
     @Test
     fun `round trip preserves value`() {
-        val original = SortSettings(
-            mode = SortSettings.Mode.SCREEN_TIME,
-            reversed = false,
-        )
+        val original =
+            SortSettings(
+                mode = SortSettings.Mode.SCREEN_TIME,
+                reversed = false,
+            )
         val jsonStr = json.encodeToString(SortSettings.serializer(), original)
         val restored = json.decodeFromString(SortSettings.serializer(), jsonStr)
         restored shouldBe original

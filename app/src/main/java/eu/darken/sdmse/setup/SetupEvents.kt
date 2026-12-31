@@ -11,7 +11,7 @@ sealed interface SetupEvents {
     ) : SetupEvents
 
     data class SafWrongPathError(
-        val exception: Exception
+        val exception: Exception,
     ) : SetupEvents
 
     data class RuntimePermissionRequests(

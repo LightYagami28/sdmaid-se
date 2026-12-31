@@ -68,18 +68,20 @@ class APathSerializerSavedStateTest : BaseTest() {
 
     @Test
     fun `fields from multiple variants are rejected`() {
-        val mixed = Bundle().apply {
-            putString("file", "/a")
-            putString("path", "/b")
-        }
+        val mixed =
+            Bundle().apply {
+                putString("file", "/a")
+                putString("path", "/b")
+            }
         shouldThrow<SerializationException> { decodeFromSavedState(APathSerializer, mixed) }
     }
 
     @Test
     fun `SAFPath without segments is rejected`() {
-        val incomplete = Bundle().apply {
-            putString("treeRoot", treeUri)
-        }
+        val incomplete =
+            Bundle().apply {
+                putString("treeRoot", treeUri)
+            }
         shouldThrow<SerializationException> { decodeFromSavedState(APathSerializer, incomplete) }
     }
 

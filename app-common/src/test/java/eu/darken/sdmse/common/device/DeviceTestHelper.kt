@@ -44,7 +44,10 @@ class DeviceConfigBuilder {
  * }
  * ```
  */
-fun mockDevice(context: Context = mockk(relaxed = true), block: DeviceConfigBuilder.() -> Unit): Context {
+fun mockDevice(
+    context: Context = mockk(relaxed = true),
+    block: DeviceConfigBuilder.() -> Unit,
+): Context {
     val config = DeviceConfigBuilder().apply(block)
 
     // Mock BuildWrap object
@@ -109,18 +112,19 @@ fun deviceFromFingerprint(
     val androidVersion = deviceVersionPart.split(":").getOrNull(1)?.toIntOrNull() ?: 33
 
     // Map Android version to API level
-    val sdkInt = when (androidVersion) {
-        9 -> 28
-        10 -> 29
-        11 -> 30
-        12 -> 31
-        13 -> 33
-        14 -> 34
-        15 -> 35
-        16 -> 36
-        17 -> 37
-        else -> androidVersion // Fallback for future versions
-    }
+    val sdkInt =
+        when (androidVersion) {
+            9 -> 28
+            10 -> 29
+            11 -> 30
+            12 -> 31
+            13 -> 33
+            14 -> 34
+            15 -> 35
+            16 -> 36
+            17 -> 37
+            else -> androidVersion // Fallback for future versions
+        }
 
     // Extract version incremental from incremental:type part (parts[4])
     val incrementalPart = parts.getOrNull(4) ?: ""

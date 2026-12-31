@@ -18,13 +18,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.SelectableListRow
 import eu.darken.sdmse.common.compose.SelectableListRowIconBox
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.systemcleaner.ui.list.SystemCleanerListViewModel
 import eu.darken.sdmse.systemcleaner.ui.preview.previewSystemCleanerRow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun SystemCleanerRow(
@@ -39,11 +39,12 @@ fun SystemCleanerRow(
     val context = LocalContext.current
     val content = row.content
 
-    val itemsText = pluralStringResource(
-        CommonR.plurals.result_x_items,
-        content.items.size,
-        content.items.size,
-    )
+    val itemsText =
+        pluralStringResource(
+            CommonR.plurals.result_x_items,
+            content.items.size,
+            content.items.size,
+        )
     val sizeText = Formatter.formatShortFileSize(context, content.size)
 
     SelectableListRow(

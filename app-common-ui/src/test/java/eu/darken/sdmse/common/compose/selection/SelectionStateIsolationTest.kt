@@ -19,14 +19,22 @@ import testhelpers.compose.BaseComposeRobolectricTest
  */
 class SelectionStateIsolationTest : BaseComposeRobolectricTest() {
     @Composable
-    private fun ProbeRow(id: Int, holder: SelectionState<Int>, counters: MutableMap<Int, Int>) {
+    private fun ProbeRow(
+        id: Int,
+        holder: SelectionState<Int>,
+        counters: MutableMap<Int, Int>,
+    ) {
         val selected = holder.isSelected(id)
         SideEffect { counters[id] = (counters[id] ?: 0) + 1 }
         Text("row$id=$selected")
     }
 
     @Composable
-    private fun ModeAwareRow(id: Int, holder: SelectionState<Int>, counters: MutableMap<Int, Int>) {
+    private fun ModeAwareRow(
+        id: Int,
+        holder: SelectionState<Int>,
+        counters: MutableMap<Int, Int>,
+    ) {
         val selected = holder.isSelected(id)
         val active = holder.isActive
         SideEffect { counters[id] = (counters[id] ?: 0) + 1 }

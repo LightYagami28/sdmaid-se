@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.layout.SdmDeleteAction
@@ -32,6 +30,7 @@ import eu.darken.sdmse.common.compose.layout.SdmEmptyState
 import eu.darken.sdmse.common.compose.layout.SdmExcludeAction
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
 import eu.darken.sdmse.common.compose.layout.SdmLoadingState
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
@@ -51,11 +50,10 @@ import eu.darken.sdmse.systemcleaner.ui.list.items.SystemCleanerRow
 import eu.darken.sdmse.systemcleaner.ui.list.tour.SystemCleanerListTour
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SystemCleanerListScreenHost(
-    vm: SystemCleanerListViewModel = hiltViewModel(),
-) {
+fun SystemCleanerListScreenHost(vm: SystemCleanerListViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -86,44 +84,52 @@ fun SystemCleanerListScreenHost(
 
     pendingDeletion?.let { pending ->
         val singleId = pending.ids.singleOrNull()
-        val message = if (singleId != null) {
-            val row = state.rows?.firstOrNull { it.identifier == singleId }
-            val name = row?.content?.label?.get(context) ?: singleId
-            stringResource(CommonR.string.general_delete_confirmation_message_x, name)
-        } else {
-            pluralStringResource(
-                CommonR.plurals.general_delete_confirmation_message_selected_x_items,
-                pending.ids.size,
-                pending.ids.size,
-            )
-        }
+        val message =
+            if (singleId != null) {
+                val row = state.rows?.firstOrNull { it.identifier == singleId }
+                val name = row?.content?.label?.get(context) ?: singleId
+                stringResource(CommonR.string.general_delete_confirmation_message_x, name)
+            } else {
+                pluralStringResource(
+                    CommonR.plurals.general_delete_confirmation_message_selected_x_items,
+                    pending.ids.size,
+                    pending.ids.size,
+                )
+            }
 
         SdmConfirmDialog(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = message,
             onDismissRequest = { pendingDeletion = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    val ids = pending.ids
-                    pendingDeletion = null
-                    vm.onDeleteConfirmed(ids)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDeletion = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        val ids = pending.ids
+                        pendingDeletion = null
+                        vm.onDeleteConfirmed(ids)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDeletion = null },
+                ),
             // Single-item only: onShowDetailsFromDialog opens just the first filter, so offering
             // it for a multi-select delete would silently ignore the rest (legacy parity).
-            neutral = if (pending.ids.size == 1) SdmDialogAction(
-                label = stringResource(CommonR.string.general_show_details_action),
-                onClick = {
-                    val ids = pending.ids
-                    pendingDeletion = null
-                    vm.onShowDetailsFromDialog(ids)
+            neutral =
+                if (pending.ids.size == 1) {
+                    SdmDialogAction(
+                        label = stringResource(CommonR.string.general_show_details_action),
+                        onClick = {
+                            val ids = pending.ids
+                            pendingDeletion = null
+                            vm.onShowDetailsFromDialog(ids)
+                        },
+                    )
+                } else {
+                    null
                 },
-            ) else null,
         )
     }
 }
@@ -164,13 +170,14 @@ internal fun SystemCleanerListScreen(
         tourController.start(tourDef)
     }
 
-    val subtitle = rows?.let { list ->
-        if (state.progress == null) {
-            pluralStringResource(CommonR.plurals.result_x_items, list.size, list.size)
-        } else {
-            null
+    val subtitle =
+        rows?.let { list ->
+            if (state.progress == null) {
+                pluralStringResource(CommonR.plurals.result_x_items, list.size, list.size)
+            } else {
+                null
+            }
         }
-    }
 
     SdmScaffold(
         topBar = {
@@ -213,9 +220,10 @@ internal fun SystemCleanerListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
@@ -234,9 +242,10 @@ internal fun SystemCleanerListScreen(
                         // directly, matching the working Analyzer screen.
                         val context = LocalContext.current
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(
-                                context.getSpanCount(widthDp = SdmListDefaults.ToolGridMinWidth.value.toInt()),
-                            ),
+                            columns =
+                                GridCells.Fixed(
+                                    context.getSpanCount(widthDp = SdmListDefaults.ToolGridMinWidth.value.toInt()),
+                                ),
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = SdmListDefaults.GridContentPadding,
                         ) {
@@ -244,11 +253,12 @@ internal fun SystemCleanerListScreen(
                             itemsIndexed(rows, key = { _, it -> it.identifier }) { index, row ->
                                 val isSelected = selection.isSelected(row.identifier)
                                 SystemCleanerRow(
-                                    modifier = if (index == 0) {
-                                        Modifier.guidedTourTarget(SystemCleanerListTour.FILTER_ROW_TARGET)
-                                    } else {
-                                        Modifier
-                                    },
+                                    modifier =
+                                        if (index == 0) {
+                                            Modifier.guidedTourTarget(SystemCleanerListTour.FILTER_ROW_TARGET)
+                                        } else {
+                                            Modifier
+                                        },
                                     row = row,
                                     selected = isSelected,
                                     selectionActive = selectionActive,

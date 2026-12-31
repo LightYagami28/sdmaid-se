@@ -9,7 +9,8 @@ object ZoomImageRequests {
     const val MAX = 3584
 }
 
-fun ImageRequest.Builder.capZoomDecodeSize(): ImageRequest.Builder = this
-    .size(ZoomImageRequests.MAX, ZoomImageRequests.MAX)
-    .precision(Precision.INEXACT)
-    .scale(Scale.FIT)
+fun ImageRequest.Builder.capZoomDecodeSize(): ImageRequest.Builder =
+    this
+        .size(ZoomImageRequests.MAX, ZoomImageRequests.MAX)
+        .precision(Precision.INEXACT)
+        .scale(Scale.FIT)

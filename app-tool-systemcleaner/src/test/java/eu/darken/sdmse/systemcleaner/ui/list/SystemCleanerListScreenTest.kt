@@ -61,10 +61,11 @@ class SystemCleanerListScreenTest : BaseComposeRobolectricTest() {
     fun `populated state renders rows by filter label`() {
         composeRule.setListScreen(
             SystemCleanerListViewModel.State(
-                rows = listOf(
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "alpha", label = "Alpha filter")),
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "beta", label = "Beta filter")),
-                ),
+                rows =
+                    listOf(
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "alpha", label = "Alpha filter")),
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "beta", label = "Beta filter")),
+                    ),
             ),
         )
 
@@ -77,10 +78,11 @@ class SystemCleanerListScreenTest : BaseComposeRobolectricTest() {
     fun `long-press on row enters selection mode and shows selection top bar`() {
         composeRule.setListScreen(
             SystemCleanerListViewModel.State(
-                rows = listOf(
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "b", label = "B row")),
-                ),
+                rows =
+                    listOf(
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "b", label = "B row")),
+                    ),
             ),
         )
 
@@ -100,9 +102,10 @@ class SystemCleanerListScreenTest : BaseComposeRobolectricTest() {
     fun `selection clear action exits selection mode`() {
         composeRule.setListScreen(
             SystemCleanerListViewModel.State(
-                rows = listOf(
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
-                ),
+                rows =
+                    listOf(
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
+                    ),
             ),
         )
         composeRule.onNodeWithText("A row").performTouchInput { longClick() }
@@ -120,10 +123,11 @@ class SystemCleanerListScreenTest : BaseComposeRobolectricTest() {
     fun `select-all action visible only with partial selection`() {
         composeRule.setListScreen(
             SystemCleanerListViewModel.State(
-                rows = listOf(
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "b", label = "B row")),
-                ),
+                rows =
+                    listOf(
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "b", label = "B row")),
+                    ),
             ),
         )
         // Partial selection: select only A.
@@ -139,9 +143,10 @@ class SystemCleanerListScreenTest : BaseComposeRobolectricTest() {
         var help = 0
         composeRule.setListScreen(
             SystemCleanerListViewModel.State(
-                rows = listOf(
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
-                ),
+                rows =
+                    listOf(
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
+                    ),
             ),
             onHelp = { help++ },
         )
@@ -154,9 +159,10 @@ class SystemCleanerListScreenTest : BaseComposeRobolectricTest() {
     fun `help action is hidden in selection mode`() {
         composeRule.setListScreen(
             SystemCleanerListViewModel.State(
-                rows = listOf(
-                    previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
-                ),
+                rows =
+                    listOf(
+                        previewSystemCleanerRow(content = previewFilterContent(identifier = "a", label = "A row")),
+                    ),
             ),
         )
         composeRule.onNodeWithContentDescription("Help").assertExists()

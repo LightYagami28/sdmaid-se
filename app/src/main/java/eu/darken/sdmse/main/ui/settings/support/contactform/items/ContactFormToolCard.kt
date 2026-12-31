@@ -31,12 +31,14 @@ fun ContactFormToolCard(
     onChange: (Tool) -> Unit,
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        ),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -69,16 +71,17 @@ fun ContactFormToolCard(
 }
 
 private val Tool.labelRes: Int
-    get() = when (this) {
-        Tool.APP_CLEANER -> R.string.support_contact_tool_appcleaner_label
-        Tool.CORPSE_FINDER -> R.string.support_contact_tool_corpsefinder_label
-        Tool.SYSTEM_CLEANER -> R.string.support_contact_tool_systemcleaner_label
-        Tool.DEDUPLICATOR -> R.string.support_contact_tool_deduplicator_label
-        Tool.ANALYZER -> R.string.support_contact_tool_analyzer_label
-        Tool.APP_CONTROL -> R.string.support_contact_tool_appcontrol_label
-        Tool.SCHEDULER -> R.string.support_contact_tool_scheduler_label
-        Tool.GENERAL -> R.string.support_contact_tool_general_label
-    }
+    get() =
+        when (this) {
+            Tool.APP_CLEANER -> R.string.support_contact_tool_appcleaner_label
+            Tool.CORPSE_FINDER -> R.string.support_contact_tool_corpsefinder_label
+            Tool.SYSTEM_CLEANER -> R.string.support_contact_tool_systemcleaner_label
+            Tool.DEDUPLICATOR -> R.string.support_contact_tool_deduplicator_label
+            Tool.ANALYZER -> R.string.support_contact_tool_analyzer_label
+            Tool.APP_CONTROL -> R.string.support_contact_tool_appcontrol_label
+            Tool.SCHEDULER -> R.string.support_contact_tool_scheduler_label
+            Tool.GENERAL -> R.string.support_contact_tool_general_label
+        }
 
 @Preview2
 @Composable

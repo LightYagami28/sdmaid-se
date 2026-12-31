@@ -76,13 +76,14 @@ internal fun SqueezerListLinearRow(
         onLongClick = onLongPress,
     ) {
         Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .combinedClickable(
-                    onClick = onPreviewTap,
-                    onLongClick = onLongPress,
-                ),
+            modifier =
+                Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .combinedClickable(
+                        onClick = onPreviewTap,
+                        onLongClick = onLongPress,
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             FileListThumbnail(lookup = media.lookup, modifier = Modifier.fillMaxSize())
@@ -91,13 +92,13 @@ internal fun SqueezerListLinearRow(
                     imageVector = Icons.TwoTone.PlayArrow,
                     contentDescription = stringResource(R.string.squeezer_type_video_title),
                     tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                            shape = CircleShape,
-                        )
-                        .padding(4.dp),
+                    modifier =
+                        Modifier
+                            .size(28.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                shape = CircleShape,
+                            ).padding(4.dp),
                 )
             }
         }
@@ -109,9 +110,10 @@ internal fun SqueezerListLinearRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val pathText = media.lookup.userReadablePath
-                .get(context)
-                .replaceLast(media.lookup.name, "")
+            val pathText =
+                media.lookup.userReadablePath
+                    .get(context)
+                    .replaceLast(media.lookup.name, "")
             Text(
                 text = pathText,
                 style = MaterialTheme.typography.labelSmall,
@@ -121,23 +123,25 @@ internal fun SqueezerListLinearRow(
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(
-                        R.string.squeezer_current_size_format,
-                        Formatter.formatShortFileSize(context, media.size),
-                    ),
+                    text =
+                        stringResource(
+                            R.string.squeezer_current_size_format,
+                            Formatter.formatShortFileSize(context, media.size),
+                        ),
                     style = MaterialTheme.typography.labelSmall,
                 )
                 Spacer(Modifier.width(8.dp))
                 val savings = media.estimatedSavings
                 Text(
-                    text = if (savings != null && savings > 0) {
-                        stringResource(
-                            R.string.squeezer_estimated_savings_format,
-                            Formatter.formatShortFileSize(context, savings),
-                        )
-                    } else {
-                        stringResource(R.string.squeezer_no_savings_expected)
-                    },
+                    text =
+                        if (savings != null && savings > 0) {
+                            stringResource(
+                                R.string.squeezer_estimated_savings_format,
+                                Formatter.formatShortFileSize(context, savings),
+                            )
+                        } else {
+                            stringResource(R.string.squeezer_no_savings_expected)
+                        },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -158,9 +162,10 @@ private fun SqueezeChipRow(media: CompressibleMedia) {
     if (!markers.any) return
 
     FlowRow(
-        modifier = Modifier
-            .padding(top = 2.dp)
-            .testTag(SqueezerListLinearRowTags.MARKER_ROW),
+        modifier =
+            Modifier
+                .padding(top = 2.dp)
+                .testTag(SqueezerListLinearRowTags.MARKER_ROW),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -198,47 +203,51 @@ internal fun SqueezeMarkerChips(markers: SqueezeMarkers) {
 }
 
 @Composable
-internal fun CompressedBeforeChip() = SdmInfoChip(
-    icon = Icons.TwoTone.History,
-    label = stringResource(R.string.squeezer_chip_compressed_before),
-    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-    iconSize = MARKER_CHIP_ICON_SIZE,
-    contentPadding = MARKER_CHIP_PADDING,
-)
+internal fun CompressedBeforeChip() =
+    SdmInfoChip(
+        icon = Icons.TwoTone.History,
+        label = stringResource(R.string.squeezer_chip_compressed_before),
+        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        iconSize = MARKER_CHIP_ICON_SIZE,
+        contentPadding = MARKER_CHIP_PADDING,
+    )
 
 /** Warning styling: this photo loses data compression can't reproduce. */
 @Composable
-internal fun HdrDepthChip() = SdmInfoChip(
-    icon = Icons.TwoTone.HdrOn,
-    label = stringResource(R.string.squeezer_chip_hdr_depth),
-    containerColor = MaterialTheme.colorScheme.errorContainer,
-    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    iconSize = MARKER_CHIP_ICON_SIZE,
-    contentPadding = MARKER_CHIP_PADDING,
-)
+internal fun HdrDepthChip() =
+    SdmInfoChip(
+        icon = Icons.TwoTone.HdrOn,
+        label = stringResource(R.string.squeezer_chip_hdr_depth),
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        iconSize = MARKER_CHIP_ICON_SIZE,
+        contentPadding = MARKER_CHIP_PADDING,
+    )
 
 /** Warning styling: the embedded video clip does not survive a re-encode. */
 @Composable
-internal fun MotionPhotoChip() = SdmInfoChip(
-    icon = Icons.TwoTone.MotionPhotosOn,
-    label = stringResource(R.string.squeezer_chip_motion_photo),
-    containerColor = MaterialTheme.colorScheme.errorContainer,
-    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    iconSize = MARKER_CHIP_ICON_SIZE,
-    contentPadding = MARKER_CHIP_PADDING,
-)
+internal fun MotionPhotoChip() =
+    SdmInfoChip(
+        icon = Icons.TwoTone.MotionPhotosOn,
+        label = stringResource(R.string.squeezer_chip_motion_photo),
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        iconSize = MARKER_CHIP_ICON_SIZE,
+        contentPadding = MARKER_CHIP_PADDING,
+    )
 
 /** Warning styling: the re-encode also halves this image's resolution. */
 @Composable
-internal fun DownscaledChip() = SdmInfoChip(
-    icon = Icons.TwoTone.PhotoSizeSelectSmall,
-    label = stringResource(R.string.squeezer_chip_downscaled),
-    containerColor = MaterialTheme.colorScheme.errorContainer,
-    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    iconSize = MARKER_CHIP_ICON_SIZE,
-    contentPadding = MARKER_CHIP_PADDING,
-)
+internal fun DownscaledChip() =
+    SdmInfoChip(
+        icon = Icons.TwoTone.PhotoSizeSelectSmall,
+        label = stringResource(R.string.squeezer_chip_downscaled),
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        iconSize = MARKER_CHIP_ICON_SIZE,
+        contentPadding = MARKER_CHIP_PADDING,
+    )
 
 @Preview2
 @Composable
@@ -269,12 +278,13 @@ private fun SqueezerListLinearRowMarkedPreview() {
     PreviewWrapper {
         Column {
             SqueezerListLinearRow(
-                media = previewCompressibleImage(
-                    priorCompression = PriorCompression.COMPRESSED,
-                    hasLossyAux = true,
-                    hasMotionVideo = true,
-                    willDownscale = true,
-                ),
+                media =
+                    previewCompressibleImage(
+                        priorCompression = PriorCompression.COMPRESSED,
+                        hasLossyAux = true,
+                        hasMotionVideo = true,
+                        willDownscale = true,
+                    ),
                 isSelected = false,
                 onTap = {},
                 onLongPress = {},

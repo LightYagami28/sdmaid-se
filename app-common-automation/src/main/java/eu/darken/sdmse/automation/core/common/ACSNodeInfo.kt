@@ -25,13 +25,23 @@ interface ACSNodeInfo {
 
     // Methods
     fun getChild(index: Int): ACSNodeInfo?
+
     fun performAction(action: Int): Boolean
+
     fun refresh(): Boolean
+
     fun getBoundsInScreen(outBounds: Rect)
+
     fun getScreenBounds(): ScreenBounds
+
     fun findFocus(focusType: Int): ACSNodeInfo?
 
-    data class ScreenBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
+    data class ScreenBounds(
+        val left: Int,
+        val top: Int,
+        val right: Int,
+        val bottom: Int,
+    )
 
     companion object {
         // Action constants

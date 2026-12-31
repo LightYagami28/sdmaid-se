@@ -18,16 +18,15 @@ class PHasher {
         val hash: PHashBits = PHashBits(0L),
         val acVariance: Double = 0.0,
     ) {
-
         fun similarityTo(other: Result): Double = hash.similarityTo(other.hash)
 
-        fun format(format: Format = Format.BINARY): String = when (format) {
-            Format.BINARY -> hash.toString()
-        }
+        fun format(format: Format = Format.BINARY): String =
+            when (format) {
+                Format.BINARY -> hash.toString()
+            }
 
         enum class Format {
             BINARY,
-            ;
         }
     }
 }

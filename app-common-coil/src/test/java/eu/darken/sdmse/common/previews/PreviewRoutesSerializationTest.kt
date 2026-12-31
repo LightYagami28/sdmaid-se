@@ -13,18 +13,22 @@ class PreviewRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `PreviewRoute serialization round-trip`() {
-        val original = PreviewRoute(
-            options = PreviewOptions(
-                paths = listOf(
-                    LocalPath.build("/test/image.jpg"),
-                    LocalPath.build("/test/photo.png"),
-                ),
-                position = 1,
-            ),
-        )
+        val original =
+            PreviewRoute(
+                options =
+                    PreviewOptions(
+                        paths =
+                            listOf(
+                                LocalPath.build("/test/image.jpg"),
+                                LocalPath.build("/test/photo.png"),
+                            ),
+                        position = 1,
+                    ),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "options": {
                     "paths": [

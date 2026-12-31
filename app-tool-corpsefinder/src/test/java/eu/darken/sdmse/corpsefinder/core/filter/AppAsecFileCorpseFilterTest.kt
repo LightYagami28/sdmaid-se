@@ -12,38 +12,44 @@ class AppAsecFileCorpseFilterTest : StandardCorpseFilterTest() {
     // resolves one, it adds the file name itself as owner. An ownerless asec corpse cannot happen.
     override val defaultPreset = Preset.StaleOwner()
 
-    override fun create() = AppAsecFileCorpseFilter(
-        areaManager = areaManager,
-        gatewaySwitch = gatewaySwitch,
-        fileForensics = fileForensics,
-        corpseFinderSettings = corpseFinderSettings,
-        exclusionManager = exclusionManager,
-    )
+    override fun create() =
+        AppAsecFileCorpseFilter(
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        )
 
-    @Test fun `keeper risk gating`() = runTest2 {
-        assertKeeperGating()
-    }
+    @Test fun `keeper risk gating`() =
+        runTest2 {
+            assertKeeperGating()
+        }
 
-    @Test fun `common risk gating`() = runTest2 {
-        assertCommonGating()
-    }
+    @Test fun `common risk gating`() =
+        runTest2 {
+            assertCommonGating()
+        }
 
-    @Test fun `without root nothing is scanned`() = runTest2 {
-        hasRoot(false)
-        hasAdb(true)
+    @Test fun `without root nothing is scanned`() =
+        runTest2 {
+            hasRoot(false)
+            hasAdb(true)
 
-        assertSkipsScan()
-    }
+            assertSkipsScan()
+        }
 
-    @Test fun `scans on API 34`() = runTest2 {
-        fakeSdk(34)
+    @Test fun `scans on API 34`() =
+        runTest2 {
+            fakeSdk(34)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `bails on API 35`() = runTest2 {
-        fakeSdk(35)
+    @Test fun `bails on API 35`() =
+        runTest2 {
+            fakeSdk(35)
 
-        assertSkipsScan()
-    }
+            assertSkipsScan()
+        }
 }

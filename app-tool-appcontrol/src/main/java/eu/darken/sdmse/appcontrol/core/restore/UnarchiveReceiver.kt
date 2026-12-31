@@ -14,7 +14,10 @@ import javax.inject.Inject
 class UnarchiveReceiver : BroadcastReceiver() {
     @Inject lateinit var unarchiveManager: UnarchiveManager
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         log(TAG, VERBOSE) { "onReceive($context, $intent)" }
 
         if (intent.action != UnarchiveManager.ACTION_UNARCHIVE_RESULT) {
@@ -34,11 +37,12 @@ class UnarchiveReceiver : BroadcastReceiver() {
 
         log(TAG) { "Unarchive result: pkg=$packageName, status=$status, message=$statusMessage" }
 
-        val result = UnarchiveManager.UnarchiveResult(
-            packageName = packageName,
-            status = status,
-            statusMessage = statusMessage,
-        )
+        val result =
+            UnarchiveManager.UnarchiveResult(
+                packageName = packageName,
+                status = status,
+                statusMessage = statusMessage,
+            )
 
         unarchiveManager.onUnarchiveResult(requestCode, result)
     }

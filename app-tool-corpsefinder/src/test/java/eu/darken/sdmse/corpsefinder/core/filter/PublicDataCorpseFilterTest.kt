@@ -12,69 +12,80 @@ class PublicDataCorpseFilterTest : StandardCorpseFilterTest() {
     // unknown one. Ownerless public data cannot happen.
     override val defaultPreset = Preset.StaleOwner()
 
-    override fun create() = PublicDataCorpseFilter(
-        areaManager = areaManager,
-        gatewaySwitch = gatewaySwitch,
-        fileForensics = fileForensics,
-        corpseFinderSettings = corpseFinderSettings,
-        exclusionManager = exclusionManager,
-    )
+    override fun create() =
+        PublicDataCorpseFilter(
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        )
 
-    @Test fun `keeper risk gating`() = runTest2 {
-        assertKeeperGating()
-    }
+    @Test fun `keeper risk gating`() =
+        runTest2 {
+            assertKeeperGating()
+        }
 
-    @Test fun `common risk gating`() = runTest2 {
-        assertCommonGating()
-    }
+    @Test fun `common risk gating`() =
+        runTest2 {
+            assertCommonGating()
+        }
 
-    @Test fun `scans without root or adb below API 33`() = runTest2 {
-        fakeSdk(32)
-        hasRoot(false)
-        hasAdb(false)
+    @Test fun `scans without root or adb below API 33`() =
+        runTest2 {
+            fakeSdk(32)
+            hasRoot(false)
+            hasAdb(false)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `scans with root only on API 33`() = runTest2 {
-        fakeSdk(33)
-        hasRoot(true)
-        hasAdb(false)
+    @Test fun `scans with root only on API 33`() =
+        runTest2 {
+            fakeSdk(33)
+            hasRoot(true)
+            hasAdb(false)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `scans with adb only on API 33`() = runTest2 {
-        fakeSdk(33)
-        hasRoot(false)
-        hasAdb(true)
+    @Test fun `scans with adb only on API 33`() =
+        runTest2 {
+            fakeSdk(33)
+            hasRoot(false)
+            hasAdb(true)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `skips without root and adb on API 33`() = runTest2 {
-        fakeSdk(33)
-        hasRoot(false)
-        hasAdb(false)
+    @Test fun `skips without root and adb on API 33`() =
+        runTest2 {
+            fakeSdk(33)
+            hasRoot(false)
+            hasAdb(false)
 
-        assertSkipsScan()
-    }
+            assertSkipsScan()
+        }
 
-    @Test fun `still scans on untested API levels`() = runTest2 {
-        fakeSdk(37)
+    @Test fun `still scans on untested API levels`() =
+        runTest2 {
+            fakeSdk(37)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `nomedia is excluded by name`() = runTest2 {
-        assertNameExcluded(".nomedia")
-    }
+    @Test fun `nomedia is excluded by name`() =
+        runTest2 {
+            assertNameExcluded(".nomedia")
+        }
 
-    @Test fun `hosts is excluded by name`() = runTest2 {
-        assertNameExcluded("hosts")
-    }
+    @Test fun `hosts is excluded by name`() =
+        runTest2 {
+            assertNameExcluded("hosts")
+        }
 
-    @Test fun `lost+found is excluded by name`() = runTest2 {
-        assertNameExcluded("lost+found")
-    }
+    @Test fun `lost+found is excluded by name`() =
+        runTest2 {
+            assertNameExcluded("lost+found")
+        }
 }

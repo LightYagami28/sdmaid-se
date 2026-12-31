@@ -42,7 +42,10 @@ class CorpseDetailsScreenTest : BaseComposeRobolectricTest() {
 
     // Same axis filter, but every rendered pager page contributes one vertical scrollable, so the
     // page has to be addressed by index once more than one is on screen.
-    private fun ComposeContentTestRule.scrollPageTo(pageIndex: Int, text: String) {
+    private fun ComposeContentTestRule.scrollPageTo(
+        pageIndex: Int,
+        text: String,
+    ) {
         onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))[pageIndex]
             .performScrollToNode(hasText(text))
     }
@@ -59,13 +62,15 @@ class CorpseDetailsScreenTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `populated state renders the corpse content body — not just the top bar`() {
-        val onlyCorpse = previewCorpse(
-            lookup = previewLocalPathLookup(
-                pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "single.dat"),
-                size = 100L,
-            ),
-            content = emptyList(),
-        )
+        val onlyCorpse =
+            previewCorpse(
+                lookup =
+                    previewLocalPathLookup(
+                        pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "single.dat"),
+                        size = 100L,
+                    ),
+                content = emptyList(),
+            )
         composeRule.setDetailsScreen(
             CorpseDetailsViewModel.State(
                 items = listOf(onlyCorpse),
@@ -87,13 +92,15 @@ class CorpseDetailsScreenTest : BaseComposeRobolectricTest() {
     fun `populated state renders the corpse tab label`() {
         // For single-item state, both the tab row and the pager surface the corpse's `name`.
         // We rely on the lookup's `name` property (last path segment) to produce the tab text.
-        val onlyCorpse = previewCorpse(
-            lookup = previewLocalPathLookup(
-                pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "tab-target.dat"),
-                size = 100L,
-            ),
-            content = emptyList(),
-        )
+        val onlyCorpse =
+            previewCorpse(
+                lookup =
+                    previewLocalPathLookup(
+                        pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "tab-target.dat"),
+                        size = 100L,
+                    ),
+                content = emptyList(),
+            )
         composeRule.setDetailsScreen(
             CorpseDetailsViewModel.State(
                 items = listOf(onlyCorpse),
@@ -107,21 +114,31 @@ class CorpseDetailsScreenTest : BaseComposeRobolectricTest() {
     @Test
     fun `long-pressing a file row gates the header card actions`() {
         // Drives the screen's own `!selection.isActive` computation instead of injecting the flag.
-        val corpseRoot = previewLocalPathLookup(
-            pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "gate.target"),
-        )
-        val onlyCorpse = previewCorpse(
-            lookup = corpseRoot,
-            content = listOf(
-                previewLocalPathLookup(
-                    pathSegments = arrayOf(
-                        "storage", "emulated", "0", "Android", "data", "gate.target", "gated.bin",
+        val corpseRoot =
+            previewLocalPathLookup(
+                pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "gate.target"),
+            )
+        val onlyCorpse =
+            previewCorpse(
+                lookup = corpseRoot,
+                content =
+                    listOf(
+                        previewLocalPathLookup(
+                            pathSegments =
+                                arrayOf(
+                                    "storage",
+                                    "emulated",
+                                    "0",
+                                    "Android",
+                                    "data",
+                                    "gate.target",
+                                    "gated.bin",
+                                ),
+                            fileType = FileType.FILE,
+                            size = 8L * 1024 * 1024,
+                        ),
                     ),
-                    fileType = FileType.FILE,
-                    size = 8L * 1024 * 1024,
-                ),
-            ),
-        )
+            )
         composeRule.setDetailsScreen(
             CorpseDetailsViewModel.State(
                 items = listOf(onlyCorpse),
@@ -146,34 +163,54 @@ class CorpseDetailsScreenTest : BaseComposeRobolectricTest() {
     fun `on a wide viewport the gate covers the visible neighbour page too`() {
         // spanCount is (screenWidthDp / 390 + 0.5).toInt(), so 720dp yields two pages side by side
         // and the neighbour's header card is on screen while the first page owns the selection.
-        val focused = previewCorpse(
-            lookup = previewLocalPathLookup(
-                pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "focused.target"),
-            ),
-            content = listOf(
-                previewLocalPathLookup(
-                    pathSegments = arrayOf(
-                        "storage", "emulated", "0", "Android", "data", "focused.target", "focused.bin",
+        val focused =
+            previewCorpse(
+                lookup =
+                    previewLocalPathLookup(
+                        pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "focused.target"),
                     ),
-                    fileType = FileType.FILE,
-                    size = 8L * 1024 * 1024,
-                ),
-            ),
-        )
-        val neighbour = previewCorpse(
-            lookup = previewLocalPathLookup(
-                pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "neighbour.target"),
-            ),
-            content = listOf(
-                previewLocalPathLookup(
-                    pathSegments = arrayOf(
-                        "storage", "emulated", "0", "Android", "data", "neighbour.target", "neighbour.bin",
+                content =
+                    listOf(
+                        previewLocalPathLookup(
+                            pathSegments =
+                                arrayOf(
+                                    "storage",
+                                    "emulated",
+                                    "0",
+                                    "Android",
+                                    "data",
+                                    "focused.target",
+                                    "focused.bin",
+                                ),
+                            fileType = FileType.FILE,
+                            size = 8L * 1024 * 1024,
+                        ),
                     ),
-                    fileType = FileType.FILE,
-                    size = 4L * 1024 * 1024,
-                ),
-            ),
-        )
+            )
+        val neighbour =
+            previewCorpse(
+                lookup =
+                    previewLocalPathLookup(
+                        pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "neighbour.target"),
+                    ),
+                content =
+                    listOf(
+                        previewLocalPathLookup(
+                            pathSegments =
+                                arrayOf(
+                                    "storage",
+                                    "emulated",
+                                    "0",
+                                    "Android",
+                                    "data",
+                                    "neighbour.target",
+                                    "neighbour.bin",
+                                ),
+                            fileType = FileType.FILE,
+                            size = 4L * 1024 * 1024,
+                        ),
+                    ),
+            )
         composeRule.setDetailsScreen(
             CorpseDetailsViewModel.State(
                 items = listOf(focused, neighbour),

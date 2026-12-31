@@ -22,7 +22,6 @@ interface UpdateChecker {
 
     enum class Channel {
         BETA,
-        PROD
+        PROD,
     }
-
 }

@@ -18,7 +18,9 @@ sealed interface ShizukuServiceState {
      * Shizuku says we do not have permission. [permanently]: the manager refuses further requests
      * without prompting, so only allowing SD Maid inside the manager app helps.
      */
-    data class PermissionDenied(val permanently: Boolean) : ShizukuServiceState
+    data class PermissionDenied(
+        val permanently: Boolean,
+    ) : ShizukuServiceState
 
     /**
      * The grant state could not be read. NOT the same as [PermissionDenied]: it means "cannot know".

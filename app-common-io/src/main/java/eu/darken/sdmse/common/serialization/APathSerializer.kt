@@ -37,14 +37,18 @@ object APathSerializer : KSerializer<APath> {
 
     private val segmentsSerializer = ListSerializer(String.serializer())
 
-    override val descriptor: SerialDescriptor = buildClassSerialDescriptor("eu.darken.sdmse.common.files.APath") {
-        element("file", String.serializer().descriptor, isOptional = true)
-        element("treeRoot", String.serializer().descriptor, isOptional = true)
-        element("segments", segmentsSerializer.descriptor, isOptional = true)
-        element("path", String.serializer().descriptor, isOptional = true)
-    }
+    override val descriptor: SerialDescriptor =
+        buildClassSerialDescriptor("eu.darken.sdmse.common.files.APath") {
+            element("file", String.serializer().descriptor, isOptional = true)
+            element("treeRoot", String.serializer().descriptor, isOptional = true)
+            element("segments", segmentsSerializer.descriptor, isOptional = true)
+            element("path", String.serializer().descriptor, isOptional = true)
+        }
 
-    override fun serialize(encoder: Encoder, value: APath) {
+    override fun serialize(
+        encoder: Encoder,
+        value: APath,
+    ) {
         when (value) {
             is LocalPath -> encoder.encodeSerializableValue(LocalPath.serializer(), value)
             is SAFPath -> encoder.encodeSerializableValue(SAFPath.serializer(), value)
@@ -53,10 +57,11 @@ object APathSerializer : KSerializer<APath> {
         }
     }
 
-    override fun deserialize(decoder: Decoder): APath = when (decoder) {
-        is JsonDecoder -> deserializeJson(decoder)
-        else -> deserializeStructured(decoder)
-    }
+    override fun deserialize(decoder: Decoder): APath =
+        when (decoder) {
+            is JsonDecoder -> deserializeJson(decoder)
+            else -> deserializeStructured(decoder)
+        }
 
     private fun deserializeJson(decoder: JsonDecoder): APath {
         val element = decoder.decodeJsonElement()
@@ -64,48 +69,51 @@ object APathSerializer : KSerializer<APath> {
         // Dispatch on pathType if present (backward compat with old Moshi JSON),
         // fall back to field-name dispatch
         val pathType = element.jsonObject["pathType"]?.jsonPrimitive?.content
-        val selected: DeserializationStrategy<APath> = when {
-            pathType == "LOCAL" -> LocalPath.serializer()
-            pathType == "RAW" -> RawPath.serializer()
-            pathType == "SAF" -> SAFPath.serializer()
-            "file" in keys -> LocalPath.serializer()
-            "treeRoot" in keys -> SAFPath.serializer()
-            "path" in keys -> RawPath.serializer()
-            else -> throw SerializationException("Unknown APath type, keys: $keys")
-        }
+        val selected: DeserializationStrategy<APath> =
+            when {
+                pathType == "LOCAL" -> LocalPath.serializer()
+                pathType == "RAW" -> RawPath.serializer()
+                pathType == "SAF" -> SAFPath.serializer()
+                "file" in keys -> LocalPath.serializer()
+                "treeRoot" in keys -> SAFPath.serializer()
+                "path" in keys -> RawPath.serializer()
+                else -> throw SerializationException("Unknown APath type, keys: $keys")
+            }
         return decoder.json.decodeFromJsonElement(selected, element)
     }
 
-    private fun deserializeStructured(decoder: Decoder): APath = decoder.decodeStructure(descriptor) {
-        var file: String? = null
-        var treeRoot: String? = null
-        var segments: List<String>? = null
-        var path: String? = null
+    private fun deserializeStructured(decoder: Decoder): APath =
+        decoder.decodeStructure(descriptor) {
+            var file: String? = null
+            var treeRoot: String? = null
+            var segments: List<String>? = null
+            var path: String? = null
 
-        while (true) {
-            when (val index = decodeElementIndex(descriptor)) {
-                IDX_FILE -> file = decodeStringElement(descriptor, index)
-                IDX_TREE_ROOT -> treeRoot = decodeStringElement(descriptor, index)
-                IDX_SEGMENTS -> segments = decodeSerializableElement(descriptor, index, segmentsSerializer)
-                IDX_PATH -> path = decodeStringElement(descriptor, index)
-                CompositeDecoder.DECODE_DONE -> break
-                else -> throw SerializationException("Unexpected APath element index: $index")
+            while (true) {
+                when (val index = decodeElementIndex(descriptor)) {
+                    IDX_FILE -> file = decodeStringElement(descriptor, index)
+                    IDX_TREE_ROOT -> treeRoot = decodeStringElement(descriptor, index)
+                    IDX_SEGMENTS -> segments = decodeSerializableElement(descriptor, index, segmentsSerializer)
+                    IDX_PATH -> path = decodeStringElement(descriptor, index)
+                    CompositeDecoder.DECODE_DONE -> break
+                    else -> throw SerializationException("Unexpected APath element index: $index")
+                }
+            }
+
+            when {
+                file != null && treeRoot == null && segments == null && path == null -> LocalPath(File(file))
+                treeRoot != null && segments != null && file == null && path == null -> SAFPath(treeRoot, segments)
+                path != null && file == null && treeRoot == null && segments == null -> RawPath(path)
+                else -> {
+                    val keys =
+                        listOfNotNull(
+                            "file".takeIf { file != null },
+                            "treeRoot".takeIf { treeRoot != null },
+                            "segments".takeIf { segments != null },
+                            "path".takeIf { path != null },
+                        )
+                    throw SerializationException("Unknown APath type, keys: $keys")
+                }
             }
         }
-
-        when {
-            file != null && treeRoot == null && segments == null && path == null -> LocalPath(File(file))
-            treeRoot != null && segments != null && file == null && path == null -> SAFPath(treeRoot, segments)
-            path != null && file == null && treeRoot == null && segments == null -> RawPath(path)
-            else -> {
-                val keys = listOfNotNull(
-                    "file".takeIf { file != null },
-                    "treeRoot".takeIf { treeRoot != null },
-                    "segments".takeIf { segments != null },
-                    "path".takeIf { path != null },
-                )
-                throw SerializationException("Unknown APath type, keys: $keys")
-            }
-        }
-    }
 }

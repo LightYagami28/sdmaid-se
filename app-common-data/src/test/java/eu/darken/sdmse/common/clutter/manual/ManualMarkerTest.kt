@@ -49,5 +49,4 @@ class ManualMarkerTest : BaseTest() {
         sensitive.match(PRIVATE_DATA, listOf("path")) shouldNotBe null
         sensitive.match(PRIVATE_DATA, listOf("PATH")) shouldBe null
     }
-
 }

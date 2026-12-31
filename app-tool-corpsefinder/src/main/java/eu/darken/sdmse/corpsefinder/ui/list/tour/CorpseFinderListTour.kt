@@ -18,20 +18,22 @@ object CorpseFinderListTour : GuidedTour {
      * first corpse row is anchored to explain the per-item markers. A populated result always has at
      * least one row, so the anchored step won't grace-skip.
      */
-    fun definition(): TourDefinition = TourDefinition(
-        id = id,
-        clickProtection = true,
-        steps = listOf(
-            TourStep(
-                stepId = "intro",
-                targetId = null,
-                body = R.string.tour_corpsefinder_intro_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "row",
-                targetId = CORPSE_ROW_TARGET,
-                body = R.string.tour_corpsefinder_row_body.toCaString(),
-            ),
-        ),
-    )
+    fun definition(): TourDefinition =
+        TourDefinition(
+            id = id,
+            clickProtection = true,
+            steps =
+                listOf(
+                    TourStep(
+                        stepId = "intro",
+                        targetId = null,
+                        body = R.string.tour_corpsefinder_intro_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "row",
+                        targetId = CORPSE_ROW_TARGET,
+                        body = R.string.tour_corpsefinder_row_body.toCaString(),
+                    ),
+                ),
+        )
 }

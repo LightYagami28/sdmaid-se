@@ -7,13 +7,18 @@ import kotlin.math.min
 class LogCatLogger : Logging.Logger {
     override fun isLoggable(priority: Logging.Priority): Boolean = true
 
-    override fun log(priority: Logging.Priority, tag: String, message: String, metaData: Map<String, Any>?) {
-
-        val trimmedTag = if (tag.length <= MAX_TAG_LENGTH || Build.VERSION.SDK_INT >= 26) {
-            tag
-        } else {
-            tag.substring(0, MAX_TAG_LENGTH)
-        }
+    override fun log(
+        priority: Logging.Priority,
+        tag: String,
+        message: String,
+        metaData: Map<String, Any>?,
+    ) {
+        val trimmedTag =
+            if (tag.length <= MAX_TAG_LENGTH || Build.VERSION.SDK_INT >= 26) {
+                tag
+            } else {
+                tag.substring(0, MAX_TAG_LENGTH)
+            }
 
         if (message.length < MAX_LOG_LENGTH) {
             writeToLogcat(priority.intValue, trimmedTag, message)
@@ -36,7 +41,11 @@ class LogCatLogger : Logging.Logger {
         }
     }
 
-    private fun writeToLogcat(priority: Int, tag: String, part: String) = when (priority) {
+    private fun writeToLogcat(
+        priority: Int,
+        tag: String,
+        part: String,
+    ) = when (priority) {
         Log.ASSERT -> Log.wtf(tag, part)
         else -> Log.println(priority, tag, part)
     }

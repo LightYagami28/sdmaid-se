@@ -8,7 +8,9 @@ import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.progress.Progress
 import kotlin.reflect.KClass
 
-interface ExpendablesFilter : Progress.Host, Progress.Client {
+interface ExpendablesFilter :
+    Progress.Host,
+    Progress.Client {
     val identifier: ExpendablesFilterIdentifier
         get() = this.javaClass.kotlin
 
@@ -18,10 +20,13 @@ interface ExpendablesFilter : Progress.Host, Progress.Client {
         pkgId: Pkg.Id,
         target: APathLookup<APath>,
         areaType: DataArea.Type,
-        pfpSegs: Segments
+        pfpSegs: Segments,
     ): Match?
 
-    suspend fun process(targets: Collection<Match>, allMatches: Collection<Match>): ProcessResult
+    suspend fun process(
+        targets: Collection<Match>,
+        allMatches: Collection<Match>,
+    ): ProcessResult
 
     data class ProcessResult(
         val success: Collection<Match>,
@@ -47,6 +52,7 @@ interface ExpendablesFilter : Progress.Host, Progress.Client {
 
     interface Factory {
         suspend fun isEnabled(): Boolean
+
         suspend fun create(): ExpendablesFilter
     }
 }

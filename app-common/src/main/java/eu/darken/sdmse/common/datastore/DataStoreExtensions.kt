@@ -13,19 +13,23 @@ import java.io.File
 val DataStore<Preferences>.file: File?
     get() {
         return try {
-            val delegate = this.javaClass
-                .getDeclaredField("delegate").apply { isAccessible = true }
-                .get(this) ?: return null
+            val delegate =
+                this.javaClass
+                    .getDeclaredField("delegate")
+                    .apply { isAccessible = true }
+                    .get(this) ?: return null
 
-            val lazyFile = delegate.javaClass
-                .getDeclaredField("file\$delegate").apply { isAccessible = true }
-                .get(delegate) ?: return null
+            val lazyFile =
+                delegate.javaClass
+                    .getDeclaredField("file\$delegate")
+                    .apply { isAccessible = true }
+                    .get(delegate) ?: return null
 
             lazyFile.javaClass
-                .getDeclaredField("_value").apply { isAccessible = true }
+                .getDeclaredField("_value")
+                .apply { isAccessible = true }
                 .get(lazyFile) as? File
         } catch (e: Exception) {
             null
         }
     }
-

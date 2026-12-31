@@ -3,11 +3,16 @@ package eu.darken.sdmse.common.upgrade.ui
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.AutoAwesome
+import androidx.compose.material.icons.twotone.Favorite
+import androidx.compose.material.icons.twotone.Info
+import androidx.compose.material.icons.twotone.Verified
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,11 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.AutoAwesome
-import androidx.compose.material.icons.twotone.Favorite
-import androidx.compose.material.icons.twotone.Info
-import androidx.compose.material.icons.twotone.Verified
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -33,7 +34,6 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
-import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -61,9 +61,10 @@ fun UpgradeScreenHost(
     // Seeded from the ViewModel's handle-backed pending launch: after a process death while the
     // sponsor page was open, a blank tracker would swallow the very first return. The handle is the
     // authority on whether a return is still expected, so it reconstructs the tracker's state.
-    val sponsorReturnTracker = remember(vm) {
-        SponsorReturnTracker(wentToBackground = vm.hasPendingSponsorLaunch())
-    }
+    val sponsorReturnTracker =
+        remember(vm) {
+            SponsorReturnTracker(wentToBackground = vm.hasPendingSponsorLaunch())
+        }
 
     LaunchedEffect(Unit) {
         vm.snackbarEvents.collect { stringRes ->
@@ -114,31 +115,35 @@ internal fun UpgradeScreen(
     UpgradeScreenScaffold(
         // Status views describe the existing install, not a support ask — they get the composed
         // flavor title, with the postfix highlighted for supporters like the dashboard does it.
-        title = if (view == FossUpgradeView.PITCH) {
-            AnnotatedString(stringResource(R.string.upgrade_screen_title))
-        } else {
-            upgradeScreenTitle(upgraded = view == FossUpgradeView.STATUS_UPGRADED)
-        },
+        title =
+            if (view == FossUpgradeView.PITCH) {
+                AnnotatedString(stringResource(R.string.upgrade_screen_title))
+            } else {
+                upgradeScreenTitle(upgraded = view == FossUpgradeView.STATUS_UPGRADED)
+            },
         onNavigateUp = onNavigateUp,
         snackbarHostState = snackbarHostState,
     ) { paddingValues ->
         when (view) {
             null -> Unit // Route not bound yet (single frame); content lands with the next state.
-            FossUpgradeView.PITCH -> UpgradePitchContent(
-                paddingValues = paddingValues,
-                onGithubSponsors = onGithubSponsors,
-            )
+            FossUpgradeView.PITCH ->
+                UpgradePitchContent(
+                    paddingValues = paddingValues,
+                    onGithubSponsors = onGithubSponsors,
+                )
 
-            FossUpgradeView.STATUS_FREE -> UpgradeStatusFreeContent(
-                paddingValues = paddingValues,
-                onShowUpgradeOptions = onShowUpgradeOptions,
-            )
+            FossUpgradeView.STATUS_FREE ->
+                UpgradeStatusFreeContent(
+                    paddingValues = paddingValues,
+                    onShowUpgradeOptions = onShowUpgradeOptions,
+                )
 
-            FossUpgradeView.STATUS_UPGRADED -> UpgradeStatusUpgradedContent(
-                paddingValues = paddingValues,
-                supporterSince = supporterSince,
-                onOpenSponsors = onOpenSponsors,
-            )
+            FossUpgradeView.STATUS_UPGRADED ->
+                UpgradeStatusUpgradedContent(
+                    paddingValues = paddingValues,
+                    supporterSince = supporterSince,
+                    onOpenSponsors = onOpenSponsors,
+                )
         }
     }
 }
@@ -153,10 +158,11 @@ private fun UpgradePitchContent(
     ) {
         UpgradeHeroCard(
             text = stringResource(R.string.upgrade_screen_preamble),
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+            colors =
+                CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
         )
 
         UpgradeSectionCard(
@@ -174,16 +180,18 @@ private fun UpgradePitchContent(
         }
 
         UpgradeActionCard(
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            ),
+            colors =
+                CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                ),
         ) {
             Button(
                 onClick = onGithubSponsors,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(UpgradeScreenTags.FOSS_SPONSOR),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(UpgradeScreenTags.FOSS_SPONSOR),
             ) {
                 Text(stringResource(R.string.upgrade_screen_sponsor_action))
             }
@@ -213,9 +221,10 @@ private fun UpgradeStatusFreeContent(
             UpgradeSectionBody(text = stringResource(R.string.upgrade_screen_status_free_body))
             Button(
                 onClick = onShowUpgradeOptions,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(UpgradeScreenTags.FOSS_SHOW_OPTIONS),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(UpgradeScreenTags.FOSS_SHOW_OPTIONS),
             ) {
                 Text(stringResource(R.string.upgrade_screen_status_free_action))
             }
@@ -240,19 +249,21 @@ private fun UpgradeStatusUpgradedContent(
             title = stringResource(R.string.upgrade_screen_status_upgraded_title),
             icon = Icons.TwoTone.Verified,
             modifier = Modifier.testTag(UpgradeScreenTags.FOSS_STATUS_UPGRADED),
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ),
+            colors =
+                CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
         ) {
             Text(
                 text = stringResource(R.string.upgrade_screen_status_upgraded_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
             supporterSince?.let { since ->
-                val formatter = remember {
-                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
-                }
+                val formatter =
+                    remember {
+                        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
+                    }
                 Text(
                     text = stringResource(R.string.upgrade_screen_supporter_since, formatter.format(since)),
                     style = MaterialTheme.typography.bodySmall,
@@ -267,9 +278,10 @@ private fun UpgradeStatusUpgradedContent(
             UpgradeSectionBody(text = stringResource(R.string.upgrade_screen_recurring_body))
             OutlinedButton(
                 onClick = onOpenSponsors,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(UpgradeScreenTags.FOSS_DONATE),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(UpgradeScreenTags.FOSS_DONATE),
             ) {
                 Text(stringResource(R.string.upgrade_screen_recurring_action))
             }
@@ -284,14 +296,13 @@ internal class SponsorReturnTracker(
         wentToBackground = true
     }
 
-    fun consumeResumeReturn(): Boolean {
-        return if (wentToBackground) {
+    fun consumeResumeReturn(): Boolean =
+        if (wentToBackground) {
             wentToBackground = false
             true
         } else {
             false
         }
-    }
 }
 
 @Preview2

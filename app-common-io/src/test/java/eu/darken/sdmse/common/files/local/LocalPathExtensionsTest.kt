@@ -77,20 +77,22 @@ class LocalPathExtensionsTest : BaseTest() {
         val file1 = LocalPath.build("test", "file1")
         val file2 = LocalPath.build("test", "file2")
 
-        val lookup1 = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file1"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2 = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file2"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file1"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file2"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
         file1.matches(file1) shouldBe true
         file1.matches(file2) shouldBe false
         file1.matches(lookup1) shouldBe true
@@ -102,25 +104,26 @@ class LocalPathExtensionsTest : BaseTest() {
         file2.matches(lookup2) shouldBe true
     }
 
-
     @Test fun `isAncestorOf operator`() {
         val file1 = LocalPath.build("parent")
         val file2 = LocalPath.build("parent", "child", "niece")
 
-        val lookup1 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child", "niece"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child", "niece"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isAncestorOf(file1) shouldBe false
         file1.isAncestorOf(file2) shouldBe true
@@ -147,20 +150,22 @@ class LocalPathExtensionsTest : BaseTest() {
         val file1 = LocalPath.build("parent")
         val file2 = LocalPath.build("parent", "child", "niece")
 
-        val lookup1 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child", "niece"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child", "niece"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isDescendantOf(file1) shouldBe false
         file1.isDescendantOf(file2) shouldBe false
@@ -183,25 +188,26 @@ class LocalPathExtensionsTest : BaseTest() {
         lookup2.isDescendantOf(lookup2) shouldBe false
     }
 
-
     @Test fun `isParentOf operator`() {
         val file1 = LocalPath.build("parent")
         val file2 = LocalPath.build("parent", "child")
 
-        val lookup1 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isParentOf(file1) shouldBe false
         file1.isParentOf(file2) shouldBe true
@@ -228,20 +234,22 @@ class LocalPathExtensionsTest : BaseTest() {
         val file1 = LocalPath.build("parent")
         val file2 = LocalPath.build("parent", "child")
 
-        val lookup1 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2 = LocalPathLookup(
-            lookedUp = LocalPath.build("parent", "child"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("parent", "child"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.isChildOf(file1) shouldBe false
         file1.isChildOf(file2) shouldBe false
@@ -268,20 +276,22 @@ class LocalPathExtensionsTest : BaseTest() {
         val file1 = LocalPath.build("chi")
         val file2 = LocalPath.build("child")
 
-        val lookup1 = LocalPathLookup(
-            lookedUp = LocalPath.build("chi"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2 = LocalPathLookup(
-            lookedUp = LocalPath.build("child"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("chi"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("child"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         file1.startsWith(file1) shouldBe true
         file1.startsWith(file2) shouldBe false
@@ -303,7 +313,6 @@ class LocalPathExtensionsTest : BaseTest() {
         lookup2.startsWith(lookup1) shouldBe true
         lookup2.startsWith(lookup2) shouldBe true
 
-
         val file3 = LocalPath.build("/data/app/eu.thedarken.sdm.test-")
         val file4 = LocalPath.build("/data/app/eu.thedarken.sdm.test-2/base.apk")
         file4.startsWith(file3) shouldBe true
@@ -313,20 +322,22 @@ class LocalPathExtensionsTest : BaseTest() {
         val prefix = LocalPath.build("pre", "fix")
         val pre = LocalPath.build("pre")
 
-        val prefixLookup = LocalPathLookup(
-            lookedUp = LocalPath.build("pre", "fix"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val preLookup = LocalPathLookup(
-            lookedUp = LocalPath.build("pre"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val prefixLookup =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("pre", "fix"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val preLookup =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("pre"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         prefix.removePrefix(prefix) shouldBe segs()
 
@@ -346,7 +357,6 @@ class LocalPathExtensionsTest : BaseTest() {
 
         prefix.removePrefix(LocalPath.build()) shouldBe segs("pre", "fix")
     }
-
 
     @Test fun `isUncommonAndroidDir - standard subdirs are not uncommon`() {
         LocalPath.build("storage", "emulated", "0", "Android", "data", "com.example").isUncommonAndroidDir shouldBe false
@@ -388,7 +398,11 @@ class LocalPathExtensionsTest : BaseTest() {
     }
 
     @Test fun `performLookup - directory size equals File length (totals must not shift)`() {
-        val d = File(fsDir, "sub").apply { mkdirs(); File(this, "a").writeText("x") }
+        val d =
+            File(fsDir, "sub").apply {
+                mkdirs()
+                File(this, "a").writeText("x")
+            }
         val lookup = LocalPath.build(d).performLookup()
         lookup.fileType shouldBe FileType.DIRECTORY
         // Critical parity: a directory's reported size must stay identical to the old File.length(),
@@ -456,20 +470,22 @@ class LocalPathExtensionsTest : BaseTest() {
         val prefix = LocalPath.build("prefix", "overlap", "folder")
         val pre = LocalPath.build("prefix", "overlap")
 
-        val prefixLookup = LocalPathLookup(
-            lookedUp = LocalPath.build("prefix", "overlap", "folder"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val preLookup = LocalPathLookup(
-            lookedUp = LocalPath.build("prefix", "overlap"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val prefixLookup =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("prefix", "overlap", "folder"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val preLookup =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("prefix", "overlap"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
 
         prefix.removePrefix(prefix, overlap = 0) shouldBe prefix.removePrefix(prefix)
 

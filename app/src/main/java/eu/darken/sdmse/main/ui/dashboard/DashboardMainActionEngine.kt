@@ -98,33 +98,34 @@ class DashboardMainActionEngine(
     private val onStateError: (Throwable) -> Unit,
 ) {
     /** Cold per-setting combine; [oneClickOptionsState] is the single shared collection of it. */
-    private val oneClickOptions: Flow<OneClickOptionsState> = combine(
-        generalSettings.oneClickCorpseFinderEnabled.flow,
-        generalSettings.oneClickSystemCleanerEnabled.flow,
-        generalSettings.oneClickAppCleanerEnabled.flow,
-        generalSettings.oneClickDeduplicatorEnabled.flow,
-    ) { corpseFinderEnabled, systemCleanerEnabled, appCleanerEnabled, deduplicatorEnabled ->
-        OneClickOptionsState(
-            corpseFinderEnabled = corpseFinderEnabled,
-            systemCleanerEnabled = systemCleanerEnabled,
-            appCleanerEnabled = appCleanerEnabled,
-            deduplicatorEnabled = deduplicatorEnabled,
-        )
-    }
+    private val oneClickOptions: Flow<OneClickOptionsState> =
+        combine(
+            generalSettings.oneClickCorpseFinderEnabled.flow,
+            generalSettings.oneClickSystemCleanerEnabled.flow,
+            generalSettings.oneClickAppCleanerEnabled.flow,
+            generalSettings.oneClickDeduplicatorEnabled.flow,
+        ) { corpseFinderEnabled, systemCleanerEnabled, appCleanerEnabled, deduplicatorEnabled ->
+            OneClickOptionsState(
+                corpseFinderEnabled = corpseFinderEnabled,
+                systemCleanerEnabled = systemCleanerEnabled,
+                appCleanerEnabled = appCleanerEnabled,
+                deduplicatorEnabled = deduplicatorEnabled,
+            )
+        }
 
     /**
      * The one-click toggles, shared: the several [heroState] readers take this single collection
      * instead of subscribing to the four settings flows each time. Upstream failures fall back to
      * the defaults rather than freezing the dashboard.
      */
-    private val oneClickOptionsState: StateFlow<OneClickOptionsState> = oneClickOptions
-        .catch { e ->
-            if (e is CancellationException) throw e
-            log(TAG, ERROR) { "oneClickOptions failed: ${e.asLog()}" }
-            onStateError(e)
-            emit(OneClickOptionsState())
-        }
-        .stateIn(scope, SharingStarted.Eagerly, OneClickOptionsState())
+    private val oneClickOptionsState: StateFlow<OneClickOptionsState> =
+        oneClickOptions
+            .catch { e ->
+                if (e is CancellationException) throw e
+                log(TAG, ERROR) { "oneClickOptions failed: ${e.asLog()}" }
+                onStateError(e)
+                emit(OneClickOptionsState())
+            }.stateIn(scope, SharingStarted.Eagerly, OneClickOptionsState())
 
     /** Aggregated "freed" result of the most recent main-action deletion/one-click; null otherwise. */
     private val freedResult = MutableStateFlow<HeroSummary?>(null)
@@ -210,7 +211,10 @@ class DashboardMainActionEngine(
     private val batchState = MutableStateFlow(BatchState())
 
     /** The part of [BatchState] the hero derivation keys on; see [heroState]. */
-    private data class BatchPhase(val id: Long, val isSettled: Boolean)
+    private data class BatchPhase(
+        val id: Long,
+        val isSettled: Boolean,
+    )
 
     /**
      * Whether the current cleanup actually submitted a deletion task, regardless of how much it
@@ -292,147 +296,154 @@ class DashboardMainActionEngine(
      * each tool's internal data as a new public StateFlow across the four app-tool-* modules; that
      * API cost was weighed against this miss and deliberately declined.
      */
-    private val heroState: Flow<HeroState?> = batchState
-        .map { BatchPhase(id = it.id, isSettled = it.pending == 0) }
-        .distinctUntilChanged()
-        .flatMapLatest<BatchPhase, HeroState?> { phase ->
-            eu.darken.sdmse.common.flow.combine(
-                upgradeInfo,
-                taskManager.state,
-                corpseFinder.state,
-                systemCleaner.state,
-                appCleaner.state,
-                deduplicator.state,
-                generalSettings.enableDashboardOneClick.flow,
-                oneClickOptionsState,
-                freedResult,
-                discarding,
-                generalSettings.dashboardHeroAutoShow.flow,
-            ) { upgradeInfo,
-                taskState,
-                corpseState,
-                filterState,
-                junkState,
-                dedupeState,
-                oneClickMode,
-                oneClickOptions,
-                freed,
-                isDiscarding,
-                autoShowEnabled ->
-
-                val actionState = resolveMainAction(
-                    taskState = taskState,
-                    isSettled = phase.isSettled,
-                    corpse = corpseState.data,
-                    system = filterState.data,
-                    app = junkState.data,
-                    dedupe = dedupeState.data,
-                    oneClick = oneClickOptions,
-                    isPro = upgradeInfo?.isPro == true,
-                    oneClickMode = oneClickMode,
-                )
-                // Post-scan "will be freed" takes priority; otherwise, once the action has settled,
-                // show the "freed" result of the last main-action deletion/one-click. While working,
-                // both stay hidden and the bar carries progress. The settle edge gates this too, not
-                // just the idle task manager: the latter reports idle again before the branches fold
-                // in their results, and without the gate the identical "can be freed" card flashes
-                // in that window.
-                //
-                // Deliberately NOT gated on DELETE: a non-Pro user whose only findings are locked
-                // resolves to SCAN/ONECLICK, and that is exactly the state the LOCKED_ONLY card
-                // exists for. Nothing else slips through — [resolveMainAction]'s DELETE conditions
-                // are [buildHeroSummary]'s inclusion conditions, so the builder is already the
-                // filter and returns null wherever the DELETE check used to.
-                val freeable = if (phase.isSettled &&
-                    actionState != BottomBarState.Action.WORKING &&
-                    actionState != BottomBarState.Action.WORKING_CANCELABLE
+    private val heroState: Flow<HeroState?> =
+        batchState
+            .map { BatchPhase(id = it.id, isSettled = it.pending == 0) }
+            .distinctUntilChanged()
+            .flatMapLatest<BatchPhase, HeroState?> { phase ->
+                eu.darken.sdmse.common.flow.combine(
+                    upgradeInfo,
+                    taskManager.state,
+                    corpseFinder.state,
+                    systemCleaner.state,
+                    appCleaner.state,
+                    deduplicator.state,
+                    generalSettings.enableDashboardOneClick.flow,
+                    oneClickOptionsState,
+                    freedResult,
+                    discarding,
+                    generalSettings.dashboardHeroAutoShow.flow,
                 ) {
-                    buildHeroSummary(
-                        corpse = corpseState.data,
-                        system = filterState.data,
-                        app = junkState.data,
-                        dedupe = dedupeState.data,
-                        oneClick = oneClickOptions,
-                        isPro = upgradeInfo?.isPro == true,
-                        scanTimes = taskState.latestScanTimes(),
-                    )
-                } else {
-                    null
-                }
-                val provenance = freedProvenance
-                val settled = freed
-                    ?.takeIf { taskState.isIdle && phase.isSettled }
-                    ?.takeIf { taskState.vouchedFor(provenance) }
-                    ?.let { outcome ->
-                        // What the run left behind, across the tools it submitted to. Recomputed per
-                        // emission from live data, so it tracks later exclusions and per-tool deletes.
-                        val residue = residueOf(
+                    upgradeInfo,
+                    taskState,
+                    corpseState,
+                    filterState,
+                    junkState,
+                    dedupeState,
+                    oneClickMode,
+                    oneClickOptions,
+                    freed,
+                    isDiscarding,
+                    autoShowEnabled,
+                    ->
+
+                    val actionState =
+                        resolveMainAction(
+                            taskState = taskState,
+                            isSettled = phase.isSettled,
                             corpse = corpseState.data,
                             system = filterState.data,
                             app = junkState.data,
                             dedupe = dedupeState.data,
-                            tools = provenance?.submitted.orEmpty(),
-                        )
-                        // Pro-gated findings that survived alongside the outcome, minus anything the
-                        // run submitted to. That filter is not cosmetic: isProForUi() fails open, so
-                        // a cleanup can submit a Pro-gated tool while this combine's [upgradeInfo]
-                        // still reports non-Pro — that tool's leftovers would then be counted by
-                        // [residueOf] *and* returned here, and the card would report the same bytes
-                        // twice under contradictory framing ("5 MB left" and "unlock 5 MB more").
-                        val locked = lockedSlices(
-                            app = junkState.data,
-                            dedupe = dedupeState.data,
                             oneClick = oneClickOptions,
                             isPro = upgradeInfo?.isPro == true,
-                        ).filterNot { it.type in provenance?.submitted.orEmpty() }
-                        outcome.copy(
-                            residueSize = residue?.size ?: 0L,
-                            residueCount = residue?.count ?: 0,
-                            lockedTools = locked,
+                            oneClickMode = oneClickMode,
                         )
-                    }
-                // A settled cleanup outranks [freeable] whatever it freed: whatever data survived it
-                // rebuilds into a FREEABLE card that buries the fact the deletion ran at all. That is
-                // obvious when it freed nothing, but it also holds when it freed plenty and left a
-                // remainder — some junk can never be cleared (a locked system app's cache), so a
-                // cleanup routinely leaves one behind, and reporting only that remainder reads as if
-                // the run found almost nothing.
-                val heroSummary = (settled ?: freeable).takeIf { !isDiscarding }
-                HeroState(
-                    actionState = actionState,
-                    activeTasks = taskState.tasks.filter { it.isActive }.size,
-                    queuedTasks = taskState.tasks.filter { it.isQueued }.size,
-                    heroSummary = heroSummary,
-                    upgradeInfo = upgradeInfo,
-                    batchId = phase.id,
-                    isSettled = phase.isSettled,
-                    autoShowEnabled = autoShowEnabled,
-                )
+                    // Post-scan "will be freed" takes priority; otherwise, once the action has settled,
+                    // show the "freed" result of the last main-action deletion/one-click. While working,
+                    // both stay hidden and the bar carries progress. The settle edge gates this too, not
+                    // just the idle task manager: the latter reports idle again before the branches fold
+                    // in their results, and without the gate the identical "can be freed" card flashes
+                    // in that window.
+                    //
+                    // Deliberately NOT gated on DELETE: a non-Pro user whose only findings are locked
+                    // resolves to SCAN/ONECLICK, and that is exactly the state the LOCKED_ONLY card
+                    // exists for. Nothing else slips through — [resolveMainAction]'s DELETE conditions
+                    // are [buildHeroSummary]'s inclusion conditions, so the builder is already the
+                    // filter and returns null wherever the DELETE check used to.
+                    val freeable =
+                        if (phase.isSettled &&
+                            actionState != BottomBarState.Action.WORKING &&
+                            actionState != BottomBarState.Action.WORKING_CANCELABLE
+                        ) {
+                            buildHeroSummary(
+                                corpse = corpseState.data,
+                                system = filterState.data,
+                                app = junkState.data,
+                                dedupe = dedupeState.data,
+                                oneClick = oneClickOptions,
+                                isPro = upgradeInfo?.isPro == true,
+                                scanTimes = taskState.latestScanTimes(),
+                            )
+                        } else {
+                            null
+                        }
+                    val provenance = freedProvenance
+                    val settled =
+                        freed
+                            ?.takeIf { taskState.isIdle && phase.isSettled }
+                            ?.takeIf { taskState.vouchedFor(provenance) }
+                            ?.let { outcome ->
+                                // What the run left behind, across the tools it submitted to. Recomputed per
+                                // emission from live data, so it tracks later exclusions and per-tool deletes.
+                                val residue =
+                                    residueOf(
+                                        corpse = corpseState.data,
+                                        system = filterState.data,
+                                        app = junkState.data,
+                                        dedupe = dedupeState.data,
+                                        tools = provenance?.submitted.orEmpty(),
+                                    )
+                                // Pro-gated findings that survived alongside the outcome, minus anything the
+                                // run submitted to. That filter is not cosmetic: isProForUi() fails open, so
+                                // a cleanup can submit a Pro-gated tool while this combine's [upgradeInfo]
+                                // still reports non-Pro — that tool's leftovers would then be counted by
+                                // [residueOf] *and* returned here, and the card would report the same bytes
+                                // twice under contradictory framing ("5 MB left" and "unlock 5 MB more").
+                                val locked =
+                                    lockedSlices(
+                                        app = junkState.data,
+                                        dedupe = dedupeState.data,
+                                        oneClick = oneClickOptions,
+                                        isPro = upgradeInfo?.isPro == true,
+                                    ).filterNot { it.type in provenance?.submitted.orEmpty() }
+                                outcome.copy(
+                                    residueSize = residue?.size ?: 0L,
+                                    residueCount = residue?.count ?: 0,
+                                    lockedTools = locked,
+                                )
+                            }
+                    // A settled cleanup outranks [freeable] whatever it freed: whatever data survived it
+                    // rebuilds into a FREEABLE card that buries the fact the deletion ran at all. That is
+                    // obvious when it freed nothing, but it also holds when it freed plenty and left a
+                    // remainder — some junk can never be cleared (a locked system app's cache), so a
+                    // cleanup routinely leaves one behind, and reporting only that remainder reads as if
+                    // the run found almost nothing.
+                    val heroSummary = (settled ?: freeable).takeIf { !isDiscarding }
+                    HeroState(
+                        actionState = actionState,
+                        activeTasks = taskState.tasks.filter { it.isActive }.size,
+                        queuedTasks = taskState.tasks.filter { it.isQueued }.size,
+                        heroSummary = heroSummary,
+                        upgradeInfo = upgradeInfo,
+                        batchId = phase.id,
+                        isSettled = phase.isSettled,
+                        autoShowEnabled = autoShowEnabled,
+                    )
+                }
             }
-        }
-        // Upstream of the retry on purpose: only a real snapshot ends an outage. The fallback the
-        // retry emits below goes straight downstream and must not clear the counter.
-        .onEach { heroStateFailures = 0L }
-        // The share below is eager and permanently subscribed, so there is no later subscription
-        // cycle to restart this on — a terminating operator (`catch`, or a bounded retry) would cost
-        // the dashboard its whole bottom bar for the ViewModel's lifetime over one DataStore blip.
-        // Retry without a bound instead, emitting the null fallback (the bar's "not ready" state)
-        // so the outage is visible, reporting it once per outage rather than per attempt, and
-        // backing off so a permanently broken source can't hot-loop.
-        .retryWhen { error, _ ->
-            if (error is CancellationException) return@retryWhen false
-            if (heroStateFailures == 0L) {
-                log(TAG, ERROR) { "heroState failed: ${error.asLog()}" }
-                onStateError(error)
-            }
-            emit(null)
-            val doublings = heroStateFailures.coerceAtMost(HERO_STATE_RETRY_MAX_DOUBLINGS).toInt()
-            val backoff = minOf(HERO_STATE_RETRY_MAX_MS, HERO_STATE_RETRY_BASE_MS shl doublings)
-            heroStateFailures++
-            delay(backoff)
-            true
-        }
-        .shareIn(scope, SharingStarted.Eagerly, replay = 1)
+            // Upstream of the retry on purpose: only a real snapshot ends an outage. The fallback the
+            // retry emits below goes straight downstream and must not clear the counter.
+            .onEach { heroStateFailures = 0L }
+            // The share below is eager and permanently subscribed, so there is no later subscription
+            // cycle to restart this on — a terminating operator (`catch`, or a bounded retry) would cost
+            // the dashboard its whole bottom bar for the ViewModel's lifetime over one DataStore blip.
+            // Retry without a bound instead, emitting the null fallback (the bar's "not ready" state)
+            // so the outage is visible, reporting it once per outage rather than per attempt, and
+            // backing off so a permanently broken source can't hot-loop.
+            .retryWhen { error, _ ->
+                if (error is CancellationException) return@retryWhen false
+                if (heroStateFailures == 0L) {
+                    log(TAG, ERROR) { "heroState failed: ${error.asLog()}" }
+                    onStateError(error)
+                }
+                emit(null)
+                val doublings = heroStateFailures.coerceAtMost(HERO_STATE_RETRY_MAX_DOUBLINGS).toInt()
+                val backoff = minOf(HERO_STATE_RETRY_MAX_MS, HERO_STATE_RETRY_BASE_MS shl doublings)
+                heroStateFailures++
+                delay(backoff)
+                true
+            }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
 
     init {
         // Baseline for the provenance a settle snapshots: which task execution is currently on record
@@ -440,9 +451,10 @@ class DashboardMainActionEngine(
         // task manager's state flow synchronously.
         scope.launch {
             taskManager.state.collect { state ->
-                tasksOnRecord = state.tasks
-                    .filter { it.isComplete && it.toolType in CLEANUP_TOOLS }
-                    .associate { it.toolType to it.task }
+                tasksOnRecord =
+                    state.tasks
+                        .filter { it.isComplete && it.toolType in CLEANUP_TOOLS }
+                        .associate { it.toolType to it.task }
             }
         }
         // A freshly completed *scan* clears any stale "freed" result. We must only react to a
@@ -470,15 +482,16 @@ class DashboardMainActionEngine(
                 // Under the lock as one unit — the batch read, the decision and the expand write:
                 // a disable arriving in between must not lose to a decision taken before it.
                 expansionLock.withLock {
-                    val decision = resolveAutoExpand(
-                        snapshotBatchId = hero.batchId,
-                        isSettled = hero.isSettled,
-                        hasSummary = hero.heroSummary != null,
-                        // From the same snapshot being judged, never read separately: the setting is a
-                        // combine input so it is causally consistent with the rest of the snapshot.
-                        autoShowEnabled = hero.autoShowEnabled,
-                        batch = batchState.value,
-                    )
+                    val decision =
+                        resolveAutoExpand(
+                            snapshotBatchId = hero.batchId,
+                            isSettled = hero.isSettled,
+                            hasSummary = hero.heroSummary != null,
+                            // From the same snapshot being judged, never read separately: the setting is a
+                            // combine input so it is causally consistent with the rest of the snapshot.
+                            autoShowEnabled = hero.autoShowEnabled,
+                            batch = batchState.value,
+                        )
                     when (decision) {
                         AutoExpandDecision.IGNORE -> return@withLock
                         AutoExpandDecision.DISARM -> Unit
@@ -514,8 +527,7 @@ class DashboardMainActionEngine(
                     failures++
                     delay(backoff)
                     true
-                }
-                .filter { !it }
+                }.filter { !it }
                 .collect {
                     expansionLock.withLock {
                         heroExpanded.value = false
@@ -532,25 +544,24 @@ class DashboardMainActionEngine(
      * derivation has no (or no longer a) usable snapshot. [listIsReady] is the VM's shared flow
      * (derived from its listState) so its upstream isn't collected twice.
      */
-    fun bottomBarState(
-        listIsReady: Flow<Boolean>,
-    ): Flow<BottomBarState?> = combine(
-        heroState,
-        listIsReady,
-        nowTicks,
-    ) { hero, listReady, now ->
-        hero?.let {
-            BottomBarState(
-                isReady = listReady,
-                actionState = it.actionState,
-                activeTasks = it.activeTasks,
-                queuedTasks = it.queuedTasks,
-                heroSummary = it.heroSummary,
-                upgradeInfo = it.upgradeInfo,
-                now = now,
-            )
+    fun bottomBarState(listIsReady: Flow<Boolean>): Flow<BottomBarState?> =
+        combine(
+            heroState,
+            listIsReady,
+            nowTicks,
+        ) { hero, listReady, now ->
+            hero?.let {
+                BottomBarState(
+                    isReady = listReady,
+                    actionState = it.actionState,
+                    activeTasks = it.activeTasks,
+                    queuedTasks = it.queuedTasks,
+                    heroSummary = it.heroSummary,
+                    upgradeInfo = it.upgradeInfo,
+                    now = now,
+                )
+            }
         }
-    }
 
     fun dismissHero() {
         log(TAG) { "dismissHero()" }
@@ -570,42 +581,47 @@ class DashboardMainActionEngine(
      * [dismissHero] (which only hides the card), this clears the tools' data, so the main action
      * no longer threatens deletion. Recoverable by simply rescanning, hence no confirmation step.
      */
-    fun discardResults() = scope.launch {
-        log(TAG, INFO) { "discardResults()" }
-        if (!taskManager.state.first().isIdle) {
-            // A task snuck in between the button click and us; don't queue up behind the tool
-            // locks just to wipe results the user hasn't even seen yet.
-            log(TAG, WARN) { "discardResults(): tasks are running, aborting" }
-            return@launch
+    fun discardResults() =
+        scope.launch {
+            log(TAG, INFO) { "discardResults()" }
+            if (!taskManager.state.first().isIdle) {
+                // A task snuck in between the button click and us; don't queue up behind the tool
+                // locks just to wipe results the user hasn't even seen yet.
+                log(TAG, WARN) { "discardResults(): tasks are running, aborting" }
+                return@launch
+            }
+            discarding.value = true
+            try {
+                freedResult.value = null
+                corpseFinder.discardScanData()
+                systemCleaner.discardScanData()
+                appCleaner.discardScanData()
+                deduplicator.discardScanData()
+                // The dashboard tool cards show the last *task result*, not the tools' data; forget
+                // those too or the cards keep advertising freeable space that no longer exists.
+                taskManager.forgetCompleted(SDMTool.Type.CORPSEFINDER)
+                taskManager.forgetCompleted(SDMTool.Type.SYSTEMCLEANER)
+                taskManager.forgetCompleted(SDMTool.Type.APPCLEANER)
+                taskManager.forgetCompleted(SDMTool.Type.DEDUPLICATOR)
+                // Discard returns the dashboard to its pristine state; the next card-triggered scan
+                // must not inherit this run's auto-expand and pop the hero open by itself.
+                heroExpanded.value = false
+                batchState.update { it.copy(autoExpandArmed = false) }
+            } finally {
+                discarding.value = false
+            }
         }
-        discarding.value = true
-        try {
-            freedResult.value = null
-            corpseFinder.discardScanData()
-            systemCleaner.discardScanData()
-            appCleaner.discardScanData()
-            deduplicator.discardScanData()
-            // The dashboard tool cards show the last *task result*, not the tools' data; forget
-            // those too or the cards keep advertising freeable space that no longer exists.
-            taskManager.forgetCompleted(SDMTool.Type.CORPSEFINDER)
-            taskManager.forgetCompleted(SDMTool.Type.SYSTEMCLEANER)
-            taskManager.forgetCompleted(SDMTool.Type.APPCLEANER)
-            taskManager.forgetCompleted(SDMTool.Type.DEDUPLICATOR)
-            // Discard returns the dashboard to its pristine state; the next card-triggered scan
-            // must not inherit this run's auto-expand and pop the hero open by itself.
-            heroExpanded.value = false
-            batchState.update { it.copy(autoExpandArmed = false) }
-        } finally {
-            discarding.value = false
-        }
-    }
 
     /**
      * Runs one main-action tool branch. A branch of a run that opened a batch ([isTracked]) also
      * closes its share of it, so the freed hero only appears — and auto-expand only resolves — once
      * *all* branches are done. Cancel taps don't open a batch and must not decrement someone else's.
      */
-    private fun launchMainBranch(isTracked: Boolean, isCleanup: Boolean, block: suspend () -> Unit) = scope.launch {
+    private fun launchMainBranch(
+        isTracked: Boolean,
+        isCleanup: Boolean,
+        block: suspend () -> Unit,
+    ) = scope.launch {
         var failed = false
         try {
             block()
@@ -627,13 +643,14 @@ class DashboardMainActionEngine(
                 // untouched, so the identical "can be freed" card would just re-render and the
                 // whole thing reads as "the button did nothing". Say so instead.
                 if (isCleanup && remaining == 0 && cleanupRan.value && !cleanupFailed.value) {
-                    val nothingFreed = HeroSummary(
-                        mode = HeroSummary.Mode.NOTHING_FREED,
-                        totalSize = 0L,
-                        itemCount = 0,
-                        tools = emptyList(),
-                        timestamp = Instant.now(),
-                    )
+                    val nothingFreed =
+                        HeroSummary(
+                            mode = HeroSummary.Mode.NOTHING_FREED,
+                            totalSize = 0L,
+                            itemCount = 0,
+                            tools = emptyList(),
+                            timestamp = Instant.now(),
+                        )
                     // Fold rather than assign: a result arriving from an overlapping cleanup must
                     // win over this placeholder, never be clobbered by it. The lambda stays pure —
                     // `update` retries it on contention.
@@ -646,12 +663,14 @@ class DashboardMainActionEngine(
                 if (isCleanup && remaining == 0) {
                     val submitted = submittedTasks.value
                     val baseline = tasksOnRecord
-                    freedProvenance = FreedProvenance(
-                        acceptable = CLEANUP_TOOLS.associateWith { type ->
-                            listOfNotNull(baseline[type], submitted[type])
-                        },
-                        submitted = submitted.keys,
-                    )
+                    freedProvenance =
+                        FreedProvenance(
+                            acceptable =
+                                CLEANUP_TOOLS.associateWith { type ->
+                                    listOfNotNull(baseline[type], submitted[type])
+                                },
+                            submitted = submitted.keys,
+                        )
                 }
                 // Every branch publishes its own decrement, so this reaches 0 only after the last
                 // one has been through the block above — no matter which got there first.
@@ -668,8 +687,16 @@ class DashboardMainActionEngine(
      * leaves the whole cleanup doing nothing at all.
      */
     private suspend fun freeToolsWillRun(): Boolean {
-        val corpse = corpseFinder.state.first().data.hasData && generalSettings.oneClickCorpseFinderEnabled.value()
-        val system = systemCleaner.state.first().data.hasData && generalSettings.oneClickSystemCleanerEnabled.value()
+        val corpse =
+            corpseFinder.state
+                .first()
+                .data.hasData &&
+                generalSettings.oneClickCorpseFinderEnabled.value()
+        val system =
+            systemCleaner.state
+                .first()
+                .data.hasData &&
+                generalSettings.oneClickSystemCleanerEnabled.value()
         return corpse || system
     }
 
@@ -725,9 +752,10 @@ class DashboardMainActionEngine(
                 BottomBarState.Action.SCAN -> submitTask(CorpseFinderScanTask())
                 BottomBarState.Action.WORKING_CANCELABLE -> taskManager.cancel(SDMTool.Type.CORPSEFINDER)
                 BottomBarState.Action.WORKING -> {}
-                BottomBarState.Action.DELETE -> if (corpseFinder.state.first().data != null) {
-                    runCleanup(SDMTool.Type.CORPSEFINDER, CorpseFinderDeleteTask())
-                }
+                BottomBarState.Action.DELETE ->
+                    if (corpseFinder.state.first().data != null) {
+                        runCleanup(SDMTool.Type.CORPSEFINDER, CorpseFinderDeleteTask())
+                    }
 
                 BottomBarState.Action.ONECLICK -> runCleanup(SDMTool.Type.CORPSEFINDER, CorpseFinderOneClickTask())
             }
@@ -742,9 +770,10 @@ class DashboardMainActionEngine(
                 BottomBarState.Action.SCAN -> submitTask(SystemCleanerScanTask())
                 BottomBarState.Action.WORKING_CANCELABLE -> taskManager.cancel(SDMTool.Type.SYSTEMCLEANER)
                 BottomBarState.Action.WORKING -> {}
-                BottomBarState.Action.DELETE -> if (systemCleaner.state.first().data != null) {
-                    runCleanup(SDMTool.Type.SYSTEMCLEANER, SystemCleanerProcessingTask())
-                }
+                BottomBarState.Action.DELETE ->
+                    if (systemCleaner.state.first().data != null) {
+                        runCleanup(SDMTool.Type.SYSTEMCLEANER, SystemCleanerProcessingTask())
+                    }
 
                 BottomBarState.Action.ONECLICK -> runCleanup(SDMTool.Type.SYSTEMCLEANER, SystemCleanerOneClickTask())
             }
@@ -760,9 +789,17 @@ class DashboardMainActionEngine(
                 BottomBarState.Action.WORKING_CANCELABLE -> taskManager.cancel(SDMTool.Type.APPCLEANER)
                 BottomBarState.Action.WORKING -> {}
                 BottomBarState.Action.DELETE -> {
-                    if (appCleaner.state.first().data.hasActionableData && upgradeRepo.isProForUi()) {
+                    if (appCleaner.state
+                            .first()
+                            .data.hasActionableData &&
+                        upgradeRepo.isProForUi()
+                    ) {
                         runCleanup(SDMTool.Type.APPCLEANER, AppCleanerProcessingTask())
-                    } else if (appCleaner.state.first().data.hasActionableData && !freeToolsWillRun()) {
+                    } else if (appCleaner.state
+                            .first()
+                            .data.hasActionableData &&
+                        !freeToolsWillRun()
+                    ) {
                         onUpgradeRequired()
                     }
                 }
@@ -770,7 +807,11 @@ class DashboardMainActionEngine(
                 BottomBarState.Action.ONECLICK -> {
                     if (upgradeRepo.isProForUi()) {
                         runCleanup(SDMTool.Type.APPCLEANER, AppCleanerOneClickTask())
-                    } else if (appCleaner.state.first().data.hasActionableData && !freeToolsWillRun()) {
+                    } else if (appCleaner.state
+                            .first()
+                            .data.hasActionableData &&
+                        !freeToolsWillRun()
+                    ) {
                         onUpgradeRequired()
                     }
                 }
@@ -786,14 +827,19 @@ class DashboardMainActionEngine(
                 BottomBarState.Action.SCAN -> submitTask(DeduplicatorScanTask())
                 BottomBarState.Action.WORKING_CANCELABLE -> taskManager.cancel(SDMTool.Type.DEDUPLICATOR)
                 BottomBarState.Action.WORKING -> {}
-                BottomBarState.Action.DELETE -> if (deduplicator.state.first().data != null && upgradeRepo.isProForUi()) {
-                    runCleanup(SDMTool.Type.DEDUPLICATOR, DeduplicatorDeleteTask())
-                }
+                BottomBarState.Action.DELETE ->
+                    if (deduplicator.state.first().data != null && upgradeRepo.isProForUi()) {
+                        runCleanup(SDMTool.Type.DEDUPLICATOR, DeduplicatorDeleteTask())
+                    }
 
                 BottomBarState.Action.ONECLICK -> {
                     if (upgradeRepo.isProForUi()) {
                         runCleanup(SDMTool.Type.DEDUPLICATOR, DeduplicatorOneClickTask())
-                    } else if (deduplicator.state.first().data.hasData && !freeToolsWillRun()) {
+                    } else if (deduplicator.state
+                            .first()
+                            .data.hasData &&
+                        !freeToolsWillRun()
+                    ) {
                         onUpgradeRequired()
                     }
                 }
@@ -805,7 +851,10 @@ class DashboardMainActionEngine(
      * Submits one branch's cleanup task and folds its result in. Records the task instance first so
      * [freedProvenance] can later tell this run's results apart from anyone else's.
      */
-    private suspend fun runCleanup(type: SDMTool.Type, task: SDMTool.Task) {
+    private suspend fun runCleanup(
+        type: SDMTool.Type,
+        task: SDMTool.Task,
+    ) {
         submittedTasks.update { it + (type to task) }
         try {
             accumulateFreed(type, submitTask(task))
@@ -813,16 +862,22 @@ class DashboardMainActionEngine(
             // A tool that failed after freeing something records both on its completed task. The
             // failure still propagates to the error dialog, but what it did free belongs in the hero.
             if (e !is CancellationException) {
-                taskManager.state.first().getLatestTask(type)
+                taskManager.state
+                    .first()
+                    .getLatestTask(type)
                     ?.takeIf { it.task === task && it.result != null && it.error != null }
-                    ?.result?.let { accumulateFreed(type, it) }
+                    ?.result
+                    ?.let { accumulateFreed(type, it) }
             }
             throw e
         }
     }
 
     /** Folds a deletion/one-click result into [freedResult] so the hero can show what was freed. */
-    private fun accumulateFreed(type: SDMTool.Type, result: SDMTool.Task.Result) {
+    private fun accumulateFreed(
+        type: SDMTool.Type,
+        result: SDMTool.Task.Result,
+    ) {
         // Reaching here means a deletion task ran for this tool, even if it turned out to free
         // nothing; [launchMainBranch] needs that distinction to report a zero-result cleanup.
         cleanupRan.value = true
@@ -830,8 +885,9 @@ class DashboardMainActionEngine(
         val count = (result as? ReportDetails.AffectedCount)?.affectedCount ?: 0
         if (space <= 0L && count <= 0) return
         freedResult.update { current ->
-            val slices = (current?.tools.orEmpty()).filterNot { it.type == type } +
-                HeroSummary.ToolSlice(type, space, count)
+            val slices =
+                (current?.tools.orEmpty()).filterNot { it.type == type } +
+                    HeroSummary.ToolSlice(type, space, count)
             HeroSummary(
                 mode = HeroSummary.Mode.FREED,
                 totalSize = slices.sumOf { it.size },
@@ -846,12 +902,13 @@ class DashboardMainActionEngine(
         private val TAG = logTag("Dashboard", "MainActionEngine")
 
         /** The tools the main action cleans, i.e. the ones whose data the freed hero summarises. */
-        private val CLEANUP_TOOLS = setOf(
-            SDMTool.Type.CORPSEFINDER,
-            SDMTool.Type.SYSTEMCLEANER,
-            SDMTool.Type.APPCLEANER,
-            SDMTool.Type.DEDUPLICATOR,
-        )
+        private val CLEANUP_TOOLS =
+            setOf(
+                SDMTool.Type.CORPSEFINDER,
+                SDMTool.Type.SYSTEMCLEANER,
+                SDMTool.Type.APPCLEANER,
+                SDMTool.Type.DEDUPLICATOR,
+            )
 
         /** Hero-derivation retry backoff: 1s, doubling per consecutive failure, capped at a minute. */
         private const val HERO_STATE_RETRY_BASE_MS = 1_000L
@@ -880,14 +937,15 @@ class DashboardMainActionEngine(
             hasSummary: Boolean,
             autoShowEnabled: Boolean,
             batch: BatchState,
-        ): AutoExpandDecision = when {
-            !isSettled -> AutoExpandDecision.IGNORE
-            !batch.autoExpandArmed -> AutoExpandDecision.IGNORE
-            batch.id != snapshotBatchId -> AutoExpandDecision.IGNORE
-            !autoShowEnabled -> AutoExpandDecision.DISARM
-            hasSummary -> AutoExpandDecision.EXPAND_AND_DISARM
-            else -> AutoExpandDecision.DISARM
-        }
+        ): AutoExpandDecision =
+            when {
+                !isSettled -> AutoExpandDecision.IGNORE
+                !batch.autoExpandArmed -> AutoExpandDecision.IGNORE
+                batch.id != snapshotBatchId -> AutoExpandDecision.IGNORE
+                !autoShowEnabled -> AutoExpandDecision.DISARM
+                hasSummary -> AutoExpandDecision.EXPAND_AND_DISARM
+                else -> AutoExpandDecision.DISARM
+            }
 
         /**
          * Resolves what the main dashboard button does. Every tool arms DELETE only when it is
@@ -907,19 +965,20 @@ class DashboardMainActionEngine(
             oneClick: OneClickOptionsState,
             isPro: Boolean,
             oneClickMode: Boolean,
-        ): BottomBarState.Action = when {
-            taskState.hasCancellable -> BottomBarState.Action.WORKING_CANCELABLE
-            !taskState.isIdle -> BottomBarState.Action.WORKING
-            // [mainAction] drops any run while the batch is pending, so offering one now would do
-            // nothing (pinned by `the button offers DELETE only once the scan batch settles`).
-            !isSettled -> BottomBarState.Action.WORKING
-            corpse.hasData && oneClick.corpseFinderEnabled -> BottomBarState.Action.DELETE
-            system.hasData && oneClick.systemCleanerEnabled -> BottomBarState.Action.DELETE
-            app.hasActionableData && oneClick.appCleanerEnabled -> BottomBarState.Action.DELETE
-            dedupe.hasData && oneClick.deduplicatorEnabled && isPro -> BottomBarState.Action.DELETE
-            oneClickMode -> BottomBarState.Action.ONECLICK
-            else -> BottomBarState.Action.SCAN
-        }
+        ): BottomBarState.Action =
+            when {
+                taskState.hasCancellable -> BottomBarState.Action.WORKING_CANCELABLE
+                !taskState.isIdle -> BottomBarState.Action.WORKING
+                // [mainAction] drops any run while the batch is pending, so offering one now would do
+                // nothing (pinned by `the button offers DELETE only once the scan batch settles`).
+                !isSettled -> BottomBarState.Action.WORKING
+                corpse.hasData && oneClick.corpseFinderEnabled -> BottomBarState.Action.DELETE
+                system.hasData && oneClick.systemCleanerEnabled -> BottomBarState.Action.DELETE
+                app.hasActionableData && oneClick.appCleanerEnabled -> BottomBarState.Action.DELETE
+                dedupe.hasData && oneClick.deduplicatorEnabled && isPro -> BottomBarState.Action.DELETE
+                oneClickMode -> BottomBarState.Action.ONECLICK
+                else -> BottomBarState.Action.SCAN
+            }
 
         /**
          * The Pro-gated findings this user cannot act on: AppCleaner and Deduplicator, when they
@@ -963,20 +1022,21 @@ class DashboardMainActionEngine(
             isPro: Boolean,
             scanTimes: Map<SDMTool.Type, Instant> = emptyMap(),
         ): HeroSummary? {
-            val tools = buildList {
-                corpse?.takeIf { oneClick.corpseFinderEnabled && it.hasData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, it.totalSize, it.totalCount))
+            val tools =
+                buildList {
+                    corpse?.takeIf { oneClick.corpseFinderEnabled && it.hasData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, it.totalSize, it.totalCount))
+                    }
+                    system?.takeIf { oneClick.systemCleanerEnabled && it.hasData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, it.totalSize, it.totalCount))
+                    }
+                    app?.takeIf { oneClick.appCleanerEnabled && isPro && it.hasActionableData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, it.actionableSize, it.actionableCount))
+                    }
+                    dedupe?.takeIf { oneClick.deduplicatorEnabled && isPro && it.hasData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, it.redundantSize, it.redundantCount))
+                    }
                 }
-                system?.takeIf { oneClick.systemCleanerEnabled && it.hasData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, it.totalSize, it.totalCount))
-                }
-                app?.takeIf { oneClick.appCleanerEnabled && isPro && it.hasActionableData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, it.actionableSize, it.actionableCount))
-                }
-                dedupe?.takeIf { oneClick.deduplicatorEnabled && isPro && it.hasData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, it.redundantSize, it.redundantCount))
-                }
-            }
             val locked = lockedSlices(app = app, dedupe = dedupe, oneClick = oneClick, isPro = isPro)
             if (tools.isEmpty()) {
                 if (locked.isEmpty()) return null
@@ -1017,7 +1077,10 @@ class DashboardMainActionEngine(
          * corrects itself on the next emission. (A snapshot would be wrong here for the same reason
          * it is unusable as a staleness signal — see [vouchedFor].)
          */
-        internal data class Residue(val size: Long, val count: Int)
+        internal data class Residue(
+            val size: Long,
+            val count: Int,
+        )
 
         internal fun residueOf(
             corpse: CorpseFinder.Data?,
@@ -1026,20 +1089,21 @@ class DashboardMainActionEngine(
             dedupe: Deduplicator.Data?,
             tools: Set<SDMTool.Type>,
         ): Residue? {
-            val slices = buildList {
-                corpse?.takeIf { SDMTool.Type.CORPSEFINDER in tools && it.hasData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, it.totalSize, it.totalCount))
+            val slices =
+                buildList {
+                    corpse?.takeIf { SDMTool.Type.CORPSEFINDER in tools && it.hasData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, it.totalSize, it.totalCount))
+                    }
+                    system?.takeIf { SDMTool.Type.SYSTEMCLEANER in tools && it.hasData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, it.totalSize, it.totalCount))
+                    }
+                    app?.takeIf { SDMTool.Type.APPCLEANER in tools && it.hasData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, it.totalSize, it.totalCount))
+                    }
+                    dedupe?.takeIf { SDMTool.Type.DEDUPLICATOR in tools && it.hasData }?.let {
+                        add(HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, it.redundantSize, it.redundantCount))
+                    }
                 }
-                system?.takeIf { SDMTool.Type.SYSTEMCLEANER in tools && it.hasData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, it.totalSize, it.totalCount))
-                }
-                app?.takeIf { SDMTool.Type.APPCLEANER in tools && it.hasData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, it.totalSize, it.totalCount))
-                }
-                dedupe?.takeIf { SDMTool.Type.DEDUPLICATOR in tools && it.hasData }?.let {
-                    add(HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, it.redundantSize, it.redundantCount))
-                }
-            }
             return Residue(size = slices.sumOf { it.size }, count = slices.sumOf { it.count })
         }
     }
@@ -1077,15 +1141,17 @@ internal fun TaskSubmitter.State.vouchedFor(provenance: DashboardMainActionEngin
  * Single source of truth for "what counts as a dashboard scan" — used both to revive a dismissed
  * hero on fresh scans and to stamp [HeroSummary.timestamp].
  */
-internal fun TaskSubmitter.State.latestScanTimes(): Map<SDMTool.Type, Instant> = tasks
-    .filter { task ->
-        task.isComplete && when (task.result) {
-            is CorpseFinderScanTask.Success,
-            is SystemCleanerScanTask.Success,
-            is AppCleanerScanTask.Success,
-            is DeduplicatorScanTask.Success -> true
-            else -> false
-        }
-    }
-    .groupBy { it.toolType }
-    .mapValues { (_, tasks) -> tasks.maxOf { it.completedAt!! } }
+internal fun TaskSubmitter.State.latestScanTimes(): Map<SDMTool.Type, Instant> =
+    tasks
+        .filter { task ->
+            task.isComplete &&
+                when (task.result) {
+                    is CorpseFinderScanTask.Success,
+                    is SystemCleanerScanTask.Success,
+                    is AppCleanerScanTask.Success,
+                    is DeduplicatorScanTask.Success,
+                    -> true
+                    else -> false
+                }
+        }.groupBy { it.toolType }
+        .mapValues { (_, tasks) -> tasks.maxOf { it.completedAt!! } }

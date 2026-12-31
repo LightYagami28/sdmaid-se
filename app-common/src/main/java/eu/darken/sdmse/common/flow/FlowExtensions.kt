@@ -27,41 +27,45 @@ fun <T : Any> Flow<T>.shareLatest(
     .catch {
         if (tag != null) log(tag, VERBOSE) { "shareLatest(...) catch(): ${it.asLog()}" }
         throw it
-    }
-    .stateIn(
+    }.stateIn(
         scope = scope,
         started = started,
-        initialValue = null
+        initialValue = null,
+    ).filterNotNull()
+
+fun <T : Any?> Flow<T>.replayingShare(scope: CoroutineScope) =
+    this.shareIn(
+        scope = scope,
+        replay = 1,
+        started = SharingStarted.WhileSubscribed(replayExpiration = Duration.ZERO),
     )
-    .filterNotNull()
 
-fun <T : Any?> Flow<T>.replayingShare(scope: CoroutineScope) = this.shareIn(
-    scope = scope,
-    replay = 1,
-    started = SharingStarted.WhileSubscribed(replayExpiration = Duration.ZERO)
-)
+fun <T> Flow<T>.withPrevious(): Flow<Pair<T?, T>> =
+    this
+        .scan(Pair<T?, T?>(null, null)) { previous, current -> Pair(previous.second, current) }
+        .drop(1)
+        .map {
+            @Suppress("UNCHECKED_CAST")
+            it as Pair<T?, T>
+        }
 
-fun <T> Flow<T>.withPrevious(): Flow<Pair<T?, T>> = this
-    .scan(Pair<T?, T?>(null, null)) { previous, current -> Pair(previous.second, current) }
-    .drop(1)
-    .map {
-        @Suppress("UNCHECKED_CAST")
-        it as Pair<T?, T>
+fun <T> Flow<T>.onError(block: suspend (Throwable) -> Unit) =
+    this.catch {
+        block(it)
+        throw it
     }
 
+fun <T> Flow<T>.takeUntilAfter(predicate: suspend (T) -> Boolean) =
+    transformWhile {
+        val fullfilled = predicate(it)
+        emit(it)
+        !fullfilled // We keep emitting until condition is fullfilled = true
+    }
 
-fun <T> Flow<T>.onError(block: suspend (Throwable) -> Unit) = this.catch {
-    block(it)
-    throw it
-}
-
-fun <T> Flow<T>.takeUntilAfter(predicate: suspend (T) -> Boolean) = transformWhile {
-    val fullfilled = predicate(it)
-    emit(it)
-    !fullfilled // We keep emitting until condition is fullfilled = true
-}
-
-fun <T> Flow<T>.setupCommonEventHandlers(tag: String, identifier: () -> String) = this
+fun <T> Flow<T>.setupCommonEventHandlers(
+    tag: String,
+    identifier: () -> String,
+) = this
     .onStart { log(tag, VERBOSE) { "${identifier()}.onStart()" } }
     .onEach { log(tag, VERBOSE) { "${identifier()}.onEach(): $it" } }
     .onCompletion { log(tag, VERBOSE) { "${identifier()}.onCompletion()" } }
@@ -74,5 +78,10 @@ fun <T> Flow<T>.setupCommonEventHandlers(tag: String, identifier: () -> String) 
         }
     }
 
-suspend fun <T> Flow<*>.launchForAction(scope: CoroutineScope, action: suspend () -> T): T = this
-    .launchIn(scope).cancelAfterRun(action)
+suspend fun <T> Flow<*>.launchForAction(
+    scope: CoroutineScope,
+    action: suspend () -> T,
+): T =
+    this
+        .launchIn(scope)
+        .cancelAfterRun(action)

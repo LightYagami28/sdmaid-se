@@ -32,10 +32,12 @@ class SpaceSnapshotDaoTest : BaseTest() {
 
     @Before
     fun setup() {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), ReportsRoomDb::class.java)
-            .addTypeConverter(APathTypeConverter(Json))
-            .allowMainThreadQueries()
-            .build()
+        db =
+            Room
+                .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), ReportsRoomDb::class.java)
+                .addTypeConverter(APathTypeConverter(Json))
+                .allowMainThreadQueries()
+                .build()
         dao = db.spaceSnapshots()
     }
 
@@ -62,10 +64,11 @@ class SpaceSnapshotDaoTest : BaseTest() {
     }
 
     /** Ascending by time, i.e. oldest (largest age) first. */
-    private fun expectedWithin(days: Long): List<Instant> = ageDays
-        .filter { it <= days }
-        .sortedDescending()
-        .map { daysAgo(it) }
+    private fun expectedWithin(days: Long): List<Instant> =
+        ageDays
+            .filter { it <= days }
+            .sortedDescending()
+            .map { daysAgo(it) }
 
     @Test
     fun `range query returns rows at or after the boundary for one storage in ascending order`() =
@@ -93,23 +96,24 @@ class SpaceSnapshotDaoTest : BaseTest() {
                 val remaining = dao.getAll(Instant.EPOCH).first()
                 listOf(storageA, storageB).forEach { storageId ->
                     remaining.filter { it.storageId == storageId }.map { it.recordedAt } shouldBe
-                            expectedWithin(days)
+                        expectedWithin(days)
                 }
                 remaining.map { it.storageId }.toSet() shouldBe setOf(storageA, storageB)
             }
         }
 
     @Test
-    fun `widening the range after a prune does not bring back deleted history`() = runBlocking<Unit> {
-        seed()
+    fun `widening the range after a prune does not bring back deleted history`() =
+        runBlocking<Unit> {
+            seed()
 
-        dao.deleteOlderThan(daysAgo(90))
+            dao.deleteOlderThan(daysAgo(90))
 
-        listOf(storageA, storageB).forEach { storageId ->
-            val rows = dao.getByStorageId(storageId, daysAgo(365)).first()
+            listOf(storageA, storageB).forEach { storageId ->
+                val rows = dao.getByStorageId(storageId, daysAgo(365)).first()
 
-            rows.map { it.recordedAt } shouldBe expectedWithin(90)
-            rows.none { it.recordedAt < daysAgo(90) } shouldBe true
+                rows.map { it.recordedAt } shouldBe expectedWithin(90)
+                rows.none { it.recordedAt < daysAgo(90) } shouldBe true
+            }
         }
-    }
 }

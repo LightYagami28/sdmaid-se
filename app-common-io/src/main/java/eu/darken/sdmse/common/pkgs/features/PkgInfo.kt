@@ -22,9 +22,10 @@ interface PkgInfo : Pkg {
         get() = packageInfo.versionName
 
     fun <T> tryField(fieldName: String): T? {
-        val field = PackageInfo::class.java.getDeclaredField(fieldName).apply {
-            isAccessible = true
-        }
+        val field =
+            PackageInfo::class.java.getDeclaredField(fieldName).apply {
+                isAccessible = true
+            }
         @Suppress("UNCHECKED_CAST")
         return field.get(packageInfo) as? T
     }

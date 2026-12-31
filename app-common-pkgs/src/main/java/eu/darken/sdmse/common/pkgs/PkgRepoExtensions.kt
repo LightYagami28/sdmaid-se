@@ -15,18 +15,14 @@ fun PkgRepo.pkgs(): Flow<Collection<Installed>> = data.map { it.pkgs }
 
 suspend fun PkgRepo.current(): Collection<Installed> = pkgs().first()
 
-suspend fun PkgRepo.get(
-    pkgId: Pkg.Id,
-): Collection<Installed> = query(pkgId, null)
+suspend fun PkgRepo.get(pkgId: Pkg.Id): Collection<Installed> = query(pkgId, null)
 
 suspend fun PkgRepo.get(
     pkgId: Pkg.Id,
     userHandle: UserHandle2?,
 ): Installed? = query(pkgId, userHandle).singleOrNull()
 
-suspend fun PkgRepo.get(
-    installId: InstallId
-): Installed? = query(installId.pkgId, installId.userHandle).singleOrNull()
+suspend fun PkgRepo.get(installId: InstallId): Installed? = query(installId.pkgId, installId.userHandle).singleOrNull()
 
 suspend fun PkgRepo.isInstalled(
     pkgId: Pkg.Id,
@@ -53,6 +49,5 @@ suspend fun PkgRepo.getPkgsForUid(uid: Long): Set<Installed> {
             // applicationInfo.uid is the appId in the package's own user-space, so compare modulo the range.
             val pkgUid = pkg.applicationInfo?.uid ?: return@filter false
             pkgUid > 0 && pkgUid % PER_USER_RANGE == appId
-        }
-        .toSet()
+        }.toSet()
 }

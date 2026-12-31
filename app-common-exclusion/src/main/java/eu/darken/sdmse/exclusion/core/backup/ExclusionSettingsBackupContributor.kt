@@ -14,11 +14,13 @@ import javax.inject.Singleton
 /** Backs up exclusion *settings* (e.g. which built-in defaults were removed). The user's own
  *  exclusions are handled separately by the exclusions content contributor. */
 @Singleton
-class ExclusionSettingsBackupContributor @Inject constructor(
-    settings: ExclusionSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "exclusion.settings"
-}
+class ExclusionSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: ExclusionSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "exclusion.settings"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

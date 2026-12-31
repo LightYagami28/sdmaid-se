@@ -15,60 +15,65 @@ import java.io.IOException
 
 class AcsConsentTest : BaseTest() {
     @Test
-    fun `current is null and await suspends until the first emission`() = runTest2 {
-        val source = MutableSharedFlow<Boolean?>()
-        val consent = AcsConsent(source, backgroundScope)
-        runCurrent()
+    fun `current is null and await suspends until the first emission`() =
+        runTest2 {
+            val source = MutableSharedFlow<Boolean?>()
+            val consent = AcsConsent(source, backgroundScope)
+            runCurrent()
 
-        consent.current shouldBe null
+            consent.current shouldBe null
 
-        val awaited = async { consent.await() }
-        runCurrent()
-        awaited.isCompleted shouldBe false
+            val awaited = async { consent.await() }
+            runCurrent()
+            awaited.isCompleted shouldBe false
 
-        source.emit(true)
-        runCurrent()
+            source.emit(true)
+            runCurrent()
 
-        awaited.await() shouldBe true
-        consent.current shouldBe true
-    }
-
-    @Test
-    fun `a stored null is not mistaken for not-loaded-yet`() = runTest2 {
-        val consent = AcsConsent(flowOf(null), backgroundScope)
-
-        consent.await() shouldBe null
-        consent.current shouldBe null
-    }
-
-    @Test
-    fun `a failing source is retried and recovers`() = runTest2 {
-        var attempts = 0
-        val source = flow {
-            attempts++
-            if (attempts == 1) throw IOException("Read failed")
-            emit(true)
+            awaited.await() shouldBe true
+            consent.current shouldBe true
         }
-        val consent = AcsConsent(source, backgroundScope)
-
-        advanceTimeBy(1001)
-        runCurrent()
-
-        consent.current shouldBe true
-        consent.await() shouldBe true
-        attempts shouldBe 2
-    }
 
     @Test
-    fun `later emissions are propagated`() = runTest2 {
-        val source = MutableStateFlow<Boolean?>(true)
-        val consent = AcsConsent(source, backgroundScope)
+    fun `a stored null is not mistaken for not-loaded-yet`() =
+        runTest2 {
+            val consent = AcsConsent(flowOf(null), backgroundScope)
 
-        consent.await() shouldBe true
+            consent.await() shouldBe null
+            consent.current shouldBe null
+        }
 
-        source.value = false
-        runCurrent()
+    @Test
+    fun `a failing source is retried and recovers`() =
+        runTest2 {
+            var attempts = 0
+            val source =
+                flow {
+                    attempts++
+                    if (attempts == 1) throw IOException("Read failed")
+                    emit(true)
+                }
+            val consent = AcsConsent(source, backgroundScope)
 
-        consent.current shouldBe false
-    }
+            advanceTimeBy(1001)
+            runCurrent()
+
+            consent.current shouldBe true
+            consent.await() shouldBe true
+            attempts shouldBe 2
+        }
+
+    @Test
+    fun `later emissions are propagated`() =
+        runTest2 {
+            val source = MutableStateFlow<Boolean?>(true)
+            val consent = AcsConsent(source, backgroundScope)
+
+            consent.await() shouldBe true
+
+            source.value = false
+            runCurrent()
+
+            consent.current shouldBe false
+        }
 }

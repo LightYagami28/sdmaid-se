@@ -9,14 +9,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 @Parcelize
 data class UserHandle2(
-    val handleId: Int = 0
+    val handleId: Int = 0,
 ) : Parcelable {
     fun asUserHandle(): UserHandle {
-        val userParcel = Parcel.obtain().apply {
-            writeInt(handleId)
-            setDataPosition(0)
-        }
+        val userParcel =
+            Parcel.obtain().apply {
+                writeInt(handleId)
+                setDataPosition(0)
+            }
         return UserHandle(userParcel)
     }
-
 }

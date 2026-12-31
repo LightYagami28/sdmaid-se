@@ -34,9 +34,10 @@ class TaskResultNotificationsTest : BaseTest() {
     private val notificationManager: NotificationManager
         get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    private fun result(info: String): SDMTool.Task.Result = mockk(relaxed = true) {
-        every { primaryInfo } returns info.toCaString()
-    }
+    private fun result(info: String): SDMTool.Task.Result =
+        mockk(relaxed = true) {
+            every { primaryInfo } returns info.toCaString()
+        }
 
     private fun managedTask(
         result: SDMTool.Task.Result?,
@@ -50,12 +51,13 @@ class TaskResultNotificationsTest : BaseTest() {
         error = error,
     )
 
-    private fun existingOpenPendingIntent(): PendingIntent? = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, MainActivity::class.java),
-        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
-    )
+    private fun existingOpenPendingIntent(): PendingIntent? =
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
 
     private fun Notification.body(): String = extras.getCharSequence(Notification.EXTRA_TEXT).toString()
 
@@ -63,9 +65,10 @@ class TaskResultNotificationsTest : BaseTest() {
     fun `a task that failed after freeing something reports what it freed`() {
         val notifications = TaskResultNotifications(context, notificationManager)
 
-        val notification = notifications.getNotification(
-            managedTask(result("46 expendable items deleted"), IOException("Screen went off")),
-        )
+        val notification =
+            notifications.getNotification(
+                managedTask(result("46 expendable items deleted"), IOException("Screen went off")),
+            )
 
         notification.body() shouldBe "46 expendable items deleted"
     }

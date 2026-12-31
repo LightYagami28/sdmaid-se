@@ -6,7 +6,6 @@ import testhelpers.BaseTest
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
-
 class ByteFormatterTest : BaseTest() {
     @Test fun `unit stripping`() {
         val ds = DecimalFormatSymbols(Locale.getDefault()).decimalSeparator

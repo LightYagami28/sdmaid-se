@@ -31,11 +31,10 @@ import java.lang.reflect.Method
 @Parcelize
 @TypeParceler<Any, AnyParceler>
 class StorageVolumeX(
-    private val volumeObj: Any
+    private val volumeObj: Any,
 ) : Parcelable {
     private val volumeClass: Class<*>
         get() = volumeObj.javaClass
-
 
     private val volume: StorageVolume
         get() = volumeObj as StorageVolume
@@ -78,12 +77,13 @@ class StorageVolumeX(
     }
 
     val path: String?
-        get() = try {
-            methodGetPath?.invoke(volumeObj) as? String
-        } catch (e: ReflectiveOperationException) {
-            log(TAG) { "StorageVolume.path reflection failed." }
-            null
-        } ?: directory?.path
+        get() =
+            try {
+                methodGetPath?.invoke(volumeObj) as? String
+            } catch (e: ReflectiveOperationException) {
+                log(TAG) { "StorageVolume.path reflection failed." }
+                null
+            } ?: directory?.path
 
     @IgnoredOnParcel
     private val methodGetPathFile: Method? by lazy {
@@ -106,12 +106,13 @@ class StorageVolumeX(
     }
 
     val userLabel: String?
-        get() = try {
-            methodGetUserLabel?.invoke(volumeObj) as? String
-        } catch (e: ReflectiveOperationException) {
-            log(TAG) { "StorageVolume.userLabel reflection failed." }
-            null
-        }
+        get() =
+            try {
+                methodGetUserLabel?.invoke(volumeObj) as? String
+            } catch (e: ReflectiveOperationException) {
+                log(TAG) { "StorageVolume.userLabel reflection failed." }
+                null
+            }
 
     @IgnoredOnParcel
     private val methodGetDescription: Method? by lazy {
@@ -123,21 +124,22 @@ class StorageVolumeX(
         }
     }
 
-    fun getDescription(context: Context?): String? = if (hasApiLevel(30)) {
-        volume.getDescription(context)
-    } else {
-        try {
+    fun getDescription(context: Context?): String? =
+        if (hasApiLevel(30)) {
+            volume.getDescription(context)
+        } else {
             try {
-                methodGetDescription?.invoke(volumeObj, context) as? String
-            } catch (e: Resources.NotFoundException) {
-                log(TAG, ERROR) { "Resource not found for description. ${e.asLog()}" }
+                try {
+                    methodGetDescription?.invoke(volumeObj, context) as? String
+                } catch (e: Resources.NotFoundException) {
+                    log(TAG, ERROR) { "Resource not found for description. ${e.asLog()}" }
+                    null
+                }
+            } catch (e: ReflectiveOperationException) {
+                log(TAG) { "StorageVolume.getDescription reflection failed." }
                 null
             }
-        } catch (e: ReflectiveOperationException) {
-            log(TAG) { "StorageVolume.getDescription reflection failed." }
-            null
         }
-    }
 
     @IgnoredOnParcel
     private val methodGetOwner: Method? by lazy {
@@ -150,15 +152,16 @@ class StorageVolumeX(
     }
 
     val owner: UserHandle?
-        get() = try {
-            methodGetOwner?.invoke(volumeObj) as? UserHandle
-        } catch (e: NoSuchMethodException) {
-            if (!hasApiLevel(30)) log(TAG, ERROR) { "StorageVolumeX.getOwner() unavailable." }
-            null
-        } catch (e: Exception) {
-            log(TAG, ERROR) { "StorageVolumeX.getOwner() threw an error: ${e.asLog()}" }
-            null
-        }
+        get() =
+            try {
+                methodGetOwner?.invoke(volumeObj) as? UserHandle
+            } catch (e: NoSuchMethodException) {
+                if (!hasApiLevel(30)) log(TAG, ERROR) { "StorageVolumeX.getOwner() unavailable." }
+                null
+            } catch (e: Exception) {
+                log(TAG, ERROR) { "StorageVolumeX.getOwner() threw an error: ${e.asLog()}" }
+                null
+            }
 
     @Suppress("DEPRECATION")
     fun createAccessIntent(directory: String? = null): Intent? {
@@ -185,41 +188,45 @@ class StorageVolumeX(
         }
 
     val documentUri: Uri?
-        get() = rootUri?.let {
-            it.toString()
-                .replace("/root/", "/document/")
-                .toUri()
-        }
+        get() =
+            rootUri?.let {
+                it
+                    .toString()
+                    .replace("/root/", "/document/")
+                    .toUri()
+            }
 
     val treeUri: Uri?
-        get() = rootUri?.let {
-            it.toString()
-                .replace("/root/", "/tree/")
-                .toUri()
-        }
-
+        get() =
+            rootUri?.let {
+                it
+                    .toString()
+                    .replace("/root/", "/tree/")
+                    .toUri()
+            }
 
     val directory: File?
         @SuppressLint("NewApi")
-        get() = if (hasApiLevel(30)) {
-            volume.directory
-        } else {
-            try {
-                methodGetPathFile?.invoke(volumeObj) as? File
-            } catch (e: ReflectiveOperationException) {
-                log(TAG) { "StorageVolume.pathFile reflection failed." }
-                null
+        get() =
+            if (hasApiLevel(30)) {
+                volume.directory
+            } else {
+                try {
+                    methodGetPathFile?.invoke(volumeObj) as? File
+                } catch (e: ReflectiveOperationException) {
+                    log(TAG) { "StorageVolume.pathFile reflection failed." }
+                    null
+                }
             }
 
+    fun dump(): String =
+        try {
+            val dumpMethod = volumeClass.getMethod("dump")
+            dumpMethod.invoke(volumeObj) as String
+        } catch (e: Exception) {
+            log(TAG, VERBOSE) { "dump() unavailable." }
+            this.toString()
         }
-
-    fun dump(): String = try {
-        val dumpMethod = volumeClass.getMethod("dump")
-        dumpMethod.invoke(volumeObj) as String
-    } catch (e: Exception) {
-        log(TAG, VERBOSE) { "dump() unavailable." }
-        this.toString()
-    }
 
     override fun toString(): String {
         val sb = StringBuilder("StorageVolumeX(")
@@ -249,5 +256,8 @@ class StorageVolumeX(
 internal object AnyParceler : Parceler<Any> {
     override fun create(parcel: Parcel): Any = parcel.readParcelable(StorageVolumeX::class.java.classLoader)!!
 
-    override fun Any.write(parcel: Parcel, flags: Int) = parcel.writeParcelable(this as Parcelable, flags)
+    override fun Any.write(
+        parcel: Parcel,
+        flags: Int,
+    ) = parcel.writeParcelable(this as Parcelable, flags)
 }

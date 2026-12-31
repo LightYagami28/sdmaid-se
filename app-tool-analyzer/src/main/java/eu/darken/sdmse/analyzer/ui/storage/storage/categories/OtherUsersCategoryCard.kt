@@ -44,9 +44,12 @@ internal fun OtherUsersCategoryCard(
     val context = LocalContext.current
     val storage = row.storage
     val content = row.category
-    val percentUsed: Int = if (storage.spaceUsed > 0L) {
-        ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
-    } else 0
+    val percentUsed: Int =
+        if (storage.spaceUsed > 0L) {
+            ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
+        } else {
+            0
+        }
     val usedText = Formatter.formatShortFileSize(context, content.spaceUsed)
     val groupSizes = content.groups.associate { it.id to it.groupSize }
 
@@ -85,10 +88,11 @@ internal fun OtherUsersCategoryCard(
             }
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -116,16 +120,18 @@ private fun OtherUserRow(
     val context = LocalContext.current
     // Only app data is exact on the stats tier, and nothing is exact while the user's areas are
     // locked. Say so instead of presenting a partial number as this user's total storage.
-    val hint = when {
-        !user.appDataKnown -> stringResource(R.string.analyzer_storage_content_type_otherusers_user_unknown)
-        !user.sharedMediaKnown -> stringResource(R.string.analyzer_storage_content_type_otherusers_user_partial)
-        else -> null
-    }
+    val hint =
+        when {
+            !user.appDataKnown -> stringResource(R.string.analyzer_storage_content_type_otherusers_user_unknown)
+            !user.sharedMediaKnown -> stringResource(R.string.analyzer_storage_content_type_otherusers_user_partial)
+            else -> null
+        }
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (user.isBrowsable) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(if (user.isBrowsable) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -164,10 +170,11 @@ private fun OtherUsersCategoryCardPreview() {
     val storage = previewDeviceStorage()
     PreviewWrapper {
         OtherUsersCategoryCard(
-            row = StorageContentViewModel.Row.OtherUsers(
-                storage = storage,
-                category = previewOtherUsersCategory(storageId = storage.id),
-            ),
+            row =
+                StorageContentViewModel.Row.OtherUsers(
+                    storage = storage,
+                    category = previewOtherUsersCategory(storageId = storage.id),
+                ),
         )
     }
 }

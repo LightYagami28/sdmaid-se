@@ -24,10 +24,14 @@ data class DeletionPreview(
     companion object {
         const val MAX_BUCKETS = 5
 
-        fun from(items: List<SwipeItem>, sourcePaths: Collection<APath>): DeletionPreview {
-            val pending = items.filter {
-                it.decision == SwipeDecision.DELETE || it.decision == SwipeDecision.DELETE_FAILED
-            }
+        fun from(
+            items: List<SwipeItem>,
+            sourcePaths: Collection<APath>,
+        ): DeletionPreview {
+            val pending =
+                items.filter {
+                    it.decision == SwipeDecision.DELETE || it.decision == SwipeDecision.DELETE_FAILED
+                }
             if (pending.isEmpty()) return DeletionPreview(emptyList(), 0)
 
             val sourceSegments = sourcePaths.map { it.segments }
@@ -36,9 +40,10 @@ data class DeletionPreview(
 
             pending.forEach { item ->
                 val itemSegs = item.lookup.segments
-                val bestSource = sourceSegments
-                    .filter { it.isAncestorOf(itemSegs) }
-                    .maxByOrNull { it.size } ?: return@forEach
+                val bestSource =
+                    sourceSegments
+                        .filter { it.isAncestorOf(itemSegs) }
+                        .maxByOrNull { it.size } ?: return@forEach
                 val relative = itemSegs.drop(bestSource.size)
                 if (relative.size < 2) return@forEach
                 val key = relative.first()
@@ -46,9 +51,10 @@ data class DeletionPreview(
                 sizes.merge(key, item.lookup.size) { a, b -> a + b }
             }
 
-            val buckets = counts.keys
-                .map { key -> DeletionBucket(label = key, count = counts.getValue(key), size = sizes.getValue(key)) }
-                .sortedByDescending { it.size }
+            val buckets =
+                counts.keys
+                    .map { key -> DeletionBucket(label = key, count = counts.getValue(key), size = sizes.getValue(key)) }
+                    .sortedByDescending { it.size }
 
             val top = buckets.take(MAX_BUCKETS)
             val more = (buckets.size - MAX_BUCKETS).coerceAtLeast(0)

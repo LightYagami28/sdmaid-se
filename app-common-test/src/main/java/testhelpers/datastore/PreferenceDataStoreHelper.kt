@@ -37,17 +37,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 fun createPreferenceDataStore(
     scope: CoroutineScope,
     produceFile: () -> File,
-): DataStore<Preferences> = PreferenceDataStoreFactory.create(
-    storage = ReplacingFileStorage(PreferencesFileSerializer, produceFile),
-    scope = scope,
-)
+): DataStore<Preferences> =
+    PreferenceDataStoreFactory.create(
+        storage = ReplacingFileStorage(PreferencesFileSerializer, produceFile),
+        scope = scope,
+    )
 
 private class ReplacingFileStorage<T>(
     private val serializer: Serializer<T>,
     private val produceFile: () -> File,
 ) : Storage<T> {
-    override fun createConnection(): StorageConnection<T> =
-        ReplacingFileStorageConnection(produceFile().canonicalFile, serializer)
+    override fun createConnection(): StorageConnection<T> = ReplacingFileStorageConnection(produceFile().canonicalFile, serializer)
 }
 
 private class ReplacingFileStorageConnection<T>(
@@ -91,7 +91,10 @@ private class ReplacingFileStorageConnection<T>(
 
     private fun checkNotClosed() = check(!closed.get()) { "StorageConnection has already been disposed." }
 
-    private fun moveReplacing(source: File, target: File) {
+    private fun moveReplacing(
+        source: File,
+        target: File,
+    ) {
         try {
             Files.move(
                 source.toPath(),
@@ -108,7 +111,8 @@ private class ReplacingFileStorageConnection<T>(
 private open class FileReadScope<T>(
     protected val file: File,
     protected val serializer: Serializer<T>,
-) : ReadScope<T>, Closeable {
+) : ReadScope<T>,
+    Closeable {
     private val closed = AtomicBoolean(false)
 
     override suspend fun readData(): T {
@@ -130,7 +134,8 @@ private open class FileReadScope<T>(
 private class FileWriteScope<T>(
     file: File,
     serializer: Serializer<T>,
-) : FileReadScope<T>(file, serializer), WriteScope<T> {
+) : FileReadScope<T>(file, serializer),
+    WriteScope<T> {
     override suspend fun writeData(value: T) {
         checkNotClosed()
         FileOutputStream(file).use { stream ->

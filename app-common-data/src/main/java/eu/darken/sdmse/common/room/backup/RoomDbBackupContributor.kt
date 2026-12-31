@@ -62,7 +62,10 @@ abstract class RoomDbBackupContributor(
         compareToLive(sqliteProvider(), backup)
     }
 
-    override suspend fun restoreFrom(source: File, mode: RestoreMode) {
+    override suspend fun restoreFrom(
+        source: File,
+        mode: RestoreMode,
+    ) {
         // Validated again even though the manager preflights — restoreFrom must be safe on its own.
         validate(source)
         val db = sqliteProvider()
@@ -86,7 +89,12 @@ abstract class RoomDbBackupContributor(
     }
 
     /** Schema equality is proven by [validate], so all live columns are copied verbatim. */
-    private fun copyTable(backup: SQLiteDatabase, db: SupportSQLiteDatabase, table: String, mode: RestoreMode): Int {
+    private fun copyTable(
+        backup: SQLiteDatabase,
+        db: SupportSQLiteDatabase,
+        table: String,
+        mode: RestoreMode,
+    ): Int {
         val cols = columns(db, "main", table)
         val colList = cols.joinToString(", ") { "`$it`" }
         if (mode == RestoreMode.REPLACE) db.execSQL("DELETE FROM main.`$table`")
@@ -122,38 +130,42 @@ abstract class RoomDbBackupContributor(
      * Opens [source] read-only on a throwaway connection, with a no-op error handler so the framework
      * never auto-deletes a file it deems corrupt.
      */
-    private fun openBackup(source: File): SQLiteDatabase = try {
-        SQLiteDatabase.openDatabase(source.absolutePath, null, SQLiteDatabase.OPEN_READONLY) { /* no-op */ }
-    } catch (e: Exception) {
-        throw InvalidBackupException("Backup database '$key' is not a valid SQLite database", e)
-    }
+    private fun openBackup(source: File): SQLiteDatabase =
+        try {
+            SQLiteDatabase.openDatabase(source.absolutePath, null, SQLiteDatabase.OPEN_READONLY) { /* no-op */ }
+        } catch (e: Exception) {
+            throw InvalidBackupException("Backup database '$key' is not a valid SQLite database", e)
+        }
 
     /** Extracts what the comparison needs: Room identity hash, per-table columns, and a `quick_check` verdict. */
     private fun probeBackup(source: File): ProbedSchema {
         openBackup(source).use { bdb ->
-            val check = try {
-                bdb.rawQuery("PRAGMA quick_check", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
-            } catch (e: Exception) {
-                throw InvalidBackupException("Backup database '$key' is not a valid SQLite database", e)
-            }
+            val check =
+                try {
+                    bdb.rawQuery("PRAGMA quick_check", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                } catch (e: Exception) {
+                    throw InvalidBackupException("Backup database '$key' is not a valid SQLite database", e)
+                }
             if (check != "ok") {
                 throw InvalidBackupException("Backup database '$key' failed integrity check: $check")
             }
-            val hash = try {
-                bdb.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use { c ->
-                    if (c.moveToFirst()) c.getString(0) else null
+            val hash =
+                try {
+                    bdb.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use { c ->
+                        if (c.moveToFirst()) c.getString(0) else null
+                    }
+                } catch (e: Exception) {
+                    null // No room_master_table → not a Room database.
+                } ?: throw DatabaseSchemaMismatchException(key, "backup is not a Room database")
+            val columnsByTable =
+                tables.associateWith { table ->
+                    val out = mutableListOf<String>()
+                    bdb.rawQuery("PRAGMA table_info(`$table`)", null).use { c ->
+                        val nameIdx = c.getColumnIndex("name")
+                        if (nameIdx >= 0) while (c.moveToNext()) out += c.getString(nameIdx)
+                    }
+                    out.toList()
                 }
-            } catch (e: Exception) {
-                null // No room_master_table → not a Room database.
-            } ?: throw DatabaseSchemaMismatchException(key, "backup is not a Room database")
-            val columnsByTable = tables.associateWith { table ->
-                val out = mutableListOf<String>()
-                bdb.rawQuery("PRAGMA table_info(`$table`)", null).use { c ->
-                    val nameIdx = c.getColumnIndex("name")
-                    if (nameIdx >= 0) while (c.moveToNext()) out += c.getString(nameIdx)
-                }
-                out.toList()
-            }
             return ProbedSchema(hash, columnsByTable)
         }
     }
@@ -164,14 +176,18 @@ abstract class RoomDbBackupContributor(
      * `room_master_table` is plain data a tampered file could carry while its actual tables drifted —
      * hence the explicit structural comparison. Reads only, never mutates either database.
      */
-    private fun compareToLive(db: SupportSQLiteDatabase, backup: ProbedSchema) {
-        val liveHash = try {
-            db.query("SELECT identity_hash FROM room_master_table WHERE id = 42").use { c ->
-                if (c.moveToFirst()) c.getString(0) else null
-            }
-        } catch (e: Exception) {
-            null
-        } ?: throw DatabaseSchemaMismatchException(key, "live database has no Room identity hash")
+    private fun compareToLive(
+        db: SupportSQLiteDatabase,
+        backup: ProbedSchema,
+    ) {
+        val liveHash =
+            try {
+                db.query("SELECT identity_hash FROM room_master_table WHERE id = 42").use { c ->
+                    if (c.moveToFirst()) c.getString(0) else null
+                }
+            } catch (e: Exception) {
+                null
+            } ?: throw DatabaseSchemaMismatchException(key, "live database has no Room identity hash")
         if (liveHash != backup.identityHash) {
             throw DatabaseSchemaMismatchException(key, "identity hash mismatch (${backup.identityHash} vs $liveHash)")
         }
@@ -192,9 +208,10 @@ abstract class RoomDbBackupContributor(
      */
     private suspend fun checkpoint(db: SupportSQLiteDatabase) {
         repeat(CHECKPOINT_ATTEMPTS) { attempt ->
-            val busy = db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { c ->
-                if (c.moveToFirst()) c.getInt(0) else 0
-            }
+            val busy =
+                db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { c ->
+                    if (c.moveToFirst()) c.getInt(0) else 0
+                }
             if (busy == 0) return
             log(TAG, WARN) { "exportTo($key): WAL checkpoint busy (attempt ${attempt + 1}/$CHECKPOINT_ATTEMPTS)" }
             delay(CHECKPOINT_RETRY_MS)
@@ -202,7 +219,11 @@ abstract class RoomDbBackupContributor(
         throw IOException("WAL checkpoint did not complete for '$key'; database stayed busy")
     }
 
-    private fun columns(db: SupportSQLiteDatabase, schema: String, table: String): List<String> {
+    private fun columns(
+        db: SupportSQLiteDatabase,
+        schema: String,
+        table: String,
+    ): List<String> {
         val out = mutableListOf<String>()
         db.query("PRAGMA $schema.table_info(`$table`)").use { c ->
             val nameIdx = c.getColumnIndex("name")

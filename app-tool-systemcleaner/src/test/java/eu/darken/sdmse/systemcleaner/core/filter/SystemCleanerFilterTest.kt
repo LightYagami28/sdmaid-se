@@ -53,249 +53,292 @@ import java.util.UUID
 @Suppress("MemberVisibilityCanBePrivate")
 abstract class SystemCleanerFilterTest : BaseTest() {
     @MockK lateinit var pkgOps: PkgOps
+
     @MockK lateinit var pkgRepo: PkgRepo
+
     @MockK lateinit var areaManager: DataAreaManager
+
     @MockK lateinit var fileForensics: FileForensics
+
     @MockK lateinit var gatewaySwitch: GatewaySwitch
+
     @MockK lateinit var storageEnvironment: StorageEnvironment
+
     @MockK lateinit var systemCleanerSettings: SystemCleanerSettings
+
     @MockK lateinit var cacheRepo: CacheRepo
 
+    val storageData1 =
+        DataArea(
+            flags = setOf(DataArea.Flag.PRIMARY),
+            type = Type.DATA,
+            path = LocalPath.build("/data"),
+            userHandle = UserHandle2(-1),
+        )
 
-    val storageData1 = DataArea(
-        flags = setOf(DataArea.Flag.PRIMARY),
-        type = Type.DATA,
-        path = LocalPath.build("/data"),
-        userHandle = UserHandle2(-1)
-    )
+    val storageData2 =
+        DataArea(
+            flags = emptySet(),
+            type = Type.DATA,
+            path = LocalPath.build("/mnt/expand", rngString),
+            userHandle = UserHandle2(-1),
+        )
 
-    val storageData2 = DataArea(
-        flags = emptySet(),
-        type = Type.DATA,
-        path = LocalPath.build("/mnt/expand", rngString),
-        userHandle = UserHandle2(-1)
-    )
+    val storageDataApp1 =
+        storageData1.copy(
+            type = Type.APP_APP,
+            path = storageData1.path.child("app"),
+        )
 
-    val storageDataApp1 = storageData1.copy(
-        type = Type.APP_APP,
-        path = storageData1.path.child("app"),
-    )
+    val storageDataApp2 =
+        storageData2.copy(
+            type = Type.APP_APP,
+            path = storageData2.path.child("app"),
+        )
 
-    val storageDataApp2 = storageData2.copy(
-        type = Type.APP_APP,
-        path = storageData2.path.child("app"),
-    )
+    val storageDataAppAsec1 =
+        storageData1.copy(
+            type = Type.APP_ASEC,
+            path = storageData1.path.child("app-asec"),
+        )
 
-    val storageDataAppAsec1 = storageData1.copy(
-        type = Type.APP_ASEC,
-        path = storageData1.path.child("app-asec"),
-    )
+    val storageDataAppAsec2 =
+        storageData2.copy(
+            type = Type.APP_ASEC,
+            path = storageData2.path.child("app-asec"),
+        )
 
-    val storageDataAppAsec2 = storageData2.copy(
-        type = Type.APP_ASEC,
-        path = storageData2.path.child("app-asec"),
-    )
+    val storageDataAppPrivate1 =
+        storageData1.copy(
+            type = Type.APP_APP_PRIVATE,
+            path = storageData1.path.child("app-private"),
+        )
 
-    val storageDataAppPrivate1 = storageData1.copy(
-        type = Type.APP_APP_PRIVATE,
-        path = storageData1.path.child("app-private"),
-    )
+    val storageDataAppPrivate2 =
+        storageData2.copy(
+            type = Type.APP_APP_PRIVATE,
+            path = storageData2.path.child("app-private"),
+        )
 
-    val storageDataAppPrivate2 = storageData2.copy(
-        type = Type.APP_APP_PRIVATE,
-        path = storageData2.path.child("app-private"),
-    )
+    val storageDataAppLib1 =
+        storageData1.copy(
+            type = Type.APP_LIB,
+            path = storageData1.path.child("app-lib"),
+        )
 
-    val storageDataAppLib1 = storageData1.copy(
-        type = Type.APP_LIB,
-        path = storageData1.path.child("app-lib"),
-    )
+    val storageDataAppLib2 =
+        storageData2.copy(
+            type = Type.APP_LIB,
+            path = storageData2.path.child("app-lib"),
+        )
 
-    val storageDataAppLib2 = storageData2.copy(
-        type = Type.APP_LIB,
-        path = storageData2.path.child("app-lib"),
-    )
+    val storageDataVendor1 =
+        storageData1.copy(
+            type = Type.DATA_VENDOR,
+            path = storageData1.path.child("vendor"),
+        )
 
-    val storageDataVendor1 = storageData1.copy(
-        type = Type.DATA_VENDOR,
-        path = storageData1.path.child("vendor"),
-    )
+    val storageDataVendor2 =
+        storageData2.copy(
+            type = Type.DATA_VENDOR,
+            path = storageData2.path.child("vendor"),
+        )
 
-    val storageDataVendor2 = storageData2.copy(
-        type = Type.DATA_VENDOR,
-        path = storageData2.path.child("vendor"),
-    )
+    val storageDataMisc1 =
+        storageData1.copy(
+            type = Type.DATA_MISC,
+            path = storageData1.path.child("misc"),
+        )
 
-    val storageDataMisc1 = storageData1.copy(
-        type = Type.DATA_MISC,
-        path = storageData1.path.child("misc"),
-    )
+    val storageDataMisc2 =
+        storageData2.copy(
+            type = Type.DATA_MISC,
+            path = storageData2.path.child("misc"),
+        )
 
-    val storageDataMisc2 = storageData2.copy(
-        type = Type.DATA_MISC,
-        path = storageData2.path.child("misc"),
-    )
+    val storageDataSystem1 =
+        storageData1.copy(
+            type = Type.DATA_SYSTEM,
+            path = storageData1.path.child("system"),
+        )
 
-    val storageDataSystem1 = storageData1.copy(
-        type = Type.DATA_SYSTEM,
-        path = storageData1.path.child("system"),
-    )
+    val storageDataSystem2 =
+        storageData2.copy(
+            type = Type.DATA_SYSTEM,
+            path = storageData2.path.child("system"),
+        )
 
-    val storageDataSystem2 = storageData2.copy(
-        type = Type.DATA_SYSTEM,
-        path = storageData2.path.child("system"),
-    )
+    val storageDataSystemCE1 =
+        storageData1.copy(
+            type = Type.DATA_SYSTEM_CE,
+            path = storageData1.path.child("system_ce"),
+        )
 
-    val storageDataSystemCE1 = storageData1.copy(
-        type = Type.DATA_SYSTEM_CE,
-        path = storageData1.path.child("system_ce"),
-    )
+    val storageDataSystemCE2 =
+        storageData2.copy(
+            type = Type.DATA_SYSTEM_CE,
+            path = storageData2.path.child("system_ce"),
+        )
 
-    val storageDataSystemCE2 = storageData2.copy(
-        type = Type.DATA_SYSTEM_CE,
-        path = storageData2.path.child("system_ce"),
-    )
+    val storageDataSystemDE1 =
+        storageData1.copy(
+            type = Type.DATA_SYSTEM_DE,
+            path = storageData1.path.child("system_de"),
+        )
 
-    val storageDataSystemDE1 = storageData1.copy(
-        type = Type.DATA_SYSTEM_DE,
-        path = storageData1.path.child("system_de"),
-    )
+    val storageDataSystemDE2 =
+        storageData2.copy(
+            type = Type.DATA_SYSTEM_DE,
+            path = storageData2.path.child("system_de"),
+        )
 
-    val storageDataSystemDE2 = storageData2.copy(
-        type = Type.DATA_SYSTEM_DE,
-        path = storageData2.path.child("system_de"),
-    )
+    val storageDalvikDex1 =
+        storageData1.copy(
+            type = Type.DALVIK_DEX,
+            path = storageData1.path.child("dalvik-cache", "arm64"),
+        )
 
-    val storageDalvikDex1 = storageData1.copy(
-        type = Type.DALVIK_DEX,
-        path = storageData1.path.child("dalvik-cache", "arm64"),
-    )
+    val storageDalvikDex2 =
+        storageData2.copy(
+            type = Type.DALVIK_DEX,
+            path = storageData2.path.child("dalvik-cache", "arm64"),
+        )
 
-    val storageDalvikDex2 = storageData2.copy(
-        type = Type.DALVIK_DEX,
-        path = storageData2.path.child("dalvik-cache", "arm64"),
-    )
+    val storageDalvikProfile1 =
+        storageData1.copy(
+            type = Type.DALVIK_PROFILE,
+            path = storageData1.path.child("dalvik-cache", "profiles"),
+        )
 
-    val storageDalvikProfile1 = storageData1.copy(
-        type = Type.DALVIK_PROFILE,
-        path = storageData1.path.child("dalvik-cache", "profiles"),
-    )
+    val storageDalvikProfile2 =
+        storageData2.copy(
+            type = Type.DALVIK_PROFILE,
+            path = storageData2.path.child("dalvik-cache", "profiles"),
+        )
 
-    val storageDalvikProfile2 = storageData2.copy(
-        type = Type.DALVIK_PROFILE,
-        path = storageData2.path.child("dalvik-cache", "profiles"),
-    )
+    val storagePrivateData1 =
+        DataArea(
+            flags = setOf(DataArea.Flag.PRIMARY),
+            type = Type.PRIVATE_DATA,
+            path = LocalPath.build("/data_mirror", "data_de", "null", "0"),
+            userHandle = UserHandle2(0),
+        )
 
-    val storagePrivateData1 = DataArea(
-        flags = setOf(DataArea.Flag.PRIMARY),
-        type = Type.PRIVATE_DATA,
-        path = LocalPath.build("/data_mirror", "data_de", "null", "0"),
-        userHandle = UserHandle2(0),
-    )
+    val storagePrivateData2 =
+        DataArea(
+            flags = setOf(DataArea.Flag.PRIMARY),
+            type = Type.PRIVATE_DATA,
+            path = LocalPath.build("/data_mirror", "data_ce", "null", "0"),
+            userHandle = UserHandle2(0),
+        )
 
-    val storagePrivateData2 = DataArea(
-        flags = setOf(DataArea.Flag.PRIMARY),
-        type = Type.PRIVATE_DATA,
-        path = LocalPath.build("/data_mirror", "data_ce", "null", "0"),
-        userHandle = UserHandle2(0),
-    )
+    val storageSdcard1 =
+        DataArea(
+            flags = setOf(DataArea.Flag.PRIMARY),
+            type = Type.SDCARD,
+            path = LocalPath.build("/storage", "emulated", "0"),
+            userHandle = UserHandle2(0),
+        )
 
-    val storageSdcard1 = DataArea(
-        flags = setOf(DataArea.Flag.PRIMARY),
-        type = Type.SDCARD,
-        path = LocalPath.build("/storage", "emulated", "0"),
-        userHandle = UserHandle2(0),
-    )
+    val storageSdcard2 =
+        DataArea(
+            flags = emptySet(),
+            type = Type.SDCARD,
+            path = LocalPath.build("/storage", "ABCD-EFGH"),
+            userHandle = UserHandle2(1),
+        )
 
-    val storageSdcard2 = DataArea(
-        flags = emptySet(),
-        type = Type.SDCARD,
-        path = LocalPath.build("/storage", "ABCD-EFGH"),
-        userHandle = UserHandle2(1),
-    )
+    val storageAndroidData1 =
+        storageSdcard1.copy(
+            type = Type.PUBLIC_DATA,
+            path = storageSdcard1.path.child("Android", "data"),
+        )
 
-    val storageAndroidData1 = storageSdcard1.copy(
-        type = Type.PUBLIC_DATA,
-        path = storageSdcard1.path.child("Android", "data"),
-    )
+    val storageAndroidData2 =
+        storageSdcard2.copy(
+            type = Type.PUBLIC_DATA,
+            path = storageSdcard2.path.child("Android", "data"),
+        )
 
-    val storageAndroidData2 = storageSdcard2.copy(
-        type = Type.PUBLIC_DATA,
-        path = storageSdcard2.path.child("Android", "data"),
-    )
+    val storageAndroidObb1 =
+        storageSdcard1.copy(
+            type = Type.PUBLIC_OBB,
+            path = storageSdcard1.path.child("Android", "obb"),
+        )
 
-    val storageAndroidObb1 = storageSdcard1.copy(
-        type = Type.PUBLIC_OBB,
-        path = storageSdcard1.path.child("Android", "obb"),
-    )
+    val storageAndroidObb2 =
+        storageSdcard2.copy(
+            type = Type.PUBLIC_OBB,
+            path = storageSdcard2.path.child("Android", "obb"),
+        )
 
-    val storageAndroidObb2 = storageSdcard2.copy(
-        type = Type.PUBLIC_OBB,
-        path = storageSdcard2.path.child("Android", "obb"),
-    )
+    val storageAndroidMedia1 =
+        storageSdcard1.copy(
+            type = Type.PUBLIC_MEDIA,
+            path = storageSdcard1.path.child("Android", "media"),
+        )
 
-    val storageAndroidMedia1 = storageSdcard1.copy(
-        type = Type.PUBLIC_MEDIA,
-        path = storageSdcard1.path.child("Android", "media"),
-    )
+    val storageAndroidMedia2 =
+        storageSdcard2.copy(
+            type = Type.PUBLIC_MEDIA,
+            path = storageSdcard2.path.child("Android", "media"),
+        )
 
-    val storageAndroidMedia2 = storageSdcard2.copy(
-        type = Type.PUBLIC_MEDIA,
-        path = storageSdcard2.path.child("Android", "media"),
-    )
+    val storageCachePartition =
+        DataArea(
+            flags = emptySet(),
+            type = Type.DOWNLOAD_CACHE,
+            path = LocalPath.build("cache"),
+            userHandle = UserHandle2(-1),
+        )
 
-    val storageCachePartition = DataArea(
-        flags = emptySet(),
-        type = Type.DOWNLOAD_CACHE,
-        path = LocalPath.build("cache"),
-        userHandle = UserHandle2(-1)
-    )
+    val portable =
+        DataArea(
+            flags = emptySet(),
+            type = Type.PORTABLE,
+            path = LocalPath.build("storage", "usb1"),
+            userHandle = UserHandle2(1),
+        )
 
-    val portable = DataArea(
-        flags = emptySet(),
-        type = Type.PORTABLE,
-        path = LocalPath.build("storage", "usb1"),
-        userHandle = UserHandle2(1),
-    )
-
-    private val dataAreas = setOf(
-        storageData1,
-        storageData2,
-        storageDataApp1,
-        storageDataApp2,
-        storageDataAppAsec1,
-        storageDataAppAsec2,
-        storageDataAppPrivate1,
-        storageDataAppPrivate2,
-        storageDataAppLib1,
-        storageDataAppLib2,
-        storageDataVendor1,
-        storageDataVendor2,
-        storageDataMisc1,
-        storageDataMisc2,
-        storageDataSystem1,
-        storageDataSystem2,
-        storageDataSystemCE1,
-        storageDataSystemCE2,
-        storageDataSystemDE1,
-        storageDataSystemDE2,
-        storageDalvikDex1,
-        storageDalvikDex2,
-        storageDalvikProfile1,
-        storageDalvikProfile2,
-        storagePrivateData1,
-        storagePrivateData2,
-        storageSdcard1,
-        storageSdcard2,
-        storageAndroidData1,
-        storageAndroidData2,
-        storageAndroidObb1,
-        storageAndroidObb2,
-        storageAndroidMedia1,
-        storageAndroidMedia2,
-        storageCachePartition,
-        portable,
-    )
+    private val dataAreas =
+        setOf(
+            storageData1,
+            storageData2,
+            storageDataApp1,
+            storageDataApp2,
+            storageDataAppAsec1,
+            storageDataAppAsec2,
+            storageDataAppPrivate1,
+            storageDataAppPrivate2,
+            storageDataAppLib1,
+            storageDataAppLib2,
+            storageDataVendor1,
+            storageDataVendor2,
+            storageDataMisc1,
+            storageDataMisc2,
+            storageDataSystem1,
+            storageDataSystem2,
+            storageDataSystemCE1,
+            storageDataSystemCE2,
+            storageDataSystemDE1,
+            storageDataSystemDE2,
+            storageDalvikDex1,
+            storageDalvikDex2,
+            storageDalvikProfile1,
+            storageDalvikProfile2,
+            storagePrivateData1,
+            storagePrivateData2,
+            storageSdcard1,
+            storageSdcard2,
+            storageAndroidData1,
+            storageAndroidData2,
+            storageAndroidObb1,
+            storageAndroidObb2,
+            storageAndroidMedia1,
+            storageAndroidMedia2,
+            storageCachePartition,
+            portable,
+        )
 
     private data class TreeKey(
         val segments: Segments,
@@ -312,11 +355,12 @@ abstract class SystemCleanerFilterTest : BaseTest() {
             MockKAnnotations.init(this)
         }
 
-        every { areaManager.state } returns flowOf(
-            DataAreaManager.State(
-                areas = dataAreas
+        every { areaManager.state } returns
+            flowOf(
+                DataAreaManager.State(
+                    areas = dataAreas,
+                ),
             )
-        )
 
         coEvery { gatewaySwitch.listFiles(any()) } returns emptyFlow()
         coEvery { gatewaySwitch.exists(any()) } returns false
@@ -340,13 +384,14 @@ abstract class SystemCleanerFilterTest : BaseTest() {
         }
 
         dataAreas.forEach { area ->
-            val mockedLockup = LocalPathLookup(
-                lookedUp = area.path as LocalPath,
-                fileType = FileType.DIRECTORY,
-                size = 512L,
-                modifiedAt = Instant.EPOCH,
-                target = null,
-            )
+            val mockedLockup =
+                LocalPathLookup(
+                    lookedUp = area.path as LocalPath,
+                    fileType = FileType.DIRECTORY,
+                    size = 512L,
+                    modifiedAt = Instant.EPOCH,
+                    target = null,
+                )
             val treeKey = TreeKey(area.path.segments, mockedLockup.fileType)
             pathTree[treeKey] = mockedLockup
             val pathCopy = area.path.child()
@@ -396,25 +441,27 @@ abstract class SystemCleanerFilterTest : BaseTest() {
         }
 
         withClue("No filter should just match a random folder") {
-            val randoms = mutableListOf<APathLookup<*>>().apply {
-                val randomFolder = UUID.randomUUID().toString()
-                addAll(doMock(Type.SDCARD, randomFolder, null, Flag.Dir))
-                val randomFile = UUID.randomUUID().toString()
-                addAll(doMock(Type.SDCARD, "$randomFolder/$randomFile", null, Flag.File))
-            }
+            val randoms =
+                mutableListOf<APathLookup<*>>().apply {
+                    val randomFolder = UUID.randomUUID().toString()
+                    addAll(doMock(Type.SDCARD, randomFolder, null, Flag.Dir))
+                    val randomFile = UUID.randomUUID().toString()
+                    addAll(doMock(Type.SDCARD, "$randomFolder/$randomFile", null, Flag.File))
+                }
 
             randoms.forEach { filter.match(it) shouldBe null }
         }
 
         withClue("No filter should match the root of a data area") {
             dataAreas.forEach { area ->
-                val lookup = LocalPathLookup(
-                    lookedUp = area.path as LocalPath,
-                    fileType = FileType.DIRECTORY,
-                    size = 512L,
-                    modifiedAt = Instant.EPOCH,
-                    target = null,
-                )
+                val lookup =
+                    LocalPathLookup(
+                        lookedUp = area.path as LocalPath,
+                        fileType = FileType.DIRECTORY,
+                        size = 512L,
+                        modifiedAt = Instant.EPOCH,
+                        target = null,
+                    )
                 filter.match(lookup) shouldBe null
             }
         }
@@ -435,24 +482,38 @@ abstract class SystemCleanerFilterTest : BaseTest() {
 
     sealed interface Flag {
         data object File : Flag
+
         data object Dir : Flag
 
         sealed interface Area : Flag {
             data object Primary : Area
+
             data object Secondary : Area
         }
 
-        data class Size(val size: Long) : Flag
+        data class Size(
+            val size: Long,
+        ) : Flag
 
-        data class LastModified(val modifiedAt: Instant) : Flag
+        data class LastModified(
+            val modifiedAt: Instant,
+        ) : Flag
     }
 
-    suspend fun pos(location: Type, path: String, vararg flags: Flag) {
+    suspend fun pos(
+        location: Type,
+        path: String,
+        vararg flags: Flag,
+    ) {
         val mockedFiles = doMock(location, path, null, *flags)
         positives.addAll(mockedFiles)
     }
 
-    suspend fun neg(location: Type, path: String, vararg flags: Flag) {
+    suspend fun neg(
+        location: Type,
+        path: String,
+        vararg flags: Flag,
+    ) {
         val mockedFiles = doMock(location, path, null, *flags)
         negatives.addAll(mockedFiles)
     }
@@ -461,7 +522,7 @@ abstract class SystemCleanerFilterTest : BaseTest() {
         areaType: Type,
         targetPath: String,
         callback: ((APathLookup<*>) -> Unit)?,
-        vararg flags: Flag
+        vararg flags: Flag,
     ): Collection<APathLookup<*>> {
         val flagsCollection = listOf(*flags)
 
@@ -483,53 +544,63 @@ abstract class SystemCleanerFilterTest : BaseTest() {
                 val lastModifiedFlag = flags.filterIsInstance<Flag.LastModified>().singleOrNull()
 
                 val mockPath = area.path.child(targetPath)
-                val mockLookup = when (area.path.pathType) {
-                    APath.PathType.LOCAL -> LocalPathLookup(
-                        lookedUp = mockPath as LocalPath,
-                        fileType = if (flagsCollection.contains(Flag.Dir)) {
-                            FileType.DIRECTORY
-                        } else if (flagsCollection.contains(Flag.File)) {
-                            FileType.FILE
-                        } else {
-                            throw IllegalArgumentException("Unknown file type")
-                        },
-                        size = when {
-                            sizeFlag != null -> sizeFlag.size
-                            flagsCollection.contains(Flag.Dir) -> 512L
-                            else -> 1024 * 1024L
-                        },
-                        modifiedAt = when {
-                            lastModifiedFlag != null -> lastModifiedFlag.modifiedAt
-                            else -> Instant.EPOCH
-                        },
-                        target = null,
-                    )
+                val mockLookup =
+                    when (area.path.pathType) {
+                        APath.PathType.LOCAL ->
+                            LocalPathLookup(
+                                lookedUp = mockPath as LocalPath,
+                                fileType =
+                                    if (flagsCollection.contains(Flag.Dir)) {
+                                        FileType.DIRECTORY
+                                    } else if (flagsCollection.contains(Flag.File)) {
+                                        FileType.FILE
+                                    } else {
+                                        throw IllegalArgumentException("Unknown file type")
+                                    },
+                                size =
+                                    when {
+                                        sizeFlag != null -> sizeFlag.size
+                                        flagsCollection.contains(Flag.Dir) -> 512L
+                                        else -> 1024 * 1024L
+                                    },
+                                modifiedAt =
+                                    when {
+                                        lastModifiedFlag != null -> lastModifiedFlag.modifiedAt
+                                        else -> Instant.EPOCH
+                                    },
+                                target = null,
+                            )
 
-                    APath.PathType.SAF -> SAFPathLookup(
-                        lookedUp = mockPath as SAFPath,
-                        docFile = mockk<SAFDocFile>().apply {
-                            every { isDirectory } returns flagsCollection.contains(Flag.Dir)
-                            every { isFile } returns flagsCollection.contains(Flag.File)
+                        APath.PathType.SAF ->
+                            SAFPathLookup(
+                                lookedUp = mockPath as SAFPath,
+                                docFile =
+                                    mockk<SAFDocFile>().apply {
+                                        every { isDirectory } returns flagsCollection.contains(Flag.Dir)
+                                        every { isFile } returns flagsCollection.contains(Flag.File)
 
-                            every { length } returns when {
-                                flagsCollection.contains(Flag.Dir) -> 512L
-                                else -> 1024 * 1024L
-                            }
-                            every { lastModified } returns when {
-                                lastModifiedFlag != null -> lastModifiedFlag.modifiedAt
-                                else -> Instant.EPOCH
-                            }
-                        },
-                    )
+                                        every { length } returns
+                                            when {
+                                                flagsCollection.contains(Flag.Dir) -> 512L
+                                                else -> 1024 * 1024L
+                                            }
+                                        every { lastModified } returns
+                                            when {
+                                                lastModifiedFlag != null -> lastModifiedFlag.modifiedAt
+                                                else -> Instant.EPOCH
+                                            }
+                                    },
+                            )
 
-                    APath.PathType.RAW -> throw NotImplementedError()
-                }
+                        APath.PathType.RAW -> throw NotImplementedError()
+                    }
 
-                coEvery { fileForensics.identifyArea(mockPath) } returns mockk<AreaInfo>().apply {
-                    every { type } returns areaType
-                    every { prefix } returns area.path
-                    every { prefixFreeSegments } returns mockPath.segments.drop(prefix.segments.size)
-                }
+                coEvery { fileForensics.identifyArea(mockPath) } returns
+                    mockk<AreaInfo>().apply {
+                        every { type } returns areaType
+                        every { prefix } returns area.path
+                        every { prefixFreeSegments } returns mockPath.segments.drop(prefix.segments.size)
+                    }
 
                 coEvery { gatewaySwitch.canRead(mockPath) } returns true
 
@@ -555,11 +626,16 @@ abstract class SystemCleanerFilterTest : BaseTest() {
     }
 
     private val pkgs = mutableMapOf<Pkg.Id, Installed>()
-    suspend fun mockPkg(pkgId: Pkg.Id, archived: Boolean = false): Installed {
-        val installed = (if (archived) mockk<ArchivedPkg>() else mockk<Installed>()).apply {
-            every { id } returns pkgId
-            every { packageName } returns id.name
-        }
+
+    suspend fun mockPkg(
+        pkgId: Pkg.Id,
+        archived: Boolean = false,
+    ): Installed {
+        val installed =
+            (if (archived) mockk<ArchivedPkg>() else mockk<Installed>()).apply {
+                every { id } returns pkgId
+                every { packageName } returns id.name
+            }
         pkgs[pkgId] = installed
         coEvery { pkgRepo.query(pkgId, any()) } answers {
             setOf(pkgs[arg(0)]!!)
@@ -568,16 +644,20 @@ abstract class SystemCleanerFilterTest : BaseTest() {
     }
 
     private val pkgArchives = mutableMapOf<String, PkgArchive>()
-    suspend fun mockArchive(pkgId: Pkg.Id, path: APath): PkgArchive {
-        val pkgArchive = mockk<PkgArchive>().apply {
-            every { id } returns pkgId
-            every { packageName } returns pkgId.name
-        }
+
+    suspend fun mockArchive(
+        pkgId: Pkg.Id,
+        path: APath,
+    ): PkgArchive {
+        val pkgArchive =
+            mockk<PkgArchive>().apply {
+                every { id } returns pkgId
+                every { packageName } returns pkgId.name
+            }
         pkgArchives[path.path] = pkgArchive
         coEvery { pkgOps.viewArchive(any(), any()) } answers {
             pkgArchives[arg<APath>(0).path]
         }
         return pkgArchive
     }
-
 }

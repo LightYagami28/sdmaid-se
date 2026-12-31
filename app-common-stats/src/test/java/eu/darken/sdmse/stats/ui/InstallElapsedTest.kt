@@ -14,59 +14,68 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 class InstallElapsedTest : BaseTest() {
-    private fun elapsed(start: String, today: String): Value? = InstallElapsed.of(
-        installedAt = noon(start),
-        now = noon(today),
-        zone = ZoneOffset.UTC,
-    )
+    private fun elapsed(
+        start: String,
+        today: String,
+    ): Value? =
+        InstallElapsed.of(
+            installedAt = noon(start),
+            now = noon(today),
+            zone = ZoneOffset.UTC,
+        )
 
     private fun noon(date: String): Instant = LocalDate.parse(date).atTime(12, 0).toInstant(ZoneOffset.UTC)
 
     @Test
     fun `nothing to show minutes after the install`() {
-        InstallElapsed.of(
-            installedAt = Instant.parse("2025-03-10T12:00:00Z"),
-            now = Instant.parse("2025-03-10T12:10:00Z"),
-            zone = ZoneOffset.UTC,
-        ).shouldBeNull()
+        InstallElapsed
+            .of(
+                installedAt = Instant.parse("2025-03-10T12:00:00Z"),
+                now = Instant.parse("2025-03-10T12:10:00Z"),
+                zone = ZoneOffset.UTC,
+            ).shouldBeNull()
     }
 
     @Test
     fun `crossing midnight is not a day`() {
-        InstallElapsed.of(
-            installedAt = Instant.parse("2025-03-09T23:50:00Z"),
-            now = Instant.parse("2025-03-10T00:05:00Z"),
-            zone = ZoneOffset.UTC,
-        ).shouldBeNull()
+        InstallElapsed
+            .of(
+                installedAt = Instant.parse("2025-03-09T23:50:00Z"),
+                now = Instant.parse("2025-03-10T00:05:00Z"),
+                zone = ZoneOffset.UTC,
+            ).shouldBeNull()
     }
 
     @Test
     fun `23 hours across a date boundary is not a day`() {
-        InstallElapsed.of(
-            installedAt = Instant.parse("2025-03-09T12:00:00Z"),
-            now = Instant.parse("2025-03-10T11:00:00Z"),
-            zone = ZoneOffset.UTC,
-        ).shouldBeNull()
+        InstallElapsed
+            .of(
+                installedAt = Instant.parse("2025-03-09T12:00:00Z"),
+                now = Instant.parse("2025-03-10T11:00:00Z"),
+                zone = ZoneOffset.UTC,
+            ).shouldBeNull()
     }
 
     @Test
     fun `an install date in the future shows nothing`() {
-        InstallElapsed.of(
-            installedAt = Instant.parse("2025-03-11T12:00:00Z"),
-            now = Instant.parse("2025-03-10T12:00:00Z"),
-            zone = ZoneOffset.UTC,
-        ).shouldBeNull()
+        InstallElapsed
+            .of(
+                installedAt = Instant.parse("2025-03-11T12:00:00Z"),
+                now = Instant.parse("2025-03-10T12:00:00Z"),
+                zone = ZoneOffset.UTC,
+            ).shouldBeNull()
     }
 
     @Test
     fun `24 hours on a DST fall-back day stays on the same local date`() {
         val zone = ZoneId.of("America/New_York")
         val installedAt = LocalDateTime.parse("2025-11-02T00:30:00").atZone(zone).toInstant()
-        InstallElapsed.of(
-            installedAt = installedAt,
-            now = installedAt.plus(Duration.ofHours(24)),
-            zone = zone,
-        ).shouldBeNull()
+        InstallElapsed
+            .of(
+                installedAt = installedAt,
+                now = installedAt.plus(Duration.ofHours(24)),
+                zone = zone,
+            ).shouldBeNull()
     }
 
     @Test

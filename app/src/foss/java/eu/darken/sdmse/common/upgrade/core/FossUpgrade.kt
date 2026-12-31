@@ -12,7 +12,7 @@ data class FossUpgrade(
 ) {
     @Serializable
     enum class Type {
-        @SerialName("GITHUB_SPONSORS") GITHUB_SPONSORS,
-        ;
+        @SerialName("GITHUB_SPONSORS")
+        GITHUB_SPONSORS,
     }
 }

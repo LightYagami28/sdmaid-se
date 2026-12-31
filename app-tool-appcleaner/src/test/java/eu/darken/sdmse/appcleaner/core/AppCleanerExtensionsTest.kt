@@ -74,10 +74,11 @@ class AppCleanerExtensionsTest : BaseTest() {
         data.hasActionableData shouldBe false
     }
 
-    private fun limitedJunk(inaccessible: Boolean = true) = previewAppJunk(
-        inaccessibleCache = if (inaccessible) previewInaccessibleCache() else null,
-        isExclusionLimited = true,
-    )
+    private fun limitedJunk(inaccessible: Boolean = true) =
+        previewAppJunk(
+            inaccessibleCache = if (inaccessible) previewInaccessibleCache() else null,
+            isExclusionLimited = true,
+        )
 
     @Test
     fun `hasTrimEligibleTargets is true for a normal junk with an inaccessible cache`() {

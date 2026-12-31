@@ -15,10 +15,11 @@ data class AffectedPathEntity(
     @ColumnInfo(name = "path") override val path: APath,
 ) : AffectedPath {
     companion object {
-        fun from(report: AffectedPath) = AffectedPathEntity(
-            reportId = report.reportId,
-            action = report.action,
-            path = report.path,
-        )
+        fun from(report: AffectedPath) =
+            AffectedPathEntity(
+                reportId = report.reportId,
+                action = report.action,
+                path = report.path,
+            )
     }
 }

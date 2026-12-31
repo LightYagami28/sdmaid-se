@@ -7,6 +7,8 @@ import javax.inject.Provider
 /**
  * Indirection to allow this to run in unit tests, without requiring framework classes
  */
-class NetworkRequestBuilderProvider @Inject constructor() : Provider<NetworkRequest.Builder> {
-    override fun get(): NetworkRequest.Builder = NetworkRequest.Builder()
-}
+class NetworkRequestBuilderProvider
+    @Inject
+    constructor() : Provider<NetworkRequest.Builder> {
+        override fun get(): NetworkRequest.Builder = NetworkRequest.Builder()
+    }

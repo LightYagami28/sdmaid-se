@@ -33,35 +33,39 @@ class JsonAppSieveTest : BaseTest() {
 
     @Test fun `invalid empty file`() {
         shouldThrowAny {
-            testData = """
+            testData =
+                """
                 {
 
                 }
-        """.trimIndent().toByteArray()
+                """.trimIndent().toByteArray()
             create("")
         }
         shouldThrowAny {
-            testData = """
-            {
-              "schemaVersion": 1,
-              "appFilter": []
-            }
-        """.trimIndent().toByteArray()
+            testData =
+                """
+                {
+                  "schemaVersion": 1,
+                  "appFilter": []
+                }
+                """.trimIndent().toByteArray()
             create("")
         }
         shouldThrowAny {
-            testData = """
-            {
-              "schemaVersion": 1
-            }
-        """.trimIndent().toByteArray()
+            testData =
+                """
+                {
+                  "schemaVersion": 1
+                }
+                """.trimIndent().toByteArray()
             create("")
         }
     }
 
     @Test fun `invalid app filter`() {
         shouldThrowAny {
-            testData = """
+            testData =
+                """
                 {
                   "schemaVersion": 1,
                   "appFilter": [
@@ -70,11 +74,12 @@ class JsonAppSieveTest : BaseTest() {
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+                """.trimIndent().toByteArray()
             create("")
         }
         shouldThrowAny {
-            testData = """
+            testData =
+                """
                 {
                   "schemaVersion": 1,
                   "appFilter": [
@@ -83,14 +88,15 @@ class JsonAppSieveTest : BaseTest() {
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+                """.trimIndent().toByteArray()
             create("")
         }
     }
 
     @Test fun `invalid file filter`() {
         shouldThrowAny {
-            testData = """
+            testData =
+                """
                 {
                   "schemaVersion": 1,
                   "appFilter": [
@@ -104,11 +110,12 @@ class JsonAppSieveTest : BaseTest() {
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+                """.trimIndent().toByteArray()
             create("")
         }
         shouldThrowAny {
-            testData = """
+            testData =
+                """
                 {
                   "schemaVersion": 1,
                   "appFilter": [
@@ -122,7 +129,7 @@ class JsonAppSieveTest : BaseTest() {
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+                """.trimIndent().toByteArray()
             create("")
         }
     }
@@ -131,187 +138,191 @@ class JsonAppSieveTest : BaseTest() {
         create("./src/test/assets/expendables/db_debug_files.json")
     }
 
-
     @Test fun `location condition`() {
-        testData = """
+        testData =
+            """
+            {
+              "schemaVersion": 1,
+              "appFilter": [
                 {
-                  "schemaVersion": 1,
-                  "appFilter": [
+                  "fileFilter": [
                     {
-                      "fileFilter": [
-                        {
-                          "locations": ["SDCARD"],
-                          "contains": ["a/test/path"]
-                        }
-                      ]
+                      "locations": ["SDCARD"],
+                      "contains": ["a/test/path"]
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+              ]
+            }
+            """.trimIndent().toByteArray()
 
         create("").apply {
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.PRIVATE_DATA,
-                target = segs("a", "test", "path")
+                target = segs("a", "test", "path"),
             ) shouldBe false
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("a", "test", "path")
+                target = segs("a", "test", "path"),
             ) shouldBe true
         }
     }
 
     @Test fun testBadMatch() {
-        testData = """
+        testData =
+            """
+            {
+              "schemaVersion": 1,
+              "appFilter": [
                 {
-                  "schemaVersion": 1,
-                  "appFilter": [
+                  "fileFilter": [
                     {
-                      "fileFilter": [
-                        {
-                          "locations": ["SDCARD"],
-                          "contains": ["a/test/path"]
-                        }
-                      ]
+                      "locations": ["SDCARD"],
+                      "contains": ["a/test/path"]
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+              ]
+            }
+            """.trimIndent().toByteArray()
 
         create("").apply {
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("a", "test", "path")
+                target = segs("a", "test", "path"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("another", "test", "path")
+                target = segs("another", "test", "path"),
             ) shouldBe false
         }
     }
 
     @Test fun testCaseSensitivity() {
-        testData = """
+        testData =
+            """
+            {
+              "schemaVersion": 1,
+              "appFilter": [
                 {
-                  "schemaVersion": 1,
-                  "appFilter": [
+                  "fileFilter": [
                     {
-                      "fileFilter": [
-                        {
-                          "locations": ["SDCARD","PRIVATE_DATA"],
-                          "startsWith": ["a/test/path"]
-                        }
-                      ]
+                      "locations": ["SDCARD","PRIVATE_DATA"],
+                      "startsWith": ["a/test/path"]
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+              ]
+            }
+            """.trimIndent().toByteArray()
 
         create("").apply {
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("a", "test", "path")
+                target = segs("a", "test", "path"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("A", "test", "PATH")
+                target = segs("A", "test", "PATH"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.PRIVATE_DATA,
-                target = segs("A", "test", "PATH")
+                target = segs("A", "test", "PATH"),
             ) shouldBe false
         }
     }
 
     @Test fun testStartsWith() {
-        testData = """
+        testData =
+            """
+            {
+              "schemaVersion": 1,
+              "appFilter": [
                 {
-                  "schemaVersion": 1,
-                  "appFilter": [
+                  "fileFilter": [
                     {
-                      "fileFilter": [
-                        {
-                          "locations": ["SDCARD"],
-                          "startsWith": ["a/test/path"]
-                        }
-                      ]
+                      "locations": ["SDCARD"],
+                      "startsWith": ["a/test/path"]
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+              ]
+            }
+            """.trimIndent().toByteArray()
 
         create("").apply {
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("a", "test", "path")
+                target = segs("a", "test", "path"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("a", "test", "path", "file")
+                target = segs("a", "test", "path", "file"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("not", "a", "test", "path")
+                target = segs("not", "a", "test", "path"),
             ) shouldBe false
         }
     }
 
     @Test fun testContains() {
-        testData = """
+        testData =
+            """
+            {
+              "schemaVersion": 1,
+              "appFilter": [
                 {
-                  "schemaVersion": 1,
-                  "appFilter": [
+                  "fileFilter": [
                     {
-                      "fileFilter": [
-                        {
-                          "locations": ["SDCARD","PRIVATE_DATA","SYSTEM"],
-                          "contains": ["a/test/path"]
-                        }
-                      ]
+                      "locations": ["SDCARD","PRIVATE_DATA","SYSTEM"],
+                      "contains": ["a/test/path"]
                     }
                   ]
                 }
-        """.trimIndent().toByteArray()
+              ]
+            }
+            """.trimIndent().toByteArray()
 
         create("").apply {
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SDCARD,
-                target = segs("a", "test", "path")
+                target = segs("a", "test", "path"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.PRIVATE_DATA,
-                target = segs("a", "test", "path", "file")
+                target = segs("a", "test", "path", "file"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SYSTEM,
-                target = segs("aaa", "test", "pathhhh")
+                target = segs("aaa", "test", "pathhhh"),
             ) shouldBe true
 
             matches(
                 pkgId = "any.pkg".toPkgId(),
                 areaType = DataArea.Type.SYSTEM,
-                target = segs("123")
+                target = segs("123"),
             ) shouldBe false
         }
     }

@@ -27,7 +27,9 @@ import kotlin.coroutines.EmptyCoroutineContext
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
-abstract class BaseComposeRobolectricTest(effectContext: CoroutineContext = EmptyCoroutineContext) {
+abstract class BaseComposeRobolectricTest(
+    effectContext: CoroutineContext = EmptyCoroutineContext,
+) {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule(effectContext)
 

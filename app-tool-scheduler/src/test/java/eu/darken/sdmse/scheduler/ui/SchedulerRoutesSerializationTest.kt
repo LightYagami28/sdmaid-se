@@ -33,7 +33,8 @@ class SchedulerRoutesSerializationTest : BaseTest() {
         val original = ScheduleItemRoute(scheduleId = "schedule-123")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "scheduleId": "schedule-123"
             }

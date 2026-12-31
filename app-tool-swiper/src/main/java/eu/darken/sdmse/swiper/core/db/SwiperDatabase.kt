@@ -23,12 +23,15 @@ class SwiperDatabaseModule {
     fun provideDatabase(
         @ApplicationContext context: Context,
         json: Json,
-    ): SwiperRoomDb = Room.databaseBuilder(context, SwiperRoomDb::class.java, "swiper.db").apply {
-        addTypeConverter(APathTypeConverter(json))
-        addTypeConverter(APathListTypeConverter(json))
-        addTypeConverter(FileTypeFilterConverter(json))
-        addMigrations(MIGRATION_1_2, MIGRATION_2_3)
-    }.build()
+    ): SwiperRoomDb =
+        Room
+            .databaseBuilder(context, SwiperRoomDb::class.java, "swiper.db")
+            .apply {
+                addTypeConverter(APathTypeConverter(json))
+                addTypeConverter(APathListTypeConverter(json))
+                addTypeConverter(FileTypeFilterConverter(json))
+                addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            }.build()
 
     @Provides
     @Singleton
@@ -41,18 +44,20 @@ class SwiperDatabaseModule {
     companion object {
         internal val TAG = logTag("Swiper", "Database")
 
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE swipe_sessions ADD COLUMN file_type_filter TEXT DEFAULT NULL")
+        val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE swipe_sessions ADD COLUMN file_type_filter TEXT DEFAULT NULL")
+                }
             }
-        }
 
-        val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE swipe_sessions ADD COLUMN sort_order TEXT NOT NULL DEFAULT 'OLDEST_FIRST'"
-                )
+        val MIGRATION_2_3 =
+            object : Migration(2, 3) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        "ALTER TABLE swipe_sessions ADD COLUMN sort_order TEXT NOT NULL DEFAULT 'OLDEST_FIRST'",
+                    )
+                }
             }
-        }
     }
 }

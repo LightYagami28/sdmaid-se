@@ -6,5 +6,5 @@ data class WhatsAppMapping(
     val location: DataArea.Type,
     val pkg: String,
     val folder1: String,
-    val folder2: String
+    val folder2: String,
 )

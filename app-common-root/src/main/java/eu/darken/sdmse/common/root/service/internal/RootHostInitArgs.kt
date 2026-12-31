@@ -11,5 +11,5 @@ data class RootHostInitArgs(
     val isDebug: Boolean = false,
     val isTrace: Boolean = false,
     val isDryRun: Boolean = false,
-    val recorderPath: String? = null
+    val recorderPath: String? = null,
 ) : Parcelable

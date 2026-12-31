@@ -1,5 +1,6 @@
 package eu.darken.sdmse.squeezer.ui.settings
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.twotone.MotionPhotosOn
 import androidx.compose.material.icons.twotone.Movie
 import androidx.compose.material.icons.twotone.NewReleases
 import androidx.compose.material.icons.twotone.PhotoSizeSelectLarge
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -28,10 +28,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import android.text.format.Formatter
 import eu.darken.sdmse.common.ByteFormatter
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -46,9 +46,7 @@ import eu.darken.sdmse.squeezer.core.SqueezerSettings
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SqueezerSettingsScreenHost(
-    vm: SqueezerSettingsViewModel = hiltViewModel(),
-) {
+fun SqueezerSettingsScreenHost(vm: SqueezerSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -92,29 +90,32 @@ internal fun SqueezerSettingsScreen(
     var showMinSizeDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
-    val historySummary = if (state.historyCount > 0) {
-        val (formatted, _) = ByteFormatter.formatSize(context, state.historyDatabaseSize)
-        pluralStringResource(R.plurals.squeezer_history_summary, state.historyCount, state.historyCount, formatted)
-    } else {
-        stringResource(R.string.squeezer_history_empty)
-    }
+    val historySummary =
+        if (state.historyCount > 0) {
+            val (formatted, _) = ByteFormatter.formatSize(context, state.historyDatabaseSize)
+            pluralStringResource(R.plurals.squeezer_history_summary, state.historyCount, state.historyCount, formatted)
+        } else {
+            stringResource(R.string.squeezer_history_empty)
+        }
 
     if (showClearDialog) {
         SdmConfirmDialog(
             title = stringResource(R.string.squeezer_history_clear_title),
             message = stringResource(R.string.squeezer_history_clear_message),
             onDismissRequest = { showClearDialog = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_reset_action),
-                onClick = {
-                    onClearHistoryConfirmed()
-                    showClearDialog = false
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { showClearDialog = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_reset_action),
+                    onClick = {
+                        onClearHistoryConfirmed()
+                        showClearDialog = false
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { showClearDialog = false },
+                ),
         )
     }
 
@@ -233,8 +234,9 @@ internal fun SqueezerSettingsScreen(
                 SettingsPreferenceItem(
                     icon = Icons.AutoMirrored.TwoTone.InsertDriveFile,
                     title = stringResource(R.string.squeezer_min_size_title),
-                    subtitle = stringResource(R.string.squeezer_min_size_description) +
-                        "\n" + Formatter.formatShortFileSize(context, state.minSizeBytes),
+                    subtitle =
+                        stringResource(R.string.squeezer_min_size_description) +
+                            "\n" + Formatter.formatShortFileSize(context, state.minSizeBytes),
                     onClick = { showMinSizeDialog = true },
                 )
             }
@@ -273,16 +275,17 @@ internal fun SqueezerSettingsScreen(
 private fun SqueezerSettingsScreenPreview() {
     PreviewWrapper {
         SqueezerSettingsScreen(
-            state = SqueezerSettingsViewModel.State(
-                includeJpeg = true,
-                includeWebp = true,
-                includeVideo = false,
-                skipPreviouslyCompressed = true,
-                writeExifMarker = false,
-                minSizeBytes = 512 * 1024L,
-                historyCount = 42,
-                historyDatabaseSize = 32 * 1024L,
-            ),
+            state =
+                SqueezerSettingsViewModel.State(
+                    includeJpeg = true,
+                    includeWebp = true,
+                    includeVideo = false,
+                    skipPreviouslyCompressed = true,
+                    writeExifMarker = false,
+                    minSizeBytes = 512 * 1024L,
+                    historyCount = 42,
+                    historyDatabaseSize = 32 * 1024L,
+                ),
         )
     }
 }

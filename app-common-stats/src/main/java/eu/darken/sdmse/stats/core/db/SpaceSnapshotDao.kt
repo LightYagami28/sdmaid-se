@@ -14,9 +14,12 @@ interface SpaceSnapshotDao {
     @Query(
         "SELECT * FROM space_snapshots " +
             "WHERE storage_id = :storageId AND recorded_at >= :since " +
-            "ORDER BY recorded_at ASC"
+            "ORDER BY recorded_at ASC",
     )
-    fun getByStorageId(storageId: String, since: Instant): Flow<List<SpaceSnapshotEntity>>
+    fun getByStorageId(
+        storageId: String,
+        since: Instant,
+    ): Flow<List<SpaceSnapshotEntity>>
 
     @Query("SELECT * FROM space_snapshots WHERE recorded_at >= :since ORDER BY recorded_at ASC")
     fun getAll(since: Instant): Flow<List<SpaceSnapshotEntity>>

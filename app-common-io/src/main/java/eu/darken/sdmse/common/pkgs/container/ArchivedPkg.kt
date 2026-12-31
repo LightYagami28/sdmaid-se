@@ -25,16 +25,22 @@ data class ArchivedPkg(
     override val userHandle: UserHandle2,
     override val installerInfo: InstallerInfo,
     private val archivedPackageInfo: ArchivedPackageInfo? = null,
-) : Installed, InstallDetails {
+) : Installed,
+    InstallDetails {
     override val id: Pkg.Id
         get() = packageInfo.packageName.toPkgId()
 
-    override val label: CaString = caString { context ->
-        // Try to get label from ArchivedPackageInfo first (works for archived apps)
-        archivedPackageInfo?.launcherActivities?.firstOrNull()?.label?.toString()
-            ?: context.packageManager.getLabel2(id) // Fall back to standard PM API (may not work for archived apps)
-            ?: id.name
-    }.cache()
+    override val label: CaString =
+        caString { context ->
+            // Try to get label from ArchivedPackageInfo first (works for archived apps)
+            archivedPackageInfo
+                ?.launcherActivities
+                ?.firstOrNull()
+                ?.label
+                ?.toString()
+                ?: context.packageManager.getLabel2(id) // Fall back to standard PM API (may not work for archived apps)
+                ?: id.name
+        }.cache()
 
     override val icon: ((Context) -> Drawable)? = { context ->
         context.packageManager.getIcon2(id) ?: AppCompatResources.getDrawable(context, R.drawable.ic_archive_24)!!

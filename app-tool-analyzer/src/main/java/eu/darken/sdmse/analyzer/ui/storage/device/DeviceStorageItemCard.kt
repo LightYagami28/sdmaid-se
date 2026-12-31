@@ -54,9 +54,12 @@ internal fun DeviceStorageItemCard(
     val context = LocalContext.current
     val storage = row.storage
 
-    val percentUsed: Int = if (storage.spaceCapacity > 0L) {
-        ((storage.spaceUsed.toDouble() / storage.spaceCapacity.toDouble()) * 100).toInt()
-    } else 0
+    val percentUsed: Int =
+        if (storage.spaceCapacity > 0L) {
+            ((storage.spaceUsed.toDouble() / storage.spaceCapacity.toDouble()) * 100).toInt()
+        } else {
+            0
+        }
 
     val formattedUsed = Formatter.formatShortFileSize(context, storage.spaceUsed)
     val formattedTotal = Formatter.formatShortFileSize(context, storage.spaceCapacity)
@@ -75,11 +78,12 @@ internal fun DeviceStorageItemCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = when (storage.hardware) {
-                        DeviceStorage.Hardware.BUILT_IN -> Icons.TwoTone.Memory
-                        DeviceStorage.Hardware.SDCARD -> Icons.TwoTone.SdCard
-                        DeviceStorage.Hardware.USB -> Icons.TwoTone.Usb
-                    },
+                    imageVector =
+                        when (storage.hardware) {
+                            DeviceStorage.Hardware.BUILT_IN -> Icons.TwoTone.Memory
+                            DeviceStorage.Hardware.SDCARD -> Icons.TwoTone.SdCard
+                            DeviceStorage.Hardware.USB -> Icons.TwoTone.Usb
+                        },
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
                 )
@@ -91,8 +95,9 @@ internal fun DeviceStorageItemCard(
                     )
                     // Hardware id (e.g. the volume UUID) when present; otherwise a generic label,
                     // since the built-in storage has no UUID to show.
-                    val identifier = storage.id.internalId?.takeIf { it.isNotBlank() }
-                        ?: stringResource(R.string.analyzer_storage_identifier_internal)
+                    val identifier =
+                        storage.id.internalId?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.analyzer_storage_identifier_internal)
                     Text(
                         text = identifier,
                         style = MaterialTheme.typography.labelSmall,
@@ -103,18 +108,20 @@ internal fun DeviceStorageItemCard(
 
             // Description spans the full card width, not just the title column
             Text(
-                text = stringResource(
-                    when (storage.type) {
-                        DeviceStorage.Type.PRIMARY -> R.string.analyzer_storage_type_primary_description
-                        DeviceStorage.Type.SECONDARY -> R.string.analyzer_storage_type_secondary_description
-                        DeviceStorage.Type.PORTABLE -> R.string.analyzer_storage_type_tertiary_description
-                    },
-                ),
+                text =
+                    stringResource(
+                        when (storage.type) {
+                            DeviceStorage.Type.PRIMARY -> R.string.analyzer_storage_type_primary_description
+                            DeviceStorage.Type.SECONDARY -> R.string.analyzer_storage_type_secondary_description
+                            DeviceStorage.Type.PORTABLE -> R.string.analyzer_storage_type_tertiary_description
+                        },
+                    ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
             )
             if (storage.setupIncomplete) {
                 Text(
@@ -122,9 +129,10 @@ internal fun DeviceStorageItemCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
                 )
             }
 
@@ -136,16 +144,21 @@ internal fun DeviceStorageItemCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 val freeQuantity = ByteFormatter.stripSizeUnit(formattedFree)?.roundToInt() ?: 1
-                val availableText = pluralStringResource(
-                    R.plurals.analyzer_space_available,
-                    freeQuantity,
-                    formattedFree,
-                )
+                val availableText =
+                    pluralStringResource(
+                        R.plurals.analyzer_space_available,
+                        freeQuantity,
+                        formattedFree,
+                    )
                 Text(
                     text = "$availableText · $percentUsed%",
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (percentUsed > 95) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurface,
+                    color =
+                        if (percentUsed > 95) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                 )
                 Text(
                     text = "$formattedUsed / $formattedTotal",
@@ -211,16 +224,18 @@ private fun TrendDeltaText(
         return
     }
     val absDelta = Formatter.formatShortFileSize(context, delta.absoluteValue)
-    val signed = when {
-        delta > 0 -> "+$absDelta"
-        delta < 0 -> "-$absDelta"
-        else -> absDelta
-    }
-    val color = when {
-        delta > 0 -> MaterialTheme.colorScheme.error
-        delta < 0 -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val signed =
+        when {
+            delta > 0 -> "+$absDelta"
+            delta < 0 -> "-$absDelta"
+            else -> absDelta
+        }
+    val color =
+        when {
+            delta > 0 -> MaterialTheme.colorScheme.error
+            delta < 0 -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
     Text(
         text = stringResource(R.string.analyzer_storage_trend_delta_in_7d, signed),
         style = MaterialTheme.typography.labelSmall,
@@ -249,11 +264,12 @@ private fun previewSnapshots(): List<SpaceSnapshotEntity> {
 private fun DeviceStorageItemCardProPreview() {
     PreviewWrapper {
         DeviceStorageItemCard(
-            row = DeviceStorageViewModel.Row(
-                storage = previewDeviceStorage(),
-                snapshots = previewSnapshots(),
-                isPro = true,
-            ),
+            row =
+                DeviceStorageViewModel.Row(
+                    storage = previewDeviceStorage(),
+                    snapshots = previewSnapshots(),
+                    isPro = true,
+                ),
             onClick = {},
             onTrendClick = {},
         )
@@ -265,11 +281,12 @@ private fun DeviceStorageItemCardProPreview() {
 private fun DeviceStorageItemCardFreePreview() {
     PreviewWrapper {
         DeviceStorageItemCard(
-            row = DeviceStorageViewModel.Row(
-                storage = previewDeviceStorage(),
-                snapshots = previewSnapshots(),
-                isPro = false,
-            ),
+            row =
+                DeviceStorageViewModel.Row(
+                    storage = previewDeviceStorage(),
+                    snapshots = previewSnapshots(),
+                    isPro = false,
+                ),
             onClick = {},
             onTrendClick = {},
         )
@@ -281,11 +298,12 @@ private fun DeviceStorageItemCardFreePreview() {
 private fun DeviceStorageItemCardNoHistoryPreview() {
     PreviewWrapper {
         DeviceStorageItemCard(
-            row = DeviceStorageViewModel.Row(
-                storage = previewDeviceStorage(),
-                snapshots = emptyList(),
-                isPro = false,
-            ),
+            row =
+                DeviceStorageViewModel.Row(
+                    storage = previewDeviceStorage(),
+                    snapshots = emptyList(),
+                    isPro = false,
+                ),
             onClick = {},
             onTrendClick = {},
         )

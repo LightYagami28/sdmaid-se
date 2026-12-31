@@ -27,7 +27,9 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import java.io.File
 
-class MarkerSourceTestTool(private val assetPath: String) {
+class MarkerSourceTestTool(
+    private val assetPath: String,
+) {
     private val json = SerializationIOModule().json()
 
     private val context: Context = mockk()
@@ -44,9 +46,10 @@ class MarkerSourceTestTool(private val assetPath: String) {
             File(arg<String>(0)).inputStream()
         }
 
-        every { pkgRepo.data } returns flowOf(
-            mockk<PkgRepo.PkgData>().apply { every { pkgs } returns testApps }
-        )
+        every { pkgRepo.data } returns
+            flowOf(
+                mockk<PkgRepo.PkgData>().apply { every { pkgs } returns testApps },
+            )
     }
 
     fun getMarkerSource(): MarkerSource {
@@ -64,9 +67,10 @@ class MarkerSourceTestTool(private val assetPath: String) {
     }
 
     fun addMockPkg(pkgName: String) {
-        mockk<Installed>().apply {
-            every { packageName } returns pkgName
-        }.run { testApps.add(this) }
+        mockk<Installed>()
+            .apply {
+                every { packageName } returns pkgName
+            }.run { testApps.add(this) }
         resetMarkerSource()
     }
 
@@ -140,8 +144,8 @@ class MarkerSourceTestTool(private val assetPath: String) {
         val prefixFreePath: String,
     ) {
         enum class MatchType {
-            POS, NEG
+            POS,
+            NEG,
         }
     }
-
 }

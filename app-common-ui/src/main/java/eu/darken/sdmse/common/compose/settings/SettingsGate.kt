@@ -31,11 +31,12 @@ enum class FeatureGateState {
  * [AccessState.Checking] resolves to [SETUP] (not [BLOCKED]) so an in-flight probe never flashes
  * a premature dead-end.
  */
-fun privilegedGateState(states: List<AccessState>): FeatureGateState = when {
-    states.any { it == AccessState.Active } -> FeatureGateState.AVAILABLE
-    states.any { it == AccessState.Checking || it == AccessState.Undecided } -> FeatureGateState.SETUP
-    else -> FeatureGateState.BLOCKED
-}
+fun privilegedGateState(states: List<AccessState>): FeatureGateState =
+    when {
+        states.any { it == AccessState.Active } -> FeatureGateState.AVAILABLE
+        states.any { it == AccessState.Checking || it == AccessState.Undecided } -> FeatureGateState.SETUP
+        else -> FeatureGateState.BLOCKED
+    }
 
 fun privilegedGateState(vararg states: AccessState): FeatureGateState = privilegedGateState(states.toList())
 
@@ -47,20 +48,25 @@ fun privilegedGateState(vararg states: AccessState): FeatureGateState = privileg
  * actual task) uses, so they can't diverge (a row never becomes interactive while the capability
  * is off, and a working device never flashes BLOCKED from a slow privileged probe).
  */
-fun privilegedGateState(available: Boolean, states: List<AccessState>): FeatureGateState = when {
-    available -> FeatureGateState.AVAILABLE
-    // Not available per the authoritative flag. BLOCKED only when every method is settled-negative
-    // (Declined/Unavailable); a transient Active/Checking (probe ahead of the flag) stays SETUP so
-    // we never flash a dead-end for a capability that's about to come online.
-    states.all { it == AccessState.Declined || it == AccessState.Unavailable } -> FeatureGateState.BLOCKED
-    else -> FeatureGateState.SETUP
-}
+fun privilegedGateState(
+    available: Boolean,
+    states: List<AccessState>,
+): FeatureGateState =
+    when {
+        available -> FeatureGateState.AVAILABLE
+        // Not available per the authoritative flag. BLOCKED only when every method is settled-negative
+        // (Declined/Unavailable); a transient Active/Checking (probe ahead of the flag) stays SETUP so
+        // we never flash a dead-end for a capability that's about to come online.
+        states.all { it == AccessState.Declined || it == AccessState.Unavailable } -> FeatureGateState.BLOCKED
+        else -> FeatureGateState.SETUP
+    }
 
-fun FeatureGateState.toSettingGate(): SettingGate? = when (this) {
-    FeatureGateState.AVAILABLE -> null
-    FeatureGateState.SETUP -> SettingGate.SetupRequired
-    FeatureGateState.BLOCKED -> SettingGate.Unavailable
-}
+fun FeatureGateState.toSettingGate(): SettingGate? =
+    when (this) {
+        FeatureGateState.AVAILABLE -> null
+        FeatureGateState.SETUP -> SettingGate.SetupRequired
+        FeatureGateState.BLOCKED -> SettingGate.Unavailable
+    }
 
 /**
  * Click handler for a [SettingsBadgedSwitchItem] driven by a [FeatureGateState]:

@@ -9,15 +9,18 @@ import org.junit.jupiter.api.Test
 class AcsDebugParserTest : BaseTest() {
     @Test
     fun `parseLine extracts level from dashes`() {
-        val level0 = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=8b03c20, bounds=Rect(0, 0 - 1220, 2712)"
-        )
-        val level1 = AcsDebugParser.parseLine(
-            "ACS-DEBUG: -1: text='null', class=android.widget.LinearLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=3662a7f, bounds=Rect(0, 0 - 1220, 2712)"
-        )
-        val level2 = AcsDebugParser.parseLine(
-            "ACS-DEBUG: --2: text='App info', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=com.android.settings:id/title pkg=com.android.settings, identity=5a45202, bounds=Rect(84, 298 - 471, 437)"
-        )
+        val level0 =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=8b03c20, bounds=Rect(0, 0 - 1220, 2712)",
+            )
+        val level1 =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: -1: text='null', class=android.widget.LinearLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=3662a7f, bounds=Rect(0, 0 - 1220, 2712)",
+            )
+        val level2 =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: --2: text='App info', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=com.android.settings:id/title pkg=com.android.settings, identity=5a45202, bounds=Rect(84, 298 - 471, 437)",
+            )
 
         level0.shouldNotBeNull()
         level0.level shouldBe 0
@@ -31,12 +34,14 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseLine extracts text property`() {
-        val withText = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='Storage', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
-        val nullText = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
+        val withText =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='Storage', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
+        val nullText =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
 
         withText.shouldNotBeNull()
         withText.text shouldBe "Storage"
@@ -47,12 +52,14 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseLine extracts clickable and enabled properties`() {
-        val clickableEnabled = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='Button', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=test, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
-        val notClickableDisabled = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='Label', class=android.widget.TextView, clickable=false, checkable=false enabled=false, id=null pkg=test, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
+        val clickableEnabled =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='Button', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=test, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
+        val notClickableDisabled =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='Label', class=android.widget.TextView, clickable=false, checkable=false enabled=false, id=null pkg=test, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
 
         clickableEnabled.shouldNotBeNull()
         clickableEnabled.isClickable shouldBe true
@@ -65,12 +72,14 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseLine extracts viewIdResourceName`() {
-        val withId = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='Storage', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=android:id/title pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
-        val nullId = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
+        val withId =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='Storage', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=android:id/title pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
+        val nullId =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
 
         withId.shouldNotBeNull()
         withId.viewIdResourceName shouldBe "android:id/title"
@@ -81,9 +90,10 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseLine extracts className and packageName`() {
-        val node = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
+        val node =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
 
         node.shouldNotBeNull()
         node.className shouldBe "android.widget.FrameLayout"
@@ -92,11 +102,12 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseTree builds simple parent-child tree`() {
-        val log = """
+        val log =
+            """
             ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: -1: text='Storage', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=def, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: -1: text='Clear cache', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=com.android.settings, identity=ghi, bounds=Rect(0, 0 - 100, 50)
-        """.trimIndent()
+            """.trimIndent()
 
         val root = AcsDebugParser.parseTree(log)
 
@@ -116,13 +127,14 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseTree builds nested tree`() {
-        val log = """
+        val log =
+            """
             ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=a, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: -1: text='null', class=android.widget.LinearLayout, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=b, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: --2: text='Title', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=c, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: --2: text='Subtitle', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=d, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: -1: text='Button', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=test, identity=e, bounds=Rect(0, 0 - 100, 50)
-        """.trimIndent()
+            """.trimIndent()
 
         val root = AcsDebugParser.parseTree(log)
 
@@ -146,11 +158,12 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseTree ignores START and STOP lines`() {
-        val log = """
+        val log =
+            """
             ACS-DEBUG -- abc123 -- START -- EventType: TYPE_WINDOW_CONTENT_CHANGED
             ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=a, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG -- abc123 -- STOP -- ---
-        """.trimIndent()
+            """.trimIndent()
 
         val root = AcsDebugParser.parseTree(log)
 
@@ -160,13 +173,14 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseTree keeps nodes whose text contains START or STOP`() {
-        val log = """
+        val log =
+            """
             ACS-DEBUG -- abc123 -- START -- EventType: TYPE_WINDOW_CONTENT_CHANGED
             ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=a, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: -1: text='FORCE STOP', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=test, identity=b, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG: -1: text='START', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=test, identity=c, bounds=Rect(0, 0 - 100, 50)
             ACS-DEBUG -- abc123 -- STOP -- ---
-        """.trimIndent()
+            """.trimIndent()
 
         val root = AcsDebugParser.parseTree(log)
 
@@ -178,12 +192,14 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseLine keeps apostrophes in text and contentDesc`() {
-        val withDesc = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='Effacer l'espace', contentDesc='Don't ask', class=android.widget.Button, clickable=true, checkable=false enabled=true, focused=false, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
-        val withoutDesc = AcsDebugParser.parseLine(
-            "ACS-DEBUG: 0: text='Vider l'espace', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)"
-        )
+        val withDesc =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='Effacer l'espace', contentDesc='Don't ask', class=android.widget.Button, clickable=true, checkable=false enabled=true, focused=false, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
+        val withoutDesc =
+            AcsDebugParser.parseLine(
+                "ACS-DEBUG: 0: text='Vider l'espace', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=null pkg=com.android.settings, identity=abc, bounds=Rect(0, 0 - 100, 50)",
+            )
 
         withDesc.shouldNotBeNull()
         withDesc.text shouldBe "Effacer l'espace"
@@ -203,10 +219,11 @@ class AcsDebugParserTest : BaseTest() {
 
     @Test
     fun `parseTree applies bounds only when asked to`() {
-        val log = """
+        val log =
+            """
             ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=a, bounds=Rect(0, 0 - 1080, 2400)
             ACS-DEBUG: -1: text='null', class=android.widget.LinearLayout, clickable=false, checkable=false enabled=true, id=null pkg=test, identity=b, bounds=Rect(42, 260 - 1038, 700)
-        """.trimIndent()
+            """.trimIndent()
 
         val withBounds = AcsDebugParser.parseTree(log, withBounds = true)
         withBounds.shouldNotBeNull()
@@ -222,13 +239,14 @@ class AcsDebugParserTest : BaseTest() {
     @Test
     fun `parseTree with real HyperOS log snippet`() {
         // Real snippet from HyperOS showing Storage section
-        val log = """
+        val log =
+            """
             ACS-DEBUG: ------------12: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=493c896, bounds=Rect(0, 1972 - 1220, 2086)
             ACS-DEBUG: -------------13: text='Storage', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=android:id/title pkg=com.android.settings, identity=e0f78b8, bounds=Rect(91, 1972 - 1129, 2086)
             ACS-DEBUG: ------------12: text='null', class=android.view.ViewGroup, clickable=true, checkable=false enabled=true, id=null pkg=com.android.settings, identity=c4d7bb1, bounds=Rect(39, 2086 - 1181, 2269)
             ACS-DEBUG: -------------13: text='null', class=android.view.View, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=673a1f7, bounds=Rect(91, 2094 - 91, 2094)
             ACS-DEBUG: -------------13: text='Total', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=android:id/title pkg=com.android.settings, identity=b4349f6, bounds=Rect(91, 2140 - 215, 2214)
-        """.trimIndent()
+            """.trimIndent()
 
         val root = AcsDebugParser.parseTree(log)
 

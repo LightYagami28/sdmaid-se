@@ -7,5 +7,4 @@ import eu.darken.sdmse.common.error.causes
  * screen was off or locked, e.g. during an unattended scheduled run. That's a by-design limitation
  * rather than a genuine failure, so callers can surface it with its own wording.
  */
-fun Throwable.isScreenUnavailable(): Boolean =
-    this is ScreenUnavailableException || causes.any { it is ScreenUnavailableException }
+fun Throwable.isScreenUnavailable(): Boolean = this is ScreenUnavailableException || causes.any { it is ScreenUnavailableException }

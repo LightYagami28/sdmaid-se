@@ -19,22 +19,26 @@ internal sealed interface CacheStats {
 
     data object Zero : CacheStats
 
-    data class Positive(val bytes: Long) : CacheStats
+    data class Positive(
+        val bytes: Long,
+    ) : CacheStats
 
     companion object {
-        fun of(bytes: Long?): CacheStats = when {
-            bytes == null || bytes < 0 -> Unavailable
-            bytes == 0L -> Zero
-            else -> Positive(bytes)
-        }
+        fun of(bytes: Long?): CacheStats =
+            when {
+                bytes == null || bytes < 0 -> Unavailable
+                bytes == 0L -> Zero
+                else -> Positive(bytes)
+            }
     }
 }
 
-internal fun CacheStats.isBelow(baseline: CacheStats.Positive): Boolean = when (this) {
-    CacheStats.Unavailable -> false
-    CacheStats.Zero -> true
-    is CacheStats.Positive -> bytes < baseline.bytes
-}
+internal fun CacheStats.isBelow(baseline: CacheStats.Positive): Boolean =
+    when (this) {
+        CacheStats.Unavailable -> false
+        CacheStats.Zero -> true
+        is CacheStats.Positive -> bytes < baseline.bytes
+    }
 
 /**
  * Reads [query] on a job in [scope] and awaits that job with a timeout.
@@ -50,29 +54,34 @@ internal class CacheStatsReader(
 ) {
     private var inFlight: Deferred<Long?>? = null
 
-    private class Answer(val bytes: Long?)
+    private class Answer(
+        val bytes: Long?,
+    )
 
     suspend fun read(timeoutMs: Long): CacheStats {
         val pending = inFlight
         if (pending != null) log(tag, INFO) { "CacheStats: using the earlier read (completed=${pending.isCompleted})" }
-        val job = pending ?: scope.async {
-            try {
-                query()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log(tag, WARN) { "CacheStats: query failed: ${e.asLog()}" }
-                null
-            }
-        }.also { inFlight = it }
+        val job =
+            pending ?: scope
+                .async {
+                    try {
+                        query()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log(tag, WARN) { "CacheStats: query failed: ${e.asLog()}" }
+                        null
+                    }
+                }.also { inFlight = it }
 
-        val answer = try {
-            withTimeoutOrNull(timeoutMs) { Answer(job.await()) }
-        } catch (e: CancellationException) {
-            // The job was cancelled with its scope, not us.
-            currentCoroutineContext().ensureActive()
-            Answer(null)
-        }
+        val answer =
+            try {
+                withTimeoutOrNull(timeoutMs) { Answer(job.await()) }
+            } catch (e: CancellationException) {
+                // The job was cancelled with its scope, not us.
+                currentCoroutineContext().ensureActive()
+                Answer(null)
+            }
         if (answer == null) {
             log(tag, WARN) { "CacheStats: no answer after ${timeoutMs}ms, leaving the read behind" }
             return CacheStats.Unavailable

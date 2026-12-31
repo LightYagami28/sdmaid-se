@@ -22,7 +22,6 @@ import androidx.compose.material.icons.twotone.NotificationImportant
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
@@ -51,9 +51,7 @@ import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.ui.R as UiR
 
 @Composable
-fun OnboardingPrivacyScreenHost(
-    vm: OnboardingPrivacyViewModel = hiltViewModel(),
-) {
+fun OnboardingPrivacyScreenHost(vm: OnboardingPrivacyViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -69,11 +67,12 @@ fun OnboardingPrivacyScreenHost(
 
 @Composable
 internal fun OnboardingPrivacyScreen(
-    state: OnboardingPrivacyViewModel.State = OnboardingPrivacyViewModel.State(
-        isMotdEnabled = true,
-        isUpdateCheckEnabled = true,
-        isUpdateCheckSupported = true,
-    ),
+    state: OnboardingPrivacyViewModel.State =
+        OnboardingPrivacyViewModel.State(
+            isMotdEnabled = true,
+            isUpdateCheckEnabled = true,
+            isUpdateCheckSupported = true,
+        ),
     onContinue: () -> Unit = {},
     onPrivacyPolicy: () -> Unit = {},
     onToggleMotd: () -> Unit = {},
@@ -86,23 +85,27 @@ internal fun OnboardingPrivacyScreen(
 
     SdmScaffold { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AnimatedVisibility(
                 visible = isVisible,
-                enter = fadeIn(animationSpec = tween(400)) + slideInVertically(
-                    initialOffsetY = { 30 },
-                    animationSpec = tween(400),
-                ),
+                enter =
+                    fadeIn(animationSpec = tween(400)) +
+                        slideInVertically(
+                            initialOffsetY = { 30 },
+                            animationSpec = tween(400),
+                        ),
                 modifier = Modifier.weight(1f),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Spacer(modifier = Modifier.height(32.dp))
@@ -179,11 +182,12 @@ internal fun OnboardingPrivacyScreen(
                 LaunchedEffect(Unit) { continueButtonFocusRequester.requestFocus() }
                 Button(
                     onClick = onContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(continueButtonFocusRequester)
-                        .padding(horizontal = 32.dp)
-                        .padding(top = 16.dp, bottom = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .focusRequester(continueButtonFocusRequester)
+                            .padding(horizontal = 32.dp)
+                            .padding(top = 16.dp, bottom = 16.dp),
                 ) {
                     Text(stringResource(R.string.onboarding_welcome_continue_action))
                 }
@@ -201,21 +205,22 @@ private fun ToggleRow(
     onToggle: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = { onToggle() },
-            )
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = checked,
+                    role = Role.Switch,
+                    onValueChange = { onToggle() },
+                ).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon()
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
         ) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             Text(

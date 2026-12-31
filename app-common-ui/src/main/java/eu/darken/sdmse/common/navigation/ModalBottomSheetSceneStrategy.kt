@@ -81,7 +81,6 @@ private class ModalBottomSheetScene<T : Any>(
     private val onBack: () -> Unit,
     private val gesturesEnabled: Boolean,
 ) : OverlayScene<T> {
-
     override val entries: List<NavEntry<T>> = listOf(entry)
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -89,11 +88,12 @@ private class ModalBottomSheetScene<T : Any>(
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         // With gestures off (TV) the handle is a dead focus stop that also implies a drag the
         // sheet no longer accepts — drop it so the sheet reads as a fixed panel. BACK dismisses.
-        val dragHandle: (@Composable () -> Unit)? = if (gesturesEnabled) {
-            { BottomSheetDefaults.DragHandle() }
-        } else {
-            null
-        }
+        val dragHandle: (@Composable () -> Unit)? =
+            if (gesturesEnabled) {
+                { BottomSheetDefaults.DragHandle() }
+            } else {
+                null
+            }
         ModalBottomSheet(
             onDismissRequest = onBack,
             sheetState = sheetState,

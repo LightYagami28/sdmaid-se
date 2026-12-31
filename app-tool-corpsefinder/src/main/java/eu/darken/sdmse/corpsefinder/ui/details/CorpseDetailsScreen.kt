@@ -16,7 +16,6 @@ import androidx.compose.material.icons.twotone.Close
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.SelectAll
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -39,9 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmScrollableTabStrip
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -52,7 +51,6 @@ import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.getSpanCount
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
-import eu.darken.sdmse.corpsefinder.core.Corpse
 import eu.darken.sdmse.corpsefinder.core.CorpseIdentifier
 import eu.darken.sdmse.corpsefinder.core.RiskLevel
 import eu.darken.sdmse.corpsefinder.ui.CorpseDetailsRoute
@@ -63,6 +61,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * Snapshot of a pending delete request the user needs to confirm.
@@ -92,27 +91,31 @@ fun CorpseDetailsScreenHost(
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                is CorpseDetailsViewModel.Event.TaskResult -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = event.result.primaryInfo.get(context),
-                        duration = SnackbarDuration.Long,
-                    )
-                }
-                is CorpseDetailsViewModel.Event.ExclusionsCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.count,
-                        event.count,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = undoActionLabel,
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.onUndoExclude(event.undo, event.restoreTarget)
+                is CorpseDetailsViewModel.Event.TaskResult ->
+                    snackScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = event.result.primaryInfo.get(context),
+                            duration = SnackbarDuration.Long,
+                        )
                     }
-                }
+                is CorpseDetailsViewModel.Event.ExclusionsCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.count,
+                                event.count,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = undoActionLabel,
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.onUndoExclude(event.undo, event.restoreTarget)
+                        }
+                    }
             }
         }
     }
@@ -171,9 +174,14 @@ internal fun CorpseDetailsScreen(
 
     // Intersect selection with what still exists on the current page.
     val currentCorpse = items.getOrNull(pagerState.currentPage)
-    val currentIds = remember(currentCorpse?.identifier, currentCorpse?.content) {
-        currentCorpse?.content?.map { it.lookedUp }?.toSet().orEmpty()
-    }
+    val currentIds =
+        remember(currentCorpse?.identifier, currentCorpse?.content) {
+            currentCorpse
+                ?.content
+                ?.map { it.lookedUp }
+                ?.toSet()
+                .orEmpty()
+        }
     LaunchedEffect(currentIds) {
         selection.retainAll(currentIds)
     }
@@ -222,18 +230,21 @@ internal fun CorpseDetailsScreen(
                             onClick = {
                                 val corpse = currentCorpse ?: return@SdmTooltipIconButton
                                 val paths = selection.selected
-                                val name = if (paths.size == 1) {
-                                    corpse.content
-                                        .firstOrNull { it.lookedUp == paths.first() }
-                                        ?.userReadablePath?.get(context)
-                                } else {
-                                    null
-                                }
-                                pendingDelete = PendingDelete(
-                                    corpseId = corpse.identifier,
-                                    paths = paths,
-                                    singleName = name,
-                                )
+                                val name =
+                                    if (paths.size == 1) {
+                                        corpse.content
+                                            .firstOrNull { it.lookedUp == paths.first() }
+                                            ?.userReadablePath
+                                            ?.get(context)
+                                    } else {
+                                        null
+                                    }
+                                pendingDelete =
+                                    PendingDelete(
+                                        corpseId = corpse.identifier,
+                                        paths = paths,
+                                        singleName = name,
+                                    )
                             },
                         )
                         if (selection.count < currentIds.size) {
@@ -250,9 +261,10 @@ internal fun CorpseDetailsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = state.progress,
@@ -281,9 +293,10 @@ internal fun CorpseDetailsScreen(
                             Text(items[index].lookup.name)
                         }
                         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                            val spanCount = remember(maxWidth) {
-                                context.getSpanCount(widthDp = 390)
-                            }
+                            val spanCount =
+                                remember(maxWidth) {
+                                    context.getSpanCount(widthDp = 390)
+                                }
                             val pageWidth = maxWidth / spanCount
                             HorizontalPager(
                                 state = pagerState,
@@ -298,19 +311,21 @@ internal fun CorpseDetailsScreen(
                                     pageSelection = if (corpse.identifier == currentCorpse?.identifier) selection else null,
                                     wholeScopeActionsEnabled = wholeScopeActionsEnabled,
                                     onDeleteCorpseRequest = {
-                                        pendingDelete = PendingDelete(
-                                            corpseId = corpse.identifier,
-                                            paths = null,
-                                            singleName = corpse.lookup.userReadableName.get(context),
-                                        )
+                                        pendingDelete =
+                                            PendingDelete(
+                                                corpseId = corpse.identifier,
+                                                paths = null,
+                                                singleName = corpse.lookup.userReadableName.get(context),
+                                            )
                                     },
                                     onExcludeRequest = { onExcludeCorpse(corpse.identifier) },
                                     onFileTap = { lookup ->
-                                        pendingDelete = PendingDelete(
-                                            corpseId = corpse.identifier,
-                                            paths = setOf(lookup.lookedUp),
-                                            singleName = lookup.userReadablePath.get(context),
-                                        )
+                                        pendingDelete =
+                                            PendingDelete(
+                                                corpseId = corpse.identifier,
+                                                paths = setOf(lookup.lookedUp),
+                                                singleName = lookup.userReadablePath.get(context),
+                                            )
                                     },
                                 )
                             }
@@ -322,41 +337,46 @@ internal fun CorpseDetailsScreen(
     }
 
     pendingDelete?.let { pending ->
-        val message = when {
-            pending.singleName != null -> stringResource(
-                CommonR.string.general_delete_confirmation_message_x,
-                pending.singleName,
-            )
+        val message =
+            when {
+                pending.singleName != null ->
+                    stringResource(
+                        CommonR.string.general_delete_confirmation_message_x,
+                        pending.singleName,
+                    )
 
-            else -> pluralStringResource(
-                CommonR.plurals.general_delete_confirmation_message_selected_x_items,
-                pending.paths?.size ?: 1,
-                pending.paths?.size ?: 1,
-            )
-        }
+                else ->
+                    pluralStringResource(
+                        CommonR.plurals.general_delete_confirmation_message_selected_x_items,
+                        pending.paths?.size ?: 1,
+                        pending.paths?.size ?: 1,
+                    )
+            }
 
         SdmConfirmDialog(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = message,
             onDismissRequest = { pendingDelete = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    val corpseId = pending.corpseId
-                    val paths = pending.paths
-                    pendingDelete = null
-                    selection.clear()
-                    if (paths == null) {
-                        onDeleteCorpse(corpseId)
-                    } else {
-                        onDeleteContent(corpseId, paths)
-                    }
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDelete = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        val corpseId = pending.corpseId
+                        val paths = pending.paths
+                        pendingDelete = null
+                        selection.clear()
+                        if (paths == null) {
+                            onDeleteCorpse(corpseId)
+                        } else {
+                            onDeleteContent(corpseId, paths)
+                        }
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDelete = null },
+                ),
         )
     }
 }
@@ -376,14 +396,16 @@ private fun CorpseDetailsScreenEmptyPreview() {
 private fun CorpseDetailsScreenPreview() {
     PreviewWrapper {
         CorpseDetailsScreen(
-            stateSource = MutableStateFlow(
-                CorpseDetailsViewModel.State(
-                    items = listOf(
-                        previewCorpse(riskLevel = RiskLevel.KEEPER),
-                        previewCorpse(riskLevel = RiskLevel.COMMON),
+            stateSource =
+                MutableStateFlow(
+                    CorpseDetailsViewModel.State(
+                        items =
+                            listOf(
+                                previewCorpse(riskLevel = RiskLevel.KEEPER),
+                                previewCorpse(riskLevel = RiskLevel.COMMON),
+                            ),
                     ),
                 ),
-            ),
         )
     }
 }

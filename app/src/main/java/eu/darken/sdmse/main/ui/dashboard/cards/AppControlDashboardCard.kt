@@ -13,17 +13,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.appcontrol.R as AppControlR
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.appcontrol.core.AppControl
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
-import eu.darken.sdmse.appcontrol.core.AppControl
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.SimpleToolCardHeader
-
+import eu.darken.sdmse.appcontrol.R as AppControlR
+import eu.darken.sdmse.common.R as CommonR
 
 data class AppControlDashboardCardItem(
     val data: AppControl.Data?,
@@ -64,12 +63,13 @@ internal fun AppControlDashboardCard(item: AppControlDashboardCardItem) {
 private fun AppControlDashboardCardPreview() {
     PreviewWrapper {
         AppControlDashboardCard(
-            item = AppControlDashboardCardItem(
-                data = null,
-                isInitializing = false,
-                progress = null,
-                onViewDetails = {},
-            ),
+            item =
+                AppControlDashboardCardItem(
+                    data = null,
+                    isInitializing = false,
+                    progress = null,
+                    onViewDetails = {},
+                ),
         )
     }
 }

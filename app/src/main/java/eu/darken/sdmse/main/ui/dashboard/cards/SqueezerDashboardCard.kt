@@ -19,13 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.asComposable
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.progress.Progress
-
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
@@ -33,6 +31,7 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardOutlinedActionBut
 import eu.darken.sdmse.main.ui.dashboard.cards.common.ProgressContainer
 import eu.darken.sdmse.squeezer.core.Squeezer
 import eu.darken.sdmse.squeezer.core.tasks.SqueezerProcessTask
+import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.squeezer.R as SqueezerR
 
 data class SqueezerDashboardCardItem(
@@ -86,7 +85,11 @@ internal fun SqueezerDashboardCard(item: SqueezerDashboardCardItem) {
                 modifier = Modifier.fillMaxWidth(),
                 progress = item.progress,
                 resultPrimary = item.result?.primaryInfo?.asComposable(),
-                resultSecondary = item.result?.secondaryInfo?.asComposable()?.takeUnless { it.isBlank() },
+                resultSecondary =
+                    item.result
+                        ?.secondaryInfo
+                        ?.asComposable()
+                        ?.takeUnless { it.isBlank() },
             )
         }
 
@@ -126,14 +129,15 @@ internal fun SqueezerDashboardCard(item: SqueezerDashboardCardItem) {
 private fun SqueezerDashboardCardPreview() {
     PreviewWrapper {
         SqueezerDashboardCard(
-            item = SqueezerDashboardCardItem(
-                data = null,
-                isInitializing = false,
-                progress = null,
-                result = null,
-                onViewDetails = {},
-                onCancel = {},
-            ),
+            item =
+                SqueezerDashboardCardItem(
+                    data = null,
+                    isInitializing = false,
+                    progress = null,
+                    result = null,
+                    onViewDetails = {},
+                    onCancel = {},
+                ),
         )
     }
 }
@@ -143,18 +147,20 @@ private fun SqueezerDashboardCardPreview() {
 private fun SqueezerDashboardCardResultPreview() {
     PreviewWrapper {
         SqueezerDashboardCard(
-            item = SqueezerDashboardCardItem(
-                data = null,
-                isInitializing = false,
-                progress = null,
-                result = SqueezerProcessTask.Success(
-                    affectedSpace = 34 * 1024 * 1024L,
-                    affectedPaths = emptySet(),
-                    processedCount = 2,
+            item =
+                SqueezerDashboardCardItem(
+                    data = null,
+                    isInitializing = false,
+                    progress = null,
+                    result =
+                        SqueezerProcessTask.Success(
+                            affectedSpace = 34 * 1024 * 1024L,
+                            affectedPaths = emptySet(),
+                            processedCount = 2,
+                        ),
+                    onViewDetails = {},
+                    onCancel = {},
                 ),
-                onViewDetails = {},
-                onCancel = {},
-            ),
         )
     }
 }
@@ -164,17 +170,19 @@ private fun SqueezerDashboardCardResultPreview() {
 private fun SqueezerDashboardCardProgressPreview() {
     PreviewWrapper {
         SqueezerDashboardCard(
-            item = SqueezerDashboardCardItem(
-                data = null,
-                isInitializing = false,
-                progress = Progress.Data(
-                    primary = "Compressing images".toCaString(),
-                    count = Progress.Count.Counter(current = 1, max = 2),
+            item =
+                SqueezerDashboardCardItem(
+                    data = null,
+                    isInitializing = false,
+                    progress =
+                        Progress.Data(
+                            primary = "Compressing images".toCaString(),
+                            count = Progress.Count.Counter(current = 1, max = 2),
+                        ),
+                    result = null,
+                    onViewDetails = {},
+                    onCancel = {},
                 ),
-                result = null,
-                onViewDetails = {},
-                onCancel = {},
-            ),
         )
     }
 }

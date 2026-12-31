@@ -21,19 +21,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.analyzer.R as AnalyzerR
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.analyzer.core.Analyzer
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
-import eu.darken.sdmse.analyzer.core.Analyzer
 import eu.darken.sdmse.common.compose.shimmer.ShimmerLine
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 import eu.darken.sdmse.stats.core.forecast.StorageForecast
-
 import kotlin.math.absoluteValue
+import eu.darken.sdmse.analyzer.R as AnalyzerR
+import eu.darken.sdmse.common.R as CommonR
 
 data class AnalyzerDashboardCardItem(
     val data: Analyzer.Data?,
@@ -85,11 +84,12 @@ internal fun AnalyzerDashboardCard(item: AnalyzerDashboardCardItem) {
                         Text(
                             text = pluralStringResource(AnalyzerR.plurals.analyzer_storage_forecast_days, days, days),
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (forecast.isUrgent) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                            color =
+                                if (forecast.isUrgent) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                         )
                     }
 
@@ -97,19 +97,21 @@ internal fun AnalyzerDashboardCard(item: AnalyzerDashboardCardItem) {
 
                     else -> {
                         val absDelta = Formatter.formatShortFileSize(LocalContext.current, delta.absoluteValue)
-                        val signedDelta = when {
-                            delta > 0 -> "+$absDelta"
-                            delta < 0 -> "-$absDelta"
-                            else -> absDelta
-                        }
+                        val signedDelta =
+                            when {
+                                delta > 0 -> "+$absDelta"
+                                delta < 0 -> "-$absDelta"
+                                else -> absDelta
+                            }
                         Text(
                             text = stringResource(AnalyzerR.string.analyzer_storage_trend_delta_in_7d, signedDelta),
                             style = MaterialTheme.typography.bodySmall,
-                            color = when {
-                                delta > 0 -> MaterialTheme.colorScheme.error
-                                delta < 0 -> MaterialTheme.colorScheme.primary
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                            color =
+                                when {
+                                    delta > 0 -> MaterialTheme.colorScheme.error
+                                    delta < 0 -> MaterialTheme.colorScheme.primary
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                         )
                     }
                 }
@@ -137,12 +139,13 @@ internal fun AnalyzerDashboardCard(item: AnalyzerDashboardCardItem) {
 private fun AnalyzerDashboardCardPreview() {
     PreviewWrapper {
         AnalyzerDashboardCard(
-            item = AnalyzerDashboardCardItem(
-                data = null,
-                progress = null,
-                combinedDelta = 512L * 1024L * 1024L,
-                onViewDetails = {},
-            ),
+            item =
+                AnalyzerDashboardCardItem(
+                    data = null,
+                    progress = null,
+                    combinedDelta = 512L * 1024L * 1024L,
+                    onViewDetails = {},
+                ),
         )
     }
 }
@@ -152,17 +155,19 @@ private fun AnalyzerDashboardCardPreview() {
 private fun AnalyzerDashboardCardForecastUrgentPreview() {
     PreviewWrapper {
         AnalyzerDashboardCard(
-            item = AnalyzerDashboardCardItem(
-                data = null,
-                progress = null,
-                combinedDelta = 3L * 1024L * 1024L * 1024L,
-                forecast = StorageForecast.Filling(
-                    daysUntilFloor = 6,
-                    bytesPerDay = 512L * 1024L * 1024L,
-                    isUrgent = true,
+            item =
+                AnalyzerDashboardCardItem(
+                    data = null,
+                    progress = null,
+                    combinedDelta = 3L * 1024L * 1024L * 1024L,
+                    forecast =
+                        StorageForecast.Filling(
+                            daysUntilFloor = 6,
+                            bytesPerDay = 512L * 1024L * 1024L,
+                            isUrgent = true,
+                        ),
+                    onViewDetails = {},
                 ),
-                onViewDetails = {},
-            ),
         )
     }
 }
@@ -172,17 +177,19 @@ private fun AnalyzerDashboardCardForecastUrgentPreview() {
 private fun AnalyzerDashboardCardForecastCalmPreview() {
     PreviewWrapper {
         AnalyzerDashboardCard(
-            item = AnalyzerDashboardCardItem(
-                data = null,
-                progress = null,
-                combinedDelta = 512L * 1024L * 1024L,
-                forecast = StorageForecast.Filling(
-                    daysUntilFloor = 74,
-                    bytesPerDay = 64L * 1024L * 1024L,
-                    isUrgent = false,
+            item =
+                AnalyzerDashboardCardItem(
+                    data = null,
+                    progress = null,
+                    combinedDelta = 512L * 1024L * 1024L,
+                    forecast =
+                        StorageForecast.Filling(
+                            daysUntilFloor = 74,
+                            bytesPerDay = 64L * 1024L * 1024L,
+                            isUrgent = false,
+                        ),
+                    onViewDetails = {},
                 ),
-                onViewDetails = {},
-            ),
         )
     }
 }
@@ -192,12 +199,13 @@ private fun AnalyzerDashboardCardForecastCalmPreview() {
 private fun AnalyzerDashboardCardLoadingPreview() {
     PreviewWrapper {
         AnalyzerDashboardCard(
-            item = AnalyzerDashboardCardItem(
-                data = null,
-                progress = null,
-                isLoadingTrend = true,
-                onViewDetails = {},
-            ),
+            item =
+                AnalyzerDashboardCardItem(
+                    data = null,
+                    progress = null,
+                    isLoadingTrend = true,
+                    onViewDetails = {},
+                ),
         )
     }
 }

@@ -15,9 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun OneClickOptionsDialog(
@@ -34,10 +34,11 @@ fun OneClickOptionsDialog(
     SdmConfirmDialog(
         title = stringResource(R.string.dashboard_settings_oneclick_tools_title),
         onDismissRequest = onDismiss,
-        positive = SdmDialogAction(
-            label = stringResource(android.R.string.ok),
-            onClick = onDismiss,
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(android.R.string.ok),
+                onClick = onDismiss,
+            ),
     ) {
         Column {
             Text(

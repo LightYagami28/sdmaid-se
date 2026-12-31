@@ -39,9 +39,16 @@ class SettingsInterferenceDetector(
      * confident a foreign app is blocking the settings screen. Safe to call on every observed
      * root: a matching/benign window just resets the persistence tracker.
      */
-    suspend fun evaluate(root: ACSNodeInfo, ownPkg: String) {
+    suspend fun evaluate(
+        root: ACSNodeInfo,
+        ownPkg: String,
+    ) {
         // ACSNodeInfo.pkgId is non-null and maps a missing name to Pkg.Id("null"), so extract manually.
-        val rootPkg = root.packageName?.toString()?.takeIf { it.isNotBlank() }?.toPkgId()
+        val rootPkg =
+            root.packageName
+                ?.toString()
+                ?.takeIf { it.isNotBlank() }
+                ?.toPkgId()
         if (rootPkg == null) {
             // Unknown/transient window - don't reset, just wait for the next observation.
             return
@@ -99,17 +106,18 @@ class SettingsInterferenceDetector(
          * Apps known to lock or overlay the system settings screen. The generic detector covers
          * unlisted ones too; this list mainly lets us abort instantly with higher confidence.
          */
-        val KNOWN_INTERFERENCE_PKGS: Set<Pkg.Id> = setOf(
-            "com.avast.android.mobilesecurity", // Avast Mobile Security (App Lock) - originally reported
-            "com.antivirus", // AVG AntiVirus (App Lock)
-            "com.symantec.mobilesecurity", // Norton 360 / Mobile Security
-            "com.symantec.applock", // Norton App Lock
-            "com.wsandroid.suite", // McAfee Security
-            "com.kms.free", // Kaspersky Mobile / Internet Security
-            "com.bitdefender.security", // Bitdefender Mobile Security
-            "com.domobile.applockwatcher", // AppLock (DoMobile)
-            "com.domobile.applock", // AppLock (DoMobile, legacy)
-            "com.sp.protector.free", // Smart AppLock
-        ).map { it.toPkgId() }.toSet()
+        val KNOWN_INTERFERENCE_PKGS: Set<Pkg.Id> =
+            setOf(
+                "com.avast.android.mobilesecurity", // Avast Mobile Security (App Lock) - originally reported
+                "com.antivirus", // AVG AntiVirus (App Lock)
+                "com.symantec.mobilesecurity", // Norton 360 / Mobile Security
+                "com.symantec.applock", // Norton App Lock
+                "com.wsandroid.suite", // McAfee Security
+                "com.kms.free", // Kaspersky Mobile / Internet Security
+                "com.bitdefender.security", // Bitdefender Mobile Security
+                "com.domobile.applockwatcher", // AppLock (DoMobile)
+                "com.domobile.applock", // AppLock (DoMobile, legacy)
+                "com.sp.protector.free", // Smart AppLock
+            ).map { it.toPkgId() }.toSet()
     }
 }

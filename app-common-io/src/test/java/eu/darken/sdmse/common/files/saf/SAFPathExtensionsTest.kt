@@ -88,14 +88,16 @@ class SAFPathExtensionsTest : BaseTest() {
         val file1 = SAFPath.build(testUri1, "seg1", "seg2")
         val file2 = SAFPath.build(testUri1, "seg1", "alt")
 
-        val lookup1 = SAFPathLookup(
-            lookedUp = SAFPath.build(testUri1, "seg1", "seg2"),
-            docFile = mockk(),
-        )
-        val lookup2 = SAFPathLookup(
-            lookedUp = SAFPath.build(testUri1, "seg1", "alt"),
-            docFile = mockk(),
-        )
+        val lookup1 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(testUri1, "seg1", "seg2"),
+                docFile = mockk(),
+            )
+        val lookup2 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(testUri1, "seg1", "alt"),
+                docFile = mockk(),
+            )
         file1.matches(file1) shouldBe true
         file1.matches(file2) shouldBe false
         file1.matches(lookup1) shouldBe true
@@ -107,20 +109,21 @@ class SAFPathExtensionsTest : BaseTest() {
         file2.matches(lookup2) shouldBe true
     }
 
-
     @Test
     fun `isAncestorOf operator`() {
         val file1 = SAFPath.build(baseTreeUri, "parent")
         val file2 = SAFPath.build(baseTreeUri, "parent", "child", "niece")
 
-        val lookup1 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent"),
-            docFile = mockk(),
-        )
-        val lookup2 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent", "child", "niece"),
-            docFile = mockk(),
-        )
+        val lookup1 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent"),
+                docFile = mockk(),
+            )
+        val lookup2 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent", "child", "niece"),
+                docFile = mockk(),
+            )
 
         file1.isAncestorOf(file1) shouldBe false
         file1.isAncestorOf(file2) shouldBe true
@@ -148,14 +151,16 @@ class SAFPathExtensionsTest : BaseTest() {
         val file1 = SAFPath.build(baseTreeUri, "parent")
         val file2 = SAFPath.build(baseTreeUri, "parent", "child", "niece")
 
-        val lookup1 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent"),
-            docFile = mockk(),
-        )
-        val lookup2 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent", "child", "niece"),
-            docFile = mockk(),
-        )
+        val lookup1 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent"),
+                docFile = mockk(),
+            )
+        val lookup2 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent", "child", "niece"),
+                docFile = mockk(),
+            )
 
         file1.isDescendantOf(file1) shouldBe false
         file1.isDescendantOf(file2) shouldBe false
@@ -183,14 +188,16 @@ class SAFPathExtensionsTest : BaseTest() {
         val file1 = SAFPath.build(baseTreeUri, "parent")
         val file2 = SAFPath.build(baseTreeUri, "parent", "child")
 
-        val lookup1 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent"),
-            docFile = mockk(),
-        )
-        val lookup2 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent", "child"),
-            docFile = mockk(),
-        )
+        val lookup1 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent"),
+                docFile = mockk(),
+            )
+        val lookup2 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent", "child"),
+                docFile = mockk(),
+            )
 
         file1.isParentOf(file1) shouldBe false
         file1.isParentOf(file2) shouldBe true
@@ -218,14 +225,16 @@ class SAFPathExtensionsTest : BaseTest() {
         val file1 = SAFPath.build(baseTreeUri, "parent")
         val file2 = SAFPath.build(baseTreeUri, "parent", "child")
 
-        val lookup1 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent"),
-            docFile = mockk(),
-        )
-        val lookup2 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "parent", "child"),
-            docFile = mockk(),
-        )
+        val lookup1 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent"),
+                docFile = mockk(),
+            )
+        val lookup2 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "parent", "child"),
+                docFile = mockk(),
+            )
 
         file1.isChildOf(file1) shouldBe false
         file1.isChildOf(file2) shouldBe false
@@ -257,7 +266,6 @@ class SAFPathExtensionsTest : BaseTest() {
         file1.startsWith(file1) shouldBe true
         file1.startsWith(file2) shouldBe false
 
-
         file2.startsWith(file1) shouldBe true
         file2.startsWith(file2) shouldBe true
     }
@@ -267,14 +275,16 @@ class SAFPathExtensionsTest : BaseTest() {
         val file1 = SAFPath.build(baseTreeUri, "chi")
         val file2 = SAFPath.build(baseTreeUri, "child")
 
-        val lookup1 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "chi"),
-            docFile = mockk(),
-        )
-        val lookup2 = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "child"),
-            docFile = mockk(),
-        )
+        val lookup1 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "chi"),
+                docFile = mockk(),
+            )
+        val lookup2 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "child"),
+                docFile = mockk(),
+            )
 
         file1.startsWith(file1) shouldBe true
         file1.startsWith(file2) shouldBe false
@@ -300,14 +310,16 @@ class SAFPathExtensionsTest : BaseTest() {
     @Test fun `remove prefix`() {
         val prefix = SAFPath.build(baseTreeUri, "pre", "fix")
         val pre = SAFPath.build(baseTreeUri, "pre")
-        val prefixLookup = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "pre", "fix"),
-            docFile = mockk(),
-        )
-        val preLookup = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "pre"),
-            docFile = mockk(),
-        )
+        val prefixLookup =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "pre", "fix"),
+                docFile = mockk(),
+            )
+        val preLookup =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "pre"),
+                docFile = mockk(),
+            )
 
         prefix.removePrefix(prefix) shouldBe segs()
 
@@ -331,14 +343,16 @@ class SAFPathExtensionsTest : BaseTest() {
     @Test fun `remove prefix with overlap`() {
         val prefix = SAFPath.build(baseTreeUri, "prefix", "overlap", "folder")
         val pre = SAFPath.build(baseTreeUri, "prefix", "overlap")
-        val prefixLookup = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "prefix", "overlap", "folder"),
-            docFile = mockk(),
-        )
-        val preLookup = SAFPathLookup(
-            lookedUp = SAFPath.build(baseTreeUri, "prefix", "overlap"),
-            docFile = mockk(),
-        )
+        val prefixLookup =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "prefix", "overlap", "folder"),
+                docFile = mockk(),
+            )
+        val preLookup =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(baseTreeUri, "prefix", "overlap"),
+                docFile = mockk(),
+            )
 
         prefix.removePrefix(prefix, overlap = 0) shouldBe prefix.removePrefix(prefix)
 

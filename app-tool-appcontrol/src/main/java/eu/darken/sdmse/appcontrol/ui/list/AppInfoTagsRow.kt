@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.darken.sdmse.appcontrol.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.appcontrol.core.AppInfo
 import eu.darken.sdmse.appcontrol.core.export.AppExportType
 import eu.darken.sdmse.appcontrol.ui.preview.previewAppInfo
@@ -29,6 +28,7 @@ import eu.darken.sdmse.common.pkgs.isLibrary
 import eu.darken.sdmse.common.pkgs.isNotInstalledForUser
 import eu.darken.sdmse.common.pkgs.isSystemApp
 import eu.darken.sdmse.common.pkgs.isUninstalled
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AppInfoTagsRow(
@@ -49,8 +49,17 @@ fun AppInfoTagsRow(
     val apkBundle = appInfo.exportType == AppExportType.BUNDLE
 
     val anyVisible =
-        active || library || system || debug || archived || uninstalled || hidden || notInstalled ||
-                disabled || apkBase || apkBundle
+        active ||
+            library ||
+            system ||
+            debug ||
+            archived ||
+            uninstalled ||
+            hidden ||
+            notInstalled ||
+            disabled ||
+            apkBase ||
+            apkBundle
     if (!anyVisible) return
 
     FlowRow(
@@ -146,9 +155,10 @@ private fun Tag(
 ) {
     Text(
         text = text,
-        modifier = Modifier
-            .background(background, RoundedCornerShape(4.dp))
-            .padding(PaddingValues(horizontal = 6.dp, vertical = 2.dp)),
+        modifier =
+            Modifier
+                .background(background, RoundedCornerShape(4.dp))
+                .padding(PaddingValues(horizontal = 6.dp, vertical = 2.dp)),
         color = contentColor,
         fontSize = 11.sp,
         style = MaterialTheme.typography.labelSmall,

@@ -24,7 +24,9 @@ import testhelpers.coroutine.runTest2
 @ExtendWith(MockKExtension::class)
 class DataAreasViewModelTest : BaseTest() {
     @MockK lateinit var dataAreaManager: DataAreaManager
+
     @MockK lateinit var taskManager: TaskManager
+
     @MockK lateinit var webpageTool: WebpageTool
 
     private lateinit var areaResults: MutableStateFlow<Result<DataAreaManager.State>>
@@ -38,102 +40,114 @@ class DataAreasViewModelTest : BaseTest() {
         every { dataAreaManager.results } returns areaResults
         every { taskManager.state } returns taskState
         every { webpageTool.open(any()) } returns true
-        coEvery { dataAreaManager.reloadAndAwait() } returns DataAreaManager.State(
-            areas = emptySet(),
-            refreshGeneration = 1L,
-        )
+        coEvery { dataAreaManager.reloadAndAwait() } returns
+            DataAreaManager.State(
+                areas = emptySet(),
+                refreshGeneration = 1L,
+            )
     }
 
-    private fun buildVM() = DataAreasViewModel(
-        handle = SavedStateHandle(),
-        dispatcherProvider = TestDispatcherProvider(),
-        dataAreaManager = dataAreaManager,
-        taskManager = taskManager,
-        webpageTool = webpageTool,
-    )
+    private fun buildVM() =
+        DataAreasViewModel(
+            handle = SavedStateHandle(),
+            dispatcherProvider = TestDispatcherProvider(),
+            dataAreaManager = dataAreaManager,
+            taskManager = taskManager,
+            webpageTool = webpageTool,
+        )
 
     @Test
-    fun `state is idle before reload`() = runTest2 {
-        val vm = buildVM()
+    fun `state is idle before reload`() =
+        runTest2 {
+            val vm = buildVM()
 
-        vm.state.first { it.areas != null } shouldBe DataAreasViewModel.State(
-            areas = emptySet(),
-            allowReload = true,
-            isReloading = false,
-        )
-    }
-
-    @Test
-    fun `reload exposes progress until refreshed state returns`() = runTest2 {
-        val reloadResult = CompletableDeferred<DataAreaManager.State>()
-        coEvery { dataAreaManager.reloadAndAwait() } coAnswers { reloadResult.await() }
-        val vm = buildVM()
-
-        vm.state.first { it.allowReload }
-        vm.reloadDataAreas()
-
-        vm.state.first { it.isReloading } shouldBe DataAreasViewModel.State(
-            areas = emptySet(),
-            allowReload = false,
-            isReloading = true,
-        )
-
-        reloadResult.complete(DataAreaManager.State(areas = emptySet(), refreshGeneration = 1L))
-
-        vm.state.first { !it.isReloading && it.allowReload } shouldBe DataAreasViewModel.State(
-            areas = emptySet(),
-            allowReload = true,
-            isReloading = false,
-        )
-    }
+            vm.state.first { it.areas != null } shouldBe
+                DataAreasViewModel.State(
+                    areas = emptySet(),
+                    allowReload = true,
+                    isReloading = false,
+                )
+        }
 
     @Test
-    fun `reload progress resets after failure`() = runTest2 {
-        val error = IllegalStateException("reload failed")
-        coEvery { dataAreaManager.reloadAndAwait() } throws error
-        val vm = buildVM()
+    fun `reload exposes progress until refreshed state returns`() =
+        runTest2 {
+            val reloadResult = CompletableDeferred<DataAreaManager.State>()
+            coEvery { dataAreaManager.reloadAndAwait() } coAnswers { reloadResult.await() }
+            val vm = buildVM()
 
-        vm.reloadDataAreas()
+            vm.state.first { it.allowReload }
+            vm.reloadDataAreas()
 
-        vm.state.first { !it.isReloading && it.allowReload }
-        vm.errorEvents.first() shouldBe error
-    }
+            vm.state.first { it.isReloading } shouldBe
+                DataAreasViewModel.State(
+                    areas = emptySet(),
+                    allowReload = false,
+                    isReloading = true,
+                )
 
-    @Test
-    fun `a failed build shows the areas as unavailable and a later build recovers`() = runTest2 {
-        areaResults.value = Result.failure(IllegalStateException("build failed"))
-        val vm = buildVM()
+            reloadResult.complete(DataAreaManager.State(areas = emptySet(), refreshGeneration = 1L))
 
-        vm.state.first { it.areasUnavailable } shouldBe DataAreasViewModel.State(
-            areas = null,
-            areasUnavailable = true,
-            allowReload = true,
-            isReloading = false,
-        )
-
-        areaResults.value = Result.success(DataAreaManager.State(emptySet(), refreshGeneration = 1L))
-
-        vm.state.first { !it.areasUnavailable } shouldBe DataAreasViewModel.State(
-            areas = emptySet(),
-            allowReload = true,
-            isReloading = false,
-        )
-    }
+            vm.state.first { !it.isReloading && it.allowReload } shouldBe
+                DataAreasViewModel.State(
+                    areas = emptySet(),
+                    allowReload = true,
+                    isReloading = false,
+                )
+        }
 
     @Test
-    fun `duplicate reload taps do not overlap`() = runTest2 {
-        val reloadResult = CompletableDeferred<DataAreaManager.State>()
-        coEvery { dataAreaManager.reloadAndAwait() } coAnswers { reloadResult.await() }
-        val vm = buildVM()
+    fun `reload progress resets after failure`() =
+        runTest2 {
+            val error = IllegalStateException("reload failed")
+            coEvery { dataAreaManager.reloadAndAwait() } throws error
+            val vm = buildVM()
 
-        vm.reloadDataAreas()
-        vm.state.first { it.isReloading }
+            vm.reloadDataAreas()
 
-        vm.reloadDataAreas()
+            vm.state.first { !it.isReloading && it.allowReload }
+            vm.errorEvents.first() shouldBe error
+        }
 
-        coVerify(exactly = 1) { dataAreaManager.reloadAndAwait() }
+    @Test
+    fun `a failed build shows the areas as unavailable and a later build recovers`() =
+        runTest2 {
+            areaResults.value = Result.failure(IllegalStateException("build failed"))
+            val vm = buildVM()
 
-        reloadResult.complete(DataAreaManager.State(areas = emptySet(), refreshGeneration = 1L))
-        vm.state.first { !it.isReloading }
-    }
+            vm.state.first { it.areasUnavailable } shouldBe
+                DataAreasViewModel.State(
+                    areas = null,
+                    areasUnavailable = true,
+                    allowReload = true,
+                    isReloading = false,
+                )
+
+            areaResults.value = Result.success(DataAreaManager.State(emptySet(), refreshGeneration = 1L))
+
+            vm.state.first { !it.areasUnavailable } shouldBe
+                DataAreasViewModel.State(
+                    areas = emptySet(),
+                    allowReload = true,
+                    isReloading = false,
+                )
+        }
+
+    @Test
+    fun `duplicate reload taps do not overlap`() =
+        runTest2 {
+            val reloadResult = CompletableDeferred<DataAreaManager.State>()
+            coEvery { dataAreaManager.reloadAndAwait() } coAnswers { reloadResult.await() }
+            val vm = buildVM()
+
+            vm.reloadDataAreas()
+            vm.state.first { it.isReloading }
+
+            vm.reloadDataAreas()
+
+            coVerify(exactly = 1) { dataAreaManager.reloadAndAwait() }
+
+            reloadResult.complete(DataAreaManager.State(areas = emptySet(), refreshGeneration = 1L))
+            vm.state.first { !it.isReloading }
+        }
 }

@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import java.util.LinkedList
 
-
 fun Collection<ContentItem>.toNestedContent(): Collection<ContentItem> {
     val workList = this.sortedBy { it.path.segments.size }.reversed().toMutableList()
     val topLevelIndices = mutableListOf<Int>()
@@ -49,8 +48,9 @@ fun Collection<ContentItem>.toNestedContent(): Collection<ContentItem> {
         val parentIndex = segmentToIndex[parentSegs]
 
         if (parentIndex != null) {
-            val list = childIndices[parentIndex]
-                ?: mutableListOf<Int>().also { childIndices[parentIndex] = it }
+            val list =
+                childIndices[parentIndex]
+                    ?: mutableListOf<Int>().also { childIndices[parentIndex] = it }
             list.add(idx)
         } else {
             topLevelIndices.add(idx)
@@ -66,8 +66,7 @@ fun Collection<ContentItem>.toNestedContent(): Collection<ContentItem> {
     return topLevelIndices.map { workList[it] }
 }
 
-fun Collection<ContentItem>.toFlatContent(): Collection<ContentItem> =
-    this.map { it.toFlatContent() }.flatten()
+fun Collection<ContentItem>.toFlatContent(): Collection<ContentItem> = this.map { it.toFlatContent() }.flatten()
 
 fun ContentItem.toFlatContent(): Collection<ContentItem> {
     val result = mutableListOf<ContentItem>()
@@ -82,7 +81,6 @@ fun ContentItem.toFlatContent(): Collection<ContentItem> {
     return result
 }
 
-
 fun Collection<ContentItem>.findContent(filter: (ContentItem) -> Boolean): ContentItem? {
     val queue = LinkedList(this)
 
@@ -94,7 +92,6 @@ fun Collection<ContentItem>.findContent(filter: (ContentItem) -> Boolean): Conte
 
     return null
 }
-
 
 suspend fun APath.walkContentItem(
     gatewaySwitch: GatewaySwitch,
@@ -111,16 +108,18 @@ suspend fun APath.walkContentItem(
         val start = System.currentTimeMillis()
 
         val options = APathGateway.WalkOptions<APath, APathLookup<APath>>(followSymlinks = followSymlinks)
-        val children = try {
-            lookup.walk(gatewaySwitch, options)
-                .onEach { onItem?.invoke(it) }
-                .map { ContentItem.fromLookup(it) }
-                .let { flow -> if (maxItems < Int.MAX_VALUE) flow.take(maxItems + 1) else flow }
-                .toList()
-        } catch (e: ReadException) {
-            log(TAG, WARN) { "Failed to walk $this: ${e.asLog()}" }
-            emptyList()
-        }
+        val children =
+            try {
+                lookup
+                    .walk(gatewaySwitch, options)
+                    .onEach { onItem?.invoke(it) }
+                    .map { ContentItem.fromLookup(it) }
+                    .let { flow -> if (maxItems < Int.MAX_VALUE) flow.take(maxItems + 1) else flow }
+                    .toList()
+            } catch (e: ReadException) {
+                log(TAG, WARN) { "Failed to walk $this: ${e.asLog()}" }
+                emptyList()
+            }
 
         val elapsed = System.currentTimeMillis() - start
         log(TAG) { "Walked $this: ${children.size} items in ${elapsed}ms (limit=$maxItems)" }
@@ -141,16 +140,17 @@ suspend fun APath.sizeContentItem(gatewaySwitch: GatewaySwitch): ContentItem {
 
     val lookup = gatewaySwitch.lookup(this, type = GatewaySwitch.Type.AUTO)
 
-    val extraSize = if (lookup.fileType == FileType.DIRECTORY) {
-        try {
-            lookup.du(gatewaySwitch)
-        } catch (e: ReadException) {
-            log(TAG, WARN) { "Failed to du $this: ${e.asLog()}" }
+    val extraSize =
+        if (lookup.fileType == FileType.DIRECTORY) {
+            try {
+                lookup.du(gatewaySwitch)
+            } catch (e: ReadException) {
+                log(TAG, WARN) { "Failed to du $this: ${e.asLog()}" }
+                0L
+            }
+        } else {
             0L
         }
-    } else {
-        0L
-    }
     return ContentItem.fromInaccessible(this, lookup.size + extraSize)
 }
 

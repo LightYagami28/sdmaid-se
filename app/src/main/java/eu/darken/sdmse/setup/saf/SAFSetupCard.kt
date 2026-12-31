@@ -56,9 +56,10 @@ internal fun SAFSetupCard(
         Text(
             text = stringResource(R.string.setup_saf_card_body),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
         Column(modifier = Modifier.fillMaxWidth()) {
             item.state.paths.forEach { pathAccess ->
@@ -73,9 +74,10 @@ internal fun SAFSetupCard(
             Button(
                 onClick = { firstUngranted?.let(item.onPathClicked) },
                 enabled = firstUngranted != null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
             ) {
                 Text(stringResource(CommonR.string.general_grant_access_action))
             }
@@ -85,9 +87,10 @@ internal fun SAFSetupCard(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
     }
 }
@@ -100,13 +103,13 @@ internal fun SafPathRow(
 ) {
     val granted = pathAccess.hasAccess
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                ).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -114,11 +117,12 @@ internal fun SafPathRow(
             imageVector = if (granted) Icons.TwoTone.LockOpen else Icons.TwoTone.Lock,
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = if (granted) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+            tint =
+                if (granted) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
         )
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
@@ -147,32 +151,37 @@ internal fun SafPathRow(
 private fun SAFSetupCardPreview() {
     PreviewWrapper {
         SAFSetupCard(
-            item = SAFSetupCardItem(
-                state = SAFSetupModule.Result(
-                    paths = listOf(
-                        SAFSetupModule.Result.PathAccess(
-                            label = "Public storage".toCaString(),
-                            safPath = SAFPath.build(
-                                Uri.parse("content://com.android.externalstorage.documents/tree/primary%3A"),
-                            ),
-                            localPath = LocalPath.build(File("/storage/emulated/0")),
-                            uriPermission = null,
-                            grantIntent = Intent(),
+            item =
+                SAFSetupCardItem(
+                    state =
+                        SAFSetupModule.Result(
+                            paths =
+                                listOf(
+                                    SAFSetupModule.Result.PathAccess(
+                                        label = "Public storage".toCaString(),
+                                        safPath =
+                                            SAFPath.build(
+                                                Uri.parse("content://com.android.externalstorage.documents/tree/primary%3A"),
+                                            ),
+                                        localPath = LocalPath.build(File("/storage/emulated/0")),
+                                        uriPermission = null,
+                                        grantIntent = Intent(),
+                                    ),
+                                    SAFSetupModule.Result.PathAccess(
+                                        label = "Public app data".toCaString(),
+                                        safPath =
+                                            SAFPath.build(
+                                                Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata"),
+                                            ),
+                                        localPath = LocalPath.build(File("/storage/emulated/0/Android/data")),
+                                        uriPermission = null,
+                                        grantIntent = Intent(),
+                                    ),
+                                ),
                         ),
-                        SAFSetupModule.Result.PathAccess(
-                            label = "Public app data".toCaString(),
-                            safPath = SAFPath.build(
-                                Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata"),
-                            ),
-                            localPath = LocalPath.build(File("/storage/emulated/0/Android/data")),
-                            uriPermission = null,
-                            grantIntent = Intent(),
-                        ),
-                    ),
+                    onPathClicked = {},
+                    onHelp = {},
                 ),
-                onPathClicked = {},
-                onHelp = {},
-            ),
         )
     }
 }

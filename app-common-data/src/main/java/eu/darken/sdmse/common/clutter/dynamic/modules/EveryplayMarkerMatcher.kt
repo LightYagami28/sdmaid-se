@@ -13,15 +13,20 @@ import java.util.*
 import javax.inject.Inject
 
 @Reusable
-class EveryplayMarkerMatcher @Inject constructor() : NestedPackageMatcher(
-    DataArea.Type.SDCARD,
-    listOf(".EveryplayCache"),
-    setOf(".nomedia", "images", "videos")
-) {
-    override fun toString(): String = "EveryplayMarkerSource"
+class EveryplayMarkerMatcher
+    @Inject
+    constructor() :
+    NestedPackageMatcher(
+            DataArea.Type.SDCARD,
+            listOf(".EveryplayCache"),
+            setOf(".nomedia", "images", "videos"),
+        ) {
+        override fun toString(): String = "EveryplayMarkerSource"
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun source(source: EveryplayMarkerMatcher): MarkerSource
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun source(source: EveryplayMarkerMatcher): MarkerSource
+        }
     }
-}

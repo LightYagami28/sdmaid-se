@@ -55,18 +55,19 @@ class HyperOsSpecsTest : BaseAppCleanerSpecTest<HyperOsSpecs, HyperOsLabels>() {
         return mockk()
     }
 
-    override fun createSpec() = HyperOsSpecs(
-        context = context,
-        ipcFunnel = ipcFunnel,
-        deviceDetective = deviceDetective,
-        hyperOsLabels = labels,
-        aospLabels = aospLabels,
-        deviceAdminManager = deviceAdminManager,
-        storageEntryFinder = storageEntryFinder,
-        romTypeProvider = romTypeProvider,
-        stepper = stepper,
-        animationTool = animationTool,
-    )
+    override fun createSpec() =
+        HyperOsSpecs(
+            context = context,
+            ipcFunnel = ipcFunnel,
+            deviceDetective = deviceDetective,
+            hyperOsLabels = labels,
+            aospLabels = aospLabels,
+            deviceAdminManager = deviceAdminManager,
+            storageEntryFinder = storageEntryFinder,
+            romTypeProvider = romTypeProvider,
+            stepper = stepper,
+            animationTool = animationTool,
+        )
 
     override fun mockLabelDefaults() {
         // HyperOS labels

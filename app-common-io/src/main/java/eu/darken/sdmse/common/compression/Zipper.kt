@@ -13,8 +13,10 @@ import java.util.zip.ZipOutputStream
 // https://stackoverflow.com/a/48598099/1251958
 class Zipper {
     @Throws(Exception::class)
-    fun zip(files: List<String>, zipFile: String) {
-
+    fun zip(
+        files: List<String>,
+        zipFile: String,
+    ) {
         var origin: BufferedInputStream?
         val out = ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile)))
 

@@ -79,103 +79,108 @@ internal fun SwiperDeckCard(
     val swipeThreshold = width * SWIPE_THRESHOLD_RATIO
     val rotation = (offsetX.value / width) * SWIPE_CARD_ROTATION_DEG
 
-    val gestureModifier = if (isTop) {
-        Modifier.pointerInput(item.id, canUndo, swapDirections) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                if (isCommitting) return@awaitEachGesture
-                val tracker = VelocityTracker()
-                tracker.addPointerInputChange(down)
+    val gestureModifier =
+        if (isTop) {
+            Modifier.pointerInput(item.id, canUndo, swapDirections) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    if (isCommitting) return@awaitEachGesture
+                    val tracker = VelocityTracker()
+                    tracker.addPointerInputChange(down)
 
-                // Gesture-local source of truth. Animatable.snapTo is suspend and runs on the
-                // animation scope, so reading offsetX.value back mid-gesture can miss deltas that
-                // are still queued; this accumulates them synchronously instead. It is seeded in
-                // the slop callback rather than here: a press landing on a running snap-back must
-                // start from where the card has actually travelled to by the time the drag is
-                // claimed, not from where it sat when the finger went down.
-                var dragOffset = Offset.Zero
+                    // Gesture-local source of truth. Animatable.snapTo is suspend and runs on the
+                    // animation scope, so reading offsetX.value back mid-gesture can miss deltas that
+                    // are still queued; this accumulates them synchronously instead. It is seeded in
+                    // the slop callback rather than here: a press landing on a running snap-back must
+                    // start from where the card has actually travelled to by the time the drag is
+                    // claimed, not from where it sat when the finger went down.
+                    var dragOffset = Offset.Zero
 
-                // Below touch slop this consumes nothing, so a tap still reaches the clickable
-                // corner buttons inside the card. It also cancels if another recognizer claims the
-                // pointer and follows a pointer handoff when the tracked finger lifts.
-                val slopChange = awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
-                    change.consume()
-                    tracker.addPointerInputChange(change)
-                    dragOffset = Offset(offsetX.value, offsetY.value) + overSlop
-                    val target = dragOffset
-                    animationScope.launch {
-                        offsetX.snapTo(target.x)
-                        offsetY.snapTo(target.y)
-                    }
-                } ?: return@awaitEachGesture
+                    // Below touch slop this consumes nothing, so a tap still reaches the clickable
+                    // corner buttons inside the card. It also cancels if another recognizer claims the
+                    // pointer and follows a pointer handoff when the tracked finger lifts.
+                    val slopChange =
+                        awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
+                            change.consume()
+                            tracker.addPointerInputChange(change)
+                            dragOffset = Offset(offsetX.value, offsetY.value) + overSlop
+                            val target = dragOffset
+                            animationScope.launch {
+                                offsetX.snapTo(target.x)
+                                offsetY.snapTo(target.y)
+                            }
+                        } ?: return@awaitEachGesture
 
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Main)
-                    val change = event.changes.firstOrNull { it.id == slopChange.id }
-                        ?: event.changes.first()
-                    if (!change.pressed) break
-                    val drag = change.positionChange()
-                    if (drag.x != 0f || drag.y != 0f) {
-                        tracker.addPointerInputChange(change)
-                        dragOffset += drag
-                        val target = dragOffset
-                        // Hop to the regular coroutine scope to call Animatable.snapTo;
-                        // awaitEachGesture's RestrictsSuspension scope can't invoke it directly.
-                        animationScope.launch {
-                            offsetX.snapTo(target.x)
-                            offsetY.snapTo(target.y)
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Main)
+                        val change =
+                            event.changes.firstOrNull { it.id == slopChange.id }
+                                ?: event.changes.first()
+                        if (!change.pressed) break
+                        val drag = change.positionChange()
+                        if (drag.x != 0f || drag.y != 0f) {
+                            tracker.addPointerInputChange(change)
+                            dragOffset += drag
+                            val target = dragOffset
+                            // Hop to the regular coroutine scope to call Animatable.snapTo;
+                            // awaitEachGesture's RestrictsSuspension scope can't invoke it directly.
+                            animationScope.launch {
+                                offsetX.snapTo(target.x)
+                                offsetY.snapTo(target.y)
+                            }
+                            change.consume()
                         }
-                        change.consume()
                     }
-                }
 
-                val velocity = tracker.calculateVelocity()
-                val outcome = decideSwipe(
-                    offsetX = dragOffset.x,
-                    offsetY = dragOffset.y,
-                    velocityX = velocity.x,
-                    velocityY = velocity.y,
-                    threshold = swipeThreshold,
-                    canUndo = canUndo,
-                    swapDirections = swapDirections,
-                )
-                when (outcome) {
-                    SwipeOutcome.SnapBack -> animationScope.launch {
-                        offsetX.animateTo(0f, spring())
-                        offsetY.animateTo(0f, spring())
-                    }
-                    SwipeOutcome.Undo -> {
-                        // Undo navigates backwards (no fly-off / leaving overlay): settle back
-                        // and let the restored previous card rebind into the deck.
-                        animationScope.launch {
-                            offsetX.animateTo(0f, spring())
-                            offsetY.animateTo(0f, spring())
+                    val velocity = tracker.calculateVelocity()
+                    val outcome =
+                        decideSwipe(
+                            offsetX = dragOffset.x,
+                            offsetY = dragOffset.y,
+                            velocityX = velocity.x,
+                            velocityY = velocity.y,
+                            threshold = swipeThreshold,
+                            canUndo = canUndo,
+                            swapDirections = swapDirections,
+                        )
+                    when (outcome) {
+                        SwipeOutcome.SnapBack ->
+                            animationScope.launch {
+                                offsetX.animateTo(0f, spring())
+                                offsetY.animateTo(0f, spring())
+                            }
+                        SwipeOutcome.Undo -> {
+                            // Undo navigates backwards (no fly-off / leaving overlay): settle back
+                            // and let the restored previous card rebind into the deck.
+                            animationScope.launch {
+                                offsetX.animateTo(0f, spring())
+                                offsetY.animateTo(0f, spring())
+                            }
+                            onCommit(outcome, dragOffset.x, dragOffset.y)
                         }
-                        onCommit(outcome, dragOffset.x, dragOffset.y)
-                    }
-                    else -> {
-                        // Keep / Delete / Skip: hand the fly-off to a leaving overlay; this card is
-                        // about to be dropped from the deck as the cursor advances.
-                        isCommitting = true
-                        onCommit(outcome, dragOffset.x, dragOffset.y)
+                        else -> {
+                            // Keep / Delete / Skip: hand the fly-off to a leaving overlay; this card is
+                            // about to be dropped from the deck as the cursor advances.
+                            isCommitting = true
+                            onCommit(outcome, dragOffset.x, dragOffset.y)
+                        }
                     }
                 }
             }
+        } else {
+            Modifier
         }
-    } else {
-        Modifier
-    }
 
     Box(
-        modifier = modifier
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .onSizeChanged { cardSize = it }
-            .graphicsLayer {
-                translationX = offsetX.value
-                translationY = offsetY.value
-                rotationZ = rotation
-            }
-            .then(gestureModifier),
+        modifier =
+            modifier
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .onSizeChanged { cardSize = it }
+                .graphicsLayer {
+                    translationX = offsetX.value
+                    translationY = offsetY.value
+                    rotationZ = rotation
+                }.then(gestureModifier),
     ) {
         // While this card is committing, its leaving overlay draws the fly-off; render nothing here so
         // the two don't briefly overlap before the cursor advances and drops this card.

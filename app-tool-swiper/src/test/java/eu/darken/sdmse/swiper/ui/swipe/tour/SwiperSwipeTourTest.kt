@@ -13,13 +13,14 @@ class SwiperSwipeTourTest : BaseTest() {
         def.id shouldBe TourId("tour.swiper.swipe")
         def.clickProtection shouldBe true
         def.steps.map { it.stepId } shouldBe listOf("gestures", "openIn", "preview", "actions", "review")
-        def.steps.map { it.targetId } shouldBe listOf(
-            null,
-            SwiperSwipeTour.OPEN_IN_TARGET,
-            SwiperSwipeTour.FULLSCREEN_PREVIEW_TARGET,
-            SwiperSwipeTour.ACTIONS_TARGET,
-            SwiperSwipeTour.REVIEW_TARGET,
-        )
+        def.steps.map { it.targetId } shouldBe
+            listOf(
+                null,
+                SwiperSwipeTour.OPEN_IN_TARGET,
+                SwiperSwipeTour.FULLSCREEN_PREVIEW_TARGET,
+                SwiperSwipeTour.ACTIONS_TARGET,
+                SwiperSwipeTour.REVIEW_TARGET,
+            )
     }
 
     @Test

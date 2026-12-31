@@ -15,33 +15,38 @@ class CommonFilesCheckTest : BaseTest() {
 
     private val subject = CommonFilesCheck(mimeTypeTool)
 
-    private fun lookupOfType(mimeType: String): APathLookup<*> = mockk<APathLookup<*>>(relaxed = true).also {
-        coEvery { mimeTypeTool.determineMimeType(it) } returns mimeType
-    }
+    private fun lookupOfType(mimeType: String): APathLookup<*> =
+        mockk<APathLookup<*>>(relaxed = true).also {
+            coEvery { mimeTypeTool.determineMimeType(it) } returns mimeType
+        }
 
     @Test
-    fun `heic is common and an image`() = runTest {
-        val lookup = lookupOfType("image/heic")
-        subject.isCommon(lookup) shouldBe true
-        subject.isImage(lookup) shouldBe true
-    }
+    fun `heic is common and an image`() =
+        runTest {
+            val lookup = lookupOfType("image/heic")
+            subject.isCommon(lookup) shouldBe true
+            subject.isImage(lookup) shouldBe true
+        }
 
     @Test
-    fun `heif is common and an image`() = runTest {
-        val lookup = lookupOfType("image/heif")
-        subject.isCommon(lookup) shouldBe true
-        subject.isImage(lookup) shouldBe true
-    }
+    fun `heif is common and an image`() =
+        runTest {
+            val lookup = lookupOfType("image/heif")
+            subject.isCommon(lookup) shouldBe true
+            subject.isImage(lookup) shouldBe true
+        }
 
     @Test
-    fun `apk is common`() = runTest {
-        subject.isCommon(lookupOfType(MimeTypes.Apk.value)) shouldBe true
-    }
+    fun `apk is common`() =
+        runTest {
+            subject.isCommon(lookupOfType(MimeTypes.Apk.value)) shouldBe true
+        }
 
     @Test
-    fun `an unlisted mime type is neither common nor an image`() = runTest {
-        val lookup = lookupOfType("application/x-unlisted")
-        subject.isCommon(lookup) shouldBe false
-        subject.isImage(lookup) shouldBe false
-    }
+    fun `an unlisted mime type is neither common nor an image`() =
+        runTest {
+            val lookup = lookupOfType("application/x-unlisted")
+            subject.isCommon(lookup) shouldBe false
+            subject.isImage(lookup) shouldBe false
+        }
 }

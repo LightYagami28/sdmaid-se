@@ -22,7 +22,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -41,13 +40,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
-import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.icons.Asterisk
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.icon
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
+import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
@@ -60,6 +59,7 @@ import eu.darken.sdmse.exclusion.ui.PkgExclusionEditorRoute
 import eu.darken.sdmse.main.core.SDMTool
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun PkgExclusionEditorScreenHost(
@@ -97,17 +97,19 @@ fun PkgExclusionEditorScreenHost(
         SdmConfirmDialog(
             message = stringResource(R.string.exclusion_editor_remove_confirmation_message),
             onDismissRequest = { pendingRemove = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_remove_action),
-                onClick = {
-                    pendingRemove = false
-                    vm.remove(confirmed = true)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingRemove = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_remove_action),
+                    onClick = {
+                        pendingRemove = false
+                        vm.remove(confirmed = true)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingRemove = false },
+                ),
         )
     }
 
@@ -115,17 +117,19 @@ fun PkgExclusionEditorScreenHost(
         SdmConfirmDialog(
             message = stringResource(CommonR.string.general_unsaved_confirmation_message),
             onDismissRequest = { pendingCancel = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_discard_action),
-                onClick = {
-                    pendingCancel = false
-                    vm.cancel(confirmed = true)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingCancel = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_discard_action),
+                    onClick = {
+                        pendingCancel = false
+                        vm.cancel(confirmed = true)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingCancel = false },
+                ),
         )
     }
 }
@@ -172,36 +176,42 @@ internal fun PkgExclusionEditorScreen(
         },
     ) { paddingValues ->
         when (val s = state) {
-            PkgExclusionViewModel.State.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            PkgExclusionViewModel.State.Loading ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
 
-            PkgExclusionViewModel.State.NotFound -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(CommonR.string.general_empty_label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            PkgExclusionViewModel.State.NotFound ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(CommonR.string.general_empty_label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+            is PkgExclusionViewModel.State.Ready ->
+                ReadyContent(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                    ready = s,
+                    onToggleTag = onToggleTag,
                 )
-            }
-
-            is PkgExclusionViewModel.State.Ready -> ReadyContent(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                ready = s,
-                onToggleTag = onToggleTag,
-            )
         }
     }
 }
@@ -214,9 +224,10 @@ private fun ReadyContent(
 ) {
     val context = LocalContext.current
     Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
     ) {
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -292,14 +303,14 @@ private fun TagToggle(
     onToggle: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                onValueChange = { onToggle() },
-                role = Role.Checkbox,
-            )
-            .padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = checked,
+                    onValueChange = { onToggle() },
+                    role = Role.Checkbox,
+                ).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
@@ -319,17 +330,19 @@ private fun TagToggle(
 private fun PkgExclusionEditorScreenPreview() {
     PreviewWrapper {
         PkgExclusionEditorScreen(
-            stateSource = MutableStateFlow(
-                PkgExclusionViewModel.State.Ready(
-                    current = PkgExclusion(
-                        pkgId = Pkg.Id("com.example.app"),
-                        tags = setOf(Exclusion.Tag.GENERAL),
+            stateSource =
+                MutableStateFlow(
+                    PkgExclusionViewModel.State.Ready(
+                        current =
+                            PkgExclusion(
+                                pkgId = Pkg.Id("com.example.app"),
+                                tags = setOf(Exclusion.Tag.GENERAL),
+                            ),
+                        pkg = null,
+                        canSave = true,
+                        canRemove = false,
                     ),
-                    pkg = null,
-                    canSave = true,
-                    canRemove = false,
                 ),
-            ),
         )
     }
 }

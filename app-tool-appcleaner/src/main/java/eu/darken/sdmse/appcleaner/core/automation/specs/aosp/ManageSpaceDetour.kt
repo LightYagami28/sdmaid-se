@@ -13,10 +13,11 @@ internal fun isManageSpaceDetour(
     centerSent: Boolean,
     windowPkg: String?,
     targetPkg: String,
-): Boolean = centerSent &&
-    windowPkg != null &&
-    windowPkg == targetPkg &&
-    targetPkg != AOSPSpecs.SETTINGS_PKG.name
+): Boolean =
+    centerSent &&
+        windowPkg != null &&
+        windowPkg == targetPkg &&
+        targetPkg != AOSPSpecs.SETTINGS_PKG.name
 
 /**
  * Mirrors GrapheneOS Settings' rule for showing "Manage storage" as a third storage button: Settings has
@@ -26,9 +27,10 @@ internal fun predictsManageStorageButton(
     settingsHasManageStorageText: Boolean,
     manageSpaceActivityName: String?,
     manageSpaceActivityResolves: Boolean,
-): Boolean = settingsHasManageStorageText &&
-    manageSpaceActivityName != null &&
-    manageSpaceActivityResolves
+): Boolean =
+    settingsHasManageStorageText &&
+        manageSpaceActivityName != null &&
+        manageSpaceActivityResolves
 
 /**
  * Same row count as [original], and every row that was parseable there is parseable again.
@@ -97,11 +99,12 @@ internal suspend fun recoverFromManageSpaceDetour(
     log(tag, INFO) { "DPAD bootstrap result=$bootstrapped (source=$source)" }
     if (!bootstrapped) return false
 
-    val keys = listOf(
-        "DPAD_DOWN" to ops.dpadDown,
-        "DPAD_RIGHT" to ops.dpadRight,
-        "DPAD_LEFT" to ops.dpadLeft,
-    )
+    val keys =
+        listOf(
+            "DPAD_DOWN" to ops.dpadDown,
+            "DPAD_RIGHT" to ops.dpadRight,
+            "DPAD_LEFT" to ops.dpadLeft,
+        )
     for ((name, key) in keys) {
         val sent = key()
         log(tag, INFO) { "$name result=$sent (source=$source)" }

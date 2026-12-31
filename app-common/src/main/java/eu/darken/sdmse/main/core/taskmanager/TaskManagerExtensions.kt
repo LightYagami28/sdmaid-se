@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import java.time.Instant
 
-fun TaskSubmitter.State.getLatestTask(tool: SDMTool.Type): TaskSubmitter.ManagedTask? {
-    return tasks.filter { it.toolType == tool && it.isComplete }.maxByOrNull { it.completedAt!! }
-}
+fun TaskSubmitter.State.getLatestTask(tool: SDMTool.Type): TaskSubmitter.ManagedTask? =
+    tasks
+        .filter {
+            it.toolType == tool && it.isComplete
+        }.maxByOrNull { it.completedAt!! }
 
-fun TaskSubmitter.State.getLatestResult(tool: SDMTool.Type): SDMTool.Task.Result? {
-    return getLatestTask(tool)?.result
-}
+fun TaskSubmitter.State.getLatestResult(tool: SDMTool.Type): SDMTool.Task.Result? = getLatestTask(tool)?.result
 
 /**
  * Whether [tool] currently has an unfinished task.

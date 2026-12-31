@@ -22,11 +22,12 @@ class AutomationProcessorTest : BaseTest() {
     private val task: AutomationTask = mockk()
     private val taskResult: AutomationTask.Result = mockk()
 
-    private val originalState = AnimationState(
-        windowAnimationScale = 1.0f,
-        globalTransitionAnimationScale = 1.0f,
-        globalAnimatorDurationscale = 1.0f,
-    )
+    private val originalState =
+        AnimationState(
+            windowAnimationScale = 1.0f,
+            globalTransitionAnimationScale = 1.0f,
+            globalAnimatorDurationscale = 1.0f,
+        )
 
     @BeforeEach
     fun setup() {
@@ -43,115 +44,125 @@ class AutomationProcessorTest : BaseTest() {
         coEvery { module.process(any()) } returns taskResult
     }
 
-    private fun createProcessor() = AutomationProcessor(
-        automationHost = automationHost,
-        dispatcherProvider = TestDispatcherProvider(),
-        moduleFactories = setOf(moduleFactory),
-        animationTool = animationTool,
-    )
+    private fun createProcessor() =
+        AutomationProcessor(
+            automationHost = automationHost,
+            dispatcherProvider = TestDispatcherProvider(),
+            moduleFactories = setOf(moduleFactory),
+            animationTool = animationTool,
+        )
 
     @Test
-    fun `the task runs inside the animation transaction`() = runTest {
-        val processor = createProcessor()
-        val result = processor.process(task)
+    fun `the task runs inside the animation transaction`() =
+        runTest {
+            val processor = createProcessor()
+            val result = processor.process(task)
 
-        result shouldBe taskResult
+            result shouldBe taskResult
 
-        coVerifyOrder {
-            animationTool.restorePendingState()
-            animationTool.canChangeState()
-            animationTool.withAnimationsDisabled<AutomationTask.Result>(any())
-            module.process(task)
+            coVerifyOrder {
+                animationTool.restorePendingState()
+                animationTool.canChangeState()
+                animationTool.withAnimationsDisabled<AutomationTask.Result>(any())
+                module.process(task)
+            }
         }
-    }
 
     @Test
-    fun `a failing task still goes through the animation transaction`() = runTest {
-        coEvery { module.process(any()) } throws RuntimeException("Task failed")
+    fun `a failing task still goes through the animation transaction`() =
+        runTest {
+            coEvery { module.process(any()) } throws RuntimeException("Task failed")
 
-        val processor = createProcessor()
-        shouldThrow<RuntimeException> { processor.process(task) }
+            val processor = createProcessor()
+            shouldThrow<RuntimeException> { processor.process(task) }
 
-        coVerify { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
-    }
-
-    @Test
-    fun `animations not touched when canChangeState is false`() = runTest {
-        coEvery { animationTool.canChangeState() } returns false
-
-        val processor = createProcessor()
-        val result = processor.process(task)
-
-        result shouldBe taskResult
-        coVerify { module.process(task) }
-        coVerify(exactly = 0) { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
-        coVerify(exactly = 0) { animationTool.setState(any()) }
-        coVerify(exactly = 0) { animationTool.clearPendingState() }
-    }
+            coVerify { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
+        }
 
     @Test
-    fun `does not disable animations when the restore failed`() = runTest {
-        coEvery { animationTool.restorePendingState() } returns AnimationTool.RestoreResult.FAILED
+    fun `animations not touched when canChangeState is false`() =
+        runTest {
+            coEvery { animationTool.canChangeState() } returns false
 
-        val processor = createProcessor()
-        val result = processor.process(task)
+            val processor = createProcessor()
+            val result = processor.process(task)
 
-        result shouldBe taskResult
-        coVerify(exactly = 0) { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
-        coVerify(exactly = 0) { animationTool.setState(any()) }
-        coVerify(exactly = 0) { animationTool.clearPendingState() }
-    }
-
-    @Test
-    fun `RESTORED allows the normal disable path`() = runTest {
-        coEvery { animationTool.restorePendingState() } returns AnimationTool.RestoreResult.RESTORED
-
-        val processor = createProcessor()
-        processor.process(task)
-
-        coVerify { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
-    }
+            result shouldBe taskResult
+            coVerify { module.process(task) }
+            coVerify(exactly = 0) { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
+            coVerify(exactly = 0) { animationTool.setState(any()) }
+            coVerify(exactly = 0) { animationTool.clearPendingState() }
+        }
 
     @Test
-    fun `restorePendingState failure does not block processing`() = runTest {
-        coEvery { animationTool.restorePendingState() } throws RuntimeException("DataStore corrupted")
+    fun `does not disable animations when the restore failed`() =
+        runTest {
+            coEvery { animationTool.restorePendingState() } returns AnimationTool.RestoreResult.FAILED
 
-        val processor = createProcessor()
-        val result = processor.process(task)
+            val processor = createProcessor()
+            val result = processor.process(task)
 
-        result shouldBe taskResult
-        coVerify { module.process(task) }
-        coVerify(exactly = 0) { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
-        coVerify(exactly = 0) { animationTool.setState(any()) }
-    }
-
-    @Test
-    fun `hasTask is false after processing completes`() = runTest {
-        val processor = createProcessor()
-        processor.hasTask shouldBe false
-
-        processor.process(task)
-
-        processor.hasTask shouldBe false
-    }
+            result shouldBe taskResult
+            coVerify(exactly = 0) { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
+            coVerify(exactly = 0) { animationTool.setState(any()) }
+            coVerify(exactly = 0) { animationTool.clearPendingState() }
+        }
 
     @Test
-    fun `hasTask is false after processing fails`() = runTest {
-        coEvery { module.process(any()) } throws RuntimeException("Failed")
+    fun `RESTORED allows the normal disable path`() =
+        runTest {
+            coEvery { animationTool.restorePendingState() } returns AnimationTool.RestoreResult.RESTORED
 
-        val processor = createProcessor()
-        shouldThrow<RuntimeException> { processor.process(task) }
+            val processor = createProcessor()
+            processor.process(task)
 
-        processor.hasTask shouldBe false
-    }
+            coVerify { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
+        }
 
     @Test
-    fun `hasTask is reset when module resolution fails`() = runTest {
-        coEvery { moduleFactory.isResponsible(any()) } returns false
+    fun `restorePendingState failure does not block processing`() =
+        runTest {
+            coEvery { animationTool.restorePendingState() } throws RuntimeException("DataStore corrupted")
 
-        val processor = createProcessor()
-        shouldThrow<IllegalStateException> { processor.process(task) }
+            val processor = createProcessor()
+            val result = processor.process(task)
 
-        processor.hasTask shouldBe false
-    }
+            result shouldBe taskResult
+            coVerify { module.process(task) }
+            coVerify(exactly = 0) { animationTool.withAnimationsDisabled<AutomationTask.Result>(any()) }
+            coVerify(exactly = 0) { animationTool.setState(any()) }
+        }
+
+    @Test
+    fun `hasTask is false after processing completes`() =
+        runTest {
+            val processor = createProcessor()
+            processor.hasTask shouldBe false
+
+            processor.process(task)
+
+            processor.hasTask shouldBe false
+        }
+
+    @Test
+    fun `hasTask is false after processing fails`() =
+        runTest {
+            coEvery { module.process(any()) } throws RuntimeException("Failed")
+
+            val processor = createProcessor()
+            shouldThrow<RuntimeException> { processor.process(task) }
+
+            processor.hasTask shouldBe false
+        }
+
+    @Test
+    fun `hasTask is reset when module resolution fails`() =
+        runTest {
+            coEvery { moduleFactory.isResponsible(any()) } returns false
+
+            val processor = createProcessor()
+            shouldThrow<IllegalStateException> { processor.process(task) }
+
+            processor.hasTask shouldBe false
+        }
 }

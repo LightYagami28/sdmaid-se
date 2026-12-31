@@ -19,18 +19,20 @@ data class AppCleanerScanTask(
         private val recoverableSpace: Long,
     ) : Result {
         override val primaryInfo
-            get() = caString {
-                getQuantityString2(R.plurals.appcleaner_result_x_items_found, itemCount)
-            }
+            get() =
+                caString {
+                    getQuantityString2(R.plurals.appcleaner_result_x_items_found, itemCount)
+                }
 
         override val secondaryInfo
-            get() = caString {
-                val (formatted, quantity) = ByteFormatter.formatSize(this, recoverableSpace)
-                getQuantityString2(
-                    eu.darken.sdmse.common.R.plurals.x_space_can_be_freed,
-                    quantity,
-                    formatted,
-                )
-            }
+            get() =
+                caString {
+                    val (formatted, quantity) = ByteFormatter.formatSize(this, recoverableSpace)
+                    getQuantityString2(
+                        eu.darken.sdmse.common.R.plurals.x_space_can_be_freed,
+                        quantity,
+                        formatted,
+                    )
+                }
     }
 }

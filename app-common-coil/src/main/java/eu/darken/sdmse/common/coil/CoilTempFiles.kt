@@ -16,50 +16,55 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class CoilTempFiles @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val dispatcherProvider: DispatcherProvider,
-) {
-    private val basePath by lazy { File(context.cacheDir, "coil") }
-    private val legacyPath by lazy { context.cacheDir }
+class CoilTempFiles
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val dispatcherProvider: DispatcherProvider,
+    ) {
+        private val basePath by lazy { File(context.cacheDir, "coil") }
+        private val legacyPath by lazy { context.cacheDir }
 
-    suspend fun getBaseCachePath(): File {
-        val path = basePath.apply {
-            if (mkdirs()) log(TAG) { "Cache path was created: $this" }
-        }
-        return path
-    }
-
-    suspend fun cleanUp() = withContext(dispatcherProvider.IO + NonCancellable) {
-        try {
-            // TODO Remove in a later update
-            log(TAG) { "Checking for legacy files in $legacyPath" }
-            legacyPath.listFiles2()
-                .filter { NAME_REGEX.matches(it.name) }
-                .forEach {
-                    log(TAG, WARN) { "Deleting legacy tmp file: $it (${it.length()} Byte)" }
-                    if (it.delete()) log(TAG, VERBOSE) { "Deleted legacy file: $it" }
+        suspend fun getBaseCachePath(): File {
+            val path =
+                basePath.apply {
+                    if (mkdirs()) log(TAG) { "Cache path was created: $this" }
                 }
-        } catch (e: Exception) {
-            log(TAG, WARN) { "Failed to clean up legacy files $basePath:\n${e.asLog()}" }
+            return path
         }
 
-        if (!basePath.exists()) return@withContext
+        suspend fun cleanUp() =
+            withContext(dispatcherProvider.IO + NonCancellable) {
+                try {
+                    // TODO Remove in a later update
+                    log(TAG) { "Checking for legacy files in $legacyPath" }
+                    legacyPath
+                        .listFiles2()
+                        .filter { NAME_REGEX.matches(it.name) }
+                        .forEach {
+                            log(TAG, WARN) { "Deleting legacy tmp file: $it (${it.length()} Byte)" }
+                            if (it.delete()) log(TAG, VERBOSE) { "Deleted legacy file: $it" }
+                        }
+                } catch (e: Exception) {
+                    log(TAG, WARN) { "Failed to clean up legacy files $basePath:\n${e.asLog()}" }
+                }
 
-        // Theoretically no longer necessary since #1435
-        try {
-            log(TAG) { "Cleaning up $basePath" }
-            basePath.listFiles2().forEach {
-                log(TAG, WARN) { "Deleting orphaned tmp file: $it (${it.length()} Byte)" }
-                if (it.delete()) log(TAG, VERBOSE) { "Deleted: $it" }
+                if (!basePath.exists()) return@withContext
+
+                // Theoretically no longer necessary since #1435
+                try {
+                    log(TAG) { "Cleaning up $basePath" }
+                    basePath.listFiles2().forEach {
+                        log(TAG, WARN) { "Deleting orphaned tmp file: $it (${it.length()} Byte)" }
+                        if (it.delete()) log(TAG, VERBOSE) { "Deleted: $it" }
+                    }
+                } catch (e: Exception) {
+                    log(TAG, WARN) { "Failed to clean up $basePath:\n${e.asLog()}" }
+                }
             }
-        } catch (e: Exception) {
-            log(TAG, WARN) { "Failed to clean up $basePath:\n${e.asLog()}" }
+
+        companion object {
+            private val TAG = logTag("Coil", "TempFiles")
+            internal val NAME_REGEX = Regex("""tmp\d+\.tmp""")
         }
     }
-
-    companion object {
-        private val TAG = logTag("Coil", "TempFiles")
-        internal val NAME_REGEX = Regex("""tmp\d+\.tmp""")
-    }
-}

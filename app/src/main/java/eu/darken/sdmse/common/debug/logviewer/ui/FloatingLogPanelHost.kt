@@ -35,11 +35,12 @@ fun FloatingLogPanelHost(
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                is FloatingLogPanelViewModel.Event.LaunchShare -> try {
-                    context.startActivity(event.intent)
-                } catch (e: ActivityNotFoundException) {
-                    vm.onShareLaunchFailed(e)
-                }
+                is FloatingLogPanelViewModel.Event.LaunchShare ->
+                    try {
+                        context.startActivity(event.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        vm.onShareLaunchFailed(e)
+                    }
 
                 FloatingLogPanelViewModel.Event.Copied ->
                     Toast.makeText(context, R.string.debug_logview_copied_msg, Toast.LENGTH_SHORT).show()

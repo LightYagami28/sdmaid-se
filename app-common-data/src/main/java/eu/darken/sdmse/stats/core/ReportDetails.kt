@@ -15,7 +15,9 @@ interface ReportDetails {
         val affectedCount: Int
     }
 
-    interface AffectedPaths : ReportDetails, AffectedCount {
+    interface AffectedPaths :
+        ReportDetails,
+        AffectedCount {
         val affectedPaths: Set<APath>
 
         val action: AffectedPath.Action
@@ -25,7 +27,9 @@ interface ReportDetails {
             get() = affectedPaths.size
     }
 
-    interface AffectedPkgs : ReportDetails, AffectedCount {
+    interface AffectedPkgs :
+        ReportDetails,
+        AffectedCount {
         val affectedPkgs: Map<Pkg.Id, AffectedPkg.Action>
 
         override val affectedCount: Int

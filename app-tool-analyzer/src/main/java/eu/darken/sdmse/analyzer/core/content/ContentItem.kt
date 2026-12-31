@@ -16,39 +16,48 @@ data class ContentItem(
     val children: Collection<ContentItem> = emptySet(),
     val inaccessible: Boolean,
 ) {
-    val size: Long? = when (type) {
-        FileType.FILE -> itemSize
-        FileType.DIRECTORY -> itemSize?.let { item ->
-            item + children.sumOf { it.size ?: 0L }
+    val size: Long? =
+        when (type) {
+            FileType.FILE -> itemSize
+            FileType.DIRECTORY ->
+                itemSize?.let { item ->
+                    item + children.sumOf { it.size ?: 0L }
+                }
+
+            else -> null
         }
 
-        else -> null
-    }
-
-    override fun toString(): String = if (Bugs.isTrace) {
-        super.toString()
-    } else {
-        "ContentItem($path, $itemSize, $type, ${children.size} items, $inaccessible)"
-    }
+    override fun toString(): String =
+        if (Bugs.isTrace) {
+            super.toString()
+        } else {
+            "ContentItem($path, $itemSize, $type, ${children.size} items, $inaccessible)"
+        }
 
     companion object {
-        fun fromInaccessible(path: APath, size: Long? = null): ContentItem = ContentItem(
-            path = path,
-            lookup = null,
-            type = FileType.DIRECTORY,
-            itemSize = size,
-            inaccessible = true,
-        )
+        fun fromInaccessible(
+            path: APath,
+            size: Long? = null,
+        ): ContentItem =
+            ContentItem(
+                path = path,
+                lookup = null,
+                type = FileType.DIRECTORY,
+                itemSize = size,
+                inaccessible = true,
+            )
 
-        fun fromLookup(lookup: APathLookup<*>): ContentItem = ContentItem(
-            path = lookup.lookedUp,
-            lookup = lookup,
-            itemSize = when (lookup.fileType) {
-                FileType.FILE -> lookup.size
-                else -> 4096L
-            },
-            type = lookup.fileType,
-            inaccessible = false,
-        )
+        fun fromLookup(lookup: APathLookup<*>): ContentItem =
+            ContentItem(
+                path = lookup.lookedUp,
+                lookup = lookup,
+                itemSize =
+                    when (lookup.fileType) {
+                        FileType.FILE -> lookup.size
+                        else -> 4096L
+                    },
+                type = lookup.fileType,
+                inaccessible = false,
+            )
     }
 }

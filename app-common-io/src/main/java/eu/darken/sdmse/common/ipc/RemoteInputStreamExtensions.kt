@@ -1,6 +1,5 @@
 package eu.darken.sdmse.common.ipc
 
-
 import android.os.RemoteException
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
 import eu.darken.sdmse.common.debug.logging.asLog
@@ -10,7 +9,6 @@ import okio.Source
 import okio.source
 import java.io.IOException
 import java.io.InputStream
-
 
 /**
  * InputStream is a pretty basic class that is easily wrapped, because it really only requires
@@ -32,7 +30,9 @@ import java.io.InputStream
  */
 internal fun InputStream.remoteInputStream(): RemoteInputStream.Stub = RemoteInputStreamStub(this)
 
-private class RemoteInputStreamStub(initial: InputStream) : RemoteInputStream.Stub() {
+private class RemoteInputStreamStub(
+    initial: InputStream,
+) : RemoteInputStream.Stub() {
     // Dropped on close() so the Stub, which the client may hold on to, stops pinning the stream
     // and whatever buffer it owns.
     @Volatile private var stream: InputStream? = initial
@@ -57,7 +57,11 @@ private class RemoteInputStreamStub(initial: InputStream) : RemoteInputStream.St
         }
     }
 
-    override fun readBuffer(b: ByteArray, off: Int, len: Int): Int {
+    override fun readBuffer(
+        b: ByteArray,
+        off: Int,
+        len: Int,
+    ): Int {
         val s = stream ?: return -2
         return try {
             s.read(b, off, len)
@@ -90,47 +94,54 @@ private class RemoteInputStreamStub(initial: InputStream) : RemoteInputStream.St
  *
  * Use this on the non-root side.
  */
-internal fun RemoteInputStream.inputStream(): InputStream = object : InputStream() {
+internal fun RemoteInputStream.inputStream(): InputStream =
+    object : InputStream() {
+        @Throws(IOException::class)
+        private fun throwIO(r: Int): Int {
+            if (r == -2) throw IOException("Remote Exception")
+            return r
+        }
 
-    @Throws(IOException::class)
-    private fun throwIO(r: Int): Int {
-        if (r == -2) throw IOException("Remote Exception")
-        return r
+        @Throws(IOException::class)
+        override fun available(): Int =
+            try {
+                throwIO(this@inputStream.available())
+            } catch (e: RemoteException) {
+                throw IOException("Remote Exception", e)
+            }
+
+        @Throws(IOException::class)
+        override fun read(): Int =
+            try {
+                throwIO(this@inputStream.read())
+            } catch (e: RemoteException) {
+                throw IOException("Remote Exception", e)
+            }
+
+        @Throws(IOException::class)
+        override fun read(b: ByteArray): Int = read(b, 0, b.size)
+
+        @Throws(IOException::class)
+        override fun read(
+            b: ByteArray,
+            off: Int,
+            len: Int,
+        ): Int =
+            try {
+                throwIO(this@inputStream.readBuffer(b, off, len))
+            } catch (e: RemoteException) {
+                throw IOException("Remote Exception", e)
+            }
+
+        @Throws(IOException::class)
+        override fun close() =
+            try {
+                this@inputStream.close()
+            } catch (e: RemoteException) {
+                throw IOException("Remote Exception", e)
+            }
     }
-
-    @Throws(IOException::class)
-    override fun available(): Int = try {
-        throwIO(this@inputStream.available())
-    } catch (e: RemoteException) {
-        throw IOException("Remote Exception", e)
-    }
-
-    @Throws(IOException::class)
-    override fun read(): Int = try {
-        throwIO(this@inputStream.read())
-    } catch (e: RemoteException) {
-        throw IOException("Remote Exception", e)
-    }
-
-    @Throws(IOException::class)
-    override fun read(b: ByteArray): Int = read(b, 0, b.size)
-
-    @Throws(IOException::class)
-    override fun read(b: ByteArray, off: Int, len: Int): Int = try {
-        throwIO(this@inputStream.readBuffer(b, off, len))
-    } catch (e: RemoteException) {
-        throw IOException("Remote Exception", e)
-    }
-
-    @Throws(IOException::class)
-    override fun close() = try {
-        this@inputStream.close()
-    } catch (e: RemoteException) {
-        throw IOException("Remote Exception", e)
-    }
-}
 
 fun RemoteInputStream.source(): Source = inputStream().source()
-
 
 private val TAG = logTag("IPC", "RemoteInputStream")

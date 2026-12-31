@@ -37,16 +37,17 @@ fun SdmModalBottomSheet(
     content: @Composable ColumnScope.(dismiss: (then: () -> Unit) -> Unit) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val dismiss: (then: () -> Unit) -> Unit = remember(sheetState, onDismiss, scope) {
-        { then ->
-            scope.launch { sheetState.hide() }.invokeOnCompletion {
-                if (!sheetState.isVisible) {
-                    then()
-                    onDismiss()
+    val dismiss: (then: () -> Unit) -> Unit =
+        remember(sheetState, onDismiss, scope) {
+            { then ->
+                scope.launch { sheetState.hide() }.invokeOnCompletion {
+                    if (!sheetState.isVisible) {
+                        then()
+                        onDismiss()
+                    }
                 }
             }
         }
-    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -59,7 +60,10 @@ fun SdmModalBottomSheet(
 
 /** Pass as the [ModalBottomSheet] `modifier` of a sheet that can't partially expand; see SheetResizeTest. */
 @OptIn(ExperimentalMaterial3Api::class)
-fun Modifier.settleOnResize(sheetState: SheetState, scope: CoroutineScope): Modifier {
+fun Modifier.settleOnResize(
+    sheetState: SheetState,
+    scope: CoroutineScope,
+): Modifier {
     val openingToExpanded = {
         sheetState.currentValue != SheetValue.Expanded && sheetState.targetValue == SheetValue.Expanded
     }

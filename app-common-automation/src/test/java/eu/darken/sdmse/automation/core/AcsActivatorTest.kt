@@ -68,7 +68,10 @@ class AcsActivatorTest : BaseTest() {
             return if (reverted) emptySet() else services
         }
 
-        override suspend fun writeShell(services: Set<ComponentName>, mode: ShellOps.Mode): Boolean {
+        override suspend fun writeShell(
+            services: Set<ComponentName>,
+            mode: ShellOps.Mode,
+        ): Boolean {
             events += "writeShell"
             writeShellCalls++
             lastShellServices = services
@@ -83,135 +86,177 @@ class AcsActivatorTest : BaseTest() {
         }
     }
 
-    @Test fun `normal device - direct write persists and binds, no shell, no mark`() = runTest2 {
-        val io = FakeIo(directReverts = false, boundAfterDirect = true)
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe handle
-        io.writeShellCalls shouldBe 0
-        io.markCalls shouldBe 0
-        io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeDirect", "awaitBound")
-    }
+    @Test fun `normal device - direct write persists and binds, no shell, no mark`() =
+        runTest2 {
+            val io = FakeIo(directReverts = false, boundAfterDirect = true)
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe handle
+            io.writeShellCalls shouldBe 0
+            io.markCalls shouldBe 0
+            io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeDirect", "awaitBound")
+        }
 
-    @Test fun `mode A - reverted write marks immediately and shell-writes full intended set`() = runTest2 {
-        val io = FakeIo(directReverts = true, shellWriteSucceeds = true, boundAfterShell = true)
-        val intended = setOf(ourComp, thirdParty)
+    @Test fun `mode A - reverted write marks immediately and shell-writes full intended set`() =
+        runTest2 {
+            val io = FakeIo(directReverts = true, shellWriteSucceeds = true, boundAfterShell = true)
+            val intended = setOf(ourComp, thirdParty)
 
-        AcsActivator(io).enable(intended) shouldBe handle
+            AcsActivator(io).enable(intended) shouldBe handle
 
-        io.markCalls shouldBe 1
-        io.writeShellCalls shouldBe 1
-        // The full original set (incl. the third-party service the wipe took out) is restored.
-        io.lastShellServices shouldBe intended
-        io.events shouldContainExactly listOf(
-            "shellMode", "isAvoidDirectWrite", "writeDirect", "mark", "writeShell", "awaitBound",
-        )
-    }
+            io.markCalls shouldBe 1
+            io.writeShellCalls shouldBe 1
+            // The full original set (incl. the third-party service the wipe took out) is restored.
+            io.lastShellServices shouldBe intended
+            io.events shouldContainExactly
+                listOf(
+                    "shellMode",
+                    "isAvoidDirectWrite",
+                    "writeDirect",
+                    "mark",
+                    "writeShell",
+                    "awaitBound",
+                )
+        }
 
-    @Test fun `mode B - persisted but no bind falls back to shell and marks only after shell binds`() = runTest2 {
-        val io = FakeIo(directReverts = false, boundAfterDirect = false, shellWriteSucceeds = true, boundAfterShell = true)
+    @Test fun `mode B - persisted but no bind falls back to shell and marks only after shell binds`() =
+        runTest2 {
+            val io = FakeIo(directReverts = false, boundAfterDirect = false, shellWriteSucceeds = true, boundAfterShell = true)
 
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe handle
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe handle
 
-        io.writeShellCalls shouldBe 1
-        io.markCalls shouldBe 1
-        io.events shouldContainExactly listOf(
-            "shellMode", "isAvoidDirectWrite", "writeDirect", "awaitBound", "writeShell", "awaitBound", "mark",
-        )
-    }
+            io.writeShellCalls shouldBe 1
+            io.markCalls shouldBe 1
+            io.events shouldContainExactly
+                listOf(
+                    "shellMode",
+                    "isAvoidDirectWrite",
+                    "writeDirect",
+                    "awaitBound",
+                    "writeShell",
+                    "awaitBound",
+                    "mark",
+                )
+        }
 
-    @Test fun `mode B - shell writes but still does not bind returns null and does NOT mark`() = runTest2 {
-        val io = FakeIo(directReverts = false, boundAfterDirect = false, shellWriteSucceeds = true, boundAfterShell = false)
+    @Test fun `mode B - shell writes but still does not bind returns null and does NOT mark`() =
+        runTest2 {
+            val io = FakeIo(directReverts = false, boundAfterDirect = false, shellWriteSucceeds = true, boundAfterShell = false)
 
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe null
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe null
 
-        io.markCalls shouldBe 0
-        io.events shouldContainExactly listOf(
-            "shellMode", "isAvoidDirectWrite", "writeDirect", "awaitBound", "writeShell", "awaitBound",
-        )
-    }
+            io.markCalls shouldBe 0
+            io.events shouldContainExactly
+                listOf(
+                    "shellMode",
+                    "isAvoidDirectWrite",
+                    "writeDirect",
+                    "awaitBound",
+                    "writeShell",
+                    "awaitBound",
+                )
+        }
 
-    @Test fun `mode A - shell write fails returns null but still marked (bounded, no extra awaitBound)`() = runTest2 {
-        val io = FakeIo(directReverts = true, shellWriteSucceeds = false)
+    @Test fun `mode A - shell write fails returns null but still marked (bounded, no extra awaitBound)`() =
+        runTest2 {
+            val io = FakeIo(directReverts = true, shellWriteSucceeds = false)
 
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe null
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe null
 
-        io.markCalls shouldBe 1
-        io.writeDirectCalls shouldBe 1
-        io.writeShellCalls shouldBe 1
-        // No awaitBound after a failed shell write.
-        io.events shouldContainExactly listOf(
-            "shellMode", "isAvoidDirectWrite", "writeDirect", "mark", "writeShell",
-        )
-    }
+            io.markCalls shouldBe 1
+            io.writeDirectCalls shouldBe 1
+            io.writeShellCalls shouldBe 1
+            // No awaitBound after a failed shell write.
+            io.events shouldContainExactly
+                listOf(
+                    "shellMode",
+                    "isAvoidDirectWrite",
+                    "writeDirect",
+                    "mark",
+                    "writeShell",
+                )
+        }
 
-    @Test fun `mode A - no shell, repair retry also reverts, marks once and returns null`() = runTest2 {
-        val io = FakeIo(directReverts = true, mode = null)
+    @Test fun `mode A - no shell, repair retry also reverts, marks once and returns null`() =
+        runTest2 {
+            val io = FakeIo(directReverts = true, mode = null)
 
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe null
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe null
 
-        io.markCalls shouldBe 1
-        io.writeDirectCalls shouldBe 2
-        io.writeShellCalls shouldBe 0
-        // No awaitBound after a reverted repair retry.
-        io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeDirect", "mark", "writeDirect")
-    }
+            io.markCalls shouldBe 1
+            io.writeDirectCalls shouldBe 2
+            io.writeShellCalls shouldBe 0
+            // No awaitBound after a reverted repair retry.
+            io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeDirect", "mark", "writeDirect")
+        }
 
-    @Test fun `mode A - no shell, repair retry persists, restores full intended set and binds`() = runTest2 {
-        val io = FakeIo(directReverts = true, directRetryPersists = true, boundAfterDirect = true, mode = null)
-        val intended = setOf(ourComp, thirdParty)
+    @Test fun `mode A - no shell, repair retry persists, restores full intended set and binds`() =
+        runTest2 {
+            val io = FakeIo(directReverts = true, directRetryPersists = true, boundAfterDirect = true, mode = null)
+            val intended = setOf(ourComp, thirdParty)
 
-        AcsActivator(io).enable(intended) shouldBe handle
+            AcsActivator(io).enable(intended) shouldBe handle
 
-        io.markCalls shouldBe 1
-        io.writeShellCalls shouldBe 0
-        // The retry writes the full original set, incl. the third-party service the wipe took out.
-        io.directWrites shouldContainExactly listOf(intended, intended)
-        io.events shouldContainExactly listOf(
-            "shellMode", "isAvoidDirectWrite", "writeDirect", "mark", "writeDirect", "awaitBound",
-        )
-    }
+            io.markCalls shouldBe 1
+            io.writeShellCalls shouldBe 0
+            // The retry writes the full original set, incl. the third-party service the wipe took out.
+            io.directWrites shouldContainExactly listOf(intended, intended)
+            io.events shouldContainExactly
+                listOf(
+                    "shellMode",
+                    "isAvoidDirectWrite",
+                    "writeDirect",
+                    "mark",
+                    "writeDirect",
+                    "awaitBound",
+                )
+        }
 
-    @Test fun `mode B - no shell returns null and does NOT mark (bind timeout alone is insufficient)`() = runTest2 {
-        val io = FakeIo(directReverts = false, boundAfterDirect = false, mode = null)
+    @Test fun `mode B - no shell returns null and does NOT mark (bind timeout alone is insufficient)`() =
+        runTest2 {
+            val io = FakeIo(directReverts = false, boundAfterDirect = false, mode = null)
 
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe null
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe null
 
-        io.markCalls shouldBe 0
-        io.writeShellCalls shouldBe 0
-        io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeDirect", "awaitBound")
-    }
+            io.markCalls shouldBe 0
+            io.writeShellCalls shouldBe 0
+            io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeDirect", "awaitBound")
+        }
 
-    @Test fun `avoid-direct build - skips destructive probe and uses shell`() = runTest2 {
-        val io = FakeIo(avoidDirect = true, shellWriteSucceeds = true, boundAfterShell = true)
+    @Test fun `avoid-direct build - skips destructive probe and uses shell`() =
+        runTest2 {
+            val io = FakeIo(avoidDirect = true, shellWriteSucceeds = true, boundAfterShell = true)
 
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe handle
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe handle
 
-        io.writeDirectCalls shouldBe 0
-        io.markCalls shouldBe 0
-        io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeShell", "awaitBound")
-    }
+            io.writeDirectCalls shouldBe 0
+            io.markCalls shouldBe 0
+            io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite", "writeShell", "awaitBound")
+        }
 
-    @Test fun `avoid-direct build - no shell returns null fast without any writes`() = runTest2 {
-        val io = FakeIo(avoidDirect = true, mode = null)
+    @Test fun `avoid-direct build - no shell returns null fast without any writes`() =
+        runTest2 {
+            val io = FakeIo(avoidDirect = true, mode = null)
 
-        AcsActivator(io).enable(setOf(ourComp)) shouldBe null
+            AcsActivator(io).enable(setOf(ourComp)) shouldBe null
 
-        io.writeDirectCalls shouldBe 0
-        io.writeShellCalls shouldBe 0
-        io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite")
-    }
+            io.writeDirectCalls shouldBe 0
+            io.writeShellCalls shouldBe 0
+            io.events shouldContainExactly listOf("shellMode", "isAvoidDirectWrite")
+        }
 
-    @Test fun `bounded retry - at most one direct and one shell attempt`() = runTest2 {
-        val io = FakeIo(directReverts = false, boundAfterDirect = false, shellWriteSucceeds = true, boundAfterShell = true)
-        AcsActivator(io).enable(setOf(ourComp)).shouldNotBeNull()
-        io.writeDirectCalls shouldBe 1
-        io.writeShellCalls shouldBe 1
-    }
+    @Test fun `bounded retry - at most one direct and one shell attempt`() =
+        runTest2 {
+            val io = FakeIo(directReverts = false, boundAfterDirect = false, shellWriteSucceeds = true, boundAfterShell = true)
+            AcsActivator(io).enable(setOf(ourComp)).shouldNotBeNull()
+            io.writeDirectCalls shouldBe 1
+            io.writeShellCalls shouldBe 1
+        }
 
-    @Test fun `bind timeout is passed through to awaitBound`() = runTest2 {
-        val io = FakeIo(boundAfterDirect = true)
-        AcsActivator(io, bindTimeoutMs = 1234L).enable(setOf(ourComp))
-        io.lastAwaitTimeout shouldBe 1234L
-    }
+    @Test fun `bind timeout is passed through to awaitBound`() =
+        runTest2 {
+            val io = FakeIo(boundAfterDirect = true)
+            AcsActivator(io, bindTimeoutMs = 1234L).enable(setOf(ourComp))
+            io.lastAwaitTimeout shouldBe 1234L
+        }
 
     // --- pure helpers ---
 

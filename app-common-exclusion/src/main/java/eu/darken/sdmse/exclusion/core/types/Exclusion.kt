@@ -15,13 +15,26 @@ sealed interface Exclusion {
 
     @Serializable
     enum class Tag {
-        @SerialName("GENERAL") GENERAL,
-        @SerialName("CORPSEFINDER") CORPSEFINDER,
-        @SerialName("SYSTEMCLEANER") SYSTEMCLEANER,
-        @SerialName("APPCLEANER") APPCLEANER,
-        @SerialName("DEDUPLICATOR") DEDUPLICATOR,
-        @SerialName("SQUEEZER") SQUEEZER,
-        @SerialName("SWIPER") SWIPER,
+        @SerialName("GENERAL")
+        GENERAL,
+
+        @SerialName("CORPSEFINDER")
+        CORPSEFINDER,
+
+        @SerialName("SYSTEMCLEANER")
+        SYSTEMCLEANER,
+
+        @SerialName("APPCLEANER")
+        APPCLEANER,
+
+        @SerialName("DEDUPLICATOR")
+        DEDUPLICATOR,
+
+        @SerialName("SQUEEZER")
+        SQUEEZER,
+
+        @SerialName("SWIPER")
+        SWIPER,
     }
 
     interface Pkg : Exclusion {
@@ -31,5 +44,4 @@ sealed interface Exclusion {
     interface Path : Exclusion {
         suspend fun match(candidate: APath): Boolean
     }
-
 }

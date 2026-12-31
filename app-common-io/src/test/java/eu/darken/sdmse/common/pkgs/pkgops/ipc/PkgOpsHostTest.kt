@@ -40,14 +40,16 @@ class PkgOpsHostTest : BaseTest() {
     }
 
     private fun host(exitCode: FlowProcess.ExitCode): PkgOpsHost {
-        val sharedShell = mockk<SharedShell>().apply {
-            coEvery { useRes<FlowCmd.Result>(any()) } returns FlowCmd.Result(
-                original = FlowCmd("pm enable"),
-                exitCode = exitCode,
-                output = emptyList(),
-                errors = listOf("Failure"),
-            )
-        }
+        val sharedShell =
+            mockk<SharedShell>().apply {
+                coEvery { useRes<FlowCmd.Result>(any()) } returns
+                    FlowCmd.Result(
+                        original = FlowCmd("pm enable"),
+                        exitCode = exitCode,
+                        output = emptyList(),
+                        errors = listOf("Failure"),
+                    )
+            }
         return PkgOpsHost(
             context = ApplicationProvider.getApplicationContext<Context>(),
             sharedShell = sharedShell,

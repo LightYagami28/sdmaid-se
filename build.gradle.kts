@@ -67,11 +67,22 @@ configure<KoverProjectExtension> {
                     "javax.annotation.processing.Generated",
                 )
                 classes(
-                    "*_Factory", "*_Factory\$*", "*_MembersInjector",
-                    "Hilt_*", "*.Hilt_*", "*.Dagger*", "hilt_aggregated_deps.*", "*_HiltModules*",
-                    "*.BuildConfig", "*.R", "*.R\$*", "*.databinding.*",
+                    "*_Factory",
+                    "*_Factory\$*",
+                    "*_MembersInjector",
+                    "Hilt_*",
+                    "*.Hilt_*",
+                    "*.Dagger*",
+                    "hilt_aggregated_deps.*",
+                    "*_HiltModules*",
+                    "*.BuildConfig",
+                    "*.R",
+                    "*.R\$*",
+                    "*.databinding.*",
                     // AIDL-generated binder code (Stub / Stub$Proxy / Default) across all modules.
-                    "*\$Stub", "*\$Stub\$*", "*\$Default",
+                    "*\$Stub",
+                    "*\$Stub\$*",
+                    "*\$Default",
                 )
             }
         }

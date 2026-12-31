@@ -10,23 +10,28 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
-import eu.darken.sdmse.common.compose.FocusHighlightOverlay
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import eu.darken.sdmse.common.compose.FocusHighlightOverlay
 
 @Composable
-fun SdmSeTheme(state: ThemeState = ThemeState(), content: @Composable () -> Unit) {
-    val dynamicColors = when (state.style) {
-        ThemeStyle.MATERIAL_YOU -> Build.VERSION.SDK_INT >= 31
-        else -> false
-    }
+fun SdmSeTheme(
+    state: ThemeState = ThemeState(),
+    content: @Composable () -> Unit,
+) {
+    val dynamicColors =
+        when (state.style) {
+            ThemeStyle.MATERIAL_YOU -> Build.VERSION.SDK_INT >= 31
+            else -> false
+        }
 
-    val darkTheme = when (state.mode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.DARK -> true
-        ThemeMode.LIGHT -> false
-    }
+    val darkTheme =
+        when (state.mode) {
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+        }
 
     val view = LocalView.current
     SideEffect {
@@ -39,14 +44,15 @@ fun SdmSeTheme(state: ThemeState = ThemeState(), content: @Composable () -> Unit
     val context = LocalContext.current
 
     @SuppressLint("NewApi")
-    val colors = remember(state, darkTheme, dynamicColors) {
-        when {
-            dynamicColors && darkTheme -> dynamicDarkColorScheme(context)
-            dynamicColors && !darkTheme -> dynamicLightColorScheme(context)
-            darkTheme -> ThemeColorProvider.getDarkColorScheme(state.color, state.style)
-            else -> ThemeColorProvider.getLightColorScheme(state.color, state.style)
+    val colors =
+        remember(state, darkTheme, dynamicColors) {
+            when {
+                dynamicColors && darkTheme -> dynamicDarkColorScheme(context)
+                dynamicColors && !darkTheme -> dynamicLightColorScheme(context)
+                darkTheme -> ThemeColorProvider.getDarkColorScheme(state.color, state.style)
+                else -> ThemeColorProvider.getLightColorScheme(state.color, state.style)
+            }
         }
-    }
 
     MaterialTheme(colorScheme = colors, typography = SdmSeTypography) {
         // Theme-level so every screen (activities, fragment ComposeViews, dialogs) gets the

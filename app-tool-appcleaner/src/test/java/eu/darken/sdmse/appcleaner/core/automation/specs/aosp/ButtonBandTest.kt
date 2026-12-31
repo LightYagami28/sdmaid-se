@@ -21,55 +21,70 @@ class ButtonBandTest : BaseTest() {
         className: String = LINEAR_LAYOUT,
         viewId: String? = null,
         kids: List<ACSNodeInfo?> = emptyList(),
-    ): ACSNodeInfo = mockk<ACSNodeInfo>(relaxed = true).also { n ->
-        every { n.className } returns className
-        every { n.viewIdResourceName } returns viewId
-        every { n.getScreenBounds() } returns ACSNodeInfo.ScreenBounds(left, top, right, bottom)
-        every { n.childCount } returns kids.size
-        every { n.getChild(any()) } answers { kids.getOrNull(firstArg()) }
-        every { n.parent } returns null
-        kids.filterNotNull().forEach { kid -> every { kid.parent } returns n }
-    }
+    ): ACSNodeInfo =
+        mockk<ACSNodeInfo>(relaxed = true).also { n ->
+            every { n.className } returns className
+            every { n.viewIdResourceName } returns viewId
+            every { n.getScreenBounds() } returns ACSNodeInfo.ScreenBounds(left, top, right, bottom)
+            every { n.childCount } returns kids.size
+            every { n.getChild(any()) } answers { kids.getOrNull(firstArg()) }
+            every { n.parent } returns null
+            kids.filterNotNull().forEach { kid -> every { kid.parent } returns n }
+        }
 
     private fun headerItem(
         anchorId: String? = ENTITY_HEADER_CONTENT_ID,
         extraKids: List<ACSNodeInfo> = emptyList(),
     ) = node(
-        0, 234, 1080, 739,
+        0,
+        234,
+        1080,
+        739,
         className = FRAME_LAYOUT,
-        kids = listOf(
-            node(
-                42, 260, 1038, 700,
-                viewId = anchorId,
-                kids = listOf(
-                    node(456, 290, 624, 458, className = IMAGE_VIEW),
-                    node(84, 500, 996, 590, className = TEXT_VIEW),
+        kids =
+            listOf(
+                node(
+                    42,
+                    260,
+                    1038,
+                    700,
+                    viewId = anchorId,
+                    kids =
+                        listOf(
+                            node(456, 290, 624, 458, className = IMAGE_VIEW),
+                            node(84, 500, 996, 590, className = TEXT_VIEW),
+                        ),
                 ),
-            ),
-        ) + extraKids,
+            ) + extraKids,
     )
 
     private fun sectionHeader(top: Int = 1035) = node(0, top, 1080, top + 163)
 
-    private fun sizeRow(top: Int) = node(
-        0, top, 1080, top + 220,
-        kids = listOf(
-            node(168, top + 40, 900, top + 110, className = TEXT_VIEW, viewId = ROW_TITLE_ID),
-            node(168, top + 110, 900, top + 180, className = TEXT_VIEW, viewId = ROW_SUMMARY_ID),
-        ),
-    )
+    private fun sizeRow(top: Int) =
+        node(
+            0,
+            top,
+            1080,
+            top + 220,
+            kids =
+                listOf(
+                    node(168, top + 40, 900, top + 110, className = TEXT_VIEW, viewId = ROW_TITLE_ID),
+                    node(168, top + 110, 900, top + 180, className = TEXT_VIEW, viewId = ROW_SUMMARY_ID),
+                ),
+        )
 
     private fun pageItems(
         header: ACSNodeInfo = headerItem(),
         sectionTop: Int = 1035,
-    ): List<ACSNodeInfo> = listOf(
-        header,
-        sectionHeader(sectionTop),
-        sizeRow(sectionTop + 163),
-        sizeRow(sectionTop + 383),
-        sizeRow(sectionTop + 603),
-        node(0, 2185, 1080, 2185),
-    )
+    ): List<ACSNodeInfo> =
+        listOf(
+            header,
+            sectionHeader(sectionTop),
+            sizeRow(sectionTop + 163),
+            sizeRow(sectionTop + 383),
+            sizeRow(sectionTop + 603),
+            node(0, 2185, 1080, 2185),
+        )
 
     private fun storageList(
         items: List<ACSNodeInfo?> = pageItems(),
@@ -77,11 +92,15 @@ class ButtonBandTest : BaseTest() {
         bottom: Int = 2400,
     ) = node(0, 234, 1080, bottom, className = className, kids = items)
 
-    private fun window(vararg kids: ACSNodeInfo) = node(
-        0, 0, 1080, 2400,
-        className = FRAME_LAYOUT,
-        kids = listOf(node(0, 0, 1080, 234, className = FRAME_LAYOUT)) + kids,
-    )
+    private fun window(vararg kids: ACSNodeInfo) =
+        node(
+            0,
+            0,
+            1080,
+            2400,
+            className = FRAME_LAYOUT,
+            kids = listOf(node(0, 0, 1080, 234, className = FRAME_LAYOUT)) + kids,
+        )
 
     @Test
     fun `reconstructed report page has an empty button band`() {
@@ -104,13 +123,18 @@ class ButtonBandTest : BaseTest() {
 
     @Test
     fun `button item starting right at the header bottom becomes the next item`() {
-        val buttons = node(
-            0, 739, 1080, 900,
-            kids = listOf(
-                node(42, 760, 520, 880, className = BUTTON),
-                node(560, 760, 1038, 880, className = BUTTON),
-            ),
-        )
+        val buttons =
+            node(
+                0,
+                739,
+                1080,
+                900,
+                kids =
+                    listOf(
+                        node(42, 760, 520, 880, className = BUTTON),
+                        node(560, 760, 1038, 880, className = BUTTON),
+                    ),
+            )
         val items = pageItems().toMutableList().apply { add(1, buttons) }
 
         window(storageList(items)).hasEmptyButtonBand(MIN_GAP) shouldBe false

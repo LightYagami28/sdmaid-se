@@ -25,16 +25,13 @@ interface Sku {
             val basePlanId: String
             val offerId: String?
 
-            fun matches(target: ProductDetails.SubscriptionOfferDetails): Boolean {
-                return basePlanId == target.basePlanId && offerId == target.offerId
-            }
+            fun matches(target: ProductDetails.SubscriptionOfferDetails): Boolean =
+                basePlanId == target.basePlanId && offerId == target.offerId
         }
     }
 
     enum class Type {
         IAP,
         SUBSCRIPTION,
-        ;
     }
-
 }

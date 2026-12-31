@@ -35,15 +35,18 @@ import kotlin.coroutines.CoroutineContext
 class TaskManagerTest : BaseTest() {
     private val taskWorkerControl: TaskWorkerControl = mockk(relaxed = true)
 
-    private val task: SDMTool.Task = mockk<SDMTool.Task>(relaxed = true).apply {
-        every { type } returns SDMTool.Type.APPCLEANER
-    }
-    private val otherTask: SDMTool.Task = mockk<SDMTool.Task>(relaxed = true).apply {
-        every { type } returns SDMTool.Type.APPCLEANER
-    }
-    private val taskResult: SDMTool.Task.Result = mockk<SDMTool.Task.Result>(relaxed = true).apply {
-        every { type } returns SDMTool.Type.APPCLEANER
-    }
+    private val task: SDMTool.Task =
+        mockk<SDMTool.Task>(relaxed = true).apply {
+            every { type } returns SDMTool.Type.APPCLEANER
+        }
+    private val otherTask: SDMTool.Task =
+        mockk<SDMTool.Task>(relaxed = true).apply {
+            every { type } returns SDMTool.Type.APPCLEANER
+        }
+    private val taskResult: SDMTool.Task.Result =
+        mockk<SDMTool.Task.Result>(relaxed = true).apply {
+            every { type } returns SDMTool.Type.APPCLEANER
+        }
 
     /**
      * The shared resources close their leases through `runBlocking`, which would deadlock against a
@@ -55,19 +58,20 @@ class TaskManagerTest : BaseTest() {
     private fun createTool(
         scope: CoroutineScope,
         progress: AtomicReference<Progress.Data?>? = null,
-    ): SDMTool = mockk<SDMTool>(relaxed = true).apply {
-        every { type } returns SDMTool.Type.APPCLEANER
-        every { sharedResource } returns SharedResource.createKeepAlive("test-tool", scope)
-        coEvery { useRes<SDMTool.Task.Result>(any()) } coAnswers {
-            firstArg<suspend (Any) -> SDMTool.Task.Result>().invoke(Unit)
-        }
-        if (progress != null) {
-            every { updateProgress(any()) } answers {
-                val update = firstArg<(Progress.Data?) -> Progress.Data?>()
-                progress.set(update(progress.get()))
+    ): SDMTool =
+        mockk<SDMTool>(relaxed = true).apply {
+            every { type } returns SDMTool.Type.APPCLEANER
+            every { sharedResource } returns SharedResource.createKeepAlive("test-tool", scope)
+            coEvery { useRes<SDMTool.Task.Result>(any()) } coAnswers {
+                firstArg<suspend (Any) -> SDMTool.Task.Result>().invoke(Unit)
+            }
+            if (progress != null) {
+                every { updateProgress(any()) } answers {
+                    val update = firstArg<(Progress.Data?) -> Progress.Data?>()
+                    progress.set(update(progress.get()))
+                }
             }
         }
-    }
 
     /**
      * Parks dispatched coroutine bodies per [Job] instead of running them. A LAZY task job whose
@@ -91,15 +95,19 @@ class TaskManagerTest : BaseTest() {
         }
 
         private fun drain(matches: (Job?) -> Boolean) {
-            val due = synchronized(parked) {
-                val hits = parked.filter { matches(it.first) }
-                parked.removeAll(hits)
-                hits
-            }
+            val due =
+                synchronized(parked) {
+                    val hits = parked.filter { matches(it.first) }
+                    parked.removeAll(hits)
+                    hits
+                }
             due.forEach { (_, block) -> block.run() }
         }
 
-        override fun dispatch(context: CoroutineContext, block: Runnable) {
+        override fun dispatch(
+            context: CoroutineContext,
+            block: Runnable,
+        ) {
             synchronized(parked) {
                 if (parking) {
                     parked.add(context[Job] to block)
@@ -118,23 +126,21 @@ class TaskManagerTest : BaseTest() {
      */
     private fun TaskManager.rawEntries(): Collection<Any> {
         val field = TaskManager::class.java.getDeclaredField("taskEntries").apply { isAccessible = true }
+
         @Suppress("UNCHECKED_CAST")
         val entries = field.get(this) as MutableStateFlow<Map<String, Any>>
         return entries.value.values
     }
 
-    private fun Any.entryField(name: String): Any? =
-        javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
+    private fun Any.entryField(name: String): Any? = javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
 
-    private fun TaskManager.jobOf(task: SDMTool.Task): Job =
-        rawEntries().single { it.entryField("task") === task }.entryField("job") as Job
+    private fun TaskManager.jobOf(task: SDMTool.Task): Job = rawEntries().single { it.entryField("task") === task }.entryField("job") as Job
 
     /**
      * kotlinx' stacktrace recovery hands a caller that awaited across a suspension point a COPY of
      * the failure that chains the original, so identity is asserted along the cause chain.
      */
-    private fun Throwable.carries(original: Throwable): Boolean =
-        generateSequence(this) { it.cause }.any { it === original }
+    private fun Throwable.carries(original: Throwable): Boolean = generateSequence(this) { it.cause }.any { it === original }
 
     private fun createManager(
         scope: CoroutineScope,
@@ -148,26 +154,28 @@ class TaskManagerTest : BaseTest() {
         backupGate = BackupOperationGate(),
     )
 
-    @Test fun `a successful task returns its result`() = runTest2(autoCancel = true) {
-        val scope = this + Dispatchers.IO
-        val tool = createTool(scope)
-        coEvery { tool.submit(task) } returns taskResult
+    @Test fun `a successful task returns its result`() =
+        runTest2(autoCancel = true) {
+            val scope = this + Dispatchers.IO
+            val tool = createTool(scope)
+            coEvery { tool.submit(task) } returns taskResult
 
-        val manager = createManager(scope, tool)
+            val manager = createManager(scope, tool)
 
-        manager.submit(task) shouldBeSameInstanceAs taskResult
-    }
+            manager.submit(task) shouldBeSameInstanceAs taskResult
+        }
 
-    @Test fun `an exception from the tool is rethrown to the caller`() = runTest2(autoCancel = true) {
-        val scope = this + Dispatchers.IO
-        val tool = createTool(scope)
-        val boom = IOException("Disk on fire")
-        coEvery { tool.submit(task) } throws boom
+    @Test fun `an exception from the tool is rethrown to the caller`() =
+        runTest2(autoCancel = true) {
+            val scope = this + Dispatchers.IO
+            val tool = createTool(scope)
+            val boom = IOException("Disk on fire")
+            coEvery { tool.submit(task) } throws boom
 
-        val manager = createManager(scope, tool)
+            val manager = createManager(scope, tool)
 
-        shouldThrow<IOException> { manager.submit(task) }.carries(boom) shouldBe true
-    }
+            shouldThrow<IOException> { manager.submit(task) }.carries(boom) shouldBe true
+        }
 
     @Test fun `a partial result is recorded alongside the failure it came with`() =
         runTest2(autoCancel = true) {
@@ -359,7 +367,9 @@ class TaskManagerTest : BaseTest() {
             manager.state.first { it.tasks.isNotEmpty() }
 
             manager.submitIfToolIdle(otherTask) shouldBe null
-            manager.state.first().tasks.size shouldBe 1
+            manager.state
+                .first()
+                .tasks.size shouldBe 1
 
             val job = manager.jobOf(task)
             job.cancel()
@@ -378,21 +388,26 @@ class TaskManagerTest : BaseTest() {
             // caller takes managerLock second MUST see it and decline. A check that ran outside the
             // registration's lock could let both through.
             dispatcher.park()
-            val racers = listOf(task, otherTask).map { candidate ->
-                async(Dispatchers.IO) { runCatching { manager.submitIfToolIdle(candidate) } }
-            }
+            val racers =
+                listOf(task, otherTask).map { candidate ->
+                    async(Dispatchers.IO) { runCatching { manager.submitIfToolIdle(candidate) } }
+                }
 
             // The decliner returns immediately; the winner is stuck on its parked job.
             val declined = select { racers.forEach { racer -> racer.onAwait { it } } }
             declined.isSuccess shouldBe true
             declined.getOrNull() shouldBe null
-            manager.state.first().tasks.size shouldBe 1
+            manager.state
+                .first()
+                .tasks.size shouldBe 1
 
             val winner = manager.rawEntries().single().entryField("job") as Job
             winner.cancel()
             dispatcher.releaseAll()
             racers.forEach { it.await() }
-            manager.state.first().tasks.size shouldBe 1
+            manager.state
+                .first()
+                .tasks.size shouldBe 1
         }
 
     @Test fun `an error from the progress reset during cleanup does not strand the caller`() =

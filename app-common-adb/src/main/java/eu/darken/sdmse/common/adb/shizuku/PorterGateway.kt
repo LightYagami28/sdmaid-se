@@ -30,48 +30,55 @@ interface PorterGateway {
 }
 
 @Singleton
-internal class DefaultPorterGateway @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : PorterGateway {
+internal class DefaultPorterGateway
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : PorterGateway {
+        override val link: Flow<AdbLink?> = Porter.connection.map { connection -> connection?.let { PorterAdbLink(it) } }
 
-    override val link: Flow<AdbLink?> = Porter.connection.map { connection -> connection?.let { PorterAdbLink(it) } }
+        // Keep every state notification: distinct/state sharing of Unit would hide later changes.
+        override val connectionChanges: Flow<Unit> = Porter.state.map { Unit }
 
-    // Keep every state notification: distinct/state sharing of Unit would hide later changes.
-    override val connectionChanges: Flow<Unit> = Porter.state.map { Unit }
+        override suspend fun availability(): AdbAvailability = Porter.availability(context).toAdbAvailability()
+    }
 
-    override suspend fun availability(): AdbAvailability = Porter.availability(context).toAdbAvailability()
-}
+internal fun PorterBackend.toAdbBackend(): AdbBackend =
+    when (this) {
+        PorterBackend.PORTER -> AdbBackend.PORTER
+        PorterBackend.SHIZUKU -> AdbBackend.SHIZUKU
+    }
 
-internal fun PorterBackend.toAdbBackend(): AdbBackend = when (this) {
-    PorterBackend.PORTER -> AdbBackend.PORTER
-    PorterBackend.SHIZUKU -> AdbBackend.SHIZUKU
-}
-
-internal fun PorterAvailability.toAdbAvailability(): AdbAvailability = when (this) {
-    PorterAvailability.NotInstalled -> AdbAvailability.NotInstalled
-    is PorterAvailability.InstalledNotConnected -> AdbAvailability.Installed(
-        backend = backend.toAdbBackend(),
-        packageName = packageName,
-        connected = false,
-    )
-    // A package the SDK does not know as the manager, e.g. a renamed fork: still the manager to us.
-    is PorterAvailability.InstalledUnrecognized -> AdbAvailability.Installed(
-        backend = backend.toAdbBackend(),
-        packageName = packageName,
-        connected = false,
-    )
-    is PorterAvailability.Connected -> AdbAvailability.Installed(
-        backend = backend.toAdbBackend(),
-        packageName = packageName,
-        connected = true,
-    )
-    is PorterAvailability.Incompatible -> AdbAvailability.Incompatible(
-        backend = incompatibility.backend.toAdbBackend(),
-        packageName = packageName,
-        serverTooOld = incompatibility.serverTooOld,
-        clientTooOld = incompatibility.clientTooOld,
-    )
-}
+internal fun PorterAvailability.toAdbAvailability(): AdbAvailability =
+    when (this) {
+        PorterAvailability.NotInstalled -> AdbAvailability.NotInstalled
+        is PorterAvailability.InstalledNotConnected ->
+            AdbAvailability.Installed(
+                backend = backend.toAdbBackend(),
+                packageName = packageName,
+                connected = false,
+            )
+        // A package the SDK does not know as the manager, e.g. a renamed fork: still the manager to us.
+        is PorterAvailability.InstalledUnrecognized ->
+            AdbAvailability.Installed(
+                backend = backend.toAdbBackend(),
+                packageName = packageName,
+                connected = false,
+            )
+        is PorterAvailability.Connected ->
+            AdbAvailability.Installed(
+                backend = backend.toAdbBackend(),
+                packageName = packageName,
+                connected = true,
+            )
+        is PorterAvailability.Incompatible ->
+            AdbAvailability.Incompatible(
+                backend = incompatibility.backend.toAdbBackend(),
+                packageName = packageName,
+                serverTooOld = incompatibility.serverTooOld,
+                clientTooOld = incompatibility.clientTooOld,
+            )
+    }
 
 @InstallIn(SingletonComponent::class)
 @Module

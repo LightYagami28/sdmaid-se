@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.R
+import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.dialog.SdmDialogButtonBar
 import eu.darken.sdmse.common.compose.focus.dpadVerticalFieldEscape
@@ -90,9 +90,10 @@ fun SizeInputDialog(
                     singleLine = true,
                     // Without this the field swallows D-pad UP/DOWN and a TV remote can never
                     // reach the buttons below.
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .dpadVerticalFieldEscape(),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .dpadVerticalFieldEscape(),
                 )
                 Spacer(Modifier.height(8.dp))
                 Slider(
@@ -112,19 +113,22 @@ fun SizeInputDialog(
             SdmDialogButtonBar(
                 // The text field owns the focus here; a button claiming it swallows the typing.
                 autoFocus = false,
-                positive = SdmDialogAction(
-                    label = stringResource(R.string.general_save_action),
-                    enabled = saveEnabled,
-                    onClick = { onSave(sliderKb.toLong() * KB_MULTIPLIER) },
-                ),
-                negative = SdmDialogAction(
-                    label = stringResource(R.string.general_cancel_action),
-                    onClick = onDismiss,
-                ),
-                neutral = SdmDialogAction(
-                    label = stringResource(resetLabelRes),
-                    onClick = onReset,
-                ),
+                positive =
+                    SdmDialogAction(
+                        label = stringResource(R.string.general_save_action),
+                        enabled = saveEnabled,
+                        onClick = { onSave(sliderKb.toLong() * KB_MULTIPLIER) },
+                    ),
+                negative =
+                    SdmDialogAction(
+                        label = stringResource(R.string.general_cancel_action),
+                        onClick = onDismiss,
+                    ),
+                neutral =
+                    SdmDialogAction(
+                        label = stringResource(resetLabelRes),
+                        onClick = onReset,
+                    ),
             )
         },
     )

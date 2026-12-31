@@ -33,13 +33,14 @@ class RomTypeTest : BaseTest() {
 
     @Test
     fun `other enum values work correctly`() {
-        val testCases = mapOf(
-            "\"AUTO\"" to RomType.AUTO,
-            "\"SAMSUNG\"" to RomType.ONEUI,
-            "\"MIUI\"" to RomType.MIUI,
-            "\"ONEPLUS\"" to RomType.OXYGENOS,
-            "\"HONOR\"" to RomType.HONOR
-        )
+        val testCases =
+            mapOf(
+                "\"AUTO\"" to RomType.AUTO,
+                "\"SAMSUNG\"" to RomType.ONEUI,
+                "\"MIUI\"" to RomType.MIUI,
+                "\"ONEPLUS\"" to RomType.OXYGENOS,
+                "\"HONOR\"" to RomType.HONOR,
+            )
 
         testCases.forEach { (jsonStr, expectedEnum) ->
             val deserialized = json.decodeFromString(RomType.serializer(), jsonStr)

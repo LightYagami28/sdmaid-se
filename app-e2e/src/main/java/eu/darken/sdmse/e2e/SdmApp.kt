@@ -40,8 +40,10 @@ class SdmApp {
     }
 
     fun launch() {
-        val intent = instrumentation.context.packageManager.getLaunchIntentForPackage(PKG)!!
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val intent =
+            instrumentation.context.packageManager
+                .getLaunchIntentForPackage(PKG)!!
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         instrumentation.context.startActivity(intent)
     }
 
@@ -112,14 +114,20 @@ class SdmApp {
     }
 
     /** A settings row: the clickable row carries the label, the Switch inside it the state. */
-    fun setSettingsSwitch(labelName: String, checked: Boolean) {
+    fun setSettingsSwitch(
+        labelName: String,
+        checked: Boolean,
+    ) {
         val row = By.clickable(true).hasDescendant(text(labelName))
         if (settingsSwitch(findScrolling(row)).isChecked != checked) tapScrolling(row)
         awaitSettingsSwitch(labelName, checked)
     }
 
     // Settings screens render their default state until their flows emit, so a single read can see the default.
-    fun awaitSettingsSwitch(labelName: String, checked: Boolean) {
+    fun awaitSettingsSwitch(
+        labelName: String,
+        checked: Boolean,
+    ) {
         val row = By.clickable(true).hasDescendant(text(labelName))
         findScrolling(row)
         pollUntil("$labelName ${if (checked) "on" else "off"}") {
@@ -133,7 +141,8 @@ class SdmApp {
     /** The Switch on the same line as [label], for rows where they are siblings rather than parent and child. */
     fun switchBesideText(label: BySelector): UiObject2 {
         val labelBounds = findScrolling(label).visibleBounds
-        return device.findObjects(By.checkable(true))
+        return device
+            .findObjects(By.checkable(true))
             .firstOrNull { it.visibleBounds.centerY() in labelBounds.top..labelBounds.bottom }
             ?: fail("No switch beside $label")
     }
@@ -153,7 +162,10 @@ class SdmApp {
     }
 
     /** Lazy lists only expose what is on screen, so absence is checked on every page from the top. */
-    fun assertAbsentScrolling(selector: BySelector, description: String) {
+    fun assertAbsentScrolling(
+        selector: BySelector,
+        description: String,
+    ) {
         scrollToTop()
         var more = true
         while (true) {
@@ -180,7 +192,10 @@ class SdmApp {
     }
 
     /** Scrolls the screen's list, found fresh each time; false once it can't scroll further or there is none. */
-    private fun scrollList(direction: Direction, percent: Float): Boolean {
+    private fun scrollList(
+        direction: Direction,
+        percent: Float,
+    ): Boolean {
         repeat(STALE_RETRIES) {
             try {
                 return device.findObject(By.scrollable(true))?.scroll(direction, percent) == true
@@ -192,15 +207,19 @@ class SdmApp {
     }
 
     // Compose recycles nodes on recomposition, so a node found a moment ago can be stale by the time it is clicked.
-    fun tap(selector: BySelector, timeoutMs: Long = TIMEOUT_MS) = retryStale { await(selector, timeoutMs).click() }
+    fun tap(
+        selector: BySelector,
+        timeoutMs: Long = TIMEOUT_MS,
+    ) = retryStale { await(selector, timeoutMs).click() }
 
     fun tapScrolling(selector: BySelector) = retryStale { findScrolling(selector).click() }
 
     /** Taps just below [selector]'s top edge, for a button whose lower part can sit under the navigation bar. */
-    fun tapTopEdge(selector: BySelector) = retryStale {
-        val bounds = await(selector).visibleBounds
-        device.click(bounds.centerX(), bounds.top + TOP_EDGE_TAP_PX)
-    }
+    fun tapTopEdge(selector: BySelector) =
+        retryStale {
+            val bounds = await(selector).visibleBounds
+            device.click(bounds.centerX(), bounds.top + TOP_EDGE_TAP_PX)
+        }
 
     private fun retryStale(action: () -> Unit) {
         repeat(STALE_RETRIES) {
@@ -213,8 +232,10 @@ class SdmApp {
         action()
     }
 
-    fun await(selector: BySelector, timeoutMs: Long = TIMEOUT_MS): UiObject2 =
-        device.wait(Until.findObject(selector), timeoutMs) ?: fail("Not found: $selector")
+    fun await(
+        selector: BySelector,
+        timeoutMs: Long = TIMEOUT_MS,
+    ): UiObject2 = device.wait(Until.findObject(selector), timeoutMs) ?: fail("Not found: $selector")
 
     /**
      * A launcher or System UI ANR dialog hides every other window from UI Automator, and can stay after the process
@@ -224,9 +245,11 @@ class SdmApp {
     private fun closeSystemAnrDialog(): Boolean {
         val close = device.findObjects(By.res("android", "aerr_close")).singleOrNull() ?: return false
         // The dump opens with the state saved at the last ANR; the live focus line comes after it.
-        val victim = shell("dumpsys window").lineSequence()
-            .lastOrNull { it.contains("mCurrentFocus=") }
-            ?.let { ANR_WINDOW.find(it)?.groupValues?.get(1) }
+        val victim =
+            shell("dumpsys window")
+                .lineSequence()
+                .lastOrNull { it.contains("mCurrentFocus=") }
+                ?.let { ANR_WINDOW.find(it)?.groupValues?.get(1) }
         if (victim !in RECOVERABLE_ANR_PROCESSES) return false
         // A single logcat entry is cut at about 4 KB.
         "Closing ANR dialog of $victim.\n${anrDiagnostics()}".lines().forEach { line ->
@@ -236,15 +259,19 @@ class SdmApp {
         return true
     }
 
-    private fun anrDiagnostics(): String = runCatching {
-        val hidden = shell("settings get global hide_error_dialogs").trim()
-        val background = shell("settings get secure anr_show_background").trim()
-        val anrs = shell("logcat -b events -d -v threadtime am_anr:I *:S").ifBlank { "none logged" }
-        "hide_error_dialogs=$hidden anr_show_background=$background\n" +
-            "ANRs in the events log (last $ANR_MAX_CHARS chars):\n${anrs.takeLast(ANR_MAX_CHARS)}"
-    }.getOrElse { "ANR diagnostics unavailable: $it" }
+    private fun anrDiagnostics(): String =
+        runCatching {
+            val hidden = shell("settings get global hide_error_dialogs").trim()
+            val background = shell("settings get secure anr_show_background").trim()
+            val anrs = shell("logcat -b events -d -v threadtime am_anr:I *:S").ifBlank { "none logged" }
+            "hide_error_dialogs=$hidden anr_show_background=$background\n" +
+                "ANRs in the events log (last $ANR_MAX_CHARS chars):\n${anrs.takeLast(ANR_MAX_CHARS)}"
+        }.getOrElse { "ANR diagnostics unavailable: $it" }
 
-    fun pollUntil(description: String, condition: () -> Boolean) {
+    fun pollUntil(
+        description: String,
+        condition: () -> Boolean,
+    ) {
         val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
         while (!condition()) {
             if (SystemClock.uptimeMillis() > deadline) fail("Timed out: $description")
@@ -254,20 +281,23 @@ class SdmApp {
 
     // A minification break usually surfaces as a crash or an error dialog; without them the failure only names a missing screen.
     fun fail(message: String): Nothing {
-        val screen = runCatching {
-            val any = Pattern.compile("(?s).+")
-            val texts = device.findObjects(By.text(any)).mapNotNull { runCatching { it.text }.getOrNull() }
-            val descs = device.findObjects(By.desc(any)).mapNotNull { runCatching { it.contentDescription }.getOrNull() }
-            "Screen (${device.currentPackageName}): ${texts.joinToString(" | ")}\nDescriptions: ${descs.joinToString(" | ")}"
-        }.getOrElse { "Screen unavailable: $it" }
-        val crashes = runCatching {
-            val lines = shell("logcat -b crash -d -T $startedAt.0").lines().filter { it.isNotBlank() }
-            if (lines.isEmpty()) "No crashes logged" else lines.takeLast(40).joinToString("\n")
-        }.getOrElse { "Crash buffer unavailable: $it" }
+        val screen =
+            runCatching {
+                val any = Pattern.compile("(?s).+")
+                val texts = device.findObjects(By.text(any)).mapNotNull { runCatching { it.text }.getOrNull() }
+                val descs = device.findObjects(By.desc(any)).mapNotNull { runCatching { it.contentDescription }.getOrNull() }
+                "Screen (${device.currentPackageName}): ${texts.joinToString(" | ")}\nDescriptions: ${descs.joinToString(" | ")}"
+            }.getOrElse { "Screen unavailable: $it" }
+        val crashes =
+            runCatching {
+                val lines = shell("logcat -b crash -d -T $startedAt.0").lines().filter { it.isNotBlank() }
+                if (lines.isEmpty()) "No crashes logged" else lines.takeLast(40).joinToString("\n")
+            }.getOrElse { "Crash buffer unavailable: $it" }
         // Bounds and enabled state of every node, for failures the text lists can't explain.
-        val hierarchy = runCatching {
-            ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString().take(HIERARCHY_MAX_CHARS)
-        }.getOrElse { "unavailable: $it" }
+        val hierarchy =
+            runCatching {
+                ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString().take(HIERARCHY_MAX_CHARS)
+            }.getOrElse { "unavailable: $it" }
         throw AssertionError(
             "$message\n$screen\nCrash buffer since the test started, all processes:\n$crashes\n${anrDiagnostics()}\n" +
                 "Window hierarchy:\n$hierarchy",
@@ -303,10 +333,11 @@ class SdmApp {
 
         // "mCurrentFocus=Window{b0dee01 u0 Application Not Responding: com.android.launcher3}"
         private val ANR_WINDOW = Regex("""Application Not Responding: ([\w.:]+)\}""")
-        private val RECOVERABLE_ANR_PROCESSES = setOf(
-            "com.android.launcher3",
-            "com.google.android.apps.nexuslauncher",
-            "com.android.systemui",
-        )
+        private val RECOVERABLE_ANR_PROCESSES =
+            setOf(
+                "com.android.launcher3",
+                "com.google.android.apps.nexuslauncher",
+                "com.android.systemui",
+            )
     }
 }

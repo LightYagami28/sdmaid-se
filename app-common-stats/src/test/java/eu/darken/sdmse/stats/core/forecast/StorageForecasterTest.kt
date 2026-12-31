@@ -22,7 +22,12 @@ class StorageForecasterTest : BaseTest() {
         hour: Long = 12L,
     ) = SpaceSnapshotEntity(
         storageId = "a",
-        recordedAt = base.plusDays(day).atStartOfDay(ZoneOffset.UTC).toInstant().plus(Duration.ofHours(hour)),
+        recordedAt =
+            base
+                .plusDays(day)
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant()
+                .plus(Duration.ofHours(hour)),
         spaceFree = capacity - used,
         spaceCapacity = capacity,
     )
@@ -33,7 +38,10 @@ class StorageForecasterTest : BaseTest() {
         startUsed: Long = 10_000_000_000L,
     ): List<SpaceSnapshotEntity> = (0 until days).map { snap(day = it.toLong(), used = startUsed + ratePerDay * it) }
 
-    private fun current(free: Long, capacity: Long = this.capacity) = SpaceTracker.StorageSnapshot(
+    private fun current(
+        free: Long,
+        capacity: Long = this.capacity,
+    ) = SpaceTracker.StorageSnapshot(
         storageId = "a",
         spaceFree = free,
         spaceCapacity = capacity,
@@ -68,10 +76,11 @@ class StorageForecasterTest : BaseTest() {
 
     @Test
     fun `a history without a daily trend is insufficient data`() {
-        val sameDay = listOf(
-            snap(day = 0, used = 10_000_000_000L, hour = 1),
-            snap(day = 0, used = 11_000_000_000L, hour = 5),
-        )
+        val sameDay =
+            listOf(
+                snap(day = 0, used = 10_000_000_000L, hour = 1),
+                snap(day = 0, used = 11_000_000_000L, hour = 5),
+            )
         StorageForecaster.forecast(
             history = sameDay,
             current = current(free = 20_000_000_000L),
@@ -121,14 +130,15 @@ class StorageForecasterTest : BaseTest() {
     fun `enough day buckets but too few usable rates is insufficient data`() {
         // Capacity readings alternating between the StorageStatsManager and the File fallback fill
         // every day bucket while leaving a single usable pair, which is not a trend.
-        val alternating = listOf(0L, 1L, 2L, 3L, 4L).map {
-            snap(
-                day = it,
-                used = 10_000_000_000L + 1_000_000_000L * it,
-                // Days 0-4 read as A,B,A,B,B, so only the final pair yields a rate.
-                capacity = if (it == 0L || it == 2L) capacity else capacity - 1_000_000_000L,
-            )
-        }
+        val alternating =
+            listOf(0L, 1L, 2L, 3L, 4L).map {
+                snap(
+                    day = it,
+                    used = 10_000_000_000L + 1_000_000_000L * it,
+                    // Days 0-4 read as A,B,A,B,B, so only the final pair yields a rate.
+                    capacity = if (it == 0L || it == 2L) capacity else capacity - 1_000_000_000L,
+                )
+            }
         StorageForecaster.forecast(
             history = alternating,
             current = current(free = 20_000_000_000L),
@@ -140,13 +150,14 @@ class StorageForecasterTest : BaseTest() {
     fun `a series that swings both ways is erratic`() {
         // Rates of [300M, 400M, 3000M, -2000M]: the median is a solid 350M/day, but the spread
         // around it is far wider than the rate itself.
-        val erratic = listOf(
-            10_000_000_000L,
-            10_300_000_000L,
-            10_700_000_000L,
-            13_700_000_000L,
-            11_700_000_000L,
-        ).mapIndexed { index, used -> snap(day = index.toLong(), used = used) }
+        val erratic =
+            listOf(
+                10_000_000_000L,
+                10_300_000_000L,
+                10_700_000_000L,
+                13_700_000_000L,
+                11_700_000_000L,
+            ).mapIndexed { index, used -> snap(day = index.toLong(), used = used) }
 
         StorageForecaster.forecast(
             history = erratic,
@@ -159,13 +170,14 @@ class StorageForecasterTest : BaseTest() {
     fun `jitter around a zero median is stable, not erratic`() {
         // Rates of [1, -1, 2, -2]: the median is 0 and the spread is 1, so a purely relative
         // spread gate would call a device that is not moving at all erratic.
-        val jittery = listOf(
-            10_000_000_000L,
-            10_000_000_001L,
-            10_000_000_000L,
-            10_000_000_002L,
-            10_000_000_000L,
-        ).mapIndexed { index, used -> snap(day = index.toLong(), used = used) }
+        val jittery =
+            listOf(
+                10_000_000_000L,
+                10_000_000_001L,
+                10_000_000_000L,
+                10_000_000_002L,
+                10_000_000_000L,
+            ).mapIndexed { index, used -> snap(day = index.toLong(), used = used) }
 
         StorageForecaster.forecast(
             history = jittery,
@@ -178,13 +190,14 @@ class StorageForecasterTest : BaseTest() {
     fun `large swings around a zero median are erratic, not stable`() {
         // Rates of [3000M, -3000M, 3000M, -3000M]: the median is 0, but the spread is gigabytes a
         // day, so the rate gate alone would report a wildly moving device as stable.
-        val swinging = listOf(
-            10_000_000_000L,
-            13_000_000_000L,
-            10_000_000_000L,
-            13_000_000_000L,
-            10_000_000_000L,
-        ).mapIndexed { index, used -> snap(day = index.toLong(), used = used) }
+        val swinging =
+            listOf(
+                10_000_000_000L,
+                13_000_000_000L,
+                10_000_000_000L,
+                13_000_000_000L,
+                10_000_000_000L,
+            ).mapIndexed { index, used -> snap(day = index.toLong(), used = used) }
 
         StorageForecaster.forecast(
             history = swinging,
@@ -262,11 +275,12 @@ class StorageForecasterTest : BaseTest() {
             history = history(ratePerDay = minRate),
             current = current(free = floor + minRate * StorageForecaster.DISPLAY_HORIZON_DAYS),
             lowStorageThresholdBytes = floor,
-        ) shouldBe StorageForecast.Filling(
-            daysUntilFloor = StorageForecaster.DISPLAY_HORIZON_DAYS,
-            bytesPerDay = minRate,
-            isUrgent = false,
-        )
+        ) shouldBe
+            StorageForecast.Filling(
+                daysUntilFloor = StorageForecaster.DISPLAY_HORIZON_DAYS,
+                bytesPerDay = minRate,
+                isUrgent = false,
+            )
     }
 
     @Test
@@ -284,11 +298,12 @@ class StorageForecasterTest : BaseTest() {
             history = history(ratePerDay = minRate),
             current = current(free = floor + minRate * StorageForecaster.URGENT_DAYS),
             lowStorageThresholdBytes = floor,
-        ) shouldBe StorageForecast.Filling(
-            daysUntilFloor = StorageForecaster.URGENT_DAYS,
-            bytesPerDay = minRate,
-            isUrgent = true,
-        )
+        ) shouldBe
+            StorageForecast.Filling(
+                daysUntilFloor = StorageForecaster.URGENT_DAYS,
+                bytesPerDay = minRate,
+                isUrgent = true,
+            )
     }
 
     @Test
@@ -297,11 +312,12 @@ class StorageForecasterTest : BaseTest() {
             history = history(ratePerDay = minRate),
             current = current(free = floor + minRate * StorageForecaster.URGENT_DAYS + 1),
             lowStorageThresholdBytes = floor,
-        ) shouldBe StorageForecast.Filling(
-            daysUntilFloor = StorageForecaster.URGENT_DAYS + 1,
-            bytesPerDay = minRate,
-            isUrgent = false,
-        )
+        ) shouldBe
+            StorageForecast.Filling(
+                daysUntilFloor = StorageForecaster.URGENT_DAYS + 1,
+                bytesPerDay = minRate,
+                isUrgent = false,
+            )
     }
 
     @Test

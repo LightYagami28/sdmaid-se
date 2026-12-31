@@ -30,18 +30,22 @@ import testhelpers.compose.BaseComposeRobolectricTest
 class DashboardBarTaskCountsTest : BaseComposeRobolectricTest() {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-    private fun setDock(activeTasks: Int, queuedTasks: Int) {
+    private fun setDock(
+        activeTasks: Int,
+        queuedTasks: Int,
+    ) {
         composeRule.setContent {
             PreviewWrapper {
                 BottomBar(
-                    state = BottomBarState(
-                        isReady = true,
-                        actionState = BottomBarState.Action.WORKING,
-                        activeTasks = activeTasks,
-                        queuedTasks = queuedTasks,
-                        heroSummary = null,
-                        upgradeInfo = null,
-                    ),
+                    state =
+                        BottomBarState(
+                            isReady = true,
+                            actionState = BottomBarState.Action.WORKING,
+                            activeTasks = activeTasks,
+                            queuedTasks = queuedTasks,
+                            heroSummary = null,
+                            upgradeInfo = null,
+                        ),
                     isVisible = true,
                     heroVisible = false,
                     onMainAction = {},

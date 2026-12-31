@@ -19,7 +19,8 @@ class APathTypeConverterTest : BaseTest() {
 
         val jsonStr = converter.from(path)
 
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "file": "/data/user/0/eu.darken.sdmse/cache"
             }
@@ -39,7 +40,8 @@ class APathTypeConverterTest : BaseTest() {
 
         val jsonStr = converter.from(path)
 
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "path": "/storage/emulated/0/DCIM"
             }

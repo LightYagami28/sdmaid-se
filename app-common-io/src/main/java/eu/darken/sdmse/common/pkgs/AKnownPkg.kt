@@ -12,7 +12,9 @@ import eu.darken.sdmse.common.io.R
 import eu.darken.sdmse.common.pkgs.features.AppStore
 
 @Keep
-sealed class AKnownPkg(override val id: Pkg.Id) : Pkg {
+sealed class AKnownPkg(
+    override val id: Pkg.Id,
+) : Pkg {
     constructor(rawPkgId: String) : this(Pkg.Id(rawPkgId))
 
     @get:StringRes open val labelRes: Int? = null
@@ -21,13 +23,14 @@ sealed class AKnownPkg(override val id: Pkg.Id) : Pkg {
     protected open val fallbackIconRes: Int = R.drawable.ic_default_app_icon_24
 
     override val label: CaString?
-        get() = caString { context ->
-            context.packageManager.getLabel2(id)?.let { return@caString it }
+        get() =
+            caString { context ->
+                context.packageManager.getLabel2(id)?.let { return@caString it }
 
-            labelRes?.let { return@caString context.getString(it) }
+                labelRes?.let { return@caString context.getString(it) }
 
-            id.name
-        }
+                id.name
+            }
 
     override val icon: ((Context) -> Drawable)? = { context ->
         context.packageManager.getIcon2(id)
@@ -73,16 +76,17 @@ sealed class AKnownPkg(override val id: Pkg.Id) : Pkg {
     }
 
     companion object {
-        val values: List<AKnownPkg> = listOf(
-            AndroidSystem,
-            GooglePlay,
-            VivoAppStore,
-            OppoMarket,
-            HuaweiAppGallery,
-            SamsungAppStore,
-            XiaomiAppStore,
-            FDroid,
-        )
+        val values: List<AKnownPkg> =
+            listOf(
+                AndroidSystem,
+                GooglePlay,
+                VivoAppStore,
+                OppoMarket,
+                HuaweiAppGallery,
+                SamsungAppStore,
+                XiaomiAppStore,
+                FDroid,
+            )
 
         val APP_STORES by lazy { values.filterIsInstance<AppStore>() }
         val OEM_STORES by lazy { APP_STORES - GooglePlay }

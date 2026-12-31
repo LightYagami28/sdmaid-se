@@ -71,8 +71,10 @@ private val HERO_HEIGHT_FALLBACK = 52.dp
 private val PROGRESS_EXTRA_ICON_SIZE = 20.dp
 
 /** Which count supplies the hero number: sub-progress when it is determinate, else the overall count. */
-internal fun heroCount(count: Progress.Count, subCount: Progress.Count?): Progress.Count =
-    if (subCount.determinateFraction() != null) subCount!! else count
+internal fun heroCount(
+    count: Progress.Count,
+    subCount: Progress.Count?,
+): Progress.Count = if (subCount.determinateFraction() != null) subCount!! else count
 
 /**
  * When [data] is non-null:
@@ -98,17 +100,19 @@ fun ProgressOverlay(
     )
     Box(modifier = modifier) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(contentAlpha),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .alpha(contentAlpha),
         ) {
             content()
         }
         AnimatedVisibility(
             visible = data != null,
             modifier = Modifier.fillMaxSize(),
-            enter = fadeIn(animationSpec = tween(ENTRANCE_DURATION_MS, easing = EaseOutCubic)) +
-                scaleIn(animationSpec = tween(ENTRANCE_DURATION_MS, easing = EaseOutCubic), initialScale = 0.94f),
+            enter =
+                fadeIn(animationSpec = tween(ENTRANCE_DURATION_MS, easing = EaseOutCubic)) +
+                    scaleIn(animationSpec = tween(ENTRANCE_DURATION_MS, easing = EaseOutCubic), initialScale = 0.94f),
             // No exit animation (matches legacy View.GONE): an exit transition keeps the panel — and
             // its pointer-swallowing input — composed for ~180ms after data becomes null, blocking
             // taps on the now-revealed content and briefly rendering empty Progress.Data().
@@ -140,12 +144,12 @@ private fun ProgressOverlayPanel(
     val countText = if (hero.determinateFraction() != null) hero.displayValue(context) else null
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .pointerInput(Unit) {
-                awaitPointerEventScope { while (true) awaitPointerEvent() }
-            }
-            .padding(24.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    awaitPointerEventScope { while (true) awaitPointerEvent() }
+                }.padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         BoxWithConstraints(contentAlignment = Alignment.Center) {
@@ -177,9 +181,10 @@ private fun ProgressOverlayPanel(
                     // becomes available — and because this column is vertically centered, a height
                     // change re-centers it and visibly jumps.
                     val heroLineHeight = MaterialTheme.typography.displayMedium.lineHeight
-                    val heroHeight = with(LocalDensity.current) {
-                        if (heroLineHeight.isSp) heroLineHeight.toDp() else HERO_HEIGHT_FALLBACK
-                    }
+                    val heroHeight =
+                        with(LocalDensity.current) {
+                            if (heroLineHeight.isSp) heroLineHeight.toDp() else HERO_HEIGHT_FALLBACK
+                        }
                     Box(
                         modifier = Modifier.height(heroHeight),
                         contentAlignment = Alignment.Center,
@@ -188,11 +193,12 @@ private fun ProgressOverlayPanel(
                             text = countText,
                             // Percent is short → make it the dramatic focal point. Counters ("147/2000") can be
                             // long, so they get a smaller hero style that still fits within the inner circle.
-                            style = if (hero is Progress.Count.Percent) {
-                                MaterialTheme.typography.displayMedium
-                            } else {
-                                MaterialTheme.typography.headlineMedium
-                            },
+                            style =
+                                if (hero is Progress.Count.Percent) {
+                                    MaterialTheme.typography.displayMedium
+                                } else {
+                                    MaterialTheme.typography.headlineMedium
+                                },
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -303,11 +309,12 @@ private fun ProgressOverlayIndeterminatePreview() {
 private fun ProgressOverlayPercentPreview() {
     PreviewWrapper {
         ProgressOverlay(
-            data = Progress.Data(
-                primary = "Scanning files".toCaString(),
-                secondary = "/storage/emulated/0/Android/data".toCaString(),
-                count = Progress.Count.Percent(42, 100),
-            ),
+            data =
+                Progress.Data(
+                    primary = "Scanning files".toCaString(),
+                    secondary = "/storage/emulated/0/Android/data".toCaString(),
+                    count = Progress.Count.Percent(42, 100),
+                ),
             modifier = Modifier.fillMaxSize(),
         ) {}
     }
@@ -318,11 +325,12 @@ private fun ProgressOverlayPercentPreview() {
 private fun ProgressOverlayCounterPreview() {
     PreviewWrapper {
         ProgressOverlay(
-            data = Progress.Data(
-                primary = "Processing apps".toCaString(),
-                secondary = "Calculating cache sizes".toCaString(),
-                count = Progress.Count.Counter(147, 2000),
-            ),
+            data =
+                Progress.Data(
+                    primary = "Processing apps".toCaString(),
+                    secondary = "Calculating cache sizes".toCaString(),
+                    count = Progress.Count.Counter(147, 2000),
+                ),
             modifier = Modifier.fillMaxSize(),
         ) {}
     }
@@ -340,12 +348,13 @@ private val previewExtraSlot: @Composable (extra: Any, modifier: Modifier) -> Un
 private fun ProgressOverlayExtraSample(appName: String) {
     PreviewWrapper {
         ProgressOverlay(
-            data = Progress.Data(
-                primary = "Scanning apps".toCaString(),
-                secondary = appName.toCaString(),
-                count = Progress.Count.Percent(42, 100),
-                extra = "preview-payload",
-            ),
+            data =
+                Progress.Data(
+                    primary = "Scanning apps".toCaString(),
+                    secondary = appName.toCaString(),
+                    count = Progress.Count.Percent(42, 100),
+                    extra = "preview-payload",
+                ),
             modifier = Modifier.fillMaxSize(),
             extraSlot = previewExtraSlot,
         ) {}

@@ -53,16 +53,18 @@ internal fun AutomationSetupCard(
         Text(
             text = stringResource(R.string.setup_acs_card_body),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
         Text(
             text = stringResource(R.string.setup_acs_card_body2),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
 
         ui.enabledState?.let { chip ->
@@ -73,9 +75,10 @@ internal fun AutomationSetupCard(
             Text(
                 text = stringResource(R.string.setup_acs_state_stopped_hint_miui),
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp),
             )
         }
 
@@ -126,9 +129,10 @@ internal fun AutomationSetupCard(
             Text(
                 text = stringResource(R.string.setup_acs_state_stopped_hint),
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp),
             )
         }
 
@@ -136,18 +140,20 @@ internal fun AutomationSetupCard(
             Text(
                 text = stringResource(R.string.setup_acs_state_stopped_hint_miui_killed),
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp),
             )
         }
 
         if (ui.showAllowAction) {
             Button(
                 onClick = item.onGrantAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
             ) {
                 Text(stringResource(ui.allowActionText.textRes))
             }
@@ -158,18 +164,20 @@ internal fun AutomationSetupCard(
                 text = stringResource(R.string.setup_acs_allow_hint),
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
             )
         }
 
         if (ui.showDisallowAction) {
             FilledTonalButton(
                 onClick = item.onDismiss,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
             ) {
                 Text(stringResource(R.string.setup_acs_consent_negative_action))
             }
@@ -179,9 +187,10 @@ internal fun AutomationSetupCard(
                 text = stringResource(R.string.setup_acs_disallow_hint),
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
             )
         }
     }
@@ -189,15 +198,17 @@ internal fun AutomationSetupCard(
 
 @Composable
 private fun StateChipRow(chip: AutomationUiModel.StateChip) {
-    val color = when (chip.tint) {
-        AutomationUiModel.ChipTint.PRIMARY -> MaterialTheme.colorScheme.primary
-        AutomationUiModel.ChipTint.SECONDARY -> MaterialTheme.colorScheme.secondary
-        AutomationUiModel.ChipTint.ERROR -> MaterialTheme.colorScheme.error
-    }
+    val color =
+        when (chip.tint) {
+            AutomationUiModel.ChipTint.PRIMARY -> MaterialTheme.colorScheme.primary
+            AutomationUiModel.ChipTint.SECONDARY -> MaterialTheme.colorScheme.secondary
+            AutomationUiModel.ChipTint.ERROR -> MaterialTheme.colorScheme.error
+        }
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 32.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -220,28 +231,30 @@ private fun StateChipRow(chip: AutomationUiModel.StateChip) {
 private fun AutomationSetupCardPreview() {
     PreviewWrapper {
         AutomationSetupCard(
-            item = AutomationSetupCardItem(
-                state = AutomationSetupModule.Result(
-                    isNotRequired = false,
-                    hasConsent = true,
-                    canSelfEnable = false,
-                    isServiceEnabled = true,
-                    isServiceRunning = false,
-                    isShortcutOrButtonEnabled = false,
-                    needsXiaomiAutostart = false,
-                    liftRestrictionsIntent = Intent(),
-                    showAppOpsRestrictionHint = false,
-                    showAdvancedProtectionHint = false,
-                    isAdvancedProtectionBlocked = false,
-                    settingsIntent = Intent(),
+            item =
+                AutomationSetupCardItem(
+                    state =
+                        AutomationSetupModule.Result(
+                            isNotRequired = false,
+                            hasConsent = true,
+                            canSelfEnable = false,
+                            isServiceEnabled = true,
+                            isServiceRunning = false,
+                            isShortcutOrButtonEnabled = false,
+                            needsXiaomiAutostart = false,
+                            liftRestrictionsIntent = Intent(),
+                            showAppOpsRestrictionHint = false,
+                            showAdvancedProtectionHint = false,
+                            isAdvancedProtectionBlocked = false,
+                            settingsIntent = Intent(),
+                        ),
+                    onGrantAction = {},
+                    onDismiss = {},
+                    onHelp = {},
+                    onRestrictionsHelp = {},
+                    onRestrictionsShow = {},
+                    onAdvancedProtectionHelp = {},
                 ),
-                onGrantAction = {},
-                onDismiss = {},
-                onHelp = {},
-                onRestrictionsHelp = {},
-                onRestrictionsShow = {},
-                onAdvancedProtectionHelp = {},
-            ),
         )
     }
 }
@@ -251,28 +264,30 @@ private fun AutomationSetupCardPreview() {
 private fun AutomationSetupCardXiaomiStoppedPreview() {
     PreviewWrapper {
         AutomationSetupCard(
-            item = AutomationSetupCardItem(
-                state = AutomationSetupModule.Result(
-                    isNotRequired = false,
-                    hasConsent = true,
-                    canSelfEnable = false,
-                    isServiceEnabled = true,
-                    isServiceRunning = false,
-                    isShortcutOrButtonEnabled = false,
-                    needsXiaomiAutostart = true,
-                    liftRestrictionsIntent = Intent(),
-                    showAppOpsRestrictionHint = false,
-                    showAdvancedProtectionHint = false,
-                    isAdvancedProtectionBlocked = false,
-                    settingsIntent = Intent(),
+            item =
+                AutomationSetupCardItem(
+                    state =
+                        AutomationSetupModule.Result(
+                            isNotRequired = false,
+                            hasConsent = true,
+                            canSelfEnable = false,
+                            isServiceEnabled = true,
+                            isServiceRunning = false,
+                            isShortcutOrButtonEnabled = false,
+                            needsXiaomiAutostart = true,
+                            liftRestrictionsIntent = Intent(),
+                            showAppOpsRestrictionHint = false,
+                            showAdvancedProtectionHint = false,
+                            isAdvancedProtectionBlocked = false,
+                            settingsIntent = Intent(),
+                        ),
+                    onGrantAction = {},
+                    onDismiss = {},
+                    onHelp = {},
+                    onRestrictionsHelp = {},
+                    onRestrictionsShow = {},
+                    onAdvancedProtectionHelp = {},
                 ),
-                onGrantAction = {},
-                onDismiss = {},
-                onHelp = {},
-                onRestrictionsHelp = {},
-                onRestrictionsShow = {},
-                onAdvancedProtectionHelp = {},
-            ),
         )
     }
 }

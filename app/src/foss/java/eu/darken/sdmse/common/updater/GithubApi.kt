@@ -30,8 +30,14 @@ interface GithubApi {
     }
 
     @GET("/repos/{owner}/{repo}/releases/latest")
-    suspend fun latestRelease(@Path("owner") owner: String, @Path("repo") repo: String): ReleaseInfo
+    suspend fun latestRelease(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+    ): ReleaseInfo
 
     @GET("/repos/{owner}/{repo}/releases")
-    suspend fun allReleases(@Path("owner") owner: String, @Path("repo") repo: String): List<ReleaseInfo>
+    suspend fun allReleases(
+        @Path("owner") owner: String,
+        @Path("repo") repo: String,
+    ): List<ReleaseInfo>
 }

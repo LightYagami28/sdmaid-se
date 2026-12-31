@@ -6,10 +6,6 @@ import okio.Source
 import okio.buffer
 import java.io.InputStream
 
-fun Source.inputStream(): InputStream {
-    return buffer().inputStream()
-}
+fun Source.inputStream(): InputStream = buffer().inputStream()
 
-fun Source.remoteInputStream(): RemoteInputStream {
-    return inputStream().remoteInputStream()
-}
+fun Source.remoteInputStream(): RemoteInputStream = inputStream().remoteInputStream()

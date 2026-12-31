@@ -33,9 +33,10 @@ class StorageVolumeXTest {
     private val storageManager2 = StorageManager2(context)
 
     /** Descriptions are localized, so comparing them only means something at a fixed locale. */
-    private val localizedContext: Context = context.createConfigurationContext(
-        Configuration(context.resources.configuration).apply { setLocale(Locale.US) }
-    )
+    private val localizedContext: Context =
+        context.createConfigurationContext(
+            Configuration(context.resources.configuration).apply { setLocale(Locale.US) },
+        )
 
     private val volumes: List<Pair<StorageVolume, StorageVolumeX>>
         get() = storageManager.storageVolumes.zip(storageManager2.storageVolumes)

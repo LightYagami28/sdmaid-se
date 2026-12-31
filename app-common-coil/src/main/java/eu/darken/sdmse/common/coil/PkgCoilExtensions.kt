@@ -11,10 +11,13 @@ fun ImageView.loadAppIcon(pkg: Pkg): Disposable? {
     if (current?.packageName == pkg.packageName) return null
     tag = pkg
 
-    val request = ImageRequest.Builder(context).apply {
-        data(pkg)
-        target(this@loadAppIcon)
-    }.build()
+    val request =
+        ImageRequest
+            .Builder(context)
+            .apply {
+                data(pkg)
+                target(this@loadAppIcon)
+            }.build()
 
     return context.imageLoader.enqueue(request)
 }

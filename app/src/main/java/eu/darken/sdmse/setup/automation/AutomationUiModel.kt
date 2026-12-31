@@ -31,58 +31,75 @@ internal data class AutomationUiModel(
     enum class ChipTint { PRIMARY, SECONDARY, ERROR }
 
     @Suppress("unused")
-    enum class AllowActionText(@StringRes val textRes: Int) {
+    enum class AllowActionText(
+        @StringRes val textRes: Int,
+    ) {
         CONSENT_POSITIVE(R.string.setup_acs_consent_positive_action),
         ENABLE_SERVICE(eu.darken.sdmse.common.R.string.general_enable_service_action),
     }
 }
 
 internal fun AutomationSetupModule.Result.toUiModel(): AutomationUiModel {
-    val enabledChip = when {
-        hasConsent != true -> null
-        isServiceEnabled -> AutomationUiModel.StateChip(
-            icon = Icons.TwoTone.CheckCircle,
-            tint = AutomationUiModel.ChipTint.PRIMARY,
-            textRes = R.string.setup_acs_state_enabled,
-        )
-        canSelfEnable -> AutomationUiModel.StateChip(
-            icon = Icons.TwoTone.AccessTimeFilled,
-            tint = AutomationUiModel.ChipTint.SECONDARY,
-            textRes = R.string.setup_acs_state_ondemand,
-        )
-        else -> AutomationUiModel.StateChip(
-            icon = Icons.TwoTone.Cancel,
-            tint = AutomationUiModel.ChipTint.ERROR,
-            textRes = R.string.setup_acs_state_disabled,
-        )
-    }
+    val enabledChip =
+        when {
+            hasConsent != true -> null
+            isServiceEnabled ->
+                AutomationUiModel.StateChip(
+                    icon = Icons.TwoTone.CheckCircle,
+                    tint = AutomationUiModel.ChipTint.PRIMARY,
+                    textRes = R.string.setup_acs_state_enabled,
+                )
+            canSelfEnable ->
+                AutomationUiModel.StateChip(
+                    icon = Icons.TwoTone.AccessTimeFilled,
+                    tint = AutomationUiModel.ChipTint.SECONDARY,
+                    textRes = R.string.setup_acs_state_ondemand,
+                )
+            else ->
+                AutomationUiModel.StateChip(
+                    icon = Icons.TwoTone.Cancel,
+                    tint = AutomationUiModel.ChipTint.ERROR,
+                    textRes = R.string.setup_acs_state_disabled,
+                )
+        }
 
-    val runningChip = when {
-        hasConsent != true || !isServiceEnabled -> null
-        isServiceRunning -> AutomationUiModel.StateChip(
-            icon = Icons.TwoTone.CheckCircle,
-            tint = AutomationUiModel.ChipTint.PRIMARY,
-            textRes = R.string.setup_acs_state_running,
-        )
-        else -> AutomationUiModel.StateChip(
-            icon = Icons.TwoTone.Cancel,
-            tint = AutomationUiModel.ChipTint.ERROR,
-            textRes = R.string.setup_acs_state_stopped,
-        )
-    }
+    val runningChip =
+        when {
+            hasConsent != true || !isServiceEnabled -> null
+            isServiceRunning ->
+                AutomationUiModel.StateChip(
+                    icon = Icons.TwoTone.CheckCircle,
+                    tint = AutomationUiModel.ChipTint.PRIMARY,
+                    textRes = R.string.setup_acs_state_running,
+                )
+            else ->
+                AutomationUiModel.StateChip(
+                    icon = Icons.TwoTone.Cancel,
+                    tint = AutomationUiModel.ChipTint.ERROR,
+                    textRes = R.string.setup_acs_state_stopped,
+                )
+        }
 
     val showAllow = hasConsent != true || (!isServiceRunning && !canSelfEnable)
-    val allowText = when {
-        hasConsent != true -> AutomationUiModel.AllowActionText.CONSENT_POSITIVE
-        !isServiceRunning -> AutomationUiModel.AllowActionText.ENABLE_SERVICE
-        else -> AutomationUiModel.AllowActionText.CONSENT_POSITIVE
-    }
+    val allowText =
+        when {
+            hasConsent != true -> AutomationUiModel.AllowActionText.CONSENT_POSITIVE
+            !isServiceRunning -> AutomationUiModel.AllowActionText.ENABLE_SERVICE
+            else -> AutomationUiModel.AllowActionText.CONSENT_POSITIVE
+        }
 
     // Advanced Protection takes precedence; the MIUI hints would be a false remedy here.
-    val showMiuiAutostartHint = hasConsent == true && !isServiceEnabled && needsXiaomiAutostart
-            && !isAdvancedProtectionBlocked
-    val showMiuiStoppedHint = hasConsent == true && isServiceEnabled && !isServiceRunning && needsXiaomiAutostart
-            && !isAdvancedProtectionBlocked
+    val showMiuiAutostartHint =
+        hasConsent == true &&
+            !isServiceEnabled &&
+            needsXiaomiAutostart &&
+            !isAdvancedProtectionBlocked
+    val showMiuiStoppedHint =
+        hasConsent == true &&
+            isServiceEnabled &&
+            !isServiceRunning &&
+            needsXiaomiAutostart &&
+            !isAdvancedProtectionBlocked
 
     return AutomationUiModel(
         enabledState = enabledChip,

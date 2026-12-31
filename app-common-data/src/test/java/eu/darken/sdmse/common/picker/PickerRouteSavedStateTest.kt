@@ -26,21 +26,24 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class PickerRouteSavedStateTest : BaseTest() {
-    private val route = PickerRoute(
-        request = PickerRequest(
-            requestKey = "test-key",
-            mode = PickerRequest.PickMode.DIRS,
-            allowedAreas = setOf(DataArea.Type.SDCARD, DataArea.Type.PUBLIC_DATA),
-            selectedPaths = listOf(
-                LocalPath.build("/storage/emulated/0/DCIM"),
-                SAFPath(
-                    "content://com.android.externalstorage.documents/tree/primary%3A",
-                    listOf("Pictures", "Wallpaper"),
+    private val route =
+        PickerRoute(
+            request =
+                PickerRequest(
+                    requestKey = "test-key",
+                    mode = PickerRequest.PickMode.DIRS,
+                    allowedAreas = setOf(DataArea.Type.SDCARD, DataArea.Type.PUBLIC_DATA),
+                    selectedPaths =
+                        listOf(
+                            LocalPath.build("/storage/emulated/0/DCIM"),
+                            SAFPath(
+                                "content://com.android.externalstorage.documents/tree/primary%3A",
+                                listOf("Pictures", "Wallpaper"),
+                            ),
+                            RawPath.build("/some/raw/path"),
+                        ),
                 ),
-                RawPath.build("/some/raw/path"),
-            ),
-        ),
-    )
+        )
 
     @Test
     fun `PickerRoute saved state round-trip`() {
@@ -56,14 +59,15 @@ class PickerRouteSavedStateTest : BaseTest() {
         val savedState = encodeToSavedState(serializer, original)
 
         val parcel = Parcel.obtain()
-        val restored = try {
-            parcel.writeBundle(savedState)
-            parcel.setDataPosition(0)
-            val marshalled = parcel.readBundle(javaClass.classLoader)!!
-            decodeFromSavedState(serializer, marshalled)
-        } finally {
-            parcel.recycle()
-        }
+        val restored =
+            try {
+                parcel.writeBundle(savedState)
+                parcel.setDataPosition(0)
+                val marshalled = parcel.readBundle(javaClass.classLoader)!!
+                decodeFromSavedState(serializer, marshalled)
+            } finally {
+                parcel.recycle()
+            }
 
         restored.size shouldBe 1
         restored.first() shouldBe route

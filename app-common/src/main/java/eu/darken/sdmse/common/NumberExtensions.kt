@@ -1,5 +1,3 @@
 package eu.darken.sdmse.common
 
-fun Int.toOctal(): String {
-    return Integer.toOctalString(this)
-}
+fun Int.toOctal(): String = Integer.toOctalString(this)

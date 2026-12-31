@@ -18,32 +18,36 @@ import eu.darken.sdmse.common.forensics.csi.LocalCSIProcessor
 import javax.inject.Inject
 
 @Reusable
-class DataSDExt2CSI @Inject constructor(
-    private val areaManager: DataAreaManager,
-) : LocalCSIProcessor {
-    override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.DATA_SDEXT2
+class DataSDExt2CSI
+    @Inject
+    constructor(
+        private val areaManager: DataAreaManager,
+    ) : LocalCSIProcessor {
+        override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.DATA_SDEXT2
 
-    override suspend fun identifyArea(target: APath): AreaInfo? =
-        areaManager.currentAreas()
-            .filter { it.type == DataArea.Type.DATA_SDEXT2 }
-            .mapNotNull { area ->
-                if (!area.path.isAncestorOf(target)) return@mapNotNull null
+        override suspend fun identifyArea(target: APath): AreaInfo? =
+            areaManager
+                .currentAreas()
+                .filter { it.type == DataArea.Type.DATA_SDEXT2 }
+                .mapNotNull { area ->
+                    if (!area.path.isAncestorOf(target)) return@mapNotNull null
 
-                AreaInfo(
-                    dataArea = area,
-                    file = target,
-                    prefix = area.path,
-                    isBlackListLocation = false
-                )
-            }
-            .singleOrNull()
+                    AreaInfo(
+                        dataArea = area,
+                        file = target,
+                        prefix = area.path,
+                        isBlackListLocation = false,
+                    )
+                }.singleOrNull()
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: DataSDExt2CSI): CSIProcessor
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: DataSDExt2CSI): CSIProcessor
+        }
+
+        companion object {
+            val TAG: String = logTag("CSI", "Data", "SDExt2")
+        }
     }
-
-    companion object {
-        val TAG: String = logTag("CSI", "Data", "SDExt2")
-    }
-}

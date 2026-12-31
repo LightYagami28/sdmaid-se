@@ -25,18 +25,19 @@ data class ReportEntity(
     @ColumnInfo(name = "extra") override val extra: String?,
 ) : Report {
     companion object {
-        fun from(report: Report) = ReportEntity(
-            reportId = report.reportId,
-            startAt = report.startAt,
-            endAt = report.endAt,
-            tool = report.tool,
-            status = report.status,
-            primaryMessage = report.primaryMessage,
-            secondaryMessage = report.secondaryMessage,
-            errorMessage = report.errorMessage,
-            affectedCount = report.affectedCount,
-            affectedSpace = report.affectedSpace,
-            extra = report.extra,
-        )
+        fun from(report: Report) =
+            ReportEntity(
+                reportId = report.reportId,
+                startAt = report.startAt,
+                endAt = report.endAt,
+                tool = report.tool,
+                status = report.status,
+                primaryMessage = report.primaryMessage,
+                secondaryMessage = report.secondaryMessage,
+                errorMessage = report.errorMessage,
+                affectedCount = report.affectedCount,
+                affectedSpace = report.affectedSpace,
+                extra = report.extra,
+            )
     }
 }

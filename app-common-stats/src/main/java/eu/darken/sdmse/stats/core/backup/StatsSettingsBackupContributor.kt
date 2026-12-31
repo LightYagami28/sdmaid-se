@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class StatsSettingsBackupContributor @Inject constructor(
-    settings: StatsSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "stats"
-}
+class StatsSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: StatsSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "stats"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

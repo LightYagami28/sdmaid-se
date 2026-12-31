@@ -15,11 +15,13 @@ import org.junit.jupiter.api.Test
 import java.time.Duration
 
 class ScreenshotsFilterTest : SystemCleanerFilterTest() {
-    private val settings = mockk<SystemCleanerSettings>().apply {
-        every { filterScreenshotsAge } returns mockk<DataStoreValue<Duration>>().apply {
-            every { flow } returns flowOf(Duration.ofDays(11))
+    private val settings =
+        mockk<SystemCleanerSettings>().apply {
+            every { filterScreenshotsAge } returns
+                mockk<DataStoreValue<Duration>>().apply {
+                    every { flow } returns flowOf(Duration.ofDays(11))
+                }
         }
-    }
 
     @BeforeEach
     override fun setup() {
@@ -31,20 +33,22 @@ class ScreenshotsFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = ScreenshotsFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-        settings = settings,
-    )
+    private fun create() =
+        ScreenshotsFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+            settings = settings,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
-        neg(SDCARD, "Pictures/Screenshots", Flag.Dir)
-        pos(SDCARD, "Pictures/Screenshots/123ABC.png", Flag.File)
-        pos(SDCARD, "Pictures/Screenshots/456DEF.jpg", Flag.File)
-        confirm(create())
-    }
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
+            neg(SDCARD, "Pictures/Screenshots", Flag.Dir)
+            pos(SDCARD, "Pictures/Screenshots/123ABC.png", Flag.File)
+            pos(SDCARD, "Pictures/Screenshots/456DEF.jpg", Flag.File)
+            confirm(create())
+        }
 }

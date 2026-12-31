@@ -15,10 +15,11 @@ import testhelpers.TestApplication
 @Config(sdk = [33], application = TestApplication::class)
 class SwiperDatabaseMigrationTest : BaseTest() {
     @get:Rule
-    val helper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        SwiperRoomDb::class.java,
-    )
+    val helper =
+        MigrationTestHelper(
+            InstrumentationRegistry.getInstrumentation(),
+            SwiperRoomDb::class.java,
+        )
 
     @Test
     fun `migration 1 to 2 adds file_type_filter column`() {
@@ -27,7 +28,7 @@ class SwiperDatabaseMigrationTest : BaseTest() {
             db.execSQL(
                 """INSERT INTO swipe_sessions
                     (session_id, source_paths, current_index, total_items, created_at, last_modified_at, state, label, kept_count, deleted_count)
-                    VALUES ('test-session', '[]', 0, 10, 1000, 2000, 'READY', 'My Session', 3, 2)"""
+                    VALUES ('test-session', '[]', 0, 10, 1000, 2000, 'READY', 'My Session', 3, 2)""",
             )
         }
 
@@ -57,12 +58,12 @@ class SwiperDatabaseMigrationTest : BaseTest() {
             db.execSQL(
                 """INSERT INTO swipe_sessions
                     (session_id, source_paths, current_index, total_items, created_at, last_modified_at, state, kept_count, deleted_count)
-                    VALUES ('session-1', '[]', 0, 5, 1000, 2000, 'CREATED', 0, 0)"""
+                    VALUES ('session-1', '[]', 0, 5, 1000, 2000, 'CREATED', 0, 0)""",
             )
             db.execSQL(
                 """INSERT INTO swipe_sessions
                     (session_id, source_paths, current_index, total_items, created_at, last_modified_at, state, kept_count, deleted_count)
-                    VALUES ('session-2', '[]', 3, 15, 3000, 4000, 'READY', 5, 3)"""
+                    VALUES ('session-2', '[]', 3, 15, 3000, 4000, 'READY', 5, 3)""",
             )
         }
 
@@ -87,7 +88,7 @@ class SwiperDatabaseMigrationTest : BaseTest() {
             db.execSQL(
                 """INSERT INTO swipe_sessions
                     (session_id, source_paths, current_index, total_items, created_at, last_modified_at, state, label, kept_count, deleted_count, file_type_filter)
-                    VALUES ('test', '[]', 0, 10, 1000, 2000, 'READY', 'X', 3, 2, NULL)"""
+                    VALUES ('test', '[]', 0, 10, 1000, 2000, 'READY', 'X', 3, 2, NULL)""",
             )
         }
         helper.runMigrationsAndValidate("test-swiper-23.db", 3, true, SwiperDatabaseModule.MIGRATION_2_3).use { db ->
@@ -104,19 +105,22 @@ class SwiperDatabaseMigrationTest : BaseTest() {
             db.execSQL(
                 """INSERT INTO swipe_sessions
                     (session_id, source_paths, current_index, total_items, created_at, last_modified_at, state, kept_count, deleted_count)
-                    VALUES ('test', '[]', 0, 5, 1000, 2000, 'CREATED', 0, 0)"""
+                    VALUES ('test', '[]', 0, 5, 1000, 2000, 'CREATED', 0, 0)""",
             )
         }
-        helper.runMigrationsAndValidate(
-            "test-swiper-13.db", 3, true,
-            SwiperDatabaseModule.MIGRATION_1_2,
-            SwiperDatabaseModule.MIGRATION_2_3,
-        ).use { db ->
-            db.query("SELECT file_type_filter, sort_order FROM swipe_sessions WHERE session_id = 'test'").use { c ->
-                c.moveToFirst() shouldBe true
-                c.isNull(0) shouldBe true
-                c.getString(1) shouldBe "OLDEST_FIRST"
+        helper
+            .runMigrationsAndValidate(
+                "test-swiper-13.db",
+                3,
+                true,
+                SwiperDatabaseModule.MIGRATION_1_2,
+                SwiperDatabaseModule.MIGRATION_2_3,
+            ).use { db ->
+                db.query("SELECT file_type_filter, sort_order FROM swipe_sessions WHERE session_id = 'test'").use { c ->
+                    c.moveToFirst() shouldBe true
+                    c.isNull(0) shouldBe true
+                    c.getString(1) shouldBe "OLDEST_FIRST"
+                }
             }
-        }
     }
 }

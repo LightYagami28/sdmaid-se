@@ -14,33 +14,38 @@ class MediaScannerEstimationTest : BaseTest() {
      * Replicate the estimation logic from CompressionEstimator for testing purposes.
      * This ensures our test expectations match the actual implementation.
      */
-    private fun estimateCompressedSize(originalSize: Long, mimeType: String, quality: Int): Long? {
-        return when (mimeType) {
+    private fun estimateCompressedSize(
+        originalSize: Long,
+        mimeType: String,
+        quality: Int,
+    ): Long? =
+        when (mimeType) {
             CompressibleImage.MIME_TYPE_JPEG -> {
-                val ratio = when {
-                    quality == 100 -> 1.0
-                    quality <= 50 -> 0.3
-                    quality <= 70 -> 0.5
-                    quality <= 80 -> 0.65
-                    quality <= 90 -> 0.8
-                    else -> 0.9
-                }
+                val ratio =
+                    when {
+                        quality == 100 -> 1.0
+                        quality <= 50 -> 0.3
+                        quality <= 70 -> 0.5
+                        quality <= 80 -> 0.65
+                        quality <= 90 -> 0.8
+                        else -> 0.9
+                    }
                 (originalSize * ratio).toLong()
             }
             CompressibleImage.MIME_TYPE_WEBP -> {
-                val ratio = when {
-                    quality == 100 -> 1.0
-                    quality <= 50 -> 0.25
-                    quality <= 70 -> 0.40
-                    quality <= 80 -> 0.55
-                    quality <= 90 -> 0.70
-                    else -> 0.85
-                }
+                val ratio =
+                    when {
+                        quality == 100 -> 1.0
+                        quality <= 50 -> 0.25
+                        quality <= 70 -> 0.40
+                        quality <= 80 -> 0.55
+                        quality <= 90 -> 0.70
+                        else -> 0.85
+                    }
                 (originalSize * ratio).toLong()
             }
             else -> null
         }
-    }
 
     @Test
     fun `JPEG at quality 50 or less - 30% of original`() {

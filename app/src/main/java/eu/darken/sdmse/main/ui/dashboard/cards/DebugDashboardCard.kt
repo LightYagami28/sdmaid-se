@@ -38,7 +38,6 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DebugTestResultSheet
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DebugTestSheet
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DebugToggleRow
 
-
 data class DebugDashboardCardItem(
     val isDryRunEnabled: Boolean,
     val onDryRunEnabled: (Boolean) -> Unit,
@@ -223,25 +222,26 @@ private fun DebugButtonRow(content: @Composable RowScope.() -> Unit) {
 private fun DebugDashboardCardPreview() {
     PreviewWrapper {
         DebugDashboardCard(
-            item = DebugDashboardCardItem(
-                isDryRunEnabled = true,
-                onDryRunEnabled = {},
-                isTraceEnabled = false,
-                onTraceEnabled = {},
-                onReloadAreas = {},
-                onReloadPkgs = {},
-                onRunTest = {},
-                rootTestResult = null,
-                onTestRoot = {},
-                shizukuTestResult = null,
-                onTestShizuku = {},
-                isLogPanelVisible = false,
-                onToggleLogPanel = {},
-                onAcsDebug = {},
-                acsTask = null,
-                onCheckUnknownFolders = {},
-                isCheckingUnknownFolders = false,
-            ),
+            item =
+                DebugDashboardCardItem(
+                    isDryRunEnabled = true,
+                    onDryRunEnabled = {},
+                    isTraceEnabled = false,
+                    onTraceEnabled = {},
+                    onReloadAreas = {},
+                    onReloadPkgs = {},
+                    onRunTest = {},
+                    rootTestResult = null,
+                    onTestRoot = {},
+                    shizukuTestResult = null,
+                    onTestShizuku = {},
+                    isLogPanelVisible = false,
+                    onToggleLogPanel = {},
+                    onAcsDebug = {},
+                    acsTask = null,
+                    onCheckUnknownFolders = {},
+                    isCheckingUnknownFolders = false,
+                ),
         )
     }
 }

@@ -15,7 +15,8 @@ class CommonRoutesSerializationTest : BaseTest() {
         val original = UpgradeRoute(forced = true)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "forced": true
             }
@@ -30,7 +31,8 @@ class CommonRoutesSerializationTest : BaseTest() {
         val original = UpgradeRoute()
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {}
         """.toComparableKotlinxJson()
 
@@ -43,7 +45,8 @@ class CommonRoutesSerializationTest : BaseTest() {
         val original = UpgradeRoute(manage = true)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "manage": true
             }

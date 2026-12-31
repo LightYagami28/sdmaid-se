@@ -22,6 +22,7 @@ interface MotdApi {
     ): List<DirectoryContent>
 
     @GET
-    suspend fun getMotd(@Url url: String): Motd
-
+    suspend fun getMotd(
+        @Url url: String,
+    ): Motd
 }

@@ -30,10 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.ByteFormatter
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.FileListThumbnail
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -41,7 +41,7 @@ import eu.darken.sdmse.swiper.R
 import eu.darken.sdmse.swiper.core.SwipeDecision
 import eu.darken.sdmse.swiper.core.SwipeItem
 import eu.darken.sdmse.swiper.ui.preview.previewSwipeItem
-import androidx.compose.ui.res.stringResource
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun SwiperStatusRow(
@@ -56,17 +56,19 @@ fun SwiperStatusRow(
     onQuickDelete: () -> Unit,
 ) {
     val context = LocalContext.current
-    val background = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        Color.Transparent
-    }
+    val background =
+        if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            Color.Transparent
+        }
 
-    val stripeColor = when (item.decision) {
-        SwipeDecision.DELETE, SwipeDecision.DELETE_FAILED -> MaterialTheme.colorScheme.error
-        SwipeDecision.KEEP, SwipeDecision.DELETED -> MaterialTheme.colorScheme.primary
-        SwipeDecision.UNDECIDED -> Color.Transparent
-    }
+    val stripeColor =
+        when (item.decision) {
+            SwipeDecision.DELETE, SwipeDecision.DELETE_FAILED -> MaterialTheme.colorScheme.error
+            SwipeDecision.KEEP, SwipeDecision.DELETED -> MaterialTheme.colorScheme.primary
+            SwipeDecision.UNDECIDED -> Color.Transparent
+        }
 
     val fileName = item.lookup.name
     val fullPath = item.lookup.userReadablePath.get(context)
@@ -74,27 +76,30 @@ fun SwiperStatusRow(
     val (sizeText, _) = ByteFormatter.formatSize(context, item.lookup.size)
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .background(background)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .background(background)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(vertical = 4.dp)
-                .width(4.dp)
-                .clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp))
-                .background(stripeColor),
+            modifier =
+                Modifier
+                    .fillMaxHeight()
+                    .padding(vertical = 4.dp)
+                    .width(4.dp)
+                    .clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp))
+                    .background(stripeColor),
         )
         Spacer(Modifier.width(12.dp))
         FileListThumbnail(
             lookup = item.lookup,
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(4.dp)),
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(4.dp)),
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -151,27 +156,31 @@ private fun SwiperStatusRowPreview() {
 
 @Composable
 private fun DecisionIndicator(decision: SwipeDecision) {
-    val (icon, tint, description) = when (decision) {
-        SwipeDecision.KEEP, SwipeDecision.DELETED -> Triple(
-            Icons.TwoTone.Favorite,
-            MaterialTheme.colorScheme.primary,
-            stringResource(R.string.swiper_keep_action),
-        )
+    val (icon, tint, description) =
+        when (decision) {
+            SwipeDecision.KEEP, SwipeDecision.DELETED ->
+                Triple(
+                    Icons.TwoTone.Favorite,
+                    MaterialTheme.colorScheme.primary,
+                    stringResource(R.string.swiper_keep_action),
+                )
 
-        SwipeDecision.DELETE -> Triple(
-            Icons.TwoTone.Delete,
-            MaterialTheme.colorScheme.error,
-            stringResource(CommonR.string.general_delete_action),
-        )
+            SwipeDecision.DELETE ->
+                Triple(
+                    Icons.TwoTone.Delete,
+                    MaterialTheme.colorScheme.error,
+                    stringResource(CommonR.string.general_delete_action),
+                )
 
-        SwipeDecision.DELETE_FAILED -> Triple(
-            Icons.TwoTone.ErrorOutline,
-            MaterialTheme.colorScheme.error,
-            null,
-        )
+            SwipeDecision.DELETE_FAILED ->
+                Triple(
+                    Icons.TwoTone.ErrorOutline,
+                    MaterialTheme.colorScheme.error,
+                    null,
+                )
 
-        SwipeDecision.UNDECIDED -> return
-    }
+            SwipeDecision.UNDECIDED -> return
+        }
     Icon(
         imageVector = icon,
         tint = tint,
@@ -193,10 +202,11 @@ private fun QuickActions(
             FilledTonalIconButton(
                 onClick = onQuickKeep,
                 enabled = enabled,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.Favorite,
@@ -206,10 +216,11 @@ private fun QuickActions(
             FilledTonalIconButton(
                 onClick = onQuickDelete,
                 enabled = enabled,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.Delete,
@@ -221,10 +232,11 @@ private fun QuickActions(
         FilledTonalIconButton(
             onClick = onReset,
             enabled = enabled,
-            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+            colors =
+                IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
         ) {
             Icon(
                 imageVector = Icons.TwoTone.Restore,

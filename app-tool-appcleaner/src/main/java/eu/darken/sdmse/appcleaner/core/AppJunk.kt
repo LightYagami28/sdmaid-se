@@ -41,27 +41,29 @@ data class AppJunk(
 
     val size by lazy {
         val knownFiles = expendables?.values?.flatten()?.sumOf { it.expectedGain } ?: 0L
-        val inaccessibleSize = inaccessibleCache?.run {
-            val publicCacheSize = expendables
-                ?.get(DefaultCachesPublicFilter::class)
-                ?.sumOf { it.expectedGain }
-            when {
-                publicCacheSize == null -> {
-                    // No extra info about public caches
-                    totalSize
-                }
+        val inaccessibleSize =
+            inaccessibleCache?.run {
+                val publicCacheSize =
+                    expendables
+                        ?.get(DefaultCachesPublicFilter::class)
+                        ?.sumOf { it.expectedGain }
+                when {
+                    publicCacheSize == null -> {
+                        // No extra info about public caches
+                        totalSize
+                    }
 
-                publicSize != null -> {
-                    // The system has seperate info for pub/priv caches
-                    privateSize
-                }
+                    publicSize != null -> {
+                        // The system has seperate info for pub/priv caches
+                        privateSize
+                    }
 
-                else -> {
-                    // Assume system info includes pub caches
-                    totalSize - publicCacheSize
+                    else -> {
+                        // Assume system info includes pub caches
+                        totalSize - publicCacheSize
+                    }
                 }
-            }
-        } ?: 0L
+            } ?: 0L
         knownFiles + inaccessibleSize
     }
 
@@ -72,32 +74,33 @@ data class AppJunk(
      * (timeouts, interference) don't count. A rescan builds fresh junks and resets this.
      */
     val isUnclearable: Boolean
-        get() = (expendables.isNullOrEmpty() || expendables.values.all { it.isEmpty() }) &&
-            inaccessibleCache != null &&
-            (acsError is NoSettingsWindowException || acsError is DisabledAppException || acsError is LockedAppCacheException)
+        get() =
+            (expendables.isNullOrEmpty() || expendables.values.all { it.isEmpty() }) &&
+                inaccessibleCache != null &&
+                (acsError is NoSettingsWindowException || acsError is DisabledAppException || acsError is LockedAppCacheException)
 
-    fun isEmpty() =
-        (expendables.isNullOrEmpty() || expendables.values.all { it.isEmpty() }) && inaccessibleCache == null
+    fun isEmpty() = (expendables.isNullOrEmpty() || expendables.values.all { it.isEmpty() }) && inaccessibleCache == null
 
-    override fun toString(): String =
-        "AppJunk(${pkg.packageName}, categories=${expendables?.size}, inaccessible=$inaccessibleCache)"
+    override fun toString(): String = "AppJunk(${pkg.packageName}, categories=${expendables?.size}, inaccessible=$inaccessibleCache)"
 }
 
 /** The content a device-global cache trim can reach, i.e. what an app exclusion can't protect. */
-val TRIM_BLAST_RADIUS_FILTERS: Set<ExpendablesFilterIdentifier> = setOf(
-    DefaultCachesPublicFilter::class,
-    DefaultCachesPrivateFilter::class,
-)
+val TRIM_BLAST_RADIUS_FILTERS: Set<ExpendablesFilterIdentifier> =
+    setOf(
+        DefaultCachesPublicFilter::class,
+        DefaultCachesPrivateFilter::class,
+    )
 
 /**
  * Narrows this junk to [TRIM_BLAST_RADIUS_FILTERS] plus its inaccessible cache, or `null` if
  * neither is left.
  */
 fun AppJunk.limitToTrimBlastRadius(): AppJunk? {
-    val narrowed = expendables
-        ?.filterKeys { TRIM_BLAST_RADIUS_FILTERS.contains(it) }
-        ?.filterValues { it.isNotEmpty() }
-        ?.takeIf { it.isNotEmpty() }
+    val narrowed =
+        expendables
+            ?.filterKeys { TRIM_BLAST_RADIUS_FILTERS.contains(it) }
+            ?.filterValues { it.isNotEmpty() }
+            ?.takeIf { it.isNotEmpty() }
 
     if (narrowed == null && inaccessibleCache == null) return null
 

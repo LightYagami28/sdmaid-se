@@ -2,6 +2,7 @@ package eu.darken.sdmse.common.upgrade.ui
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -9,9 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
-import androidx.compose.ui.semantics.SemanticsActions
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,6 +20,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
 
 class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
     private val context: Context
@@ -68,7 +68,10 @@ class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
             UpgradeScreen(view = FossUpgradeView.STATUS_FREE)
         }
 
-        composeRule.onAllNodesWithText("${context.getString(CommonR.string.app_name)} ${context.getString(R.string.app_name_upgrade_postfix)}").assertCountEquals(1)
+        composeRule
+            .onAllNodesWithText(
+                "${context.getString(CommonR.string.app_name)} ${context.getString(R.string.app_name_upgrade_postfix)}",
+            ).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_STATUS_FREE).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_SHOW_OPTIONS).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_SPONSOR).assertCountEquals(0)
@@ -86,7 +89,8 @@ class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
             UpgradeScreen(view = FossUpgradeView.STATUS_FREE, onShowUpgradeOptions = { clicked = true })
         }
 
-        composeRule.onNodeWithTag(UpgradeScreenTags.FOSS_SHOW_OPTIONS)
+        composeRule
+            .onNodeWithTag(UpgradeScreenTags.FOSS_SHOW_OPTIONS)
             .performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.runOnIdle {
@@ -101,16 +105,21 @@ class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
             UpgradeScreen(view = FossUpgradeView.STATUS_UPGRADED, supporterSince = since)
         }
 
-        composeRule.onAllNodesWithText("${context.getString(CommonR.string.app_name)} ${context.getString(R.string.app_name_upgrade_postfix)}").assertCountEquals(1)
+        composeRule
+            .onAllNodesWithText(
+                "${context.getString(CommonR.string.app_name)} ${context.getString(R.string.app_name_upgrade_postfix)}",
+            ).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_STATUS_UPGRADED).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.MASCOT_HAPPY).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.MASCOT_GRUMPY).assertCountEquals(0)
-        composeRule.onAllNodesWithText(context.getString(R.string.upgrade_screen_status_upgraded_body))
+        composeRule
+            .onAllNodesWithText(context.getString(R.string.upgrade_screen_status_upgraded_body))
             .assertCountEquals(1)
         val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
-        composeRule.onAllNodesWithText(
-            context.getString(R.string.upgrade_screen_supporter_since, formatter.format(since))
-        ).assertCountEquals(1)
+        composeRule
+            .onAllNodesWithText(
+                context.getString(R.string.upgrade_screen_supporter_since, formatter.format(since)),
+            ).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_DONATE).assertCountEquals(1)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_SHOW_OPTIONS).assertCountEquals(0)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_SPONSOR).assertCountEquals(0)
@@ -125,9 +134,10 @@ class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
         }
 
         val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
-        composeRule.onAllNodesWithText(
-            context.getString(R.string.upgrade_screen_supporter_since, formatter.format(Instant.EPOCH))
-        ).assertCountEquals(0)
+        composeRule
+            .onAllNodesWithText(
+                context.getString(R.string.upgrade_screen_supporter_since, formatter.format(Instant.EPOCH)),
+            ).assertCountEquals(0)
         composeRule.onAllNodesWithTag(UpgradeScreenTags.FOSS_STATUS_UPGRADED).assertCountEquals(1)
     }
 
@@ -146,7 +156,8 @@ class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
             )
         }
 
-        composeRule.onNodeWithTag(UpgradeScreenTags.FOSS_DONATE)
+        composeRule
+            .onNodeWithTag(UpgradeScreenTags.FOSS_DONATE)
             .performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.runOnIdle {
@@ -156,9 +167,7 @@ class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
     }
 }
 
-private fun ComposeContentTestRule.setUpgradeContent(
-    content: @Composable () -> Unit,
-) {
+private fun ComposeContentTestRule.setUpgradeContent(content: @Composable () -> Unit) {
     setContent {
         PreviewWrapper {
             content()
@@ -166,9 +175,14 @@ private fun ComposeContentTestRule.setUpgradeContent(
     }
 }
 
-private fun firstFeatureLine(context: Context, resId: Int): String = context.getString(resId)
-    .lineSequence()
-    .map { it.trim() }
-    .first { it.startsWith("•") }
-    .removePrefix("•")
-    .trim()
+private fun firstFeatureLine(
+    context: Context,
+    resId: Int,
+): String =
+    context
+        .getString(resId)
+        .lineSequence()
+        .map { it.trim() }
+        .first { it.startsWith("•") }
+        .removePrefix("•")
+        .trim()

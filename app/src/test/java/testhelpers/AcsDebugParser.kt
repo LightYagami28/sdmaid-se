@@ -22,9 +22,10 @@ import eu.darken.sdmse.automation.core.common.ACSNodeInfo
  * default screen bounds.
  */
 object AcsDebugParser {
-    private val LINE_PATTERN = Regex(
-        """ACS-DEBUG:\s*(-*)(\d+):\s*(.+)"""
-    )
+    private val LINE_PATTERN =
+        Regex(
+            """ACS-DEBUG:\s*(-*)(\d+):\s*(.+)""",
+        )
 
     // Lazy up to the next field, so a label like "Don't ask" or "l'espace" keeps its apostrophe.
     private val TEXT_PATTERN = Regex("""text='(.*?)', (?:contentDesc=|class=)""")
@@ -59,12 +60,17 @@ object AcsDebugParser {
      * @param withBounds Apply each line's `bounds=Rect(...)` as the node's screen bounds
      * @return Root [TestACSNodeInfo] node, or null if parsing fails
      */
-    fun parseTree(logContent: String, withBounds: Boolean = false): TestACSNodeInfo? {
-        val parsedNodes = logContent.lines()
-            // START/STOP marker lines ("ACS-DEBUG -- <id> -- START -- ...") never match LINE_PATTERN, so a node whose
-            // text contains "START" or "STOP" (e.g. "FORCE STOP") is not dropped.
-            .filter { it.contains("ACS-DEBUG:") }
-            .mapNotNull { parseLine(it) }
+    fun parseTree(
+        logContent: String,
+        withBounds: Boolean = false,
+    ): TestACSNodeInfo? {
+        val parsedNodes =
+            logContent
+                .lines()
+                // START/STOP marker lines ("ACS-DEBUG -- <id> -- START -- ...") never match LINE_PATTERN, so a node whose
+                // text contains "START" or "STOP" (e.g. "FORCE STOP") is not dropped.
+                .filter { it.contains("ACS-DEBUG:") }
+                .mapNotNull { parseLine(it) }
 
         if (parsedNodes.isEmpty()) return null
 
@@ -87,7 +93,12 @@ object AcsDebugParser {
         val contentDescMatch = CONTENT_DESC_PATTERN.find(properties)
         val contentDescription = contentDescMatch?.groupValues?.get(1)?.let { if (it == "null") null else it }
 
-        val className = CLASS_PATTERN.find(properties)?.groupValues?.get(1)?.trim()
+        val className =
+            CLASS_PATTERN
+                .find(properties)
+                ?.groupValues
+                ?.get(1)
+                ?.trim()
         val isClickable = CLICKABLE_PATTERN.find(properties)?.groupValues?.get(1) == "true"
         val isCheckable = CHECKABLE_PATTERN.find(properties)?.groupValues?.get(1) == "true"
         val isEnabled = ENABLED_PATTERN.find(properties)?.groupValues?.get(1) == "true"
@@ -96,11 +107,17 @@ object AcsDebugParser {
         val idMatch = ID_PATTERN.find(properties)
         val viewIdResourceName = idMatch?.groupValues?.get(1)?.let { if (it == "null") null else it }
 
-        val packageName = PKG_PATTERN.find(properties)?.groupValues?.get(1)?.trim()
+        val packageName =
+            PKG_PATTERN
+                .find(properties)
+                ?.groupValues
+                ?.get(1)
+                ?.trim()
 
-        val bounds = BOUNDS_PATTERN.find(properties)?.groupValues?.let { (_, left, top, right, bottom) ->
-            ACSNodeInfo.ScreenBounds(left.toInt(), top.toInt(), right.toInt(), bottom.toInt())
-        }
+        val bounds =
+            BOUNDS_PATTERN.find(properties)?.groupValues?.let { (_, left, top, right, bottom) ->
+                ACSNodeInfo.ScreenBounds(left.toInt(), top.toInt(), right.toInt(), bottom.toInt())
+            }
 
         return ParsedNode(
             level = level,
@@ -120,7 +137,10 @@ object AcsDebugParser {
     /**
      * Builds a [TestACSNodeInfo] tree from a flat list of [ParsedNode]s.
      */
-    fun buildTree(nodes: List<ParsedNode>, withBounds: Boolean = false): TestACSNodeInfo? {
+    fun buildTree(
+        nodes: List<ParsedNode>,
+        withBounds: Boolean = false,
+    ): TestACSNodeInfo? {
         if (nodes.isEmpty()) return null
 
         // Create TestACSNodeInfo for each parsed node
@@ -151,16 +171,17 @@ object AcsDebugParser {
         return nodeInfos.firstOrNull()
     }
 
-    private fun ParsedNode.toTestNodeInfo(withBounds: Boolean) = TestACSNodeInfo(
-        text = text,
-        contentDescription = contentDescription,
-        className = className,
-        packageName = packageName,
-        viewIdResourceName = viewIdResourceName,
-        isClickable = isClickable,
-        isEnabled = isEnabled,
-        isCheckable = isCheckable,
-        isScrollable = isScrollable,
-        screenBoundsOverride = if (withBounds) bounds else null,
-    )
+    private fun ParsedNode.toTestNodeInfo(withBounds: Boolean) =
+        TestACSNodeInfo(
+            text = text,
+            contentDescription = contentDescription,
+            className = className,
+            packageName = packageName,
+            viewIdResourceName = viewIdResourceName,
+            isClickable = isClickable,
+            isEnabled = isEnabled,
+            isCheckable = isCheckable,
+            isScrollable = isScrollable,
+            screenBoundsOverride = if (withBounds) bounds else null,
+        )
 }

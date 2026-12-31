@@ -39,7 +39,8 @@ class LocalPathTest : BaseTest() {
         println(original.segments.toString())
 
         val jsonStr = json.encodeToString(LocalPath.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "file": "${testFile.path}"
             }
@@ -73,7 +74,8 @@ class LocalPathTest : BaseTest() {
         val original = LocalPath.build(file = testFile)
 
         val jsonStr = json.encodeToString(APathSerializer, original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "file":"${testFile.path}"
             }
@@ -93,15 +95,17 @@ class LocalPathTest : BaseTest() {
     @Test
     fun `test polymorph list serialization`() {
         testFile.tryMkFile()
-        val original = listOf(
-            LocalPath.build(file = testFile),
-            LocalPath.build(file = testFile2),
-        )
+        val original =
+            listOf(
+                LocalPath.build(file = testFile),
+                LocalPath.build(file = testFile2),
+            )
 
         val listSerializer = ListSerializer(APathSerializer)
         val jsonStr = json.encodeToString(listSerializer, original)
 
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
                 [
                     {
                         "file":"${testFile.path}"
@@ -165,34 +169,38 @@ class LocalPathTest : BaseTest() {
 
     @Test
     fun `lookup comparison`() {
-        val lookup1a = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file1"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup1b = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file1"),
-            fileType = FileType.FILE,
-            size = 8,
-            modifiedAt = Instant.ofEpochMilli(123),
-            target = null,
-        )
-        val lookup1c = LocalPathLookup(
-            LocalPath.build("test", "file1"),
-            fileType = FileType.DIRECTORY,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
-        val lookup2 = LocalPathLookup(
-            lookedUp = LocalPath.build("test", "file2"),
-            fileType = FileType.FILE,
-            size = 16,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        )
+        val lookup1a =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file1"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup1b =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file1"),
+                fileType = FileType.FILE,
+                size = 8,
+                modifiedAt = Instant.ofEpochMilli(123),
+                target = null,
+            )
+        val lookup1c =
+            LocalPathLookup(
+                LocalPath.build("test", "file1"),
+                fileType = FileType.DIRECTORY,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
+        val lookup2 =
+            LocalPathLookup(
+                lookedUp = LocalPath.build("test", "file2"),
+                fileType = FileType.FILE,
+                size = 16,
+                modifiedAt = Instant.EPOCH,
+                target = null,
+            )
         lookup1a shouldNotBe lookup1b
         lookup1a shouldNotBe lookup1c
         lookup1a shouldNotBe lookup2

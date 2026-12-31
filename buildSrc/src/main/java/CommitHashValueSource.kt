@@ -14,14 +14,15 @@ abstract class CommitHashValueSource : ValueSource<String, ValueSourceParameters
 
         val output = ByteArrayOutputStream()
         val error = ByteArrayOutputStream()
-        val ran = runCatching {
-            execOperations.exec {
-                commandLine("git", "rev-parse", "--short", "HEAD")
-                standardOutput = output
-                errorOutput = error
-                isIgnoreExitValue = true
-            }
-        }.isSuccess
+        val ran =
+            runCatching {
+                execOperations.exec {
+                    commandLine("git", "rev-parse", "--short", "HEAD")
+                    standardOutput = output
+                    errorOutput = error
+                    isIgnoreExitValue = true
+                }
+            }.isSuccess
         if (!ran) return FALLBACK
         return String(output.toByteArray(), Charset.defaultCharset()).trim().ifEmpty { FALLBACK }
     }

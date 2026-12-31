@@ -48,25 +48,30 @@ class ComposeErrorDialogTest : BaseComposeRobolectricTest() {
         private val fixErrorMessage: String? = null,
         private val infoLabel: String? = null,
         private val infoAction: ((Activity) -> Unit)? = null,
-    ) : Exception(ERROR_BODY), HasLocalizedError {
-        override fun getLocalizedError() = LocalizedError(
-            throwable = this,
-            label = ERROR_TITLE.toCaString(),
-            description = ERROR_BODY.toCaString(),
-            fixActionLabel = fixLabel?.toCaString(),
-            fixAction = fixAction,
-            fixActionRoute = fixRoute,
-            fixActionErrorMessage = fixErrorMessage?.toCaString(),
-            infoActionLabel = infoLabel?.toCaString(),
-            infoAction = infoAction,
-        )
+    ) : Exception(ERROR_BODY),
+        HasLocalizedError {
+        override fun getLocalizedError() =
+            LocalizedError(
+                throwable = this,
+                label = ERROR_TITLE.toCaString(),
+                description = ERROR_BODY.toCaString(),
+                fixActionLabel = fixLabel?.toCaString(),
+                fixAction = fixAction,
+                fixActionRoute = fixRoute,
+                fixActionErrorMessage = fixErrorMessage?.toCaString(),
+                infoActionLabel = infoLabel?.toCaString(),
+                infoAction = infoAction,
+            )
     }
 
     /**
      * Mirrors the host: the dialog is latched on the current error, so it only disappears when the
      * dispatch actually calls back through [ComposeErrorDialog]'s onDismiss.
      */
-    private fun show(error: Throwable, navController: NavigationController? = null) {
+    private fun show(
+        error: Throwable,
+        navController: NavigationController? = null,
+    ) {
         composeRule.setContent {
             var visible by remember { mutableStateOf(true) }
             PreviewWrapper {
@@ -132,7 +137,7 @@ class ComposeErrorDialogTest : BaseComposeRobolectricTest() {
                     invoked = true
                     throw IllegalStateException("fix action exploded")
                 },
-            )
+            ),
         )
 
         composeRule.onNodeWithText(FIX_LABEL).performClick()
@@ -152,7 +157,7 @@ class ComposeErrorDialogTest : BaseComposeRobolectricTest() {
                 fixLabel = FIX_LABEL,
                 fixAction = { throw IllegalStateException("fix action exploded") },
                 fixErrorMessage = FIX_ERROR_MESSAGE,
-            )
+            ),
         )
 
         composeRule.onNodeWithText(FIX_LABEL).performClick()
@@ -177,7 +182,7 @@ class ComposeErrorDialogTest : BaseComposeRobolectricTest() {
                 fixErrorMessage = FIX_ERROR_MESSAGE,
                 infoLabel = INFO_LABEL,
                 infoAction = { throw IllegalStateException("info action exploded") },
-            )
+            ),
         )
 
         composeRule.onNodeWithText(INFO_LABEL).performClick()
@@ -189,9 +194,10 @@ class ComposeErrorDialogTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `a throwing route navigation still closes the dialog`() {
-        val navController = mockk<NavigationController>(relaxed = true).apply {
-            every { goTo(any(), any(), any()) } throws IllegalStateException("NavigationController not initialized")
-        }
+        val navController =
+            mockk<NavigationController>(relaxed = true).apply {
+                every { goTo(any(), any(), any()) } throws IllegalStateException("NavigationController not initialized")
+            }
         show(TestError(fixLabel = FIX_LABEL, fixRoute = Dest.TARGET), navController = navController)
 
         composeRule.onNodeWithText(FIX_LABEL).performClick()

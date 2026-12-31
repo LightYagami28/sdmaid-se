@@ -12,13 +12,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import eu.darken.sdmse.main.core.SDMTool
 
 val SDMTool.Type.icon: ImageVector
-    get() = when (this) {
-        SDMTool.Type.CORPSEFINDER -> SdmIcons.Ghost
-        SDMTool.Type.SYSTEMCLEANER -> Icons.AutoMirrored.TwoTone.ViewList
-        SDMTool.Type.APPCLEANER -> Icons.TwoTone.Recycling
-        SDMTool.Type.DEDUPLICATOR -> Icons.TwoTone.ContentCopy
-        SDMTool.Type.SQUEEZER -> Icons.TwoTone.Compress
-        SDMTool.Type.APPCONTROL -> Icons.TwoTone.Apps
-        SDMTool.Type.ANALYZER -> Icons.TwoTone.DataUsage
-        SDMTool.Type.SWIPER -> Icons.TwoTone.Swipe
-    }
+    get() =
+        when (this) {
+            SDMTool.Type.CORPSEFINDER -> SdmIcons.Ghost
+            SDMTool.Type.SYSTEMCLEANER -> Icons.AutoMirrored.TwoTone.ViewList
+            SDMTool.Type.APPCLEANER -> Icons.TwoTone.Recycling
+            SDMTool.Type.DEDUPLICATOR -> Icons.TwoTone.ContentCopy
+            SDMTool.Type.SQUEEZER -> Icons.TwoTone.Compress
+            SDMTool.Type.APPCONTROL -> Icons.TwoTone.Apps
+            SDMTool.Type.ANALYZER -> Icons.TwoTone.DataUsage
+            SDMTool.Type.SWIPER -> Icons.TwoTone.Swipe
+        }

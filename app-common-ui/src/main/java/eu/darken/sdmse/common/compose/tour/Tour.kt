@@ -3,7 +3,9 @@ package eu.darken.sdmse.common.compose.tour
 import eu.darken.sdmse.common.ca.CaString
 
 @JvmInline
-value class TourId(val raw: String)
+value class TourId(
+    val raw: String,
+)
 
 /**
  * A single tour step.

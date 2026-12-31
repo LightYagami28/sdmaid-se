@@ -23,6 +23,5 @@ data class Corpse(
     val size: Long
         get() = lookup.size + content.sumOf { it.size }
 
-    override fun toString(): String =
-        "Corpse(identifier=$identifier, type=${areaInfo.type}, owners=${ownerInfo.owners}, size=$size)"
+    override fun toString(): String = "Corpse(identifier=$identifier, type=${areaInfo.type}, owners=${ownerInfo.owners}, size=$size)"
 }

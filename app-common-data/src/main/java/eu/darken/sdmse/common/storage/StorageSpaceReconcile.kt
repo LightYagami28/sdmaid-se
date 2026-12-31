@@ -97,11 +97,12 @@ object StorageSpaceReconcile {
         val raw = Result(statsTotal, statsFree, usedFileFallback = false)
         if (statsTotal <= 0L || statsTotal % GB == 0L) return raw
 
-        val candidate = when {
-            statsTotal % TIB == 0L -> (statsTotal / TIB) * TB
-            statsTotal % GIB == 0L -> (statsTotal / GIB) * GB
-            else -> return raw
-        }
+        val candidate =
+            when {
+                statsTotal % TIB == 0L -> (statsTotal / TIB) * TB
+                statsTotal % GIB == 0L -> (statsTotal / GIB) * GB
+                else -> return raw
+            }
         if (candidate < statsFree) return raw
         if (fileTotal > 0L && candidate < fileTotal) return raw
 

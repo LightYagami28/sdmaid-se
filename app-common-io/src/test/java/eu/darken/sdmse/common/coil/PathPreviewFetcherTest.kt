@@ -9,9 +9,10 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PathPreviewFetcherTest : BaseTest() {
-    private fun mockLookup(name: String): APathLookup<*> = mockk<APathLookup<*>>().apply {
-        every { lookedUp } returns LocalPath.build("test", name)
-    }
+    private fun mockLookup(name: String): APathLookup<*> =
+        mockk<APathLookup<*>>().apply {
+            every { lookedUp } returns LocalPath.build("test", name)
+        }
 
     @Test fun `isTextFile detects txt extension`() {
         PathPreviewFetcher.isTextFile(mockLookup("readme.txt")) shouldBe true

@@ -17,13 +17,15 @@ class DurationAdapterTest : BaseTest() {
 
     @Test
     fun `serialize matches golden JSON`() {
-        val obj = TestContainer(
-            value = Duration.ofHours(72),
-        )
+        val obj =
+            TestContainer(
+                value = Duration.ofHours(72),
+            )
 
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "PT72H"
             }
@@ -41,7 +43,8 @@ class DurationAdapterTest : BaseTest() {
     fun `serialize zero duration`() {
         val obj = TestContainer(value = Duration.ZERO)
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "PT0S"
             }
@@ -50,9 +53,10 @@ class DurationAdapterTest : BaseTest() {
 
     @Test
     fun `round trip preserves value`() {
-        val original = TestContainer(
-            value = Duration.ofMinutes(30),
-        )
+        val original =
+            TestContainer(
+                value = Duration.ofMinutes(30),
+            )
         val jsonStr = json.encodeToString(TestContainer.serializer(), original)
         val restored = json.decodeFromString(TestContainer.serializer(), jsonStr)
         restored shouldBe original

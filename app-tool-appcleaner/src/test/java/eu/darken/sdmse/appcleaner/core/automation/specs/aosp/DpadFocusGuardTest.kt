@@ -15,11 +15,12 @@ class DpadFocusGuardTest : BaseTest() {
         bottom: Int,
         viewId: String? = null,
         pkg: String? = SETTINGS,
-    ): ACSNodeInfo = mockk<ACSNodeInfo>(relaxed = true).also { n ->
-        every { n.viewIdResourceName } returns viewId
-        every { n.packageName } returns pkg
-        every { n.getScreenBounds() } returns ACSNodeInfo.ScreenBounds(left, top, right, bottom)
-    }
+    ): ACSNodeInfo =
+        mockk<ACSNodeInfo>(relaxed = true).also { n ->
+            every { n.viewIdResourceName } returns viewId
+            every { n.packageName } returns pkg
+            every { n.getScreenBounds() } returns ACSNodeInfo.ScreenBounds(left, top, right, bottom)
+        }
 
     private fun anchor() = node(42, 300, 1038, 702, viewId = ENTITY_HEADER_CONTENT_ID)
 

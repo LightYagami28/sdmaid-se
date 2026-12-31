@@ -18,12 +18,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.coil.AppIconImage
 import eu.darken.sdmse.appcleaner.R
 import eu.darken.sdmse.appcleaner.ui.list.AppCleanerListViewModel
 import eu.darken.sdmse.appcleaner.ui.preview.previewAppCleanerRow
 import eu.darken.sdmse.appcleaner.ui.preview.previewAppJunk
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.coil.AppIconImage
 import eu.darken.sdmse.common.compose.SelectableListRow
 import eu.darken.sdmse.common.compose.SelectableListRowIconBox
 import eu.darken.sdmse.common.compose.SystemAppChip
@@ -33,6 +32,7 @@ import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.pkgs.getSettingsIntent
+import eu.darken.sdmse.common.R as CommonR
 
 private val TAG = logTag("AppCleaner", "List", "Row")
 
@@ -49,11 +49,12 @@ fun AppCleanerListRow(
     val context = LocalContext.current
     val junk = row.junk
 
-    val itemsText = pluralStringResource(
-        CommonR.plurals.result_x_items,
-        junk.itemCount,
-        junk.itemCount,
-    )
+    val itemsText =
+        pluralStringResource(
+            CommonR.plurals.result_x_items,
+            junk.itemCount,
+            junk.itemCount,
+        )
     val sizeText = Formatter.formatShortFileSize(context, junk.size)
 
     SelectableListRow(

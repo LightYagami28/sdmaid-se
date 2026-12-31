@@ -29,5 +29,3 @@ class GeneralSettingsScreenTourRowTest : BaseComposeRobolectricTest() {
         if (invoked != 1) error("expected onResetGuidedTours to fire once, got $invoked")
     }
 }
-
-

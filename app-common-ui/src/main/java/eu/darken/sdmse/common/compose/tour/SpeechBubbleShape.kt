@@ -43,46 +43,49 @@ internal class SpeechBubbleShape(
         val rectTop = if (tail?.edge == Edge.TOP) tailHeightPx else 0f
         val rectBottom = if (tail?.edge == Edge.BOTTOM) size.height - tailHeightPx else size.height
 
-        val path = Path().apply {
-            addRoundRect(
-                RoundRect(
-                    rect = Rect(left = 0f, top = rectTop, right = size.width, bottom = rectBottom),
-                    cornerRadius = CornerRadius(r),
-                ),
-            )
-            if (tail != null && tailWidthPx > 0f && tailHeightPx > 0f) {
-                // On extremely narrow bubbles (width < 2 * cornerRadius + tailWidth) `minCenter`
-                // would exceed `maxCenter` and `coerceIn` would throw. Clamp the half-tail to
-                // never exceed half the width, then fall back to centering if there is still no
-                // valid range.
-                val halfTail = (tailWidthPx / 2f).coerceAtMost(size.width / 2f)
-                val minCenter = r + halfTail
-                val maxCenter = size.width - r - halfTail
-                val preferred = tail.xBias.coerceIn(0f, 1f) * size.width
-                val xCenter = if (minCenter <= maxCenter) {
-                    preferred.coerceIn(minCenter, maxCenter)
-                } else {
-                    size.width / 2f
-                }
-                val tailPath = Path().apply {
-                    when (tail.edge) {
-                        Edge.TOP -> {
-                            moveTo(xCenter - halfTail, rectTop)
-                            lineTo(xCenter, 0f)
-                            lineTo(xCenter + halfTail, rectTop)
-                            close()
+        val path =
+            Path().apply {
+                addRoundRect(
+                    RoundRect(
+                        rect = Rect(left = 0f, top = rectTop, right = size.width, bottom = rectBottom),
+                        cornerRadius = CornerRadius(r),
+                    ),
+                )
+                if (tail != null && tailWidthPx > 0f && tailHeightPx > 0f) {
+                    // On extremely narrow bubbles (width < 2 * cornerRadius + tailWidth) `minCenter`
+                    // would exceed `maxCenter` and `coerceIn` would throw. Clamp the half-tail to
+                    // never exceed half the width, then fall back to centering if there is still no
+                    // valid range.
+                    val halfTail = (tailWidthPx / 2f).coerceAtMost(size.width / 2f)
+                    val minCenter = r + halfTail
+                    val maxCenter = size.width - r - halfTail
+                    val preferred = tail.xBias.coerceIn(0f, 1f) * size.width
+                    val xCenter =
+                        if (minCenter <= maxCenter) {
+                            preferred.coerceIn(minCenter, maxCenter)
+                        } else {
+                            size.width / 2f
                         }
-                        Edge.BOTTOM -> {
-                            moveTo(xCenter - halfTail, rectBottom)
-                            lineTo(xCenter, size.height)
-                            lineTo(xCenter + halfTail, rectBottom)
-                            close()
+                    val tailPath =
+                        Path().apply {
+                            when (tail.edge) {
+                                Edge.TOP -> {
+                                    moveTo(xCenter - halfTail, rectTop)
+                                    lineTo(xCenter, 0f)
+                                    lineTo(xCenter + halfTail, rectTop)
+                                    close()
+                                }
+                                Edge.BOTTOM -> {
+                                    moveTo(xCenter - halfTail, rectBottom)
+                                    lineTo(xCenter, size.height)
+                                    lineTo(xCenter + halfTail, rectBottom)
+                                    close()
+                                }
+                            }
                         }
-                    }
+                    op(this, tailPath, androidx.compose.ui.graphics.PathOperation.Union)
                 }
-                op(this, tailPath, androidx.compose.ui.graphics.PathOperation.Union)
             }
-        }
         return Outline.Generic(path)
     }
 }

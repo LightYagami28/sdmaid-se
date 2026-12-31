@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.DeleteSweep
@@ -49,8 +49,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.FilePreviewImage
+import eu.darken.sdmse.common.compose.SdmInfoChip
 import eu.darken.sdmse.common.compose.icons.ApproximatelyEqualBox
 import eu.darken.sdmse.common.compose.icons.CodeEqualBox
 import eu.darken.sdmse.common.compose.icons.SdmIcons
@@ -60,18 +60,18 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.selection.SelectionState
 import eu.darken.sdmse.common.compose.tour.guidedTourTarget
 import eu.darken.sdmse.common.files.joinSegments
-import eu.darken.sdmse.deduplicator.R as DeduplicatorR
 import eu.darken.sdmse.deduplicator.core.Duplicate
 import eu.darken.sdmse.deduplicator.core.scanner.checksum.ChecksumDuplicate
 import eu.darken.sdmse.deduplicator.core.scanner.media.MediaDuplicate
 import eu.darken.sdmse.deduplicator.core.scanner.phash.PHashDuplicate
-import eu.darken.sdmse.common.compose.SdmInfoChip
 import eu.darken.sdmse.deduplicator.ui.details.tour.DeduplicatorDetailsTour
 import eu.darken.sdmse.deduplicator.ui.preview.previewChecksumGroup
 import eu.darken.sdmse.deduplicator.ui.preview.previewCluster
 import eu.darken.sdmse.deduplicator.ui.preview.previewMediaGroup
 import eu.darken.sdmse.deduplicator.ui.preview.previewPHashGroup
 import kotlin.math.roundToLong
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.deduplicator.R as DeduplicatorR
 
 /** Material's disabled-content alpha, applied by hand where explicit colours bypass the theme. */
 private const val DisabledContentAlpha = 0.38f
@@ -103,9 +103,10 @@ internal fun ClusterContent(
     applyClusterHeaderTourTarget: Boolean = false,
     tourDeleteMarkTarget: Duplicate.Id? = null,
 ) {
-    val elements = remember(cluster, isDirectoryView, collapsed) {
-        buildClusterElements(cluster = cluster, isDirectoryView = isDirectoryView, collapsed = collapsed)
-    }
+    val elements =
+        remember(cluster, isDirectoryView, collapsed) {
+            buildClusterElements(cluster = cluster, isDirectoryView = isDirectoryView, collapsed = collapsed)
+        }
 
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
@@ -114,68 +115,82 @@ internal fun ClusterContent(
     ) {
         items(elements, key = { it.key }) { element ->
             when (element) {
-                is ClusterElement.ClusterHeader -> ClusterHeaderRow(
-                    cluster = element.cluster,
-                    wholeScopeActionsEnabled = wholeScopeActionsEnabled,
-                    onDelete = onClusterDelete,
-                    onExclude = onClusterExclude,
-                    tourModifier = if (applyClusterHeaderTourTarget) {
-                        Modifier.guidedTourTarget(DeduplicatorDetailsTour.CLUSTER_HEADER_TARGET)
-                    } else {
-                        Modifier
-                    },
-                )
+                is ClusterElement.ClusterHeader ->
+                    ClusterHeaderRow(
+                        cluster = element.cluster,
+                        wholeScopeActionsEnabled = wholeScopeActionsEnabled,
+                        onDelete = onClusterDelete,
+                        onExclude = onClusterExclude,
+                        tourModifier =
+                            if (applyClusterHeaderTourTarget) {
+                                Modifier.guidedTourTarget(DeduplicatorDetailsTour.CLUSTER_HEADER_TARGET)
+                            } else {
+                                Modifier
+                            },
+                    )
 
-                is ClusterElement.DirectoryHeader -> DirectoryHeaderRow(
-                    group = element.group,
-                    isCollapsed = element.isCollapsed,
-                    wholeScopeActionsEnabled = wholeScopeActionsEnabled,
-                    onCollapseToggle = { onCollapseToggle(element.group.identifier) },
-                    onDeleteAll = { onDirectoryDeleteAll(element.group) },
-                )
+                is ClusterElement.DirectoryHeader ->
+                    DirectoryHeaderRow(
+                        group = element.group,
+                        isCollapsed = element.isCollapsed,
+                        wholeScopeActionsEnabled = wholeScopeActionsEnabled,
+                        onCollapseToggle = { onCollapseToggle(element.group.identifier) },
+                        onDeleteAll = { onDirectoryDeleteAll(element.group) },
+                    )
 
-                is ClusterElement.GroupHeader -> GroupHeaderCard(
-                    group = element.group,
-                    willBeDeleted = element.willBeDeleted,
-                    wholeScopeActionsEnabled = wholeScopeActionsEnabled,
-                    onDelete = { onGroupDelete(element.group.identifier) },
-                    onView = { onGroupView(element.group, 0) },
-                )
+                is ClusterElement.GroupHeader ->
+                    GroupHeaderCard(
+                        group = element.group,
+                        willBeDeleted = element.willBeDeleted,
+                        wholeScopeActionsEnabled = wholeScopeActionsEnabled,
+                        onDelete = { onGroupDelete(element.group.identifier) },
+                        onView = { onGroupView(element.group, 0) },
+                    )
 
-                is ClusterElement.ChecksumDuplicateRow -> ChecksumFileRow(
-                    duplicate = element.duplicate,
-                    willBeDeleted = element.willBeDeleted,
-                    selected = selectionEnabled && selection.isSelected(element.duplicate.identifier),
-                    onClick = {
-                        if (selectionEnabled && selection.isActive) onSelectionToggle(element.duplicate.identifier)
-                        else onDuplicateDelete(element.duplicate.identifier)
-                    },
-                    onLongClick = { onSelectionLongPress(element.duplicate.identifier) },
-                    deleteMarkModifier = if (element.duplicate.identifier == tourDeleteMarkTarget) {
-                        Modifier.guidedTourTarget(DeduplicatorDetailsTour.ROW_DELETE_MARK_TARGET)
-                    } else {
-                        Modifier
-                    },
-                )
+                is ClusterElement.ChecksumDuplicateRow ->
+                    ChecksumFileRow(
+                        duplicate = element.duplicate,
+                        willBeDeleted = element.willBeDeleted,
+                        selected = selectionEnabled && selection.isSelected(element.duplicate.identifier),
+                        onClick = {
+                            if (selectionEnabled && selection.isActive) {
+                                onSelectionToggle(element.duplicate.identifier)
+                            } else {
+                                onDuplicateDelete(element.duplicate.identifier)
+                            }
+                        },
+                        onLongClick = { onSelectionLongPress(element.duplicate.identifier) },
+                        deleteMarkModifier =
+                            if (element.duplicate.identifier == tourDeleteMarkTarget) {
+                                Modifier.guidedTourTarget(DeduplicatorDetailsTour.ROW_DELETE_MARK_TARGET)
+                            } else {
+                                Modifier
+                            },
+                    )
 
-                is ClusterElement.PHashDuplicateRow -> ImageFileRow(
-                    duplicate = element.duplicate,
-                    similarity = element.duplicate.similarity,
-                    matchType = null,
-                    willBeDeleted = element.willBeDeleted,
-                    selected = selectionEnabled && selection.isSelected(element.duplicate.identifier),
-                    onClick = {
-                        if (selectionEnabled && selection.isActive) onSelectionToggle(element.duplicate.identifier)
-                        else onDuplicateDelete(element.duplicate.identifier)
-                    },
-                    onLongClick = { onSelectionLongPress(element.duplicate.identifier) },
-                    onPreviewClick = { onDuplicatePreview(element.duplicate) },
-                    deleteMarkModifier = if (element.duplicate.identifier == tourDeleteMarkTarget) {
-                        Modifier.guidedTourTarget(DeduplicatorDetailsTour.ROW_DELETE_MARK_TARGET)
-                    } else {
-                        Modifier
-                    },
-                )
+                is ClusterElement.PHashDuplicateRow ->
+                    ImageFileRow(
+                        duplicate = element.duplicate,
+                        similarity = element.duplicate.similarity,
+                        matchType = null,
+                        willBeDeleted = element.willBeDeleted,
+                        selected = selectionEnabled && selection.isSelected(element.duplicate.identifier),
+                        onClick = {
+                            if (selectionEnabled && selection.isActive) {
+                                onSelectionToggle(element.duplicate.identifier)
+                            } else {
+                                onDuplicateDelete(element.duplicate.identifier)
+                            }
+                        },
+                        onLongClick = { onSelectionLongPress(element.duplicate.identifier) },
+                        onPreviewClick = { onDuplicatePreview(element.duplicate) },
+                        deleteMarkModifier =
+                            if (element.duplicate.identifier == tourDeleteMarkTarget) {
+                                Modifier.guidedTourTarget(DeduplicatorDetailsTour.ROW_DELETE_MARK_TARGET)
+                            } else {
+                                Modifier
+                            },
+                    )
 
                 is ClusterElement.MediaDuplicateRow -> {
                     val matchType = mediaMatchTypeLabel(element.duplicate)
@@ -186,16 +201,20 @@ internal fun ClusterContent(
                         willBeDeleted = element.willBeDeleted,
                         selected = selectionEnabled && selection.isSelected(element.duplicate.identifier),
                         onClick = {
-                            if (selectionEnabled && selection.isActive) onSelectionToggle(element.duplicate.identifier)
-                            else onDuplicateDelete(element.duplicate.identifier)
+                            if (selectionEnabled && selection.isActive) {
+                                onSelectionToggle(element.duplicate.identifier)
+                            } else {
+                                onDuplicateDelete(element.duplicate.identifier)
+                            }
                         },
                         onLongClick = { onSelectionLongPress(element.duplicate.identifier) },
                         onPreviewClick = { onDuplicatePreview(element.duplicate) },
-                        deleteMarkModifier = if (element.duplicate.identifier == tourDeleteMarkTarget) {
-                            Modifier.guidedTourTarget(DeduplicatorDetailsTour.ROW_DELETE_MARK_TARGET)
-                        } else {
-                            Modifier
-                        },
+                        deleteMarkModifier =
+                            if (element.duplicate.identifier == tourDeleteMarkTarget) {
+                                Modifier.guidedTourTarget(DeduplicatorDetailsTour.ROW_DELETE_MARK_TARGET)
+                            } else {
+                                Modifier
+                            },
                     )
                 }
             }
@@ -214,36 +233,40 @@ private fun ClusterHeaderRow(
 ) {
     val context = LocalContext.current
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-            .then(tourModifier),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .then(tourModifier),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             val totalSize = Formatter.formatShortFileSize(context, cluster.totalSize)
-            val freeable = context.resources.getQuantityString(
-                CommonR.plurals.x_space_can_be_freed,
-                1,
-                Formatter.formatShortFileSize(context, cluster.redundantSize),
-            )
+            val freeable =
+                context.resources.getQuantityString(
+                    CommonR.plurals.x_space_can_be_freed,
+                    1,
+                    Formatter.formatShortFileSize(context, cluster.redundantSize),
+                )
             Text(
                 text = freeable,
                 style = MaterialTheme.typography.titleMedium,
             )
-            val itemCount = pluralStringResource(
-                CommonR.plurals.result_x_items,
-                cluster.count,
-                cluster.count,
-            )
+            val itemCount =
+                pluralStringResource(
+                    CommonR.plurals.result_x_items,
+                    cluster.count,
+                    cluster.count,
+                )
             Text(
                 text = "$itemCount · $totalSize",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             val checksumCount = cluster.groups.filterIsInstance<ChecksumDuplicate.Group>().sumOf { it.count }
-            val similarCount = cluster.groups.filterIsInstance<PHashDuplicate.Group>().sumOf { it.count } +
-                cluster.groups.filterIsInstance<MediaDuplicate.Group>().sumOf { it.count }
+            val similarCount =
+                cluster.groups.filterIsInstance<PHashDuplicate.Group>().sumOf { it.count } +
+                    cluster.groups.filterIsInstance<MediaDuplicate.Group>().sumOf { it.count }
             if (checksumCount > 0 || similarCount > 0) {
                 Spacer(Modifier.height(8.dp))
                 FlowRow(
@@ -296,31 +319,35 @@ private fun DirectoryHeaderRow(
     val contentAlpha = if (wholeScopeActionsEnabled) 1f else DisabledContentAlpha
     Card(
         onClick = onDeleteAll,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 2.dp),
         enabled = wholeScopeActionsEnabled,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.TwoTone.Folder,
                 contentDescription = null,
-                modifier = Modifier
-                    .size(24.dp)
-                    .alpha(contentAlpha),
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .alpha(contentAlpha),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.width(12.dp))
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .alpha(contentAlpha),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .alpha(contentAlpha),
             ) {
                 Text(
                     text = group.parentSegments.joinSegments(),
@@ -329,8 +356,9 @@ private fun DirectoryHeaderRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${Formatter.formatFileSize(context, group.totalSize)}" +
-                        " (${context.resources.getQuantityString(CommonR.plurals.result_x_items, group.count, group.count)})",
+                    text =
+                        "${Formatter.formatFileSize(context, group.totalSize)}" +
+                            " (${context.resources.getQuantityString(CommonR.plurals.result_x_items, group.count, group.count)})",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -357,29 +385,32 @@ private fun GroupHeaderCard(
     onView: () -> Unit,
 ) {
     val context = LocalContext.current
-    val (methodIcon, methodLabelRes) = when (group.type) {
-        Duplicate.Type.CHECKSUM ->
-            SdmIcons.CodeEqualBox to DeduplicatorR.string.deduplicator_detection_method_checksum_title
+    val (methodIcon, methodLabelRes) =
+        when (group.type) {
+            Duplicate.Type.CHECKSUM ->
+                SdmIcons.CodeEqualBox to DeduplicatorR.string.deduplicator_detection_method_checksum_title
 
-        Duplicate.Type.PHASH ->
-            SdmIcons.ApproximatelyEqualBox to DeduplicatorR.string.deduplicator_detection_method_phash_title
+            Duplicate.Type.PHASH ->
+                SdmIcons.ApproximatelyEqualBox to DeduplicatorR.string.deduplicator_detection_method_phash_title
 
-        Duplicate.Type.MEDIA ->
-            Icons.TwoTone.GraphicEq to DeduplicatorR.string.deduplicator_detection_method_media_title
-    }
+            Duplicate.Type.MEDIA ->
+                Icons.TwoTone.GraphicEq to DeduplicatorR.string.deduplicator_detection_method_media_title
+        }
     val overlayColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
     val overlayContent = MaterialTheme.colorScheme.onSurfaceVariant
     Card(
         onClick = onView,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
         ) {
             FilePreviewImage(
                 lookup = group.previewFile,
@@ -387,11 +418,12 @@ private fun GroupHeaderCard(
                 modifier = Modifier.matchParentSize(),
             )
             Row(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .background(overlayColor)
-                    .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .background(overlayColor)
+                        .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -438,20 +470,22 @@ private fun GroupHeaderCard(
                         contentDescription = stringResource(CommonR.string.general_delete_action),
                         // An explicit tint bypasses LocalContentColor, the only channel a disabled
                         // IconButton uses to signal its state.
-                        tint = if (wholeScopeActionsEnabled) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledContentAlpha)
-                        },
+                        tint =
+                            if (wholeScopeActionsEnabled) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledContentAlpha)
+                            },
                     )
                 }
             }
             Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(overlayColor)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(overlayColor)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -495,13 +529,17 @@ private fun ChecksumFileRow(
     val context = LocalContext.current
     val containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
     val name = duplicate.path.userReadableName.get(context)
-    val parentPath = duplicate.path.userReadablePath.get(context).removeSuffix(name)
+    val parentPath =
+        duplicate.path.userReadablePath
+            .get(context)
+            .removeSuffix(name)
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(containerColor)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(containerColor)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
@@ -548,22 +586,27 @@ private fun ImageFileRow(
     val context = LocalContext.current
     val containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
     val name = duplicate.path.userReadableName.get(context)
-    val parentPath = duplicate.path.userReadablePath.get(context).removeSuffix(name)
+    val parentPath =
+        duplicate.path.userReadablePath
+            .get(context)
+            .removeSuffix(name)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(containerColor)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(containerColor)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilePreviewImage(
             lookup = duplicate.lookup,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .combinedClickableSafe(onClick = onPreviewClick),
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .combinedClickableSafe(onClick = onPreviewClick),
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -613,17 +656,17 @@ private fun ImageFileRow(
 }
 
 @Composable
-private fun mediaMatchTypeLabel(duplicate: MediaDuplicate): String? = when {
-    duplicate.audioHash != null && duplicate.frameHashes.isNotEmpty() ->
-        stringResource(DeduplicatorR.string.deduplicator_media_match_audio_visual)
+private fun mediaMatchTypeLabel(duplicate: MediaDuplicate): String? =
+    when {
+        duplicate.audioHash != null && duplicate.frameHashes.isNotEmpty() ->
+            stringResource(DeduplicatorR.string.deduplicator_media_match_audio_visual)
 
-    duplicate.audioHash != null -> stringResource(DeduplicatorR.string.deduplicator_media_match_audio)
-    duplicate.frameHashes.isNotEmpty() -> stringResource(DeduplicatorR.string.deduplicator_media_match_visual)
-    else -> null
-}
+        duplicate.audioHash != null -> stringResource(DeduplicatorR.string.deduplicator_media_match_audio)
+        duplicate.frameHashes.isNotEmpty() -> stringResource(DeduplicatorR.string.deduplicator_media_match_visual)
+        else -> null
+    }
 
-private fun Modifier.combinedClickableSafe(onClick: () -> Unit): Modifier =
-    this.combinedClickable(onClick = onClick, onLongClick = {})
+private fun Modifier.combinedClickableSafe(onClick: () -> Unit): Modifier = this.combinedClickable(onClick = onClick, onLongClick = {})
 
 @Preview2
 @Composable

@@ -12,15 +12,20 @@ import eu.darken.sdmse.common.clutter.dynamic.NestedPackageMatcher
 import javax.inject.Inject
 
 @Reusable
-class UTSystemConfigMarkerMatcher @Inject constructor() : NestedPackageMatcher(
-    DataArea.Type.SDCARD,
-    listOf(".UTSystemConfig"),
-    emptySet(),
-) {
-    override fun toString(): String = "UTSystemConfigMarkerSource"
+class UTSystemConfigMarkerMatcher
+    @Inject
+    constructor() :
+    NestedPackageMatcher(
+            DataArea.Type.SDCARD,
+            listOf(".UTSystemConfig"),
+            emptySet(),
+        ) {
+        override fun toString(): String = "UTSystemConfigMarkerSource"
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun source(source: UTSystemConfigMarkerMatcher): MarkerSource
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun source(source: UTSystemConfigMarkerMatcher): MarkerSource
+        }
     }
-}

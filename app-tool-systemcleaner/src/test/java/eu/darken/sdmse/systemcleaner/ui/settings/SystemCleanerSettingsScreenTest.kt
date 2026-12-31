@@ -113,10 +113,11 @@ class SystemCleanerSettingsScreenTest : BaseComposeRobolectricTest() {
     fun `root-gated row badge tap invokes onRootFilterBadgeClick callback`() {
         var badgeClicks = 0
         composeRule.setSettingsScreen(
-            state = SystemCleanerSettingsViewModel.State(
-                areSystemFilterAvailable = false,
-                filterAnr = false,
-            ),
+            state =
+                SystemCleanerSettingsViewModel.State(
+                    areSystemFilterAvailable = false,
+                    filterAnr = false,
+                ),
             onRootFilterBadgeClick = { badgeClicks++ },
         )
 
@@ -134,11 +135,12 @@ class SystemCleanerSettingsScreenTest : BaseComposeRobolectricTest() {
         // "Unavailable" badge and tapping must NOT navigate to setup (it shows a snackbar instead).
         var badgeClicks = 0
         composeRule.setSettingsScreen(
-            state = SystemCleanerSettingsViewModel.State(
-                areSystemFilterAvailable = false,
-                systemFilterGate = FeatureGateState.BLOCKED,
-                filterAnr = false,
-            ),
+            state =
+                SystemCleanerSettingsViewModel.State(
+                    areSystemFilterAvailable = false,
+                    systemFilterGate = FeatureGateState.BLOCKED,
+                    filterAnr = false,
+                ),
             onRootFilterBadgeClick = { badgeClicks++ },
         )
 

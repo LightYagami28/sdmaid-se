@@ -5,12 +5,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * The one-tap DELETE goes through a confirmation dialog, and only its confirm button may reach
@@ -46,7 +46,8 @@ class DashboardMainActionDialogTest : BaseComposeRobolectricTest() {
         var confirmed: BottomBarState.Action? = null
         setDialog { confirmed = it }
 
-        composeRule.onNodeWithText(context.getString(CommonR.string.general_delete_confirmation_title))
+        composeRule
+            .onNodeWithText(context.getString(CommonR.string.general_delete_confirmation_title))
             .assertIsDisplayed()
         composeRule.runOnIdle { assertNull(confirmed) }
     }

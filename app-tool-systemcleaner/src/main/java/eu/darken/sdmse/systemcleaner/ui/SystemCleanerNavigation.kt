@@ -12,12 +12,14 @@ import eu.darken.sdmse.systemcleaner.ui.list.SystemCleanerListScreenHost
 import eu.darken.sdmse.systemcleaner.ui.settings.SystemCleanerSettingsScreenHost
 import javax.inject.Inject
 
-class SystemCleanerNavigation @Inject constructor() : NavigationEntry {
-    override fun EntryProviderScope<NavKey>.setup() {
-        entry<SystemCleanerSettingsRoute> { SystemCleanerSettingsScreenHost() }
-        entry<CustomFilterListRoute> { CustomFilterListScreenHost() }
-        entry<SystemCleanerListRoute> { SystemCleanerListScreenHost() }
-        entry<FilterContentDetailsRoute> { route -> FilterContentDetailsScreenHost(route = route) }
-        entry<CustomFilterEditorRoute> { route -> CustomFilterEditorScreenHost(route = route) }
+class SystemCleanerNavigation
+    @Inject
+    constructor() : NavigationEntry {
+        override fun EntryProviderScope<NavKey>.setup() {
+            entry<SystemCleanerSettingsRoute> { SystemCleanerSettingsScreenHost() }
+            entry<CustomFilterListRoute> { CustomFilterListScreenHost() }
+            entry<SystemCleanerListRoute> { SystemCleanerListScreenHost() }
+            entry<FilterContentDetailsRoute> { route -> FilterContentDetailsScreenHost(route = route) }
+            entry<CustomFilterEditorRoute> { route -> CustomFilterEditorScreenHost(route = route) }
+        }
     }
-}

@@ -14,13 +14,14 @@ import testhelpers.BaseTest
 class BillingClientExtensionsTest : BaseTest() {
     @Test
     fun `redacted keeps the diagnostic fields and drops the identifying ones`() {
-        val purchase = mockk<Purchase>().apply {
-            every { products } returns listOf(OurSku.Iap.PRO_UPGRADE.id)
-            every { purchaseState } returns PurchaseState.PURCHASED
-            every { isAcknowledged } returns true
-            every { isAutoRenewing } returns false
-            every { purchaseTime } returns 1234L
-        }
+        val purchase =
+            mockk<Purchase>().apply {
+                every { products } returns listOf(OurSku.Iap.PRO_UPGRADE.id)
+                every { purchaseState } returns PurchaseState.PURCHASED
+                every { isAcknowledged } returns true
+                every { isAutoRenewing } returns false
+                every { purchaseTime } returns 1234L
+            }
 
         val rendered = purchase.redacted()
 
@@ -37,9 +38,10 @@ class BillingClientExtensionsTest : BaseTest() {
         // These lambdas run on the billing path whenever a recording is active. A formatter that
         // throws would replace a real billing result -- or a real billing exception -- with a
         // diagnostics failure.
-        val hostile = mockk<Purchase>().apply {
-            every { products } throws RuntimeException("nope")
-        }
+        val hostile =
+            mockk<Purchase>().apply {
+                every { products } throws RuntimeException("nope")
+            }
 
         hostile.redacted() shouldContain "unreadable"
         listOf(hostile).redacted() shouldContain "unreadable"

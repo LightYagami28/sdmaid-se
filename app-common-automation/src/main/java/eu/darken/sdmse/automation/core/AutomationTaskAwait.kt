@@ -28,25 +28,29 @@ import kotlinx.coroutines.withContext
  * [tag] and [logId] are the caller's, so the log lines keep reading as they did before the
  * extraction.
  */
-internal suspend fun <T> Deferred<T>.awaitAutomationResult(tag: String, logId: String): T = try {
-    await()
-} catch (e: CancellationException) {
-    if (currentCoroutineContext().isActive) {
-        if (e !is UserCancelledAutomationException) {
-            log(tag, WARN) { "$logId: Task died with the accessibility service: ${e.asLog()}" }
-            throw AutomationNotRunningException()
+internal suspend fun <T> Deferred<T>.awaitAutomationResult(
+    tag: String,
+    logId: String,
+): T =
+    try {
+        await()
+    } catch (e: CancellationException) {
+        if (currentCoroutineContext().isActive) {
+            if (e !is UserCancelledAutomationException) {
+                log(tag, WARN) { "$logId: Task died with the accessibility service: ${e.asLog()}" }
+                throw AutomationNotRunningException()
+            }
+            // The task itself was cancelled (overlay Cancel, cancelTask()), await() only returned
+            // after its teardown finished.
+            log(tag, INFO) { "$logId: Task was cancelled: $e" }
+        } else {
+            // The task is not a child of this caller. Without cancelling and joining it here,
+            // taskLock would be released while the task is still running, so a second automation
+            // could overlap with it.
+            log(tag, INFO) { "$logId: Caller was cancelled, cancelling task and awaiting teardown" }
+            cancel(CancellationException("$logId: Caller was cancelled").apply { initCause(e) })
+            withContext(NonCancellable) { join() }
+            log(tag) { "$logId: Task teardown finished" }
         }
-        // The task itself was cancelled (overlay Cancel, cancelTask()), await() only returned
-        // after its teardown finished.
-        log(tag, INFO) { "$logId: Task was cancelled: $e" }
-    } else {
-        // The task is not a child of this caller. Without cancelling and joining it here,
-        // taskLock would be released while the task is still running, so a second automation
-        // could overlap with it.
-        log(tag, INFO) { "$logId: Caller was cancelled, cancelling task and awaiting teardown" }
-        cancel(CancellationException("$logId: Caller was cancelled").apply { initCause(e) })
-        withContext(NonCancellable) { join() }
-        log(tag) { "$logId: Task teardown finished" }
+        throw e
     }
-    throw e
-}

@@ -13,11 +13,13 @@ import javax.inject.Singleton
 
 /** Scheduler *settings*; the schedule entries themselves are a separate content contributor. */
 @Singleton
-class SchedulerSettingsBackupContributor @Inject constructor(
-    settings: SchedulerSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "scheduler.settings"
-}
+class SchedulerSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: SchedulerSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "scheduler.settings"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

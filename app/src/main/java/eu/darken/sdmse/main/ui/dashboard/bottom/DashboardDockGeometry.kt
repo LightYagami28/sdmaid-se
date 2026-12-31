@@ -47,7 +47,11 @@ internal val DASHBOARD_FAB_TOUCH_SLACK = (DASHBOARD_FAB_TOUCH_SIZE - DASHBOARD_F
  * smaller surface.
  */
 internal data object DashboardFabRippleShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
         val inset = with(density) { DASHBOARD_FAB_TOUCH_SLACK.toPx() }
         val radius = with(density) { DASHBOARD_FAB_CORNER_RADIUS.toPx() }
         return Outline.Rounded(
@@ -108,28 +112,32 @@ internal val DASHBOARD_HERO_INITIAL_CARD_HEIGHT = 140.dp
 internal val DASHBOARD_HERO_HORIZONTAL_MARGIN = 12.dp
 
 /** Reserved dock height for a hero of [cardHeight]: bar + gap + card (the FAB cradles between). */
-internal fun dashboardDockHeightWithHero(cardHeight: Dp): Dp =
-    DASHBOARD_BAR_HEIGHT + DASHBOARD_HERO_BAR_GAP + cardHeight
+internal fun dashboardDockHeightWithHero(cardHeight: Dp): Dp = DASHBOARD_BAR_HEIGHT + DASHBOARD_HERO_BAR_GAP + cardHeight
 
 /**
  * The bar's shape. The FAB only exists once the dashboard is [isReady]; until then the bar must NOT
  * carve out a cutout, or it would show an empty notch cradling nothing (e.g. during the initial
  * load). Bound to the exact same `isReady` flag that gates the FAB, so the two can never diverge.
  */
-internal fun dashboardBarShape(isReady: Boolean): Shape = if (isReady) {
-    DashboardBottomBarShape
-} else {
-    RoundedCornerShape(
-        topStart = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
-        topEnd = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
-    )
-}
+internal fun dashboardBarShape(isReady: Boolean): Shape =
+    if (isReady) {
+        DashboardBottomBarShape
+    } else {
+        RoundedCornerShape(
+            topStart = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
+            topEnd = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
+        )
+    }
 
 /**
  * The bar: a rounded top with a centered cutout the FAB nestles into, square bottom corners.
  */
 internal data object DashboardBottomBarShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
         val halfWidth = with(density) { (DASHBOARD_CUTOUT_WIDTH / 2).toPx() }
         val depth = with(density) { DASHBOARD_CUTOUT_DEPTH.toPx() }
         val innerR = with(density) { DASHBOARD_CUTOUT_INNER_RADIUS.toPx() }
@@ -138,54 +146,55 @@ internal data object DashboardBottomBarShape : Shape {
         val center = size.width / 2f
         val leftWall = (center - halfWidth).coerceAtLeast(topR + outerR)
         val rightWall = (center + halfWidth).coerceAtMost(size.width - topR - outerR)
-        val path = Path().apply {
-            moveTo(topR, 0f)
-            lineTo(leftWall - outerR, 0f)
-            arcTo(
-                rect = Rect(leftWall - 2 * outerR, 0f, leftWall, 2 * outerR),
-                startAngleDegrees = 270f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(leftWall, depth - innerR)
-            arcTo(
-                rect = Rect(leftWall, depth - 2 * innerR, leftWall + 2 * innerR, depth),
-                startAngleDegrees = 180f,
-                sweepAngleDegrees = -90f,
-                forceMoveTo = false,
-            )
-            lineTo(rightWall - innerR, depth)
-            arcTo(
-                rect = Rect(rightWall - 2 * innerR, depth - 2 * innerR, rightWall, depth),
-                startAngleDegrees = 90f,
-                sweepAngleDegrees = -90f,
-                forceMoveTo = false,
-            )
-            lineTo(rightWall, outerR)
-            arcTo(
-                rect = Rect(rightWall, 0f, rightWall + 2 * outerR, 2 * outerR),
-                startAngleDegrees = 180f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(size.width - topR, 0f)
-            arcTo(
-                rect = Rect(size.width - 2 * topR, 0f, size.width, 2 * topR),
-                startAngleDegrees = 270f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(size.width, size.height)
-            lineTo(0f, size.height)
-            lineTo(0f, topR)
-            arcTo(
-                rect = Rect(0f, 0f, 2 * topR, 2 * topR),
-                startAngleDegrees = 180f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            close()
-        }
+        val path =
+            Path().apply {
+                moveTo(topR, 0f)
+                lineTo(leftWall - outerR, 0f)
+                arcTo(
+                    rect = Rect(leftWall - 2 * outerR, 0f, leftWall, 2 * outerR),
+                    startAngleDegrees = 270f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                lineTo(leftWall, depth - innerR)
+                arcTo(
+                    rect = Rect(leftWall, depth - 2 * innerR, leftWall + 2 * innerR, depth),
+                    startAngleDegrees = 180f,
+                    sweepAngleDegrees = -90f,
+                    forceMoveTo = false,
+                )
+                lineTo(rightWall - innerR, depth)
+                arcTo(
+                    rect = Rect(rightWall - 2 * innerR, depth - 2 * innerR, rightWall, depth),
+                    startAngleDegrees = 90f,
+                    sweepAngleDegrees = -90f,
+                    forceMoveTo = false,
+                )
+                lineTo(rightWall, outerR)
+                arcTo(
+                    rect = Rect(rightWall, 0f, rightWall + 2 * outerR, 2 * outerR),
+                    startAngleDegrees = 180f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                lineTo(size.width - topR, 0f)
+                arcTo(
+                    rect = Rect(size.width - 2 * topR, 0f, size.width, 2 * topR),
+                    startAngleDegrees = 270f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                lineTo(0f, topR)
+                arcTo(
+                    rect = Rect(0f, 0f, 2 * topR, 2 * topR),
+                    startAngleDegrees = 180f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                close()
+            }
         return Outline.Generic(path)
     }
 }
@@ -195,7 +204,11 @@ internal data object DashboardBottomBarShape : Shape {
  * top edge, mirrored — so the FAB cradles into both notches identically with a uniform gap.
  */
 internal data object DashboardHeroCardShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
         val halfWidth = with(density) { (DASHBOARD_CUTOUT_WIDTH / 2).toPx() }
         val depth = with(density) { DASHBOARD_CUTOUT_DEPTH.toPx() }
         val innerR = with(density) { DASHBOARD_CUTOUT_INNER_RADIUS.toPx() }
@@ -206,70 +219,71 @@ internal data object DashboardHeroCardShape : Shape {
         val center = w / 2f
         val leftWall = (center - halfWidth).coerceAtLeast(topR + outerR)
         val rightWall = (center + halfWidth).coerceAtMost(w - topR - outerR)
-        val path = Path().apply {
-            // Top edge + rounded top corners.
-            moveTo(topR, 0f)
-            lineTo(w - topR, 0f)
-            arcTo(
-                rect = Rect(w - 2 * topR, 0f, w, 2 * topR),
-                startAngleDegrees = 270f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            // Right edge down to the rounded bottom-right corner.
-            lineTo(w, h - topR)
-            arcTo(
-                rect = Rect(w - 2 * topR, h - 2 * topR, w, h),
-                startAngleDegrees = 0f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            // Bottom edge (right → left) with the mirrored cutout dipping UP into the card.
-            lineTo(rightWall + outerR, h)
-            arcTo(
-                rect = Rect(rightWall, h - 2 * outerR, rightWall + 2 * outerR, h),
-                startAngleDegrees = 90f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(rightWall, h - depth + innerR)
-            arcTo(
-                rect = Rect(rightWall - 2 * innerR, h - depth, rightWall, h - depth + 2 * innerR),
-                startAngleDegrees = 0f,
-                sweepAngleDegrees = -90f,
-                forceMoveTo = false,
-            )
-            lineTo(leftWall + innerR, h - depth)
-            arcTo(
-                rect = Rect(leftWall, h - depth, leftWall + 2 * innerR, h - depth + 2 * innerR),
-                startAngleDegrees = 270f,
-                sweepAngleDegrees = -90f,
-                forceMoveTo = false,
-            )
-            lineTo(leftWall, h - outerR)
-            arcTo(
-                rect = Rect(leftWall - 2 * outerR, h - 2 * outerR, leftWall, h),
-                startAngleDegrees = 0f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            // Rounded bottom-left corner, left edge, rounded top-left corner.
-            lineTo(topR, h)
-            arcTo(
-                rect = Rect(0f, h - 2 * topR, 2 * topR, h),
-                startAngleDegrees = 90f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(0f, topR)
-            arcTo(
-                rect = Rect(0f, 0f, 2 * topR, 2 * topR),
-                startAngleDegrees = 180f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            close()
-        }
+        val path =
+            Path().apply {
+                // Top edge + rounded top corners.
+                moveTo(topR, 0f)
+                lineTo(w - topR, 0f)
+                arcTo(
+                    rect = Rect(w - 2 * topR, 0f, w, 2 * topR),
+                    startAngleDegrees = 270f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                // Right edge down to the rounded bottom-right corner.
+                lineTo(w, h - topR)
+                arcTo(
+                    rect = Rect(w - 2 * topR, h - 2 * topR, w, h),
+                    startAngleDegrees = 0f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                // Bottom edge (right → left) with the mirrored cutout dipping UP into the card.
+                lineTo(rightWall + outerR, h)
+                arcTo(
+                    rect = Rect(rightWall, h - 2 * outerR, rightWall + 2 * outerR, h),
+                    startAngleDegrees = 90f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                lineTo(rightWall, h - depth + innerR)
+                arcTo(
+                    rect = Rect(rightWall - 2 * innerR, h - depth, rightWall, h - depth + 2 * innerR),
+                    startAngleDegrees = 0f,
+                    sweepAngleDegrees = -90f,
+                    forceMoveTo = false,
+                )
+                lineTo(leftWall + innerR, h - depth)
+                arcTo(
+                    rect = Rect(leftWall, h - depth, leftWall + 2 * innerR, h - depth + 2 * innerR),
+                    startAngleDegrees = 270f,
+                    sweepAngleDegrees = -90f,
+                    forceMoveTo = false,
+                )
+                lineTo(leftWall, h - outerR)
+                arcTo(
+                    rect = Rect(leftWall - 2 * outerR, h - 2 * outerR, leftWall, h),
+                    startAngleDegrees = 0f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                // Rounded bottom-left corner, left edge, rounded top-left corner.
+                lineTo(topR, h)
+                arcTo(
+                    rect = Rect(0f, h - 2 * topR, 2 * topR, h),
+                    startAngleDegrees = 90f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                lineTo(0f, topR)
+                arcTo(
+                    rect = Rect(0f, 0f, 2 * topR, 2 * topR),
+                    startAngleDegrees = 180f,
+                    sweepAngleDegrees = 90f,
+                    forceMoveTo = false,
+                )
+                close()
+            }
         return Outline.Generic(path)
     }
 }

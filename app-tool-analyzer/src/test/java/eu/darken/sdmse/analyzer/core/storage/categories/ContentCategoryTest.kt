@@ -10,10 +10,11 @@ import testhelpers.BaseTest
 import java.util.UUID
 
 class ContentCategoryTest : BaseTest() {
-    private val storageId = StorageId(
-        internalId = null,
-        externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
-    )
+    private val storageId =
+        StorageId(
+            internalId = null,
+            externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
+        )
     private val group = ContentGroup(label = "group".toCaString())
 
     @Test
@@ -43,16 +44,17 @@ class ContentCategoryTest : BaseTest() {
         OtherUsersCategory(
             storageId = storageId,
             groups = setOf(group),
-            users = listOf(
-                OtherUsersCategory.UserEntry(
-                    handle = UserHandle2(10),
-                    label = "Second user".toCaString(),
-                    groupId = group.id,
-                    appDataKnown = true,
-                    sharedMediaKnown = true,
-                    isBrowsable = true,
+            users =
+                listOf(
+                    OtherUsersCategory.UserEntry(
+                        handle = UserHandle2(10),
+                        label = "Second user".toCaString(),
+                        groupId = group.id,
+                        appDataKnown = true,
+                        sharedMediaKnown = true,
+                        isBrowsable = true,
+                    ),
                 ),
-            ),
         ).isContentReadOnly shouldBe true
     }
 

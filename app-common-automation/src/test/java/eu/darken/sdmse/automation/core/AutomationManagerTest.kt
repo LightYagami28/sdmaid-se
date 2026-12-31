@@ -34,10 +34,11 @@ class AutomationManagerTest : BaseTest() {
     }
 
     @Test fun `parseAccessibilityTargets - both settings contain our component`() {
-        val result = AutomationManager.parseAccessibilityTargets(
-            ourComp.flattenToString(),
-            ourComp.flattenToString(),
-        )
+        val result =
+            AutomationManager.parseAccessibilityTargets(
+                ourComp.flattenToString(),
+                ourComp.flattenToString(),
+            )
         result shouldBe setOf(ourComp)
     }
 

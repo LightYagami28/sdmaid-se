@@ -55,11 +55,12 @@ internal fun TaggedChip(
     // from it ("Edit  ") would be read out as a dangling fragment.
     val label = criteriumDisplayText(criteriumValue(criterium))
     val editLabel = stringResource(CommonR.string.general_edit_x_action, label)
-    val modeLabel = stringResource(
-        SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_x_action,
-        label,
-        stringResource(criteriumModeLabelRes(criterium)),
-    )
+    val modeLabel =
+        stringResource(
+            SystemCleanerR.string.systemcleaner_customfilter_editor_criterium_mode_x_action,
+            label,
+            stringResource(criteriumModeLabelRes(criterium)),
+        )
     InputChip(
         selected = false,
         // The gesture has to be the chip's own onClick: InputChip renders a Surface that appends its
@@ -69,19 +70,26 @@ internal fun TaggedChip(
         // SelectableChip advertises Role.Checkbox, which is wrong now that a tap opens the editor.
         // Applied before the chip's own semantics so these outermost values win (collapsePeer keeps
         // the outermost value for a plain key, and the outermost non-null label for an action key).
-        modifier = modifier.semantics {
-            role = Role.Button
-            onClick(label = editLabel, action = null)
-        },
+        modifier =
+            modifier.semantics {
+                role = Role.Button
+                onClick(label = editLabel, action = null)
+            },
         label = {
             // Inside the label slot LocalTextStyle is the chip's own labelTextStyle, so the
             // reference is measured with exactly the style the label below renders with.
             val measurer = rememberTextMeasurer()
             val labelStyle = LocalTextStyle.current
             val density = LocalDensity.current
-            val minLabelWidth = remember(measurer, labelStyle, density) {
-                with(density) { measurer.measure(MIN_LABEL_REFERENCE, labelStyle).size.width.toDp() }
-            }
+            val minLabelWidth =
+                remember(measurer, labelStyle, density) {
+                    with(density) {
+                        measurer
+                            .measure(MIN_LABEL_REFERENCE, labelStyle)
+                            .size.width
+                            .toDp()
+                    }
+                }
             Text(
                 text = label,
                 modifier = Modifier.widthIn(min = minLabelWidth),
@@ -92,9 +100,10 @@ internal fun TaggedChip(
         },
         leadingIcon = {
             Box(
-                modifier = Modifier
-                    .size(MODE_TARGET_SIZE)
-                    .clickable(role = Role.Button, onClick = onShowModeSwitcher),
+                modifier =
+                    Modifier
+                        .size(MODE_TARGET_SIZE)
+                        .clickable(role = Role.Button, onClick = onShowModeSwitcher),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

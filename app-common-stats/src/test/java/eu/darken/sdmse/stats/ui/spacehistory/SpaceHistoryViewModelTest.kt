@@ -31,28 +31,32 @@ class SpaceHistoryViewModelTest : BaseTest() {
     fun `visible ranges follow the retention`() {
         SpaceHistoryViewModel.visibleRanges(Duration.ofDays(7)) shouldBe listOf(Range.DAYS_7)
         SpaceHistoryViewModel.visibleRanges(Duration.ofDays(89)) shouldBe listOf(Range.DAYS_7, Range.DAYS_30)
-        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(90)) shouldBe listOf(
-            Range.DAYS_7,
-            Range.DAYS_30,
-            Range.DAYS_90,
-        )
-        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(179)) shouldBe listOf(
-            Range.DAYS_7,
-            Range.DAYS_30,
-            Range.DAYS_90,
-        )
-        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(180)) shouldBe listOf(
-            Range.DAYS_7,
-            Range.DAYS_30,
-            Range.DAYS_90,
-            Range.DAYS_180,
-        )
-        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(364)) shouldBe listOf(
-            Range.DAYS_7,
-            Range.DAYS_30,
-            Range.DAYS_90,
-            Range.DAYS_180,
-        )
+        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(90)) shouldBe
+            listOf(
+                Range.DAYS_7,
+                Range.DAYS_30,
+                Range.DAYS_90,
+            )
+        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(179)) shouldBe
+            listOf(
+                Range.DAYS_7,
+                Range.DAYS_30,
+                Range.DAYS_90,
+            )
+        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(180)) shouldBe
+            listOf(
+                Range.DAYS_7,
+                Range.DAYS_30,
+                Range.DAYS_90,
+                Range.DAYS_180,
+            )
+        SpaceHistoryViewModel.visibleRanges(Duration.ofDays(364)) shouldBe
+            listOf(
+                Range.DAYS_7,
+                Range.DAYS_30,
+                Range.DAYS_90,
+                Range.DAYS_180,
+            )
         SpaceHistoryViewModel.visibleRanges(Duration.ofDays(365)) shouldBe Range.entries
     }
 
@@ -80,10 +84,11 @@ class SpaceHistoryViewModelTest : BaseTest() {
         }
     }
 
-    private fun info(isPro: Boolean): UpgradeRepo.Info = mockk<UpgradeRepo.Info>().apply {
-        every { this@apply.isPro } returns isPro
-        every { isSettled } returns true
-    }
+    private fun info(isPro: Boolean): UpgradeRepo.Info =
+        mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+            every { isSettled } returns true
+        }
 
     private class Harness(
         val vm: SpaceHistoryViewModel,
@@ -103,29 +108,33 @@ class SpaceHistoryViewModelTest : BaseTest() {
         val historySince = mutableListOf<Instant>()
         val reportSince = mutableListOf<Instant>()
 
-        val spaceHistoryRepo = mockk<SpaceHistoryRepo>().apply {
-            every { getAvailableStorageIds() } returns flowOf(listOf(STORAGE_ID))
-            every { getHistory(any(), any()) } answers {
-                historySince += secondArg<Instant>()
-                flowOf(history)
+        val spaceHistoryRepo =
+            mockk<SpaceHistoryRepo>().apply {
+                every { getAvailableStorageIds() } returns flowOf(listOf(STORAGE_ID))
+                every { getHistory(any(), any()) } answers {
+                    historySince += secondArg<Instant>()
+                    flowOf(history)
+                }
+                every { getReports(any()) } answers {
+                    reportSince += firstArg<Instant>()
+                    flowOf(emptyList())
+                }
             }
-            every { getReports(any()) } answers {
-                reportSince += firstArg<Instant>()
-                flowOf(emptyList())
+        val statsSettings =
+            mockk<StatsSettings>().apply {
+                every { retentionSnapshots } returns
+                    mockk<DataStoreValue<Duration>>().apply {
+                        every { flow } returns retentionFlow
+                    }
             }
-        }
-        val statsSettings = mockk<StatsSettings>().apply {
-            every { retentionSnapshots } returns mockk<DataStoreValue<Duration>>().apply {
-                every { flow } returns retentionFlow
-            }
-        }
-        val vm = SpaceHistoryViewModel(
-            dispatcherProvider = TestDispatcherProvider(),
-            spaceHistoryRepo = spaceHistoryRepo,
-            upgradeRepo = mockk<UpgradeRepo>().apply { every { this@apply.upgradeInfo } returns upgradeInfo },
-            storageManager2 = mockk<StorageManager2>(relaxed = true).apply { every { volumes } returns emptyList() },
-            statsSettings = statsSettings,
-        )
+        val vm =
+            SpaceHistoryViewModel(
+                dispatcherProvider = TestDispatcherProvider(),
+                spaceHistoryRepo = spaceHistoryRepo,
+                upgradeRepo = mockk<UpgradeRepo>().apply { every { this@apply.upgradeInfo } returns upgradeInfo },
+                storageManager2 = mockk<StorageManager2>(relaxed = true).apply { every { volumes } returns emptyList() },
+                statsSettings = statsSettings,
+            )
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.state.collect { } }
         return Harness(vm, retentionFlow, upgradeInfo, historySince, reportSince)
     }
@@ -141,99 +150,107 @@ class SpaceHistoryViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `Pro with a one year retention can view one year`() = runTest2 {
-        val h = harness(isPro = true, retention = Duration.ofDays(365))
-        advanceUntilIdle()
+    fun `Pro with a one year retention can view one year`() =
+        runTest2 {
+            val h = harness(isPro = true, retention = Duration.ofDays(365))
+            advanceUntilIdle()
 
-        h.vm.selectRange(Range.DAYS_365)
-        advanceUntilIdle()
+            h.vm.selectRange(Range.DAYS_365)
+            advanceUntilIdle()
 
-        val state = h.vm.state.first()
-        state.selectedStorageId shouldBe STORAGE_ID
-        state.selectedRange shouldBe Range.DAYS_365
-        state.visibleRanges shouldBe Range.entries
-        h.sinceShouldMatch(Range.DAYS_365)
-    }
+            val state = h.vm.state.first()
+            state.selectedStorageId shouldBe STORAGE_ID
+            state.selectedRange shouldBe Range.DAYS_365
+            state.visibleRanges shouldBe Range.entries
+            h.sinceShouldMatch(Range.DAYS_365)
+        }
 
     @Test
-    fun `lowering the retention falls back to the longest visible range`() = runTest2 {
-        val h = harness(isPro = true, retention = Duration.ofDays(365))
-        advanceUntilIdle()
-        h.vm.selectRange(Range.DAYS_365)
-        advanceUntilIdle()
+    fun `lowering the retention falls back to the longest visible range`() =
+        runTest2 {
+            val h = harness(isPro = true, retention = Duration.ofDays(365))
+            advanceUntilIdle()
+            h.vm.selectRange(Range.DAYS_365)
+            advanceUntilIdle()
 
-        h.retention.value = Duration.ofDays(179)
-        advanceUntilIdle()
+            h.retention.value = Duration.ofDays(179)
+            advanceUntilIdle()
 
-        h.vm.state.first().apply {
-            selectedRange shouldBe Range.DAYS_90
-            visibleRanges shouldBe listOf(Range.DAYS_7, Range.DAYS_30, Range.DAYS_90)
+            h.vm.state.first().apply {
+                selectedRange shouldBe Range.DAYS_90
+                visibleRanges shouldBe listOf(Range.DAYS_7, Range.DAYS_30, Range.DAYS_90)
+            }
+            h.sinceShouldMatch(Range.DAYS_90)
+
+            h.retention.value = Duration.ofDays(7)
+            advanceUntilIdle()
+
+            h.vm.state.first().apply {
+                selectedRange shouldBe Range.DAYS_7
+                visibleRanges shouldBe listOf(Range.DAYS_7)
+            }
+            h.sinceShouldMatch(Range.DAYS_7)
         }
-        h.sinceShouldMatch(Range.DAYS_90)
-
-        h.retention.value = Duration.ofDays(7)
-        advanceUntilIdle()
-
-        h.vm.state.first().apply {
-            selectedRange shouldBe Range.DAYS_7
-            visibleRanges shouldBe listOf(Range.DAYS_7)
-        }
-        h.sinceShouldMatch(Range.DAYS_7)
-    }
 
     @Test
-    fun `losing Pro while one year is selected falls back to 7 days`() = runTest2 {
-        val h = harness(isPro = true, retention = Duration.ofDays(365))
-        advanceUntilIdle()
-        h.vm.selectRange(Range.DAYS_365)
-        advanceUntilIdle()
+    fun `losing Pro while one year is selected falls back to 7 days`() =
+        runTest2 {
+            val h = harness(isPro = true, retention = Duration.ofDays(365))
+            advanceUntilIdle()
+            h.vm.selectRange(Range.DAYS_365)
+            advanceUntilIdle()
 
-        h.upgradeInfo.value = info(isPro = false)
-        advanceUntilIdle()
+            h.upgradeInfo.value = info(isPro = false)
+            advanceUntilIdle()
 
-        h.vm.state.first().apply {
-            isPro shouldBe false
-            selectedRange shouldBe Range.DAYS_7
-        }
-        h.sinceShouldMatch(Range.DAYS_7)
-    }
-
-    @Test
-    fun `retention and entitlement changing together settle on the policy result`() = runTest2 {
-        val h = harness(isPro = true, retention = Duration.ofDays(365))
-        advanceUntilIdle()
-        h.vm.selectRange(Range.DAYS_365)
-        advanceUntilIdle()
-
-        h.retention.value = Duration.ofDays(179)
-        h.upgradeInfo.value = info(isPro = false)
-        advanceUntilIdle()
-
-        SpaceHistoryViewModel.effectiveRange(Range.DAYS_365, Duration.ofDays(179), isPro = false).let { expected ->
             h.vm.state.first().apply {
                 isPro shouldBe false
-                selectedRange shouldBe expected
-                visibleRanges shouldBe SpaceHistoryViewModel.visibleRanges(Duration.ofDays(179))
+                selectedRange shouldBe Range.DAYS_7
             }
-            h.sinceShouldMatch(expected)
+            h.sinceShouldMatch(Range.DAYS_7)
         }
 
-        h.retention.value = Duration.ofDays(365)
-        h.upgradeInfo.value = info(isPro = true)
-        advanceUntilIdle()
+    @Test
+    fun `retention and entitlement changing together settle on the policy result`() =
+        runTest2 {
+            val h = harness(isPro = true, retention = Duration.ofDays(365))
+            advanceUntilIdle()
+            h.vm.selectRange(Range.DAYS_365)
+            advanceUntilIdle()
 
-        SpaceHistoryViewModel.effectiveRange(Range.DAYS_365, Duration.ofDays(365), isPro = true).let { expected ->
-            expected shouldBe Range.DAYS_365
-            h.vm.state.first().apply {
-                isPro shouldBe true
-                selectedRange shouldBe expected
-                visibleRanges shouldBe Range.entries
+            h.retention.value = Duration.ofDays(179)
+            h.upgradeInfo.value = info(isPro = false)
+            advanceUntilIdle()
+
+            SpaceHistoryViewModel.effectiveRange(Range.DAYS_365, Duration.ofDays(179), isPro = false).let { expected ->
+                h.vm.state.first().apply {
+                    isPro shouldBe false
+                    selectedRange shouldBe expected
+                    visibleRanges shouldBe SpaceHistoryViewModel.visibleRanges(Duration.ofDays(179))
+                }
+                h.sinceShouldMatch(expected)
             }
-            h.sinceShouldMatch(expected)
-        }
-    }
 
-    private fun snapshot(recordedAt: Instant, free: Long, capacity: Long = 100_000L) = SpaceSnapshotEntity(
+            h.retention.value = Duration.ofDays(365)
+            h.upgradeInfo.value = info(isPro = true)
+            advanceUntilIdle()
+
+            SpaceHistoryViewModel.effectiveRange(Range.DAYS_365, Duration.ofDays(365), isPro = true).let { expected ->
+                expected shouldBe Range.DAYS_365
+                h.vm.state.first().apply {
+                    isPro shouldBe true
+                    selectedRange shouldBe expected
+                    visibleRanges shouldBe Range.entries
+                }
+                h.sinceShouldMatch(expected)
+            }
+        }
+
+    private fun snapshot(
+        recordedAt: Instant,
+        free: Long,
+        capacity: Long = 100_000L,
+    ) = SpaceSnapshotEntity(
         storageId = STORAGE_ID,
         recordedAt = recordedAt,
         spaceFree = free,
@@ -241,54 +258,61 @@ class SpaceHistoryViewModelTest : BaseTest() {
     )
 
     @Test
-    fun `currently free is the newest reading's free space`() = runTest2 {
-        val now = Instant.now()
-        val h = harness(
-            isPro = true,
-            retention = Duration.ofDays(365),
-            history = listOf(
-                snapshot(now - Duration.ofHours(12), free = 40_000L),
-                snapshot(now - Duration.ofHours(1), free = 25_000L),
-            ),
-        )
-        advanceUntilIdle()
+    fun `currently free is the newest reading's free space`() =
+        runTest2 {
+            val now = Instant.now()
+            val h =
+                harness(
+                    isPro = true,
+                    retention = Duration.ofDays(365),
+                    history =
+                        listOf(
+                            snapshot(now - Duration.ofHours(12), free = 40_000L),
+                            snapshot(now - Duration.ofHours(1), free = 25_000L),
+                        ),
+                )
+            advanceUntilIdle()
 
-        h.vm.state.first().apply {
-            currentFree shouldBe 25_000L
-            currentUsed shouldBe 75_000L
+            h.vm.state.first().apply {
+                currentFree shouldBe 25_000L
+                currentUsed shouldBe 75_000L
+            }
         }
-    }
 
     @Test
-    fun `currently free is null without readings`() = runTest2 {
-        val h = harness(isPro = true, retention = Duration.ofDays(365))
-        advanceUntilIdle()
+    fun `currently free is null without readings`() =
+        runTest2 {
+            val h = harness(isPro = true, retention = Duration.ofDays(365))
+            advanceUntilIdle()
 
-        h.vm.state.first().apply {
-            selectedStorageId shouldBe STORAGE_ID
-            currentFree.shouldBeNull()
-            currentUsed.shouldBeNull()
+            h.vm.state.first().apply {
+                selectedStorageId shouldBe STORAGE_ID
+                currentFree.shouldBeNull()
+                currentUsed.shouldBeNull()
+            }
         }
-    }
 
     @Test
-    fun `currently free keeps zero free bytes`() = runTest2 {
-        val now = Instant.now()
-        val h = harness(
-            isPro = true,
-            retention = Duration.ofDays(365),
-            history = listOf(
-                snapshot(now - Duration.ofHours(2), free = 10_000L),
-                snapshot(now - Duration.ofHours(1), free = 0L),
-            ),
-        )
-        advanceUntilIdle()
+    fun `currently free keeps zero free bytes`() =
+        runTest2 {
+            val now = Instant.now()
+            val h =
+                harness(
+                    isPro = true,
+                    retention = Duration.ofDays(365),
+                    history =
+                        listOf(
+                            snapshot(now - Duration.ofHours(2), free = 10_000L),
+                            snapshot(now - Duration.ofHours(1), free = 0L),
+                        ),
+                )
+            advanceUntilIdle()
 
-        h.vm.state.first().apply {
-            currentFree shouldBe 0L
-            currentUsed shouldBe 100_000L
+            h.vm.state.first().apply {
+                currentFree shouldBe 0L
+                currentUsed shouldBe 100_000L
+            }
         }
-    }
 
     companion object {
         private const val STORAGE_ID = "storage-a"

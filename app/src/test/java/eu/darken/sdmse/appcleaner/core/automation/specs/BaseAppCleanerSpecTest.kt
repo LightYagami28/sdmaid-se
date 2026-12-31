@@ -1,6 +1,5 @@
 package eu.darken.sdmse.appcleaner.core.automation.specs
 
-import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.stepper.AutomationStep
 import eu.darken.sdmse.automation.core.common.stepper.StepContext
 import eu.darken.sdmse.automation.core.common.stepper.Stepper
@@ -9,13 +8,13 @@ import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.AutomationSpec
 import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.device.RomType
+import eu.darken.sdmse.common.device.RomTypeProvider
 import eu.darken.sdmse.common.funnel.IPCFunnel
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.user.UserHandle2
-import eu.darken.sdmse.common.device.RomTypeProvider
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.every
@@ -76,8 +75,11 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
 
     // Abstract - must be implemented by each spec test
     abstract val romType: RomType
+
     abstract fun createSpec(): S
+
     abstract fun createLabels(): L
+
     abstract fun mockLabelDefaults()
 
     @BeforeEach
@@ -96,13 +98,15 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
         // For now, create a placeholder that will be replaced
         testHost = TestAutomationHost(TestScope())
 
-        testContext = object : AutomationExplorer.Context {
-            override val host get() = testHost
-            override val progress: Flow<Progress.Data?> = emptyFlow()
-            override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
-                testHost.updateProgress(update)
+        testContext =
+            object : AutomationExplorer.Context {
+                override val host get() = testHost
+                override val progress: Flow<Progress.Data?> = emptyFlow()
+
+                override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
+                    testHost.updateProgress(update)
+                }
             }
-        }
 
         // Mock storage finder
         coEvery { storageEntryFinder.storageFinderAOSP(any(), any(), any()) } returns mockk()
@@ -119,34 +123,39 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
         currentTestScope = scope
         testHost = TestAutomationHost(scope)
         // Re-create testContext with the new host
-        testContext = object : AutomationExplorer.Context {
-            override val host get() = testHost
-            override val progress: Flow<Progress.Data?> = emptyFlow()
-            override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
-                testHost.updateProgress(update)
+        testContext =
+            object : AutomationExplorer.Context {
+                override val host get() = testHost
+                override val progress: Flow<Progress.Data?> = emptyFlow()
+
+                override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
+                    testHost.updateProgress(update)
+                }
             }
-        }
     }
 
     /**
      * Creates a mock [Installed] package for testing.
      */
-    protected fun createTestPkg(packageName: String = "test.pkg"): Installed = mockk {
-        every { installId } returns InstallId(
-            pkgId = packageName.toPkgId(),
-            userHandle = mockk<UserHandle2> { every { handleId } returns 0 },
-        )
-        every { this@mockk.packageName } returns packageName
-        every { applicationInfo } returns null
-        every { id } returns packageName.toPkgId()
-    }
+    protected fun createTestPkg(packageName: String = "test.pkg"): Installed =
+        mockk {
+            every { installId } returns
+                InstallId(
+                    pkgId = packageName.toPkgId(),
+                    userHandle = mockk<UserHandle2> { every { handleId } returns 0 },
+                )
+            every { this@mockk.packageName } returns packageName
+            every { applicationInfo } returns null
+            every { id } returns packageName.toPkgId()
+        }
 
     /**
      * Builds a test tree from ACS debug log format.
      */
-    protected fun buildTestTree(acsLog: String, withBounds: Boolean = false): TestACSNodeInfo {
-        return AcsDebugParser.parseTree(acsLog, withBounds) ?: TestACSNodeInfo()
-    }
+    protected fun buildTestTree(
+        acsLog: String,
+        withBounds: Boolean = false,
+    ): TestACSNodeInfo = AcsDebugParser.parseTree(acsLog, withBounds) ?: TestACSNodeInfo()
 
     /**
      * Captures and runs the clear cache action from the spec.
@@ -166,12 +175,13 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
             val step = secondArg<AutomationStep>()
             // Run nodeAction for steps that contain "cache" in description (case insensitive)
             if (step.descriptionInternal.contains("cache", ignoreCase = true)) {
-                val stepContext = StepContext(
-                    hostContext = testContext,
-                    tag = "test",
-                    stepAttempts = 0,
-                    attemptDeadline = attemptDeadline,
-                )
+                val stepContext =
+                    StepContext(
+                        hostContext = testContext,
+                        tag = "test",
+                        stepAttempts = 0,
+                        attemptDeadline = attemptDeadline,
+                    )
                 val nodeAction = step.nodeAction
                 if (nodeAction != null) {
                     try {
@@ -213,11 +223,12 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
         coEvery { stepper.process(any(), any()) } coAnswers {
             val step = secondArg<AutomationStep>()
             if (step.descriptionInternal.contains("storage", ignoreCase = true)) {
-                val stepContext = StepContext(
-                    hostContext = testContext,
-                    tag = "test",
-                    stepAttempts = 0,
-                )
+                val stepContext =
+                    StepContext(
+                        hostContext = testContext,
+                        tag = "test",
+                        stepAttempts = 0,
+                    )
                 val nodeAction = step.nodeAction
                 if (nodeAction != null) {
                     try {
@@ -242,49 +253,52 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
     // ============================================================
 
     @Test
-    fun `isResponsible returns true when romType matches`() = runTest {
-        coEvery { romTypeProvider.getRomType() } returns romType
+    fun `isResponsible returns true when romType matches`() =
+        runTest {
+            coEvery { romTypeProvider.getRomType() } returns romType
 
-        val spec = createSpec()
-        val result = spec.isResponsible(createTestPkg())
+            val spec = createSpec()
+            val result = spec.isResponsible(createTestPkg())
 
-        result shouldBe true
-    }
-
-    @Test
-    open fun `isResponsible returns true when AUTO and device matches`() = runTest {
-        coEvery { romTypeProvider.getRomType() } returns RomType.AUTO
-        coEvery { deviceDetective.getROMType() } returns romType
-
-        val spec = createSpec()
-        val result = spec.isResponsible(createTestPkg())
-
-        result shouldBe true
-    }
+            result shouldBe true
+        }
 
     @Test
-    fun `isResponsible returns false when different romType set`() = runTest {
-        // Use a different ROM type than the one this spec handles
-        val differentRom = RomType.entries.first { it != romType && it != RomType.AUTO }
-        coEvery { romTypeProvider.getRomType() } returns differentRom
+    open fun `isResponsible returns true when AUTO and device matches`() =
+        runTest {
+            coEvery { romTypeProvider.getRomType() } returns RomType.AUTO
+            coEvery { deviceDetective.getROMType() } returns romType
 
-        val spec = createSpec()
-        val result = spec.isResponsible(createTestPkg())
+            val spec = createSpec()
+            val result = spec.isResponsible(createTestPkg())
 
-        result shouldBe false
-    }
+            result shouldBe true
+        }
 
     @Test
-    fun `isResponsible returns false when AUTO and device is different`() = runTest {
-        coEvery { romTypeProvider.getRomType() } returns RomType.AUTO
-        // Return a different ROM type from device detection
-        val differentRom = RomType.entries.first { it != romType && it != RomType.AUTO }
-        coEvery { deviceDetective.getROMType() } returns differentRom
+    fun `isResponsible returns false when different romType set`() =
+        runTest {
+            // Use a different ROM type than the one this spec handles
+            val differentRom = RomType.entries.first { it != romType && it != RomType.AUTO }
+            coEvery { romTypeProvider.getRomType() } returns differentRom
 
-        val spec = createSpec()
-        val result = spec.isResponsible(createTestPkg())
+            val spec = createSpec()
+            val result = spec.isResponsible(createTestPkg())
 
-        result shouldBe false
-    }
+            result shouldBe false
+        }
 
+    @Test
+    fun `isResponsible returns false when AUTO and device is different`() =
+        runTest {
+            coEvery { romTypeProvider.getRomType() } returns RomType.AUTO
+            // Return a different ROM type from device detection
+            val differentRom = RomType.entries.first { it != romType && it != RomType.AUTO }
+            coEvery { deviceDetective.getROMType() } returns differentRom
+
+            val spec = createSpec()
+            val result = spec.isResponsible(createTestPkg())
+
+            result shouldBe false
+        }
 }

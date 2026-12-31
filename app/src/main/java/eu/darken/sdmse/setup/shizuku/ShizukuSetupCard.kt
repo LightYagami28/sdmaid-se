@@ -39,8 +39,8 @@ import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.pkgs.container.toStub
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.setup.SetupCardContainer
-import eu.darken.sdmse.setup.SetupLimitationBox
 import eu.darken.sdmse.setup.SetupCardItem
+import eu.darken.sdmse.setup.SetupLimitationBox
 import eu.darken.sdmse.setup.root.RadioOption
 import eu.darken.sdmse.common.io.R as IoR
 
@@ -74,19 +74,21 @@ internal fun ShizukuSetupCard(
         modifier = modifier,
         onHelp = item.onHelp,
     ) {
-        val bodyText = buildString {
-            append(stringResource(R.string.setup_shizuku_card_body))
-            if (item.state.alsoHasRoot) {
-                append("\n")
-                append(stringResource(R.string.setup_shizuku_card_root_info))
+        val bodyText =
+            buildString {
+                append(stringResource(R.string.setup_shizuku_card_body))
+                if (item.state.alsoHasRoot) {
+                    append("\n")
+                    append(stringResource(R.string.setup_shizuku_card_root_info))
+                }
             }
-        }
         Text(
             text = bodyText,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
 
         if (item.state.useShizuku == true) {
@@ -107,9 +109,10 @@ internal fun ShizukuSetupCard(
                 // Same success row as the Inventory/Notification/Storage cards, so "this worked"
                 // looks identical everywhere in setup.
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -128,43 +131,50 @@ internal fun ShizukuSetupCard(
             } else if (!failed) {
                 // Single short line, so centring reads fine here and matches the other setup cards.
                 Text(
-                    text = when {
-                        item.state.managerTooOld -> stringResource(
-                            R.string.setup_shizuku_state_manager_outdated_label,
-                            managerName,
-                        )
+                    text =
+                        when {
+                            item.state.managerTooOld ->
+                                stringResource(
+                                    R.string.setup_shizuku_state_manager_outdated_label,
+                                    managerName,
+                                )
 
-                        item.state.sdMaidTooOld -> stringResource(
-                            R.string.setup_shizuku_state_sdmaid_outdated_label,
-                            managerName,
-                        )
+                            item.state.sdMaidTooOld ->
+                                stringResource(
+                                    R.string.setup_shizuku_state_sdmaid_outdated_label,
+                                    managerName,
+                                )
 
-                        // A running Shizuku is ignored while Porter is installed: naming both beats
-                        // "waiting", which no amount of waiting would change.
-                        item.state.blockedManager != null -> stringResource(
-                            R.string.setup_shizuku_state_backend_priority_label,
-                            managerName,
-                            item.state.blockedManagerLabel ?: AdbBackend.SHIZUKU.label,
-                        )
+                            // A running Shizuku is ignored while Porter is installed: naming both beats
+                            // "waiting", which no amount of waiting would change.
+                            item.state.blockedManager != null ->
+                                stringResource(
+                                    R.string.setup_shizuku_state_backend_priority_label,
+                                    managerName,
+                                    item.state.blockedManagerLabel ?: AdbBackend.SHIZUKU.label,
+                                )
 
-                        permissionDenied?.permanently == true -> stringResource(
-                            R.string.setup_shizuku_state_permission_denied_permanently_label,
-                            managerName,
-                        )
+                            permissionDenied?.permanently == true ->
+                                stringResource(
+                                    R.string.setup_shizuku_state_permission_denied_permanently_label,
+                                    managerName,
+                                )
 
-                        permissionDenied != null -> stringResource(
-                            R.string.setup_shizuku_state_permission_denied_label,
-                            managerName,
-                        )
+                            permissionDenied != null ->
+                                stringResource(
+                                    R.string.setup_shizuku_state_permission_denied_label,
+                                    managerName,
+                                )
 
-                        !item.state.isInstalled -> stringResource(R.string.setup_shizuku_state_not_installed_label)
-                        else -> stringResource(R.string.setup_shizuku_state_waiting_label)
-                    },
+                            !item.state.isInstalled -> stringResource(R.string.setup_shizuku_state_not_installed_label)
+                            else -> stringResource(R.string.setup_shizuku_state_waiting_label)
+                        },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                     textAlign = TextAlign.Center,
                 )
             }
@@ -173,9 +183,10 @@ internal fun ShizukuSetupCard(
             if (!item.state.isInstalled) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                 ) {
                     OutlinedButton(onClick = item.onInstall) {
                         Icon(
@@ -188,7 +199,7 @@ internal fun ShizukuSetupCard(
                             stringResource(
                                 R.string.setup_shizuku_install_manager_action,
                                 stringResource(item.installLabelRes),
-                            )
+                            ),
                         )
                     }
                 }
@@ -204,11 +215,12 @@ internal fun ShizukuSetupCard(
                     body = stringResource(R.string.setup_shizuku_service_failed_label, managerName),
                     // No help button of its own: the card header already carries a help icon
                     // pointing at the same docs page.
-                    body2 = if (item.showKnownIssueHint) {
-                        stringResource(R.string.setup_shizuku_state_known_issue_hint)
-                    } else {
-                        null
-                    },
+                    body2 =
+                        if (item.showKnownIssueHint) {
+                            stringResource(R.string.setup_shizuku_state_known_issue_hint)
+                        } else {
+                            null
+                        },
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -232,9 +244,10 @@ internal fun ShizukuSetupCard(
             } else if (permissionDenied?.permanently == false) {
                 // The manager still shows its prompt, so asking again is the direct way forward.
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     ManagerButton(
@@ -256,9 +269,10 @@ internal fun ShizukuSetupCard(
                 // over to the manager app, centred as it has always been.
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                 ) {
                     ManagerButton(
                         pkg = item.state.pkg,
@@ -270,10 +284,11 @@ internal fun ShizukuSetupCard(
         }
 
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .selectableGroup(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .selectableGroup(),
         ) {
             RadioOption(
                 label = stringResource(R.string.setup_shizuku_enable_shizuku_use_label),
@@ -292,9 +307,10 @@ internal fun ShizukuSetupCard(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
     }
 }
@@ -335,20 +351,22 @@ private fun ManagerButton(
 private fun ShizukuSetupCardPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "eu.darken.porter".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.Available,
-                    alsoHasRoot = false,
-                    backend = AdbBackend.PORTER,
-                    managerLabel = "Porter",
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "eu.darken.porter".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.Available,
+                            alsoHasRoot = false,
+                            backend = AdbBackend.PORTER,
+                            managerLabel = "Porter",
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-            ),
         )
     }
 }
@@ -358,20 +376,22 @@ private fun ShizukuSetupCardPreview() {
 private fun ShizukuSetupCardReadyForkPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "moe.shizuku.privileged.api".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.Available,
-                    alsoHasRoot = false,
-                    backend = AdbBackend.SHIZUKU,
-                    managerLabel = "Shizuku+",
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "moe.shizuku.privileged.api".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.Available,
+                            alsoHasRoot = false,
+                            backend = AdbBackend.SHIZUKU,
+                            managerLabel = "Shizuku+",
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-            ),
         )
     }
 }
@@ -381,22 +401,24 @@ private fun ShizukuSetupCardReadyForkPreview() {
 private fun ShizukuSetupCardBackendPriorityPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "eu.darken.porter".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.Unknown,
-                    alsoHasRoot = false,
-                    backend = AdbBackend.PORTER,
-                    managerLabel = "Porter",
-                    blockedManager = "moe.shizuku.privileged.api".toPkgId(),
-                    blockedManagerLabel = "Shizuku",
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "eu.darken.porter".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.Unknown,
+                            alsoHasRoot = false,
+                            backend = AdbBackend.PORTER,
+                            managerLabel = "Porter",
+                            blockedManager = "moe.shizuku.privileged.api".toPkgId(),
+                            blockedManagerLabel = "Shizuku",
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-            ),
         )
     }
 }
@@ -406,21 +428,23 @@ private fun ShizukuSetupCardBackendPriorityPreview() {
 private fun ShizukuSetupCardPermissionDeniedPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "eu.darken.porter".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.PermissionDenied(permanently = false),
-                    alsoHasRoot = false,
-                    backend = AdbBackend.PORTER,
-                    managerLabel = "Porter",
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "eu.darken.porter".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.PermissionDenied(permanently = false),
+                            alsoHasRoot = false,
+                            backend = AdbBackend.PORTER,
+                            managerLabel = "Porter",
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
+                    onGrantAccess = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-                onGrantAccess = {},
-            ),
         )
     }
 }
@@ -430,20 +454,22 @@ private fun ShizukuSetupCardPermissionDeniedPreview() {
 private fun ShizukuSetupCardPermissionDeniedPermanentlyPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "eu.darken.porter".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.PermissionDenied(permanently = true),
-                    alsoHasRoot = false,
-                    backend = AdbBackend.PORTER,
-                    managerLabel = "Porter",
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "eu.darken.porter".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.PermissionDenied(permanently = true),
+                            alsoHasRoot = false,
+                            backend = AdbBackend.PORTER,
+                            managerLabel = "Porter",
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-            ),
         )
     }
 }
@@ -453,21 +479,23 @@ private fun ShizukuSetupCardPermissionDeniedPermanentlyPreview() {
 private fun ShizukuSetupCardManagerOutdatedPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "moe.shizuku.privileged.api".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.Failed,
-                    alsoHasRoot = false,
-                    backend = AdbBackend.SHIZUKU,
-                    managerLabel = "Shizuku",
-                    managerTooOld = true,
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "moe.shizuku.privileged.api".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.Failed,
+                            alsoHasRoot = false,
+                            backend = AdbBackend.SHIZUKU,
+                            managerLabel = "Shizuku",
+                            managerTooOld = true,
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-            ),
         )
     }
 }
@@ -477,18 +505,20 @@ private fun ShizukuSetupCardManagerOutdatedPreview() {
 private fun ShizukuSetupCardNotInstalledPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "eu.darken.porter".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = false,
-                    serviceState = ShizukuServiceState.NotChecked,
-                    alsoHasRoot = false,
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "eu.darken.porter".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = false,
+                            serviceState = ShizukuServiceState.NotChecked,
+                            alsoHasRoot = false,
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-            ),
         )
     }
 }
@@ -498,20 +528,22 @@ private fun ShizukuSetupCardNotInstalledPreview() {
 private fun ShizukuSetupCardFailedPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "moe.shizuku.privileged.api".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.TimedOut,
-                    alsoHasRoot = false,
-                    backend = AdbBackend.PORTER,
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "moe.shizuku.privileged.api".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.TimedOut,
+                            alsoHasRoot = false,
+                            backend = AdbBackend.PORTER,
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }
@@ -521,20 +553,22 @@ private fun ShizukuSetupCardFailedPreview() {
 private fun ShizukuSetupCardKnownIssuePreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "moe.shizuku.privileged.api".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.Failed,
-                    alsoHasRoot = false,
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "moe.shizuku.privileged.api".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.Failed,
+                            alsoHasRoot = false,
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
+                    onRetry = {},
+                    showKnownIssueHint = true,
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-                onRetry = {},
-                showKnownIssueHint = true,
-            ),
         )
     }
 }
@@ -544,20 +578,22 @@ private fun ShizukuSetupCardKnownIssuePreview() {
 private fun ShizukuSetupCardRetryingPreview() {
     PreviewWrapper {
         ShizukuSetupCard(
-            item = ShizukuSetupCardItem(
-                state = ShizukuSetupModule.Result(
-                    pkg = "moe.shizuku.privileged.api".toPkgId(),
-                    useShizuku = true,
-                    isInstalled = true,
-                    serviceState = ShizukuServiceState.TimedOut,
-                    isChecking = true,
-                    alsoHasRoot = false,
+            item =
+                ShizukuSetupCardItem(
+                    state =
+                        ShizukuSetupModule.Result(
+                            pkg = "moe.shizuku.privileged.api".toPkgId(),
+                            useShizuku = true,
+                            isInstalled = true,
+                            serviceState = ShizukuServiceState.TimedOut,
+                            isChecking = true,
+                            alsoHasRoot = false,
+                        ),
+                    onToggleUseShizuku = {},
+                    onOpen = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onToggleUseShizuku = {},
-                onOpen = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }

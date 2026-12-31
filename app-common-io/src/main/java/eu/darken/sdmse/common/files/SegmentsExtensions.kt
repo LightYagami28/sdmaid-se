@@ -14,34 +14,49 @@ fun Segments.lowercase(): Segments = this.map { it.lowercase() }
 
 fun Segments.prepend(vararg items: String): Segments = items.toList().plus(this)
 
-fun Segments?.matches(other: Segments?, ignoreCase: Boolean = false): Boolean {
+fun Segments?.matches(
+    other: Segments?,
+    ignoreCase: Boolean = false,
+): Boolean {
     if (this == null) return other == null
     if (this.size != other?.size) return false
     return indices.all { this[it].equals(other[it], ignoreCase) }
 }
 
-fun Segments?.isAncestorOf(other: Segments?, ignoreCase: Boolean = false): Boolean {
+fun Segments?.isAncestorOf(
+    other: Segments?,
+    ignoreCase: Boolean = false,
+): Boolean {
     if (this == null || other == null) return false
     if (this.size >= other.size) return false
 
     return other.startsWith(this, ignoreCase = ignoreCase, allowPartial = false)
 }
 
-fun Segments?.isParentOf(other: Segments?, ignoreCase: Boolean = false): Boolean {
+fun Segments?.isParentOf(
+    other: Segments?,
+    ignoreCase: Boolean = false,
+): Boolean {
     if (this == null || other == null) return false
     if (this.size >= other.size) return false
 
     return isAncestorOf(other, ignoreCase) && matches(other.dropLast(1), ignoreCase = ignoreCase)
 }
 
-fun Segments?.isDescendentOf(other: Segments?, ignoreCase: Boolean = false): Boolean {
+fun Segments?.isDescendentOf(
+    other: Segments?,
+    ignoreCase: Boolean = false,
+): Boolean {
     if (this == null || other == null) return false
     if (this.size <= other.size) return false
 
     return startsWith(other, ignoreCase = ignoreCase, allowPartial = false)
 }
 
-fun Segments?.isChildOf(other: Segments?, ignoreCase: Boolean = false): Boolean {
+fun Segments?.isChildOf(
+    other: Segments?,
+    ignoreCase: Boolean = false,
+): Boolean {
     if (this == null || other == null) return false
     if (this.size <= other.size) return false
 
@@ -51,7 +66,7 @@ fun Segments?.isChildOf(other: Segments?, ignoreCase: Boolean = false): Boolean 
 fun Segments?.containsSegments(
     other: Segments?,
     ignoreCase: Boolean = false,
-    allowPartial: Boolean = false
+    allowPartial: Boolean = false,
 ): Boolean {
     if (this == null || other == null) return false
     if (this.size < other.size) return false
@@ -86,28 +101,31 @@ fun Segments?.startsWith(
             otherCase.isEmpty()
         }
 
-        otherCase.size == 1 -> when (allowPartial) {
-            true -> thisCase.first().startsWith(otherCase.first())
-            false -> thisCase.first() == otherCase.first()
-        }
-
-        thisCase.size == otherCase.size -> when (allowPartial) {
-            true -> {
-                val match = thisCase.dropLast(1) == otherCase.dropLast(1)
-                match && thisCase.last().startsWith(otherCase.last())
+        otherCase.size == 1 ->
+            when (allowPartial) {
+                true -> thisCase.first().startsWith(otherCase.first())
+                false -> thisCase.first() == otherCase.first()
             }
 
-            false -> thisCase == otherCase
-        }
+        thisCase.size == otherCase.size ->
+            when (allowPartial) {
+                true -> {
+                    val match = thisCase.dropLast(1) == otherCase.dropLast(1)
+                    match && thisCase.last().startsWith(otherCase.last())
+                }
 
-        else -> when (allowPartial) {
-            true -> {
-                val match = thisCase.dropLast(thisCase.size - otherCase.size + 1) == otherCase.dropLast(1)
-                match && thisCase[otherCase.size - 1].startsWith(otherCase.last())
+                false -> thisCase == otherCase
             }
 
-            false -> other.indices.all { this[it].equals(other[it], ignoreCase) }
-        }
+        else ->
+            when (allowPartial) {
+                true -> {
+                    val match = thisCase.dropLast(thisCase.size - otherCase.size + 1) == otherCase.dropLast(1)
+                    match && thisCase[otherCase.size - 1].startsWith(otherCase.last())
+                }
+
+                false -> other.indices.all { this[it].equals(other[it], ignoreCase) }
+            }
     }
 }
 
@@ -127,34 +145,37 @@ fun Segments?.endsWith(
             otherCase.isEmpty()
         }
 
-        otherCase.size == 1 -> when (allowPartial) {
-            true -> thisCase.last().endsWith(otherCase.last())
-            false -> thisCase.last() == otherCase.last()
-        }
-
-        thisCase.size == otherCase.size -> when (allowPartial) {
-            true -> {
-                // abc/def/ghi <> c/def/ghi
-                // def/ghi <> def/ghi
-                val match = thisCase.drop(1) == otherCase.drop(1)
-                // abc <> c
-                match && thisCase.first().endsWith(otherCase.first())
+        otherCase.size == 1 ->
+            when (allowPartial) {
+                true -> thisCase.last().endsWith(otherCase.last())
+                false -> thisCase.last() == otherCase.last()
             }
 
-            false -> thisCase == otherCase
-        }
+        thisCase.size == otherCase.size ->
+            when (allowPartial) {
+                true -> {
+                    // abc/def/ghi <> c/def/ghi
+                    // def/ghi <> def/ghi
+                    val match = thisCase.drop(1) == otherCase.drop(1)
+                    // abc <> c
+                    match && thisCase.first().endsWith(otherCase.first())
+                }
 
-        else -> when (allowPartial) {
-            true -> {
-                // abc/def/ghi <> ef/ghi
-                // ghi <> ghi
-                val match = thisCase.drop(thisCase.size - otherCase.size + 1) == otherCase.drop(1)
-                // def <> ef
-                match && thisCase[thisCase.size - otherCase.size].endsWith(otherCase.first())
+                false -> thisCase == otherCase
             }
 
-            false -> thisCase.subList(thisCase.size - otherCase.size, thisCase.size) == otherCase
-        }
+        else ->
+            when (allowPartial) {
+                true -> {
+                    // abc/def/ghi <> ef/ghi
+                    // ghi <> ghi
+                    val match = thisCase.drop(thisCase.size - otherCase.size + 1) == otherCase.drop(1)
+                    // def <> ef
+                    match && thisCase[thisCase.size - otherCase.size].endsWith(otherCase.first())
+                }
+
+                false -> thisCase.subList(thisCase.size - otherCase.size, thisCase.size) == otherCase
+            }
     }
 }
 

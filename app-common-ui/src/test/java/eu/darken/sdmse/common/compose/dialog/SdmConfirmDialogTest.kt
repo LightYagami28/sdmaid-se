@@ -1,9 +1,7 @@
 package eu.darken.sdmse.common.compose.dialog
 
-import android.view.KeyEvent as NativeKeyEvent
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
@@ -21,6 +19,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import android.view.KeyEvent as NativeKeyEvent
+import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 
 class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
     private val title = "Confirm delete"
@@ -77,9 +77,21 @@ class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
             }
         }
 
-        val neutralX = composeRule.onNodeWithText(neutralLabel).fetchSemanticsNode().positionInRoot.x
-        val negativeX = composeRule.onNodeWithText(negativeLabel).fetchSemanticsNode().positionInRoot.x
-        val positiveX = composeRule.onNodeWithText(positiveLabel).fetchSemanticsNode().positionInRoot.x
+        val neutralX =
+            composeRule
+                .onNodeWithText(neutralLabel)
+                .fetchSemanticsNode()
+                .positionInRoot.x
+        val negativeX =
+            composeRule
+                .onNodeWithText(negativeLabel)
+                .fetchSemanticsNode()
+                .positionInRoot.x
+        val positiveX =
+            composeRule
+                .onNodeWithText(positiveLabel)
+                .fetchSemanticsNode()
+                .positionInRoot.x
 
         assertTrue("neutral ($neutralX) should sit left of negative ($negativeX)", neutralX < negativeX)
         assertTrue("negative ($negativeX) should sit left of positive ($positiveX)", negativeX < positiveX)
@@ -99,8 +111,16 @@ class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
             }
         }
 
-        val negativeX = composeRule.onNodeWithText(negativeLabel).fetchSemanticsNode().positionInRoot.x
-        val positiveX = composeRule.onNodeWithText(positiveLabel).fetchSemanticsNode().positionInRoot.x
+        val negativeX =
+            composeRule
+                .onNodeWithText(negativeLabel)
+                .fetchSemanticsNode()
+                .positionInRoot.x
+        val positiveX =
+            composeRule
+                .onNodeWithText(positiveLabel)
+                .fetchSemanticsNode()
+                .positionInRoot.x
 
         assertTrue("negative ($negativeX) should sit left of positive ($positiveX)", negativeX < positiveX)
         composeRule.onAllNodesWithText(neutralLabel).assertCountEquals(0)
@@ -215,10 +235,11 @@ class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
                     title = title,
                     message = message,
                     onDismissRequest = {},
-                    positive = SdmDialogAction(
-                        label = positiveLabel,
-                        enabled = false,
-                    ) { positiveClicks++ },
+                    positive =
+                        SdmDialogAction(
+                            label = positiveLabel,
+                            enabled = false,
+                        ) { positiveClicks++ },
                     negative = SdmDialogAction(label = negativeLabel, onClick = {}),
                 )
             }
@@ -241,10 +262,11 @@ class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
                     message = message,
                     onDismissRequest = {},
                     positive = SdmDialogAction(label = positiveLabel, onClick = {}),
-                    negative = SdmDialogAction(
-                        label = negativeLabel,
-                        enabled = false,
-                    ) { negativeClicks++ },
+                    negative =
+                        SdmDialogAction(
+                            label = negativeLabel,
+                            enabled = false,
+                        ) { negativeClicks++ },
                 )
             }
         }
@@ -265,10 +287,11 @@ class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
                     message = message,
                     onDismissRequest = {},
                     positive = SdmDialogAction(label = positiveLabel, onClick = {}),
-                    neutral = SdmDialogAction(
-                        label = neutralLabel,
-                        enabled = false,
-                    ) { neutralClicks++ },
+                    neutral =
+                        SdmDialogAction(
+                            label = neutralLabel,
+                            enabled = false,
+                        ) { neutralClicks++ },
                 )
             }
         }
@@ -309,7 +332,10 @@ class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
         composeRule.runOnIdle { assertEquals(1, positiveClicks) }
     }
 
-    private fun SemanticsNodeInteraction.performDpadCenter(action: Int, repeat: Int = 0) {
+    private fun SemanticsNodeInteraction.performDpadCenter(
+        action: Int,
+        repeat: Int = 0,
+    ) {
         performKeyPress(
             ComposeKeyEvent(
                 NativeKeyEvent(0L, 0L, action, NativeKeyEvent.KEYCODE_DPAD_CENTER, repeat),

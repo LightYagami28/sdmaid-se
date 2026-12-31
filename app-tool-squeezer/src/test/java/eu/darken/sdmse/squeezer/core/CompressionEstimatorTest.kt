@@ -1,8 +1,8 @@
 package eu.darken.sdmse.squeezer.core
 
+import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.longs.shouldBeLessThanOrEqual
-import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
@@ -81,12 +81,13 @@ class CompressionEstimatorTest : BaseTest() {
     fun `estimateVideoSize - clamps to original size`() {
         val originalSize = 1_000_000L
         // Unrealistically high bitrate × duration produces >original bytes before clamping
-        val estimate = subject.estimateVideoSize(
-            originalSize = originalSize,
-            durationMs = 60_000L,
-            originalBitrateBps = 100_000_000L,
-            quality = 100,
-        )!!
+        val estimate =
+            subject.estimateVideoSize(
+                originalSize = originalSize,
+                durationMs = 60_000L,
+                originalBitrateBps = 100_000_000L,
+                quality = 100,
+            )!!
         estimate shouldBeLessThanOrEqual originalSize
     }
 
@@ -114,12 +115,13 @@ class CompressionEstimatorTest : BaseTest() {
     fun `estimateVideoSize - honors minimum bitrate floor at very low quality`() {
         // At quality=1, raw target = bitrateBps * 1 / 100, which for a 100kbps source is 1 kbps —
         // below the 100 kbps floor.
-        val tinyBitrate = subject.estimateVideoSize(
-            originalSize = 10_000_000L,
-            durationMs = 60_000L,
-            originalBitrateBps = 100_000L,
-            quality = 1,
-        )!!
+        val tinyBitrate =
+            subject.estimateVideoSize(
+                originalSize = 10_000_000L,
+                durationMs = 60_000L,
+                originalBitrateBps = 100_000L,
+                quality = 1,
+            )!!
 
         // The floor ensures the estimate is at least (100kbps * 60s) / 8 = 750 KB for video bytes
         // plus audio overhead. It must not be zero.

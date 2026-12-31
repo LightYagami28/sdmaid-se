@@ -14,7 +14,9 @@ import java.lang.reflect.Method
  * https://github.com/android/platform_frameworks_base/blob/master/core/java/android/os/storage/VolumeInfo.java
  */
 @TargetApi(Build.VERSION_CODES.M)
-class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
+class VolumeInfoX internal constructor(
+    private val mVolumeInfoObject: Any,
+) {
     private val volumeInfoClass: Class<*> = mVolumeInfoObject.javaClass
 
     private val methodGetDisk: Method? by lazy {
@@ -26,12 +28,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val disk: DiskInfoX?
-        get() = try {
-            methodGetDisk?.invoke(mVolumeInfoObject)?.let { DiskInfoX(it) }
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.disk reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetDisk?.invoke(mVolumeInfoObject)?.let { DiskInfoX(it) }
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.disk reflection failed" }
+                null
+            }
 
     val isMounted: Boolean
         get() = state == STATE_MOUNTED
@@ -43,10 +46,11 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         get() = type == TYPE_EMULATED
 
     val isRemovable: Boolean
-        get() = when (val type = type) {
-            TYPE_EMULATED -> id?.let { it.substringBefore(';') != ID_EMULATED_INTERNAL } ?: false
-            else -> type == TYPE_PUBLIC
-        }
+        get() =
+            when (val type = type) {
+                TYPE_EMULATED -> id?.let { it.substringBefore(';') != ID_EMULATED_INTERNAL } ?: false
+                else -> type == TYPE_PUBLIC
+            }
 
     private val methodGetType: Method? by lazy {
         try {
@@ -57,12 +61,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val type: Int?
-        get() = try {
-            methodGetType?.invoke(mVolumeInfoObject) as? Int
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.type reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetType?.invoke(mVolumeInfoObject) as? Int
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.type reflection failed" }
+                null
+            }
 
     private val methodGetState: Method? by lazy {
         try {
@@ -73,12 +78,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val state: Int?
-        get() = try {
-            methodGetState?.invoke(mVolumeInfoObject) as? Int
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.state reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetState?.invoke(mVolumeInfoObject) as? Int
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.state reflection failed" }
+                null
+            }
 
     private val methodGetId: Method? by lazy {
         try {
@@ -89,12 +95,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val id: String?
-        get() = try {
-            methodGetId?.invoke(mVolumeInfoObject) as? String
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.id reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetId?.invoke(mVolumeInfoObject) as? String
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.id reflection failed" }
+                null
+            }
 
     private val methodIsPrimary: Method? by lazy {
         try {
@@ -105,12 +112,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val isPrimary: Boolean?
-        get() = try {
-            methodIsPrimary?.invoke(mVolumeInfoObject) as? Boolean
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.isPrimary reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodIsPrimary?.invoke(mVolumeInfoObject) as? Boolean
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.isPrimary reflection failed" }
+                null
+            }
 
     private val methodGetMountUserId: Method? by lazy {
         try {
@@ -121,12 +129,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val mountUserId: Int?
-        get() = try {
-            methodGetMountUserId?.invoke(mVolumeInfoObject) as? Int
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.mountUserId reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetMountUserId?.invoke(mVolumeInfoObject) as? Int
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.mountUserId reflection failed" }
+                null
+            }
 
     private val methodGetFsUuid: Method? by lazy {
         try {
@@ -137,12 +146,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val fsUuid: String?
-        get() = try {
-            methodGetFsUuid?.invoke(mVolumeInfoObject) as? String?
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.fsUuid reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetFsUuid?.invoke(mVolumeInfoObject) as? String?
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.fsUuid reflection failed" }
+                null
+            }
 
     private val methodGetPath: Method? by lazy {
         try {
@@ -153,12 +163,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val path: File?
-        get() = try {
-            methodGetPath?.invoke(mVolumeInfoObject) as? File?
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.path reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetPath?.invoke(mVolumeInfoObject) as? File?
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.path reflection failed" }
+                null
+            }
 
     private val methodGetDescription: Method? by lazy {
         try {
@@ -170,12 +181,13 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
     val description: String?
-        get() = try {
-            methodGetDescription?.invoke(mVolumeInfoObject) as? String?
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.description reflection failed" }
-            null
-        }
+        get() =
+            try {
+                methodGetDescription?.invoke(mVolumeInfoObject) as? String?
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.description reflection failed" }
+                null
+            }
 
     private val methodGetPathForUser: Method? by lazy {
         try {
@@ -189,15 +201,15 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         }
     }
 
-    fun getPathForUser(userId: Int): File? = try {
-        methodGetPathForUser?.invoke(mVolumeInfoObject, userId) as? File?
-    } catch (e: ReflectiveOperationException) {
-        log(TAG, WARN) { "VolumeInfo.getPathForUser($userId) reflection failed" }
-        null
-    }
+    fun getPathForUser(userId: Int): File? =
+        try {
+            methodGetPathForUser?.invoke(mVolumeInfoObject, userId) as? File?
+        } catch (e: ReflectiveOperationException) {
+            log(TAG, WARN) { "VolumeInfo.getPathForUser($userId) reflection failed" }
+            null
+        }
 
-    override fun toString(): String =
-        "VolumeInfoX(fsUuid=$fsUuid,state=$state,path=$path,description=$description,disk=$disk)"
+    override fun toString(): String = "VolumeInfoX(fsUuid=$fsUuid,state=$state,path=$path,description=$description,disk=$disk)"
 
     companion object {
         private val TAG = logTag("VolumeInfoX")
@@ -222,14 +234,15 @@ class VolumeInfoX internal constructor(private val mVolumeInfoObject: Any) {
         private const val ID_EMULATED_INTERNAL = "emulated"
 
         @SuppressLint("PrivateApi")
-        fun getEnvironmentForState(state: Int): String? = try {
-            val volumeInfoClass = Class.forName("android.os.storage.VolumeInfo")
-            val methodGetEnvironmentForState =
-                volumeInfoClass.getMethod("getEnvironmentForState", Int::class.javaPrimitiveType)
-            methodGetEnvironmentForState.invoke(null, state) as String?
-        } catch (e: ReflectiveOperationException) {
-            log(TAG, WARN) { "VolumeInfo.getEnvironmentForState reflection failed" }
-            null
-        }
+        fun getEnvironmentForState(state: Int): String? =
+            try {
+                val volumeInfoClass = Class.forName("android.os.storage.VolumeInfo")
+                val methodGetEnvironmentForState =
+                    volumeInfoClass.getMethod("getEnvironmentForState", Int::class.javaPrimitiveType)
+                methodGetEnvironmentForState.invoke(null, state) as String?
+            } catch (e: ReflectiveOperationException) {
+                log(TAG, WARN) { "VolumeInfo.getEnvironmentForState reflection failed" }
+                null
+            }
     }
 }

@@ -23,8 +23,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.crawl
 import eu.darken.sdmse.automation.core.common.pkgId
-import eu.darken.sdmse.automation.core.debug.AcsSimulation
 import eu.darken.sdmse.automation.core.common.toNodeInfo
+import eu.darken.sdmse.automation.core.debug.AcsSimulation
 import eu.darken.sdmse.automation.core.errors.AutomationNoConsentException
 import eu.darken.sdmse.automation.core.errors.AutomationOverlayException
 import eu.darken.sdmse.automation.core.errors.UserCancelledAutomationException
@@ -32,9 +32,6 @@ import eu.darken.sdmse.automation.ui.AutomationOverlay
 import eu.darken.sdmse.automation.ui.AutomationOverlayState
 import eu.darken.sdmse.automation.ui.OverlayLifecycleOwner
 import eu.darken.sdmse.common.coroutine.DispatcherProvider
-import eu.darken.sdmse.common.device.DeviceDetective
-import eu.darken.sdmse.common.theming.SdmSeTheme
-import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.common.datastore.value
 import eu.darken.sdmse.common.debug.Bugs
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
@@ -44,11 +41,15 @@ import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
 import eu.darken.sdmse.common.debug.logging.asLog
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
+import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.hasApiLevel
 import eu.darken.sdmse.common.isValidAndroidEntryPoint
 import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.progress.Progress
+import eu.darken.sdmse.common.theming.SdmSeTheme
+import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.main.core.GeneralSettings
+import eu.darken.sdmse.setup.SetupBinding
 import eu.darken.sdmse.setup.SetupModule
 import eu.darken.sdmse.setup.automation.mightBeRestrictedDueToSideload
 import kotlinx.coroutines.CancellationException
@@ -80,12 +81,16 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import javax.inject.Inject
-import eu.darken.sdmse.setup.SetupBinding
 import kotlin.coroutines.resume
 
 @Keep
 @AndroidEntryPoint
-class AutomationService : AccessibilityService(), AutomationHost, AutomationServiceHandle, Progress.Host, Progress.Client {
+class AutomationService :
+    AccessibilityService(),
+    AutomationHost,
+    AutomationServiceHandle,
+    Progress.Host,
+    Progress.Client {
     @Inject lateinit var dispatcher: DispatcherProvider
     private val serviceScope: CoroutineScope by lazy { CoroutineScope(dispatcher.Default + SupervisorJob()) }
     override val scope: CoroutineScope get() = serviceScope
@@ -99,8 +104,13 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
     private val acsConsent by lazy { AcsConsent(generalSettings.hasAcsConsent.flow, serviceScope) }
 
     @Inject lateinit var automationManager: AutomationManager
-    @Inject @SetupBinding(SetupModule.Type.AUTOMATION) lateinit var automationSetupModule: SetupModule
+
+    @Inject
+    @SetupBinding(SetupModule.Type.AUTOMATION)
+    lateinit var automationSetupModule: SetupModule
+
     @Inject lateinit var screenState: ScreenState
+
     @Inject lateinit var deviceDetective: DeviceDetective
 
     private lateinit var windowManager: WindowManager
@@ -126,9 +136,10 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
         pkgs
     }
 
-    private val automationEvents = MutableSharedFlow<Snapshot>(
-        extraBufferCapacity = 10,
-    )
+    private val automationEvents =
+        MutableSharedFlow<Snapshot>(
+            extraBufferCapacity = 10,
+        )
     override val events: Flow<AutomationEvent> = automationEvents
 
     private val hostState = MutableStateFlow(AutomationHost.State())
@@ -140,6 +151,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
 
     private val progressPub = MutableStateFlow<Progress.Data?>(null)
     override val progress: Flow<Progress.Data?> = progressPub
+
     override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
         val newValue = update(progressPub.value)
         progressPub.value = newValue
@@ -148,10 +160,11 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
 
     override val service: AccessibilityService get() = this
 
-    private val screenLogger = MutableSharedFlow<Snapshot>(
-        extraBufferCapacity = 5,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
+    private val screenLogger =
+        MutableSharedFlow<Snapshot>(
+            extraBufferCapacity = 5,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
 
     data class Snapshot(
         override val id: UUID = UUID.randomUUID(),
@@ -181,8 +194,8 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
         log(TAG) { "Consent cache primed: ${acsConsent.current}" }
 
         serviceScope.launch {
-            if (withContext(dispatcher.IO) { mightBeRestrictedDueToSideload() }
-                && !generalSettings.hasPassedAppOpsRestrictions.value()
+            if (withContext(dispatcher.IO) { mightBeRestrictedDueToSideload() } &&
+                !generalSettings.hasPassedAppOpsRestrictions.value()
             ) {
                 log(TAG, INFO) { "We are not restricted by app ops." }
                 generalSettings.hasPassedAppOpsRestrictions.value(true)
@@ -216,8 +229,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
                         updateOverlay(visible = false, passthrough = true)
                     }
                 }
-            }
-            .launchIn(serviceScope)
+            }.launchIn(serviceScope)
 
         currentTask
             .map { it?.first }
@@ -232,12 +244,10 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
                     ?.crawl()
                     ?.forEach { log(TAG, VERBOSE) { "ACS-DEBUG: ${it.infoShort}" } }
                 log(TAG, VERBOSE) { "ACS-DEBUG -- $id -- STOP -- ------------------------------" }
-            }
-            .retry {
+            }.retry {
                 log(TAG, ERROR) { "Failed to log screen: ${it.asLog()}" }
                 true
-            }
-            .launchIn(serviceScope)
+            }.launchIn(serviceScope)
     }
 
     override fun onInterrupt() {
@@ -277,11 +287,12 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
         super.onDestroy()
     }
 
-    override suspend fun windowRoot(): ACSNodeInfo? = suspendCancellableCoroutine {
-        val rootNode: ACSNodeInfo? = rootInActiveWindow?.toNodeInfo()?.let { AcsSimulation.windowRoot(it) }
-        log(TAG, VERBOSE) { "Providing windowRoot: $rootNode" }
-        it.resume(rootNode)
-    }
+    override suspend fun windowRoot(): ACSNodeInfo? =
+        suspendCancellableCoroutine {
+            val rootNode: ACSNodeInfo? = rootInActiveWindow?.toNodeInfo()?.let { AcsSimulation.windowRoot(it) }
+            log(TAG, VERBOSE) { "Providing windowRoot: $rootNode" }
+            it.resume(rootNode)
+        }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (acsConsent.current != true) {
@@ -291,18 +302,19 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
 
         if (!automationProcessor.hasTask) return
 
-        val eventCopy = if (hasApiLevel(30)) {
-            @Suppress("NewApi")
-            AccessibilityEvent(event)
-        } else {
-            try {
-                @Suppress("DEPRECATION")
-                AccessibilityEvent.obtain(event)
-            } catch (e: Exception) {
-                log(TAG, ERROR) { "Failed to obtain accessibility event copy $event: ${e.asLog()}" }
-                return
+        val eventCopy =
+            if (hasApiLevel(30)) {
+                @Suppress("NewApi")
+                AccessibilityEvent(event)
+            } else {
+                try {
+                    @Suppress("DEPRECATION")
+                    AccessibilityEvent.obtain(event)
+                } catch (e: Exception) {
+                    log(TAG, ERROR) { "Failed to obtain accessibility event copy $event: ${e.asLog()}" }
+                    return
+                }
             }
-        }
 
         val snapshot = Snapshot(event = eventCopy)
 
@@ -314,17 +326,18 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
         }
     }
 
-    private val overlayParams: WindowManager.LayoutParams = WindowManager.LayoutParams().apply {
-        type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-        format = PixelFormat.TRANSLUCENT
-        flags = flags or
+    private val overlayParams: WindowManager.LayoutParams =
+        WindowManager.LayoutParams().apply {
+            type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+            format = PixelFormat.TRANSLUCENT
+            flags = flags or
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        width = WindowManager.LayoutParams.MATCH_PARENT
-        height = WindowManager.LayoutParams.MATCH_PARENT
-        gravity = Gravity.BOTTOM
-    }
+            width = WindowManager.LayoutParams.MATCH_PARENT
+            height = WindowManager.LayoutParams.MATCH_PARENT
+            gravity = Gravity.BOTTOM
+        }
 
     private var currentOptions: AutomationHost.Options = AutomationHost.Options()
     private val optionsLock = Mutex()
@@ -346,11 +359,12 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
             cv.alpha = if (visible) 1f else 0f
             log(TAG, INFO) { "Updated controlView alpha to ${cv.alpha}" }
 
-            overlayParams.flags = if (passthrough) {
-                overlayParams.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-            } else {
-                overlayParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
-            }
+            overlayParams.flags =
+                if (passthrough) {
+                    overlayParams.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                } else {
+                    overlayParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                }
             log(TAG, INFO) { "Updating view layout with flags=${overlayParams.flags}" }
             windowManager.updateViewLayout(cv, overlayParams)
             log(TAG, INFO) { "View layout updated successfully" }
@@ -372,7 +386,10 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
     }
 
     /** Idempotent, used by both the setup guard and the regular teardown. */
-    private suspend fun cleanUpOverlay(id: Int, handle: OverlayHandle) = optionsLock.withLock {
+    private suspend fun cleanUpOverlay(
+        id: Int,
+        handle: OverlayHandle,
+    ) = optionsLock.withLock {
         if (handle.cleanedUp) {
             log(TAG, VERBOSE) { "cleanUpOverlay($id): Already cleaned up" }
             return@withLock
@@ -395,10 +412,11 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
             // the main thread is wedged. Nothing needs to wait for it: the dispose has no ordering
             // requirement against the rest of the teardown, the handle's fields are nulled right after,
             // and the ComposeView disposes its composition on detach regardless.
-            val posted = Handler(Looper.getMainLooper()).post {
-                runCatching { lifecycle?.onDestroy() }
-                    .onFailure { log(TAG, WARN) { "cleanUpOverlay($id): Failed to dispose lifecycle: ${it.asLog()}" } }
-            }
+            val posted =
+                Handler(Looper.getMainLooper()).post {
+                    runCatching { lifecycle?.onDestroy() }
+                        .onFailure { log(TAG, WARN) { "cleanUpOverlay($id): Failed to dispose lifecycle: ${it.asLog()}" } }
+                }
             if (!posted) log(TAG, ERROR) { "cleanUpOverlay($id): Main looper rejected the lifecycle dispose" }
             controlView = null
             overlayLifecycle = null
@@ -407,242 +425,255 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
         }
     }
 
-    private suspend fun removeOverlayView(id: Int, view: ComposeView) {
+    private suspend fun removeOverlayView(
+        id: Int,
+        view: ComposeView,
+    ) {
         val isDetached = CompletableDeferred<Unit>()
-        val listener = object : View.OnAttachStateChangeListener {
-            override fun onViewDetachedFromWindow(v: View) {
-                v.removeOnAttachStateChangeListener(this)
-                log(TAG) { "removeOverlayView($id): controlView removed: $v" }
-                isDetached.complete(Unit)
-            }
+        val listener =
+            object : View.OnAttachStateChangeListener {
+                override fun onViewDetachedFromWindow(v: View) {
+                    v.removeOnAttachStateChangeListener(this)
+                    log(TAG) { "removeOverlayView($id): controlView removed: $v" }
+                    isDetached.complete(Unit)
+                }
 
-            override fun onViewAttachedToWindow(v: View) {}
-        }
+                override fun onViewAttachedToWindow(v: View) {}
+            }
         val mainHandler = Handler(Looper.getMainLooper())
         // Watchdog, not a budget: this should never fire, but a wedged main thread or a detach callback
         // that never arrives must not pin taskLock forever. The removal is posted instead of dispatched
         // via `withContext(dispatcher.Main)`, because a structured dispatch can't be abandoned while the
         // main thread is stuck, which is the exact scenario this timeout exists for.
-        val removed = withTimeoutOrNull(OVERLAY_REMOVAL_TIMEOUT_MS) {
-            val posted = mainHandler.post {
-                try {
-                    view.addOnAttachStateChangeListener(listener)
-                    log(TAG) { "removeOverlayView($id): Removing controlView: $view" }
-                    windowManager.removeView(view)
-                } catch (e: Exception) {
-                    view.removeOnAttachStateChangeListener(listener)
-                    log(TAG, ERROR) { "removeOverlayView($id): Failed to remove controlView: ${e.asLog()}" }
-                    isDetached.completeExceptionally(e)
+        val removed =
+            withTimeoutOrNull(OVERLAY_REMOVAL_TIMEOUT_MS) {
+                val posted =
+                    mainHandler.post {
+                        try {
+                            view.addOnAttachStateChangeListener(listener)
+                            log(TAG) { "removeOverlayView($id): Removing controlView: $view" }
+                            windowManager.removeView(view)
+                        } catch (e: Exception) {
+                            view.removeOnAttachStateChangeListener(listener)
+                            log(TAG, ERROR) { "removeOverlayView($id): Failed to remove controlView: ${e.asLog()}" }
+                            isDetached.completeExceptionally(e)
+                        }
+                    }
+                if (!posted) {
+                    log(TAG, ERROR) { "removeOverlayView($id): Main looper rejected the removal: $view" }
+                    isDetached.completeExceptionally(IllegalStateException("Main looper is not accepting messages"))
                 }
+                isDetached.await()
             }
-            if (!posted) {
-                log(TAG, ERROR) { "removeOverlayView($id): Main looper rejected the removal: $view" }
-                isDetached.completeExceptionally(IllegalStateException("Main looper is not accepting messages"))
-            }
-            isDetached.await()
-        }
         if (removed == null) {
             log(TAG, WARN) {
                 "removeOverlayView($id): Timeout after ${OVERLAY_REMOVAL_TIMEOUT_MS}ms, overlay may be orphaned: $view"
             }
             // Not awaited: the main thread is unresponsive, this only reports back if it recovers.
-            val posted = mainHandler.post {
-                view.removeOnAttachStateChangeListener(listener)
-                log(TAG, WARN) {
-                    "removeOverlayView($id): Post-timeout state, isAttachedToWindow=${view.isAttachedToWindow}: $view"
+            val posted =
+                mainHandler.post {
+                    view.removeOnAttachStateChangeListener(listener)
+                    log(TAG, WARN) {
+                        "removeOverlayView($id): Post-timeout state, isAttachedToWindow=${view.isAttachedToWindow}: $view"
+                    }
                 }
-            }
             if (!posted) log(TAG, ERROR) { "removeOverlayView($id): Main looper rejected the orphan check: $view" }
         }
     }
 
-    override suspend fun changeOptions(
-        action: (AutomationHost.Options) -> AutomationHost.Options
-    ) = optionsLock.withLock {
-        val newOptions = action(currentOptions)
+    override suspend fun changeOptions(action: (AutomationHost.Options) -> AutomationHost.Options) =
+        optionsLock.withLock {
+            val newOptions = action(currentOptions)
 
-        log(TAG, VERBOSE) { "changeOptions(): Old options: $currentOptions" }
-        log(TAG, VERBOSE) { "changeOptions(): New options: $newOptions" }
+            log(TAG, VERBOSE) { "changeOptions(): Old options: $currentOptions" }
+            log(TAG, VERBOSE) { "changeOptions(): New options: $newOptions" }
 
-        serviceInfo = newOptions.accessibilityServiceInfo
+            serviceInfo = newOptions.accessibilityServiceInfo
 
-        overlayState.update {
-            it.copy(
-                title = newOptions.controlPanelTitle,
-                subtitle = newOptions.controlPanelSubtitle,
-            )
+            overlayState.update {
+                it.copy(
+                    title = newOptions.controlPanelTitle,
+                    subtitle = newOptions.controlPanelSubtitle,
+                )
+            }
+
+            log(TAG) { "changeOptions(): isOverlayBlocked=$isOverlayBlocked" }
+            if (!isOverlayBlocked) {
+                updateOverlay(visible = newOptions.showOverlay, passthrough = newOptions.passthrough)
+            }
+
+            delay(200)
+            log(TAG, VERBOSE) { "changeOptions(): Updating new hostState" }
+            currentOptions = newOptions
+            hostState.update {
+                it.copy(
+                    passthrough = newOptions.passthrough,
+                    hasOverlay = newOptions.showOverlay,
+                )
+            }
+            log(TAG, VERBOSE) { "changeOptions(): New options applied." }
         }
-
-        log(TAG) { "changeOptions(): isOverlayBlocked=$isOverlayBlocked" }
-        if (!isOverlayBlocked) {
-            updateOverlay(visible = newOptions.showOverlay, passthrough = newOptions.passthrough)
-        }
-
-        delay(200)
-        log(TAG, VERBOSE) { "changeOptions(): Updating new hostState" }
-        currentOptions = newOptions
-        hostState.update {
-            it.copy(
-                passthrough = newOptions.passthrough,
-                hasOverlay = newOptions.showOverlay
-            )
-        }
-        log(TAG, VERBOSE) { "changeOptions(): New options applied." }
-    }
 
     private var currentTask = MutableStateFlow<Pair<AutomationTask, Job>?>(null)
     private val taskLock = Mutex()
 
-    override suspend fun submit(task: AutomationTask): AutomationTask.Result = taskLock.withLock {
-        val id = task.hashCode()
-        log(TAG, INFO) { "submit($id): $task" }
+    override suspend fun submit(task: AutomationTask): AutomationTask.Result =
+        taskLock.withLock {
+            val id = task.hashCode()
+            log(TAG, INFO) { "submit($id): $task" }
 
-        if (acsConsent.await() != true) {
-            log(TAG, WARN) { "submit($id): Missing consent for accessibility service, skipping task." }
-            throw AutomationNoConsentException()
-        }
+            if (acsConsent.await() != true) {
+                log(TAG, WARN) { "submit($id): Missing consent for accessibility service, skipping task." }
+                throw AutomationNoConsentException()
+            }
 
-        val themeStateSnapshot = ThemeState(
-            mode = generalSettings.themeMode.value(),
-            style = generalSettings.themeStyle.value(),
-            // Include the user's chosen palette — omitting it pinned the overlay to the GREEN default.
-            color = generalSettings.themeColor.value(),
-        )
-        val overlay = OverlayHandle()
-
-        try {
-            withContext(dispatcher.Main) {
-                val themedContext = ContextThemeWrapper(
-                    this@AutomationService,
-                    eu.darken.sdmse.common.ui.R.style.AppTheme,
+            val themeStateSnapshot =
+                ThemeState(
+                    mode = generalSettings.themeMode.value(),
+                    style = generalSettings.themeStyle.value(),
+                    // Include the user's chosen palette — omitting it pinned the overlay to the GREEN default.
+                    color = generalSettings.themeColor.value(),
                 )
-                val lifecycle = OverlayLifecycleOwner().apply { onCreate() }
-                overlay.lifecycle = lifecycle
-                try {
-                    val composeView = ComposeView(themedContext).apply {
-                        setViewTreeLifecycleOwner(lifecycle)
-                        setViewTreeViewModelStoreOwner(lifecycle)
-                        setViewTreeSavedStateRegistryOwner(lifecycle)
-                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-                        alpha = 0f
-                        setContent {
-                            SdmSeTheme(state = themeStateSnapshot) {
-                                val s by overlayState.collectAsState()
-                                AutomationOverlay(
-                                    state = s,
-                                    isTv = isTvDevice,
-                                    showHomeCancelHint = isTvDevice && homePackages.isNotEmpty(),
-                                    onCancel = { userCancelCurrentTask() },
-                                )
+            val overlay = OverlayHandle()
+
+            try {
+                withContext(dispatcher.Main) {
+                    val themedContext =
+                        ContextThemeWrapper(
+                            this@AutomationService,
+                            eu.darken.sdmse.common.ui.R.style.AppTheme,
+                        )
+                    val lifecycle = OverlayLifecycleOwner().apply { onCreate() }
+                    overlay.lifecycle = lifecycle
+                    try {
+                        val composeView =
+                            ComposeView(themedContext).apply {
+                                setViewTreeLifecycleOwner(lifecycle)
+                                setViewTreeViewModelStoreOwner(lifecycle)
+                                setViewTreeSavedStateRegistryOwner(lifecycle)
+                                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                                alpha = 0f
+                                setContent {
+                                    SdmSeTheme(state = themeStateSnapshot) {
+                                        val s by overlayState.collectAsState()
+                                        AutomationOverlay(
+                                            state = s,
+                                            isTv = isTvDevice,
+                                            showHomeCancelHint = isTvDevice && homePackages.isNotEmpty(),
+                                            onCancel = { userCancelCurrentTask() },
+                                        )
+                                    }
+                                }
+                            }
+                        overlay.view = composeView
+                        log(TAG) { "submit($id): Adding controlView" }
+                        windowManager.addView(composeView, overlayParams)
+                        // Marked attached right here: a cancellation observed while this dispatch returns
+                        // would leave the window attached while the shared fields are still unassigned.
+                        overlay.attached = true
+                        controlView = composeView
+                        overlayLifecycle = lifecycle
+                    } catch (e: WindowManager.BadTokenException) {
+                        log(TAG, ERROR) { "submit($id): Failed to add controlView: ${e.asLog()}" }
+                        throw AutomationOverlayException(e)
+                    } catch (e: Exception) {
+                        log(TAG, ERROR) { "submit($id): Failed to set up controlView: ${e.asLog()}" }
+                        throw e
+                    }
+                }
+
+                changeOptions { AutomationHost.Options() }
+                updateProgress { Progress.Data() }
+            } catch (e: Throwable) {
+                // Includes cancellation: the cleanup has to finish before taskLock is released, otherwise
+                // the next task starts on top of an orphaned overlay.
+                if (e is CancellationException) {
+                    log(TAG, INFO) { "submit($id): Setup was cancelled, cleaning up overlay" }
+                } else {
+                    log(TAG, ERROR) { "submit($id): Setup failed, cleaning up overlay: ${e.asLog()}" }
+                }
+                withContext(NonCancellable) {
+                    runCatching { cleanUpOverlay(id, overlay) }
+                        .onFailure { log(TAG, ERROR) { "submit($id): Overlay cleanup failed: ${it.asLog()}" } }
+                }
+                throw e
+            }
+
+            val deferred =
+                serviceScope.async {
+                    try {
+                        log(TAG) { "submit($id): Processing task..." }
+                        automationProcessor.process(task).also { log(TAG, INFO) { "submit($id): ... task processed." } }
+                    } catch (e: Exception) {
+                        log(TAG) { "submit($id) task ended with exception: ${e.asLog()}" }
+                        throw e
+                    } finally {
+                        withContext(NonCancellable) {
+                            try {
+                                updateProgress { null }
+                                // Mirror of the reset before the task: modules widen the accessibility config
+                                // (e.g. ClearCacheModule uses TYPES_ALL_MASK) and without this the service stays
+                                // subscribed to every event on the device for the rest of the process lifetime,
+                                // even though onAccessibilityEvent() drops them all while no task is active.
+                                // Before removing the controlView, so the overlay is hidden while still attached.
+                                runCatching { changeOptions { AutomationHost.Options() } }
+                                    .onFailure { log(TAG, WARN) { "submit($id): Failed to restore options: ${it.asLog()}" } }
+                                cleanUpOverlay(id, overlay)
+                            } catch (e: Exception) {
+                                // Not rethrown: submit() only join()s this task when its caller was cancelled,
+                                // so a teardown failure would have nowhere to surface anyway.
+                                log(TAG, ERROR) { "submit($id): Teardown failed: ${e.asLog()}" }
+                            } finally {
+                                currentTask.value = null
+                                automationManager.setCurrentTask(null)
+                                log(TAG) { "submit($id): ...task complete" }
                             }
                         }
                     }
-                    overlay.view = composeView
-                    log(TAG) { "submit($id): Adding controlView" }
-                    windowManager.addView(composeView, overlayParams)
-                    // Marked attached right here: a cancellation observed while this dispatch returns
-                    // would leave the window attached while the shared fields are still unassigned.
-                    overlay.attached = true
-                    controlView = composeView
-                    overlayLifecycle = lifecycle
-                } catch (e: WindowManager.BadTokenException) {
-                    log(TAG, ERROR) { "submit($id): Failed to add controlView: ${e.asLog()}" }
-                    throw AutomationOverlayException(e)
-                } catch (e: Exception) {
-                    log(TAG, ERROR) { "submit($id): Failed to set up controlView: ${e.asLog()}" }
-                    throw e
                 }
+            currentTask.value = task to deferred
+            automationManager.setCurrentTask(task)
+
+            // On TV the overlay Cancel button is unreachable by D-pad. Instead, watch for the user
+            // surfacing the home screen (Home button) during the task and treat it as a cancel.
+            // Launched after currentTask is assigned so the cancel can't no-op; torn down with the task.
+            if (isTvDevice && homePackages.isNotEmpty()) {
+                val leaveGuardJob =
+                    leaveSignals(
+                        foregroundPkgs =
+                            automationEvents
+                                .filter { it.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED }
+                                .map { it.pkgId },
+                        homePkgs = homePackages,
+                        graceMs = LEAVE_CANCEL_GRACE_MS,
+                    ).onEach {
+                        // Re-check the overlay is still armed: finishAutomation() hides it before its own
+                        // BACK/HOME exit navigation, so the engine's exit isn't misread as a user-leave.
+                        if (hostState.value.hasOverlay) {
+                            log(TAG, INFO) { "submit($id): User left to home screen, cancelling task" }
+                            userCancelCurrentTask()
+                        } else {
+                            // E.g. task-startup navigation before the spec armed the overlay. The guard
+                            // re-arms: the next home sighting emits again.
+                            log(TAG) { "submit($id): Home sighting while overlay isn't armed, ignoring" }
+                        }
+                    }.launchIn(serviceScope)
+                deferred.invokeOnCompletion { leaveGuardJob.cancel() }
             }
 
-            changeOptions { AutomationHost.Options() }
-            updateProgress { Progress.Data() }
-        } catch (e: Throwable) {
-            // Includes cancellation: the cleanup has to finish before taskLock is released, otherwise
-            // the next task starts on top of an orphaned overlay.
-            if (e is CancellationException) {
-                log(TAG, INFO) { "submit($id): Setup was cancelled, cleaning up overlay" }
-            } else {
-                log(TAG, ERROR) { "submit($id): Setup failed, cleaning up overlay: ${e.asLog()}" }
-            }
-            withContext(NonCancellable) {
-                runCatching { cleanUpOverlay(id, overlay) }
-                    .onFailure { log(TAG, ERROR) { "submit($id): Overlay cleanup failed: ${it.asLog()}" } }
-            }
-            throw e
+            log(TAG) { "submit($id): ...waiting for result" }
+            deferred
+                .awaitAutomationResult(tag = TAG, logId = "submit($id)")
+                .also { log(TAG) { "submit($id): Result available: $it" } }
         }
-
-        val deferred = serviceScope.async {
-            try {
-                log(TAG) { "submit($id): Processing task..." }
-                automationProcessor.process(task).also { log(TAG, INFO) { "submit($id): ... task processed." } }
-            } catch (e: Exception) {
-                log(TAG) { "submit($id) task ended with exception: ${e.asLog()}" }
-                throw e
-            } finally {
-                withContext(NonCancellable) {
-                    try {
-                        updateProgress { null }
-                        // Mirror of the reset before the task: modules widen the accessibility config
-                        // (e.g. ClearCacheModule uses TYPES_ALL_MASK) and without this the service stays
-                        // subscribed to every event on the device for the rest of the process lifetime,
-                        // even though onAccessibilityEvent() drops them all while no task is active.
-                        // Before removing the controlView, so the overlay is hidden while still attached.
-                        runCatching { changeOptions { AutomationHost.Options() } }
-                            .onFailure { log(TAG, WARN) { "submit($id): Failed to restore options: ${it.asLog()}" } }
-                        cleanUpOverlay(id, overlay)
-                    } catch (e: Exception) {
-                        // Not rethrown: submit() only join()s this task when its caller was cancelled,
-                        // so a teardown failure would have nowhere to surface anyway.
-                        log(TAG, ERROR) { "submit($id): Teardown failed: ${e.asLog()}" }
-                    } finally {
-                        currentTask.value = null
-                        automationManager.setCurrentTask(null)
-                        log(TAG) { "submit($id): ...task complete" }
-                    }
-                }
-            }
-        }
-        currentTask.value = task to deferred
-        automationManager.setCurrentTask(task)
-
-        // On TV the overlay Cancel button is unreachable by D-pad. Instead, watch for the user
-        // surfacing the home screen (Home button) during the task and treat it as a cancel.
-        // Launched after currentTask is assigned so the cancel can't no-op; torn down with the task.
-        if (isTvDevice && homePackages.isNotEmpty()) {
-            val leaveGuardJob = leaveSignals(
-                foregroundPkgs = automationEvents
-                    .filter { it.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED }
-                    .map { it.pkgId },
-                homePkgs = homePackages,
-                graceMs = LEAVE_CANCEL_GRACE_MS,
-            )
-                .onEach {
-                    // Re-check the overlay is still armed: finishAutomation() hides it before its own
-                    // BACK/HOME exit navigation, so the engine's exit isn't misread as a user-leave.
-                    if (hostState.value.hasOverlay) {
-                        log(TAG, INFO) { "submit($id): User left to home screen, cancelling task" }
-                        userCancelCurrentTask()
-                    } else {
-                        // E.g. task-startup navigation before the spec armed the overlay. The guard
-                        // re-arms: the next home sighting emits again.
-                        log(TAG) { "submit($id): Home sighting while overlay isn't armed, ignoring" }
-                    }
-                }
-                .launchIn(serviceScope)
-            deferred.invokeOnCompletion { leaveGuardJob.cancel() }
-        }
-
-        log(TAG) { "submit($id): ...waiting for result" }
-        deferred.awaitAutomationResult(tag = TAG, logId = "submit($id)")
-            .also { log(TAG) { "submit($id): Result available: $it" } }
-    }
 
     /** Hide the overlay and cancel the running task as if the user pressed Cancel (overlay button / TV Home). */
     private fun userCancelCurrentTask() {
-        val (_, job) = currentTask.value ?: run {
-            log(TAG, WARN) { "userCancelCurrentTask(): No task to cancel" }
-            return
-        }
+        val (_, job) =
+            currentTask.value ?: run {
+                log(TAG, WARN) { "userCancelCurrentTask(): No task to cancel" }
+                return
+            }
         serviceScope.launch {
             changeOptions { options ->
                 // This isn't joined by anyone, so it can run after the next task has started. Only act

@@ -13,21 +13,22 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class MotdSettings @Inject constructor(
-    @ApplicationContext private val context: Context,
-    json: Json,
-) {
-    private val Context.dataStore by preferencesDataStore(name = "settings_motd")
+class MotdSettings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        json: Json,
+    ) {
+        private val Context.dataStore by preferencesDataStore(name = "settings_motd")
 
-    val dataStore: DataStore<Preferences>
-        get() = context.dataStore
+        val dataStore: DataStore<Preferences>
+            get() = context.dataStore
 
-    val lastMotd = dataStore.createValue<MotdState?>("motd.state.cache", null, json)
-    val lastDismissedMotd = dataStore.createValue<UUID?>("motd.last.dismissed", null, json)
-    val isMotdEnabled = dataStore.createValue("motd.enabled", true)
+        val lastMotd = dataStore.createValue<MotdState?>("motd.state.cache", null, json)
+        val lastDismissedMotd = dataStore.createValue<UUID?>("motd.last.dismissed", null, json)
+        val isMotdEnabled = dataStore.createValue("motd.enabled", true)
 
-
-    companion object {
-        internal val TAG = logTag("Motd", "Settings")
+        companion object {
+            internal val TAG = logTag("Motd", "Settings")
+        }
     }
-}

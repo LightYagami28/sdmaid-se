@@ -4,7 +4,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
-
 class CoilTempFilesTest : BaseTest() {
     @Test fun `legacy cleanup tmp file path matching`() {
         CoilTempFiles.NAME_REGEX.matches("tmp9050482114132890229.tmp") shouldBe true

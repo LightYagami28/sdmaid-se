@@ -36,57 +36,57 @@ import javax.inject.Singleton
  * no matter which route produced it.
  */
 @Singleton
-class UninstallWatcherControl @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @AppScope private val appScope: CoroutineScope,
-    private val packageManager: PackageManager,
-    private val settings: CorpseFinderSettings,
-    private val upgradeRepo: UpgradeRepo,
-) {
-    private val started = AtomicBoolean(false)
+class UninstallWatcherControl
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        @AppScope private val appScope: CoroutineScope,
+        private val packageManager: PackageManager,
+        private val settings: CorpseFinderSettings,
+        private val upgradeRepo: UpgradeRepo,
+    ) {
+        private val started = AtomicBoolean(false)
 
-    fun start() {
-        if (!started.compareAndSet(false, true)) return
-        log(TAG, VERBOSE) { "start()" }
+        fun start() {
+            if (!started.compareAndSet(false, true)) return
+            log(TAG, VERBOSE) { "start()" }
 
-        combine(
-            settings.isWatcherEnabled.flow,
-            upgradeRepo.upgradeInfo,
-        ) { enabled, info ->
-            when {
-                !enabled -> false
-                info.isSettled && info.error == null -> info.isPro
-                // An entitlement that hasn't resolved yet, or whose lookup failed, is not an answer of
-                // "not pro" - acting on it would disable a paying user's receiver. Leave it untouched.
-                else -> null
+            combine(
+                settings.isWatcherEnabled.flow,
+                upgradeRepo.upgradeInfo,
+            ) { enabled, info ->
+                when {
+                    !enabled -> false
+                    info.isSettled && info.error == null -> info.isPro
+                    // An entitlement that hasn't resolved yet, or whose lookup failed, is not an answer of
+                    // "not pro" - acting on it would disable a paying user's receiver. Leave it untouched.
+                    else -> null
+                }
+            }.filterNotNull()
+                .catch {
+                    // DataStoreValue.flow carries no catch and @AppScope has no CoroutineExceptionHandler,
+                    // so an escaping throw here would kill the process at app start. No retry: a corrupt
+                    // preferences file stays corrupt, the next launch tries again.
+                    if (it.hasCause(CancellationException::class)) throw it
+                    log(TAG, WARN) { "Reconciliation flow failed: ${it.asLog()}" }
+                }.onEach { desired -> reconcile(desired) }
+                .launchIn(appScope)
+        }
+
+        private fun reconcile(desired: Boolean) {
+            try {
+                val component = ComponentName(context, UninstallWatcherReceiver::class.java)
+                // The receiver ships `enabled="false"`, so DEFAULT and DISABLED are the same outcome here.
+                val current = packageManager.isSelfComponentExplicitlyEnabled(component)
+                log(TAG, INFO) { "reconcile(): desired=$desired, current=$current, write=${desired != current}" }
+                if (desired == current) return
+                packageManager.toggleSelfComponent(component, desired)
+            } catch (e: Exception) {
+                log(TAG, WARN) { "reconcile($desired) failed: ${e.asLog()}" }
             }
         }
-            .filterNotNull()
-            .catch {
-                // DataStoreValue.flow carries no catch and @AppScope has no CoroutineExceptionHandler,
-                // so an escaping throw here would kill the process at app start. No retry: a corrupt
-                // preferences file stays corrupt, the next launch tries again.
-                if (it.hasCause(CancellationException::class)) throw it
-                log(TAG, WARN) { "Reconciliation flow failed: ${it.asLog()}" }
-            }
-            .onEach { desired -> reconcile(desired) }
-            .launchIn(appScope)
-    }
 
-    private fun reconcile(desired: Boolean) {
-        try {
-            val component = ComponentName(context, UninstallWatcherReceiver::class.java)
-            // The receiver ships `enabled="false"`, so DEFAULT and DISABLED are the same outcome here.
-            val current = packageManager.isSelfComponentExplicitlyEnabled(component)
-            log(TAG, INFO) { "reconcile(): desired=$desired, current=$current, write=${desired != current}" }
-            if (desired == current) return
-            packageManager.toggleSelfComponent(component, desired)
-        } catch (e: Exception) {
-            log(TAG, WARN) { "reconcile($desired) failed: ${e.asLog()}" }
+        companion object {
+            private val TAG = logTag("CorpseFinder", "Watcher", "Uninstall", "Control")
         }
     }
-
-    companion object {
-        private val TAG = logTag("CorpseFinder", "Watcher", "Uninstall", "Control")
-    }
-}

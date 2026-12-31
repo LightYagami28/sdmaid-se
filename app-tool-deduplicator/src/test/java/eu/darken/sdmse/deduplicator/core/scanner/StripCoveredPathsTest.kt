@@ -18,38 +18,42 @@ import testhelpers.BaseTest
 class StripCoveredPathsTest : BaseTest() {
     private fun lp(path: String) = LocalPath.build(path)
 
-    private fun createPHashGroup(vararg paths: String): PHashDuplicate.Group {
-        return PHashDuplicate.Group(
+    private fun createPHashGroup(vararg paths: String): PHashDuplicate.Group =
+        PHashDuplicate.Group(
             identifier = Duplicate.Group.Id("phash-group"),
-            duplicates = paths.map { path ->
-                PHashDuplicate(
-                    lookup = mockk {
-                        every { lookedUp } returns lp(path)
-                        every { this@mockk.path } returns path
-                    },
-                    hash = PHasher.Result(hash = PHashBits(0L)),
-                    similarity = 1.0,
-                )
-            }.toSet(),
+            duplicates =
+                paths
+                    .map { path ->
+                        PHashDuplicate(
+                            lookup =
+                                mockk {
+                                    every { lookedUp } returns lp(path)
+                                    every { this@mockk.path } returns path
+                                },
+                            hash = PHasher.Result(hash = PHashBits(0L)),
+                            similarity = 1.0,
+                        )
+                    }.toSet(),
         )
-    }
 
-    private fun createMediaGroup(vararg paths: String): MediaDuplicate.Group {
-        return MediaDuplicate.Group(
+    private fun createMediaGroup(vararg paths: String): MediaDuplicate.Group =
+        MediaDuplicate.Group(
             identifier = Duplicate.Group.Id("media-group"),
-            duplicates = paths.map { path ->
-                MediaDuplicate(
-                    lookup = mockk {
-                        every { lookedUp } returns lp(path)
-                        every { this@mockk.path } returns path
-                    },
-                    audioHash = null,
-                    frameHashes = emptyList(),
-                    similarity = 1.0,
-                )
-            }.toSet(),
+            duplicates =
+                paths
+                    .map { path ->
+                        MediaDuplicate(
+                            lookup =
+                                mockk {
+                                    every { lookedUp } returns lp(path)
+                                    every { this@mockk.path } returns path
+                                },
+                            audioHash = null,
+                            frameHashes = emptyList(),
+                            similarity = 1.0,
+                        )
+                    }.toSet(),
         )
-    }
 
     @Test
     fun `phash group - strips covered paths`() {
@@ -94,15 +98,17 @@ class StripCoveredPathsTest : BaseTest() {
 
     @Test
     fun `checksum group type - returns null`() {
-        val group = ChecksumDuplicate.Group(
-            identifier = Duplicate.Group.Id("checksum-group"),
-            duplicates = setOf(
-                mockk {
-                    every { path } returns mockk()
-                    every { lookup } returns mockk()
-                },
-            ),
-        )
+        val group =
+            ChecksumDuplicate.Group(
+                identifier = Duplicate.Group.Id("checksum-group"),
+                duplicates =
+                    setOf(
+                        mockk {
+                            every { path } returns mockk()
+                            every { lookup } returns mockk()
+                        },
+                    ),
+            )
 
         group.stripCoveredPaths(emptySet()).shouldBeNull()
     }

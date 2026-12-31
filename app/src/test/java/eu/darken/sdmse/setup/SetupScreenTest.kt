@@ -13,14 +13,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.adb.shizuku.AdbBackend
+import eu.darken.sdmse.common.adb.shizuku.ShizukuServiceState
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.files.local.LocalPath
-import eu.darken.sdmse.common.permissions.Permission
 import eu.darken.sdmse.common.files.saf.SAFPath
+import eu.darken.sdmse.common.permissions.Permission
 import eu.darken.sdmse.common.pkgs.toPkgId
-import eu.darken.sdmse.common.adb.shizuku.AdbBackend
-import eu.darken.sdmse.common.adb.shizuku.ShizukuServiceState
 import eu.darken.sdmse.setup.automation.AutomationSetupCardItem
 import eu.darken.sdmse.setup.automation.AutomationSetupModule
 import eu.darken.sdmse.setup.inventory.InventorySetupCardItem
@@ -36,11 +36,11 @@ import eu.darken.sdmse.setup.shizuku.ShizukuSetupModule
 import eu.darken.sdmse.setup.storage.StorageSetupCardItem
 import eu.darken.sdmse.setup.storage.StorageSetupModule
 import io.mockk.mockk
-import java.io.File
-import java.time.Instant
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import java.io.File
+import java.time.Instant
 import eu.darken.sdmse.common.R as CommonR
 
 class SetupScreenTest : BaseComposeRobolectricTest() {
@@ -85,9 +85,10 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `loading card shows per-type title and loading hint`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(SetupLoadingCardItem(state = LoadingState(SetupModule.Type.SAF))),
-                ),
+                uiState =
+                    SetupUiState.Cards(
+                        items = listOf(SetupLoadingCardItem(state = LoadingState(SetupModule.Type.SAF))),
+                    ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(R.string.setup_saf_card_title)).assertCountEquals(1)
@@ -98,17 +99,20 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `notification card shows body and grant button when incomplete`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        NotificationSetupCardItem(
-                            state = NotificationSetupModule.Result(
-                                missingPermission = setOf(Permission.POST_NOTIFICATIONS),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                NotificationSetupCardItem(
+                                    state =
+                                        NotificationSetupModule.Result(
+                                            missingPermission = setOf(Permission.POST_NOTIFICATIONS),
+                                        ),
+                                    onGrantAction = {},
+                                    onHelp = {},
+                                ),
                             ),
-                            onGrantAction = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(R.string.setup_notification_title)).assertCountEquals(1)
@@ -120,20 +124,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `inventory card with an incomplete list shows limitation box and open settings button`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        InventorySetupCardItem(
-                            state = InventorySetupModule.Result(
-                                missingPermission = emptySet(),
-                                access = InventorySetupModule.InventoryAccess.Incomplete,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                InventorySetupCardItem(
+                                    state =
+                                        InventorySetupModule.Result(
+                                            missingPermission = emptySet(),
+                                            access = InventorySetupModule.InventoryAccess.Incomplete,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = {},
+                                    onHelp = {},
+                                    onRetry = {},
+                                ),
                             ),
-                            onGrantAction = {},
-                            onHelp = {},
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(R.string.setup_permission_granted_label)).assertCountEquals(0)
@@ -151,20 +158,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var helpClicks = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        InventorySetupCardItem(
-                            state = InventorySetupModule.Result(
-                                missingPermission = emptySet(),
-                                access = InventorySetupModule.InventoryAccess.Incomplete,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                InventorySetupCardItem(
+                                    state =
+                                        InventorySetupModule.Result(
+                                            missingPermission = emptySet(),
+                                            access = InventorySetupModule.InventoryAccess.Incomplete,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = { settingsClicks++ },
+                                    onHelp = { helpClicks++ },
+                                    onRetry = {},
+                                ),
                             ),
-                            onGrantAction = { settingsClicks++ },
-                            onHelp = { helpClicks++ },
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onNodeWithText(context.getString(CommonR.string.general_open_system_settings_action)).performClick()
@@ -180,20 +190,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `inventory card with missing permission shows grant button and no limitation box`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        InventorySetupCardItem(
-                            state = InventorySetupModule.Result(
-                                missingPermission = setOf(Permission.GET_INSTALLED_APPS),
-                                access = InventorySetupModule.InventoryAccess.NotChecked,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                InventorySetupCardItem(
+                                    state =
+                                        InventorySetupModule.Result(
+                                            missingPermission = setOf(Permission.GET_INSTALLED_APPS),
+                                            access = InventorySetupModule.InventoryAccess.NotChecked,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = {},
+                                    onHelp = {},
+                                    onRetry = {},
+                                ),
                             ),
-                            onGrantAction = {},
-                            onHelp = {},
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(CommonR.string.general_grant_access_action)).assertCountEquals(1)
@@ -205,29 +218,35 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `inventory card with a failed probe shows the retry box and no settings button`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        InventorySetupCardItem(
-                            state = InventorySetupModule.Result(
-                                missingPermission = emptySet(),
-                                access = InventorySetupModule.InventoryAccess.ProbeFailed,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                InventorySetupCardItem(
+                                    state =
+                                        InventorySetupModule.Result(
+                                            missingPermission = emptySet(),
+                                            access = InventorySetupModule.InventoryAccess.ProbeFailed,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = {},
+                                    onHelp = {},
+                                    onRetry = {},
+                                ),
                             ),
-                            onGrantAction = {},
-                            onHelp = {},
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
-        composeRule.onAllNodesWithText(context.getString(R.string.setup_inventory_probe_failed_title))
+        composeRule
+            .onAllNodesWithText(context.getString(R.string.setup_inventory_probe_failed_title))
             .assertCountEquals(1)
-        composeRule.onAllNodesWithText(context.getString(R.string.setup_inventory_probe_failed_body))
+        composeRule
+            .onAllNodesWithText(context.getString(R.string.setup_inventory_probe_failed_body))
             .assertCountEquals(1)
         composeRule.onAllNodesWithText(context.getString(CommonR.string.general_retry_action)).assertCountEquals(1)
         composeRule.onAllNodesWithText(context.getString(CommonR.string.general_help_action)).assertCountEquals(1)
-        composeRule.onAllNodesWithText(context.getString(CommonR.string.general_open_system_settings_action))
+        composeRule
+            .onAllNodesWithText(context.getString(CommonR.string.general_open_system_settings_action))
             .assertCountEquals(0)
         composeRule.onAllNodesWithText(context.getString(R.string.setup_permission_granted_label)).assertCountEquals(0)
         composeRule.onAllNodesWithText(context.getString(R.string.setup_inventory_limitation_title)).assertCountEquals(0)
@@ -238,20 +257,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var retryClicks = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        InventorySetupCardItem(
-                            state = InventorySetupModule.Result(
-                                missingPermission = emptySet(),
-                                access = InventorySetupModule.InventoryAccess.ProbeFailed,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                InventorySetupCardItem(
+                                    state =
+                                        InventorySetupModule.Result(
+                                            missingPermission = emptySet(),
+                                            access = InventorySetupModule.InventoryAccess.ProbeFailed,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = {},
+                                    onHelp = {},
+                                    onRetry = { retryClicks++ },
+                                ),
                             ),
-                            onGrantAction = {},
-                            onHelp = {},
-                            onRetry = { retryClicks++ },
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onNodeWithText(context.getString(CommonR.string.general_retry_action)).performClick()
@@ -265,20 +287,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var helpClicks = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        InventorySetupCardItem(
-                            state = InventorySetupModule.Result(
-                                missingPermission = emptySet(),
-                                access = InventorySetupModule.InventoryAccess.ProbeFailed,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                InventorySetupCardItem(
+                                    state =
+                                        InventorySetupModule.Result(
+                                            missingPermission = emptySet(),
+                                            access = InventorySetupModule.InventoryAccess.ProbeFailed,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = {},
+                                    onHelp = { helpClicks++ },
+                                    onRetry = {},
+                                ),
                             ),
-                            onGrantAction = {},
-                            onHelp = { helpClicks++ },
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onNodeWithText(context.getString(CommonR.string.general_help_action)).performClick()
@@ -293,16 +318,18 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var selection: Boolean? = null
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        RootSetupCardItem(
-                            state = RootSetupModule.Result(useRoot = null),
-                            onToggleUseRoot = { selection = it },
-                            onHelp = {},
-                            onRetry = {},
-                        ),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                RootSetupCardItem(
+                                    state = RootSetupModule.Result(useRoot = null),
+                                    onToggleUseRoot = { selection = it },
+                                    onHelp = {},
+                                    onRetry = {},
+                                ),
+                            ),
                     ),
-                ),
             )
         }
         composeRule.onNode(hasText(context.getString(R.string.setup_root_enable_root_use_label))).performClick()
@@ -313,25 +340,29 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `root card shows the failure box when no root manager is detected`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        RootSetupCardItem(
-                            state = RootSetupModule.Result(
-                                useRoot = true,
-                                isInstalled = false,
-                                ourService = false,
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                RootSetupCardItem(
+                                    state =
+                                        RootSetupModule.Result(
+                                            useRoot = true,
+                                            isInstalled = false,
+                                            ourService = false,
+                                        ),
+                                    onToggleUseRoot = {},
+                                    onHelp = {},
+                                    onRetry = {},
+                                ),
                             ),
-                            onToggleUseRoot = {},
-                            onHelp = {},
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
 
         composeRule.onAllNodesWithText(context.getString(R.string.setup_root_state_failed_title)).assertCountEquals(1)
-        composeRule.onAllNodesWithText(context.getString(R.string.setup_root_state_failed_body_nomanager))
+        composeRule
+            .onAllNodesWithText(context.getString(R.string.setup_root_state_failed_body_nomanager))
             .assertCountEquals(1)
         composeRule.onAllNodesWithText(context.getString(R.string.setup_root_state_waiting_label)).assertCountEquals(0)
     }
@@ -341,20 +372,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var retryClicks = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        RootSetupCardItem(
-                            state = RootSetupModule.Result(
-                                useRoot = true,
-                                isInstalled = true,
-                                ourService = false,
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                RootSetupCardItem(
+                                    state =
+                                        RootSetupModule.Result(
+                                            useRoot = true,
+                                            isInstalled = true,
+                                            ourService = false,
+                                        ),
+                                    onToggleUseRoot = {},
+                                    onHelp = {},
+                                    onRetry = { retryClicks++ },
+                                ),
                             ),
-                            onToggleUseRoot = {},
-                            onHelp = {},
-                            onRetry = { retryClicks++ },
-                        ),
                     ),
-                ),
             )
         }
 
@@ -366,20 +400,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `root card with installed root manager and failed service shows limitation box`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        RootSetupCardItem(
-                            state = RootSetupModule.Result(
-                                useRoot = true,
-                                isInstalled = true,
-                                ourService = false,
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                RootSetupCardItem(
+                                    state =
+                                        RootSetupModule.Result(
+                                            useRoot = true,
+                                            isInstalled = true,
+                                            ourService = false,
+                                        ),
+                                    onToggleUseRoot = {},
+                                    onHelp = {},
+                                    onRetry = {},
+                                ),
                             ),
-                            onToggleUseRoot = {},
-                            onHelp = {},
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
 
@@ -392,20 +429,23 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `root card with working root service shows ready label and no limitation box`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        RootSetupCardItem(
-                            state = RootSetupModule.Result(
-                                useRoot = true,
-                                isInstalled = true,
-                                ourService = true,
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                RootSetupCardItem(
+                                    state =
+                                        RootSetupModule.Result(
+                                            useRoot = true,
+                                            isInstalled = true,
+                                            ourService = true,
+                                        ),
+                                    onToggleUseRoot = {},
+                                    onHelp = {},
+                                    onRetry = {},
+                                ),
                             ),
-                            onToggleUseRoot = {},
-                            onHelp = {},
-                            onRetry = {},
-                        ),
                     ),
-                ),
             )
         }
 
@@ -417,32 +457,35 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `automation card with full consent shows enabled + running states and disallow action`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        AutomationSetupCardItem(
-                            state = AutomationSetupModule.Result(
-                                isNotRequired = false,
-                                hasConsent = true,
-                                canSelfEnable = false,
-                                isServiceEnabled = true,
-                                isServiceRunning = true,
-                                isShortcutOrButtonEnabled = false,
-                                needsXiaomiAutostart = false,
-                                liftRestrictionsIntent = Intent(),
-                                showAppOpsRestrictionHint = false,
-                                showAdvancedProtectionHint = false,
-                                isAdvancedProtectionBlocked = false,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                AutomationSetupCardItem(
+                                    state =
+                                        AutomationSetupModule.Result(
+                                            isNotRequired = false,
+                                            hasConsent = true,
+                                            canSelfEnable = false,
+                                            isServiceEnabled = true,
+                                            isServiceRunning = true,
+                                            isShortcutOrButtonEnabled = false,
+                                            needsXiaomiAutostart = false,
+                                            liftRestrictionsIntent = Intent(),
+                                            showAppOpsRestrictionHint = false,
+                                            showAdvancedProtectionHint = false,
+                                            isAdvancedProtectionBlocked = false,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = {},
+                                    onDismiss = {},
+                                    onHelp = {},
+                                    onRestrictionsHelp = {},
+                                    onRestrictionsShow = {},
+                                    onAdvancedProtectionHelp = {},
+                                ),
                             ),
-                            onGrantAction = {},
-                            onDismiss = {},
-                            onHelp = {},
-                            onRestrictionsHelp = {},
-                            onRestrictionsShow = {},
-                            onAdvancedProtectionHelp = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(R.string.setup_acs_state_enabled)).assertCountEquals(1)
@@ -454,32 +497,35 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `automation card advanced protection hint shows help only and no view action`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        AutomationSetupCardItem(
-                            state = AutomationSetupModule.Result(
-                                isNotRequired = false,
-                                hasConsent = true,
-                                canSelfEnable = false,
-                                isServiceEnabled = false,
-                                isServiceRunning = false,
-                                isShortcutOrButtonEnabled = false,
-                                needsXiaomiAutostart = false,
-                                liftRestrictionsIntent = Intent(),
-                                showAppOpsRestrictionHint = false,
-                                showAdvancedProtectionHint = true,
-                                isAdvancedProtectionBlocked = true,
-                                settingsIntent = Intent(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                AutomationSetupCardItem(
+                                    state =
+                                        AutomationSetupModule.Result(
+                                            isNotRequired = false,
+                                            hasConsent = true,
+                                            canSelfEnable = false,
+                                            isServiceEnabled = false,
+                                            isServiceRunning = false,
+                                            isShortcutOrButtonEnabled = false,
+                                            needsXiaomiAutostart = false,
+                                            liftRestrictionsIntent = Intent(),
+                                            showAppOpsRestrictionHint = false,
+                                            showAdvancedProtectionHint = true,
+                                            isAdvancedProtectionBlocked = true,
+                                            settingsIntent = Intent(),
+                                        ),
+                                    onGrantAction = {},
+                                    onDismiss = {},
+                                    onHelp = {},
+                                    onRestrictionsHelp = {},
+                                    onRestrictionsShow = {},
+                                    onAdvancedProtectionHelp = {},
+                                ),
                             ),
-                            onGrantAction = {},
-                            onDismiss = {},
-                            onHelp = {},
-                            onRestrictionsHelp = {},
-                            onRestrictionsShow = {},
-                            onAdvancedProtectionHelp = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(R.string.setup_acs_advanced_protection_title)).assertCountEquals(1)
@@ -493,14 +539,16 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var helpClicks = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        automationCardItem(
-                            state = automationResult(showAdvancedProtectionHint = true, isAdvancedProtectionBlocked = true),
-                            onAdvancedProtectionHelp = { helpClicks++ },
-                        ),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                automationCardItem(
+                                    state = automationResult(showAdvancedProtectionHint = true, isAdvancedProtectionBlocked = true),
+                                    onAdvancedProtectionHelp = { helpClicks++ },
+                                ),
+                            ),
                     ),
-                ),
             )
         }
         composeRule.onNodeWithText(context.getString(CommonR.string.general_help_action)).performClick()
@@ -513,15 +561,17 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var showClicks = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        automationCardItem(
-                            state = automationResult(showAppOpsRestrictionHint = true),
-                            onRestrictionsHelp = { helpClicks++ },
-                            onRestrictionsShow = { showClicks++ },
-                        ),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                automationCardItem(
+                                    state = automationResult(showAppOpsRestrictionHint = true),
+                                    onRestrictionsHelp = { helpClicks++ },
+                                    onRestrictionsShow = { showClicks++ },
+                                ),
+                            ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(R.string.setup_acs_appops_restriction_title)).assertCountEquals(1)
@@ -537,23 +587,28 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `automation card shows the Xiaomi stopped hint when enabled but stopped on a Xiaomi ROM`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        automationCardItem(
-                            state = automationResult(
-                                isServiceEnabled = true,
-                                isServiceRunning = false,
-                                needsXiaomiAutostart = true,
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                automationCardItem(
+                                    state =
+                                        automationResult(
+                                            isServiceEnabled = true,
+                                            isServiceRunning = false,
+                                            needsXiaomiAutostart = true,
+                                        ),
+                                ),
                             ),
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText(context.getString(R.string.setup_acs_state_stopped_hint)).assertCountEquals(1)
-        composeRule.onAllNodesWithText(context.getString(R.string.setup_acs_state_stopped_hint_miui_killed))
+        composeRule
+            .onAllNodesWithText(context.getString(R.string.setup_acs_state_stopped_hint_miui_killed))
             .assertCountEquals(1)
-        composeRule.onAllNodesWithText(context.getString(R.string.setup_acs_state_stopped_hint_miui))
+        composeRule
+            .onAllNodesWithText(context.getString(R.string.setup_acs_state_stopped_hint_miui))
             .assertCountEquals(0)
     }
 
@@ -561,20 +616,24 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `automation card keeps the Xiaomi stopped hint off when the service is running`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        automationCardItem(
-                            state = automationResult(
-                                isServiceEnabled = true,
-                                isServiceRunning = true,
-                                needsXiaomiAutostart = true,
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                automationCardItem(
+                                    state =
+                                        automationResult(
+                                            isServiceEnabled = true,
+                                            isServiceRunning = true,
+                                            needsXiaomiAutostart = true,
+                                        ),
+                                ),
                             ),
-                        ),
                     ),
-                ),
             )
         }
-        composeRule.onAllNodesWithText(context.getString(R.string.setup_acs_state_stopped_hint_miui_killed))
+        composeRule
+            .onAllNodesWithText(context.getString(R.string.setup_acs_state_stopped_hint_miui_killed))
             .assertCountEquals(0)
     }
 
@@ -619,31 +678,35 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `shizuku card shows root info note and open action while waiting`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        ShizukuSetupCardItem(
-                            state = ShizukuSetupModule.Result(
-                                pkg = "moe.shizuku.privileged.api".toPkgId(),
-                                useShizuku = true,
-                                isInstalled = true,
-                                serviceState = ShizukuServiceState.NotChecked,
-                                alsoHasRoot = true,
-                                backend = AdbBackend.PORTER,
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                ShizukuSetupCardItem(
+                                    state =
+                                        ShizukuSetupModule.Result(
+                                            pkg = "moe.shizuku.privileged.api".toPkgId(),
+                                            useShizuku = true,
+                                            isInstalled = true,
+                                            serviceState = ShizukuServiceState.NotChecked,
+                                            alsoHasRoot = true,
+                                            backend = AdbBackend.PORTER,
+                                        ),
+                                    onToggleUseShizuku = {},
+                                    onOpen = {},
+                                    onHelp = {},
+                                ),
                             ),
-                            onToggleUseShizuku = {},
-                            onOpen = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
 
-        val expectedBody = buildString {
-            append(context.getString(R.string.setup_shizuku_card_body))
-            append("\n")
-            append(context.getString(R.string.setup_shizuku_card_root_info))
-        }
+        val expectedBody =
+            buildString {
+                append(context.getString(R.string.setup_shizuku_card_body))
+                append("\n")
+                append(context.getString(R.string.setup_shizuku_card_root_info))
+            }
         composeRule.onAllNodesWithText(expectedBody).assertCountEquals(1)
         composeRule.onAllNodesWithText(context.getString(R.string.setup_shizuku_state_waiting_label)).assertCountEquals(1)
         composeRule.onAllNodesWithText(context.getString(R.string.setup_shizuku_card_title)).assertCountEquals(1)
@@ -651,32 +714,34 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodesWithText("Porter").assertCountEquals(1)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Porter")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Porter"),
+            ).assertCountEquals(1)
     }
 
     @Test
     fun `shizuku card still offers the manager once connected`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        ShizukuSetupCardItem(
-                            state = ShizukuSetupModule.Result(
-                                pkg = "moe.shizuku.privileged.api".toPkgId(),
-                                useShizuku = true,
-                                isInstalled = true,
-                                serviceState = ShizukuServiceState.Available,
-                                alsoHasRoot = false,
-                                managerLabel = "Shizuku",
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                ShizukuSetupCardItem(
+                                    state =
+                                        ShizukuSetupModule.Result(
+                                            pkg = "moe.shizuku.privileged.api".toPkgId(),
+                                            useShizuku = true,
+                                            isInstalled = true,
+                                            serviceState = ShizukuServiceState.Available,
+                                            alsoHasRoot = false,
+                                            managerLabel = "Shizuku",
+                                        ),
+                                    onToggleUseShizuku = {},
+                                    onOpen = {},
+                                    onHelp = {},
+                                ),
                             ),
-                            onToggleUseShizuku = {},
-                            onOpen = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
 
@@ -685,50 +750,50 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         // the app SD Maid actually bound to.
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku"),
+            ).assertCountEquals(1)
     }
 
     @Test
     fun `shizuku card explains Porter's priority over an installed Shizuku`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        ShizukuSetupCardItem(
-                            state = ShizukuSetupModule.Result(
-                                pkg = "eu.darken.porter".toPkgId(),
-                                useShizuku = true,
-                                isInstalled = true,
-                                serviceState = ShizukuServiceState.Unknown,
-                                alsoHasRoot = false,
-                                backend = AdbBackend.PORTER,
-                                blockedManager = "moe.shizuku.privileged.api".toPkgId(),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                ShizukuSetupCardItem(
+                                    state =
+                                        ShizukuSetupModule.Result(
+                                            pkg = "eu.darken.porter".toPkgId(),
+                                            useShizuku = true,
+                                            isInstalled = true,
+                                            serviceState = ShizukuServiceState.Unknown,
+                                            alsoHasRoot = false,
+                                            backend = AdbBackend.PORTER,
+                                            blockedManager = "moe.shizuku.privileged.api".toPkgId(),
+                                        ),
+                                    onToggleUseShizuku = {},
+                                    onOpen = {},
+                                    onHelp = {},
+                                ),
                             ),
-                            onToggleUseShizuku = {},
-                            onOpen = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
 
         // Without labels both names fall back to the product names.
         composeRule
             .onAllNodesWithText(
-                context.getString(R.string.setup_shizuku_state_backend_priority_label, "Porter", "Shizuku")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_state_backend_priority_label, "Porter", "Shizuku"),
+            ).assertCountEquals(1)
         composeRule
             .onAllNodesWithText(context.getString(R.string.setup_shizuku_state_waiting_label))
             .assertCountEquals(0)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Porter")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Porter"),
+            ).assertCountEquals(1)
         composeRule
             .onAllNodesWithText(context.getString(R.string.setup_shizuku_state_not_installed_label))
             .assertCountEquals(0)
@@ -762,9 +827,10 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `shizuku card ready message names the detected app`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(shizukuItem(connectedState(managerLabel = "Shizuku+"))),
-                ),
+                uiState =
+                    SetupUiState.Cards(
+                        items = listOf(shizukuItem(connectedState(managerLabel = "Shizuku+"))),
+                    ),
             )
         }
 
@@ -777,9 +843,10 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `shizuku card falls back to the backend name without a detected label`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(shizukuItem(connectedState(backend = AdbBackend.PORTER, managerLabel = null))),
-                ),
+                uiState =
+                    SetupUiState.Cards(
+                        items = listOf(shizukuItem(connectedState(backend = AdbBackend.PORTER, managerLabel = null))),
+                    ),
             )
         }
 
@@ -788,27 +855,30 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
             .assertCountEquals(1)
     }
 
-    private fun nothingInstalledState() = ShizukuSetupModule.Result(
-        pkg = "eu.darken.porter".toPkgId(),
-        useShizuku = true,
-        isInstalled = false,
-        serviceState = ShizukuServiceState.NotChecked,
-        alsoHasRoot = false,
-    )
+    private fun nothingInstalledState() =
+        ShizukuSetupModule.Result(
+            pkg = "eu.darken.porter".toPkgId(),
+            useShizuku = true,
+            isInstalled = false,
+            serviceState = ShizukuServiceState.NotChecked,
+            alsoHasRoot = false,
+        )
 
     @Test
     fun `shizuku card failure names the manager in both the message and its button`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        shizukuItem(
-                            connectedState(managerLabel = "Shizuku+").copy(
-                                serviceState = ShizukuServiceState.TimedOut,
-                            )
-                        )
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                shizukuItem(
+                                    connectedState(managerLabel = "Shizuku+").copy(
+                                        serviceState = ShizukuServiceState.TimedOut,
+                                    ),
+                                ),
+                            ),
                     ),
-                ),
             )
         }
 
@@ -819,9 +889,8 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodesWithText("Shizuku+").assertCountEquals(1)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku+")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku+"),
+            ).assertCountEquals(1)
         composeRule
             .onAllNodesWithText(context.getString(CommonR.string.general_retry_action))
             .assertCountEquals(1)
@@ -832,18 +901,20 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         var installed = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(shizukuItem(nothingInstalledState(), onInstall = { installed++ })),
-                ),
+                uiState =
+                    SetupUiState.Cards(
+                        items = listOf(shizukuItem(nothingInstalledState(), onInstall = { installed++ })),
+                    ),
             )
         }
 
         // Brand comes from a flavor resource, so this asserts "Install Porter" under testFoss and
         // "Install Shizuku" under testGplay without the test knowing which it ran as.
-        val installAction = context.getString(
-            R.string.setup_shizuku_install_manager_action,
-            context.getString(R.string.setup_shizuku_install_manager_label),
-        )
+        val installAction =
+            context.getString(
+                R.string.setup_shizuku_install_manager_action,
+                context.getString(R.string.setup_shizuku_install_manager_label),
+            )
 
         composeRule
             .onAllNodesWithText(context.getString(R.string.setup_shizuku_state_not_installed_label))
@@ -859,42 +930,41 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
         // Porter IS installed here, so a store link would be a dead end.
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        shizukuItem(
-                            nothingInstalledState().copy(
-                                isInstalled = true,
-                                serviceState = ShizukuServiceState.Unknown,
-                                backend = AdbBackend.PORTER,
-                                managerLabel = "Porter",
-                                blockedManager = "moe.shizuku.privileged.api".toPkgId(),
-                                blockedManagerLabel = "Shizuku+",
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                shizukuItem(
+                                    nothingInstalledState().copy(
+                                        isInstalled = true,
+                                        serviceState = ShizukuServiceState.Unknown,
+                                        backend = AdbBackend.PORTER,
+                                        managerLabel = "Porter",
+                                        blockedManager = "moe.shizuku.privileged.api".toPkgId(),
+                                        blockedManagerLabel = "Shizuku+",
+                                    ),
+                                ),
                             ),
-                        ),
                     ),
-                ),
             )
         }
 
         composeRule
             .onAllNodesWithText(
-                context.getString(R.string.setup_shizuku_state_backend_priority_label, "Porter", "Shizuku+")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_state_backend_priority_label, "Porter", "Shizuku+"),
+            ).assertCountEquals(1)
         composeRule.onAllNodesWithText("Porter").assertCountEquals(1)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Porter")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Porter"),
+            ).assertCountEquals(1)
         composeRule
             .onAllNodesWithText(
                 context.getString(
                     R.string.setup_shizuku_install_manager_action,
                     context.getString(R.string.setup_shizuku_install_manager_label),
-                )
-            )
-            .assertCountEquals(0)
+                ),
+            ).assertCountEquals(0)
     }
 
     private fun incompatibleState(
@@ -910,9 +980,10 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `shizuku card asks to update an outdated manager`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(shizukuItem(incompatibleState(managerTooOld = true))),
-                ),
+                uiState =
+                    SetupUiState.Cards(
+                        items = listOf(shizukuItem(incompatibleState(managerTooOld = true))),
+                    ),
             )
         }
 
@@ -922,9 +993,8 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
             .assertCountEquals(1)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku+")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku+"),
+            ).assertCountEquals(1)
         // Retrying can't fix a version mismatch.
         composeRule
             .onAllNodesWithText(context.getString(CommonR.string.general_retry_action))
@@ -935,9 +1005,10 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `shizuku card asks to update SD Maid when it is too old for the manager`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(shizukuItem(incompatibleState(sdMaidTooOld = true))),
-                ),
+                uiState =
+                    SetupUiState.Cards(
+                        items = listOf(shizukuItem(incompatibleState(sdMaidTooOld = true))),
+                    ),
             )
         }
 
@@ -947,34 +1018,36 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
             .assertCountEquals(1)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku+")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Shizuku+"),
+            ).assertCountEquals(1)
         composeRule
             .onAllNodesWithText(context.getString(CommonR.string.general_retry_action))
             .assertCountEquals(0)
     }
 
-    private fun deniedState(permanently: Boolean) = ShizukuSetupModule.Result(
-        pkg = "eu.darken.porter".toPkgId(),
-        useShizuku = true,
-        isInstalled = true,
-        serviceState = ShizukuServiceState.PermissionDenied(permanently = permanently),
-        alsoHasRoot = false,
-        backend = AdbBackend.PORTER,
-        managerLabel = "Porter",
-    )
+    private fun deniedState(permanently: Boolean) =
+        ShizukuSetupModule.Result(
+            pkg = "eu.darken.porter".toPkgId(),
+            useShizuku = true,
+            isInstalled = true,
+            serviceState = ShizukuServiceState.PermissionDenied(permanently = permanently),
+            alsoHasRoot = false,
+            backend = AdbBackend.PORTER,
+            managerLabel = "Porter",
+        )
 
     @Test
     fun `shizuku card offers to ask again while the manager has not allowed SD Maid`() {
         var granted = 0
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        shizukuItem(deniedState(permanently = false)).copy(onGrantAccess = { granted++ }),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                shizukuItem(deniedState(permanently = false)).copy(onGrantAccess = { granted++ }),
+                            ),
                     ),
-                ),
             )
         }
 
@@ -986,9 +1059,8 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
             .assertCountEquals(0)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Porter")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Porter"),
+            ).assertCountEquals(1)
         composeRule
             .onAllNodesWithText(context.getString(CommonR.string.general_grant_access_action))
             .assertCountEquals(1)
@@ -1001,25 +1073,24 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `shizuku card sends the user to the manager when it denies SD Maid permanently`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(shizukuItem(deniedState(permanently = true))),
-                ),
+                uiState =
+                    SetupUiState.Cards(
+                        items = listOf(shizukuItem(deniedState(permanently = true))),
+                    ),
             )
         }
 
         composeRule
             .onAllNodesWithText(
-                context.getString(R.string.setup_shizuku_state_permission_denied_permanently_label, "Porter")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_state_permission_denied_permanently_label, "Porter"),
+            ).assertCountEquals(1)
         composeRule
             .onAllNodesWithText(context.getString(R.string.setup_shizuku_state_waiting_label))
             .assertCountEquals(0)
         composeRule
             .onAllNodesWithContentDescription(
-                context.getString(R.string.setup_shizuku_open_manager_action, "Porter")
-            )
-            .assertCountEquals(1)
+                context.getString(R.string.setup_shizuku_open_manager_action, "Porter"),
+            ).assertCountEquals(1)
         // The manager refuses without prompting, so asking again from here could not help.
         composeRule
             .onAllNodesWithText(context.getString(CommonR.string.general_grant_access_action))
@@ -1030,24 +1101,28 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `storage card renders path labels`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        StorageSetupCardItem(
-                            state = StorageSetupModule.Result(
-                                paths = listOf(
-                                    StorageSetupModule.Result.PathAccess(
-                                        label = "Public storage".toCaString(),
-                                        localPath = LocalPath.build(File("/storage/emulated/0")),
-                                        hasAccess = false,
-                                    ),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                StorageSetupCardItem(
+                                    state =
+                                        StorageSetupModule.Result(
+                                            paths =
+                                                listOf(
+                                                    StorageSetupModule.Result.PathAccess(
+                                                        label = "Public storage".toCaString(),
+                                                        localPath = LocalPath.build(File("/storage/emulated/0")),
+                                                        hasAccess = false,
+                                                    ),
+                                                ),
+                                            missingPermission = setOf(Permission.READ_EXTERNAL_STORAGE),
+                                        ),
+                                    onPathClicked = {},
+                                    onHelp = {},
                                 ),
-                                missingPermission = setOf(Permission.READ_EXTERNAL_STORAGE),
                             ),
-                            onPathClicked = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
         composeRule.onAllNodesWithText("Public storage").assertCountEquals(1)
@@ -1058,29 +1133,33 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `storage card shows granted label per granted path and hides grant button when complete`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        StorageSetupCardItem(
-                            state = StorageSetupModule.Result(
-                                paths = listOf(
-                                    StorageSetupModule.Result.PathAccess(
-                                        label = "Public storage".toCaString(),
-                                        localPath = LocalPath.build(File("/storage/emulated/0")),
-                                        hasAccess = true,
-                                    ),
-                                    StorageSetupModule.Result.PathAccess(
-                                        label = "SD card".toCaString(),
-                                        localPath = LocalPath.build(File("/storage/ABCD-EF12")),
-                                        hasAccess = true,
-                                    ),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                StorageSetupCardItem(
+                                    state =
+                                        StorageSetupModule.Result(
+                                            paths =
+                                                listOf(
+                                                    StorageSetupModule.Result.PathAccess(
+                                                        label = "Public storage".toCaString(),
+                                                        localPath = LocalPath.build(File("/storage/emulated/0")),
+                                                        hasAccess = true,
+                                                    ),
+                                                    StorageSetupModule.Result.PathAccess(
+                                                        label = "SD card".toCaString(),
+                                                        localPath = LocalPath.build(File("/storage/ABCD-EF12")),
+                                                        hasAccess = true,
+                                                    ),
+                                                ),
+                                            missingPermission = emptySet(),
+                                        ),
+                                    onPathClicked = {},
+                                    onHelp = {},
                                 ),
-                                missingPermission = emptySet(),
                             ),
-                            onPathClicked = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
 
@@ -1092,36 +1171,46 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `saf card shows mixed access state and keeps grant action while incomplete`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        SAFSetupCardItem(
-                            state = SAFSetupModule.Result(
-                                paths = listOf(
-                                    SAFSetupModule.Result.PathAccess(
-                                        label = "Public storage".toCaString(),
-                                        safPath = SAFPath.build(
-                                            Uri.parse("content://com.android.externalstorage.documents/tree/primary%3A"),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                SAFSetupCardItem(
+                                    state =
+                                        SAFSetupModule.Result(
+                                            paths =
+                                                listOf(
+                                                    SAFSetupModule.Result.PathAccess(
+                                                        label = "Public storage".toCaString(),
+                                                        safPath =
+                                                            SAFPath.build(
+                                                                Uri.parse(
+                                                                    "content://com.android.externalstorage.documents/tree/primary%3A",
+                                                                ),
+                                                            ),
+                                                        localPath = LocalPath.build(File("/storage/emulated/0")),
+                                                        uriPermission = null,
+                                                        grantIntent = Intent(),
+                                                    ),
+                                                    SAFSetupModule.Result.PathAccess(
+                                                        label = "Public app data".toCaString(),
+                                                        safPath =
+                                                            SAFPath.build(
+                                                                Uri.parse(
+                                                                    "content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata",
+                                                                ),
+                                                            ),
+                                                        localPath = LocalPath.build(File("/storage/emulated/0/Android/data")),
+                                                        uriPermission = fakeUriPermission(),
+                                                        grantIntent = Intent(),
+                                                    ),
+                                                ),
                                         ),
-                                        localPath = LocalPath.build(File("/storage/emulated/0")),
-                                        uriPermission = null,
-                                        grantIntent = Intent(),
-                                    ),
-                                    SAFSetupModule.Result.PathAccess(
-                                        label = "Public app data".toCaString(),
-                                        safPath = SAFPath.build(
-                                            Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata"),
-                                        ),
-                                        localPath = LocalPath.build(File("/storage/emulated/0/Android/data")),
-                                        uriPermission = fakeUriPermission(),
-                                        grantIntent = Intent(),
-                                    ),
+                                    onPathClicked = {},
+                                    onHelp = {},
                                 ),
                             ),
-                            onPathClicked = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
 
@@ -1133,27 +1222,34 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     fun `saf card hides grant action once all paths are granted`() {
         composeRule.setSetupContent {
             SetupScreen(
-                uiState = SetupUiState.Cards(
-                    items = listOf(
-                        SAFSetupCardItem(
-                            state = SAFSetupModule.Result(
-                                paths = listOf(
-                                    SAFSetupModule.Result.PathAccess(
-                                        label = "Public storage".toCaString(),
-                                        safPath = SAFPath.build(
-                                            Uri.parse("content://com.android.externalstorage.documents/tree/primary%3A"),
+                uiState =
+                    SetupUiState.Cards(
+                        items =
+                            listOf(
+                                SAFSetupCardItem(
+                                    state =
+                                        SAFSetupModule.Result(
+                                            paths =
+                                                listOf(
+                                                    SAFSetupModule.Result.PathAccess(
+                                                        label = "Public storage".toCaString(),
+                                                        safPath =
+                                                            SAFPath.build(
+                                                                Uri.parse(
+                                                                    "content://com.android.externalstorage.documents/tree/primary%3A",
+                                                                ),
+                                                            ),
+                                                        localPath = LocalPath.build(File("/storage/emulated/0")),
+                                                        uriPermission = fakeUriPermission(),
+                                                        grantIntent = Intent(),
+                                                    ),
+                                                ),
                                         ),
-                                        localPath = LocalPath.build(File("/storage/emulated/0")),
-                                        uriPermission = fakeUriPermission(),
-                                        grantIntent = Intent(),
-                                    ),
+                                    onPathClicked = {},
+                                    onHelp = {},
                                 ),
                             ),
-                            onPathClicked = {},
-                            onHelp = {},
-                        ),
                     ),
-                ),
             )
         }
 
@@ -1167,9 +1263,7 @@ class SetupScreenTest : BaseComposeRobolectricTest() {
     ) : SetupModule.State.Loading
 }
 
-private fun ComposeContentTestRule.setSetupContent(
-    content: @Composable () -> Unit,
-) {
+private fun ComposeContentTestRule.setSetupContent(content: @Composable () -> Unit) {
     setContent {
         PreviewWrapper {
             content()
@@ -1177,5 +1271,4 @@ private fun ComposeContentTestRule.setSetupContent(
     }
 }
 
-private fun fakeUriPermission(): android.content.UriPermission =
-    mockk(relaxed = true)
+private fun fakeUriPermission(): android.content.UriPermission = mockk(relaxed = true)

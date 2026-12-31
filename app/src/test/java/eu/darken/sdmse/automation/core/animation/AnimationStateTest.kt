@@ -12,14 +12,16 @@ class AnimationStateTest : BaseTest() {
 
     @Test
     fun `serialize full state`() {
-        val state = AnimationState(
-            windowAnimationScale = 1.0f,
-            globalTransitionAnimationScale = 1.0f,
-            globalAnimatorDurationscale = 1.0f,
-        )
+        val state =
+            AnimationState(
+                windowAnimationScale = 1.0f,
+                globalTransitionAnimationScale = 1.0f,
+                globalAnimatorDurationscale = 1.0f,
+            )
 
         val jsonStr = json.encodeToString(AnimationState.serializer(), state)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "windowAnimationScale": 1.0,
                 "globalTransitionAnimationScale": 1.0,
@@ -33,7 +35,8 @@ class AnimationStateTest : BaseTest() {
     @Test
     fun `serialize disabled state`() {
         val jsonStr = json.encodeToString(AnimationState.serializer(), AnimationState.DISABLED)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "windowAnimationScale": 0.0,
                 "globalTransitionAnimationScale": 0.0,
@@ -46,14 +49,16 @@ class AnimationStateTest : BaseTest() {
 
     @Test
     fun `serialize state with null values`() {
-        val state = AnimationState(
-            windowAnimationScale = null,
-            globalTransitionAnimationScale = 1.5f,
-            globalAnimatorDurationscale = null,
-        )
+        val state =
+            AnimationState(
+                windowAnimationScale = null,
+                globalTransitionAnimationScale = 1.5f,
+                globalAnimatorDurationscale = null,
+            )
 
         val jsonStr = json.encodeToString(AnimationState.serializer(), state)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "globalTransitionAnimationScale": 1.5
             }

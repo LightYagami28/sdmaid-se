@@ -32,7 +32,8 @@ class SAFPathTest : BaseTest() {
         val original = SAFPath.build(testUri, "seg1", "seg2", "seg3")
 
         val jsonStr = json.encodeToString(SAFPath.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "treeRoot": "$testUri",
                 "segments": ["seg1","seg2","seg3"]
@@ -47,7 +48,8 @@ class SAFPathTest : BaseTest() {
         val original = SAFPath.build(testUri, "seg3", "seg2", "seg1")
 
         val jsonStr = json.encodeToString(APathSerializer, original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "treeRoot": "$testUri",
                 "segments": ["seg3","seg2","seg1"]
@@ -66,15 +68,17 @@ class SAFPathTest : BaseTest() {
 
     @Test
     fun `test polymorph list serialization`() {
-        val original = listOf(
-            SAFPath.build(testUri, "seg3", "seg2", "seg1"),
-            SAFPath.build(testUri, "seg4", "seg5", "seg6"),
-        )
+        val original =
+            listOf(
+                SAFPath.build(testUri, "seg3", "seg2", "seg1"),
+                SAFPath.build(testUri, "seg4", "seg5", "seg6"),
+            )
 
         val listSerializer = ListSerializer(APathSerializer)
         val jsonStr = json.encodeToString(listSerializer, original)
 
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
                 [
                     {
                         "treeRoot": "$testUri",
@@ -118,7 +122,9 @@ class SAFPathTest : BaseTest() {
     fun `path uri with a segment repeating the last one`() {
         // Separators are placed by position: an earlier segment repeating the last one used to lose
         // its separator and get glued to its successor, which misroutes findPermission.
-        SAFPath.build(testUri, "files", "cache", "files").pathUri
+        SAFPath
+            .build(testUri, "files", "cache", "files")
+            .pathUri
             .toString() shouldBe "$testUri%3Afiles%2Fcache%2Ffiles"
     }
 
@@ -143,26 +149,34 @@ class SAFPathTest : BaseTest() {
 
     @Test
     fun `lookup comparison`() {
-        val lookup1a = SAFPathLookup(
-            lookedUp = SAFPath.build(testUri, "seg1", "seg2"),
-            docFile = mockk<SAFDocFile>().apply {
-            }
-        )
-        val lookup1b = SAFPathLookup(
-            lookedUp = SAFPath.build(testUri, "seg1", "seg2"),
-            docFile = mockk<SAFDocFile>().apply {
-            }
-        )
-        val lookup1c = SAFPathLookup(
-            SAFPath.build(testUri, "seg1", "seg2"),
-            docFile = mockk<SAFDocFile>().apply {
-            }
-        )
-        val lookup2 = SAFPathLookup(
-            lookedUp = SAFPath.build(testUri, "seg1", "test"),
-            docFile = mockk<SAFDocFile>().apply {
-            }
-        )
+        val lookup1a =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(testUri, "seg1", "seg2"),
+                docFile =
+                    mockk<SAFDocFile>().apply {
+                    },
+            )
+        val lookup1b =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(testUri, "seg1", "seg2"),
+                docFile =
+                    mockk<SAFDocFile>().apply {
+                    },
+            )
+        val lookup1c =
+            SAFPathLookup(
+                SAFPath.build(testUri, "seg1", "seg2"),
+                docFile =
+                    mockk<SAFDocFile>().apply {
+                    },
+            )
+        val lookup2 =
+            SAFPathLookup(
+                lookedUp = SAFPath.build(testUri, "seg1", "test"),
+                docFile =
+                    mockk<SAFDocFile>().apply {
+                    },
+            )
         lookup1a shouldNotBe lookup1b
         lookup1a shouldNotBe lookup1c
         lookup1a shouldNotBe lookup2
@@ -170,25 +184,33 @@ class SAFPathTest : BaseTest() {
 
     @Test
     fun `user readable path mapping`() {
-        SAFPath.build(
-            Uri.parse("content://com.android.externalstorage.documents/tree/primary%3Asafstor"),
-            "seg1",
-            "seg2",
-        ).userReadablePath.get(mockk()) shouldBe "/storage/emulated/0/seg1/seg2"
-        SAFPath.build(
-            Uri.parse("content://com.android.externalstorage.documents/tree/primary"),
-            "seg1",
-            "seg2",
-        ).userReadablePath.get(mockk()) shouldBe "/storage/emulated/0/seg1/seg2"
-        SAFPath.build(
-            Uri.parse("content://com.android.externalstorage.documents/tree/3135-3132%3Asafstor"),
-            "seg1",
-            "seg2",
-        ).userReadablePath.get(mockk()) shouldBe "/storage/3135-3132/seg1/seg2"
-        SAFPath.build(
-            Uri.parse("content://com.android.externalstorage.documents/tree/3135-3132"),
-            "seg1",
-            "seg2",
-        ).userReadablePath.get(mockk()) shouldBe "/storage/3135-3132/seg1/seg2"
+        SAFPath
+            .build(
+                Uri.parse("content://com.android.externalstorage.documents/tree/primary%3Asafstor"),
+                "seg1",
+                "seg2",
+            ).userReadablePath
+            .get(mockk()) shouldBe "/storage/emulated/0/seg1/seg2"
+        SAFPath
+            .build(
+                Uri.parse("content://com.android.externalstorage.documents/tree/primary"),
+                "seg1",
+                "seg2",
+            ).userReadablePath
+            .get(mockk()) shouldBe "/storage/emulated/0/seg1/seg2"
+        SAFPath
+            .build(
+                Uri.parse("content://com.android.externalstorage.documents/tree/3135-3132%3Asafstor"),
+                "seg1",
+                "seg2",
+            ).userReadablePath
+            .get(mockk()) shouldBe "/storage/3135-3132/seg1/seg2"
+        SAFPath
+            .build(
+                Uri.parse("content://com.android.externalstorage.documents/tree/3135-3132"),
+                "seg1",
+                "seg2",
+            ).userReadablePath
+            .get(mockk()) shouldBe "/storage/3135-3132/seg1/seg2"
     }
 }

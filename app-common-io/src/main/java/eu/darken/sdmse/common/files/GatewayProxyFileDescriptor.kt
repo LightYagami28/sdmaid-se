@@ -20,26 +20,32 @@ import javax.inject.Inject
  *
  * No temp files. No copying. Seekable. Universal.
  */
-class GatewayProxyFileDescriptor @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
-    private val storageManager = context.getSystemService(StorageManager::class.java)!!
-    private val handler = Handler(Looper.getMainLooper())
+class GatewayProxyFileDescriptor
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val storageManager = context.getSystemService(StorageManager::class.java)!!
+        private val handler = Handler(Looper.getMainLooper())
 
-    fun create(handle: FileHandle): ParcelFileDescriptor {
-        return storageManager.openProxyFileDescriptor(
-            ParcelFileDescriptor.MODE_READ_ONLY,
-            object : ProxyFileDescriptorCallback() {
-                override fun onGetSize(): Long = handle.size()
+        fun create(handle: FileHandle): ParcelFileDescriptor {
+            return storageManager.openProxyFileDescriptor(
+                ParcelFileDescriptor.MODE_READ_ONLY,
+                object : ProxyFileDescriptorCallback() {
+                    override fun onGetSize(): Long = handle.size()
 
-                override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
-                    if (size == 0) return 0
-                    return handle.read(offset, data, 0, size)
-                }
+                    override fun onRead(
+                        offset: Long,
+                        size: Int,
+                        data: ByteArray,
+                    ): Int {
+                        if (size == 0) return 0
+                        return handle.read(offset, data, 0, size)
+                    }
 
-                override fun onRelease() = handle.close()
-            },
-            handler,
-        )
+                    override fun onRelease() = handle.close()
+                },
+                handler,
+            )
+        }
     }
-}

@@ -12,5 +12,6 @@ data class LocalPathLookup(
     override val fileType: FileType,
     override val size: Long,
     override val modifiedAt: Instant,
-    override val target: LocalPath?
-) : APathLookup<LocalPath>, Parcelable
+    override val target: LocalPath?,
+) : APathLookup<LocalPath>,
+    Parcelable

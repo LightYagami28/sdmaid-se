@@ -37,29 +37,23 @@ fun APath.crumbsTo(child: APath): Array<String> {
 @Suppress("UNCHECKED_CAST")
 fun <P : APath> P.childCast(vararg segments: String): P = child(*segments) as P
 
-fun APath.asFile(): File = when (this) {
-    is LocalPath -> this.file
-    else -> File(this.path)
-}
+fun APath.asFile(): File =
+    when (this) {
+        is LocalPath -> this.file
+        else -> File(this.path)
+    }
 
 suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>, GT : APathGateway<P, PL, PLE>> P.walk(
     gateway: GT,
-    options: APathGateway.WalkOptions<P, PL> = APathGateway.WalkOptions()
-): Flow<PL> {
-    return gateway.walk(this, options)
-}
-
+    options: APathGateway.WalkOptions<P, PL> = APathGateway.WalkOptions(),
+): Flow<PL> = gateway.walk(this, options)
 
 suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>, GT : APathGateway<P, PL, PLE>> P.du(
     gateway: GT,
-    options: APathGateway.DuOptions<P, PL> = APathGateway.DuOptions()
-): Long {
-    return gateway.du(this, options)
-}
+    options: APathGateway.DuOptions<P, PL> = APathGateway.DuOptions(),
+): Long = gateway.du(this, options)
 
-suspend fun <T : APath> T.exists(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean {
-    return gateway.exists(this)
-}
+suspend fun <T : APath> T.exists(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean = gateway.exists(this)
 
 suspend fun <T : APath> T.requireExists(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): T {
     if (!exists(gateway)) {
@@ -115,14 +109,14 @@ suspend fun <T : APath> T.delete(
 ) {
     gateway.delete(
         this,
-        recursive = recursive
+        recursive = recursive,
     )
     log(TAG, VERBOSE) { "APath.delete(recursive=$recursive): Deleted $this" }
 }
 
 suspend fun <T : APath> T.deleteWalk(
     gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>,
-    filter: (APathLookup<*>) -> Boolean = { true }
+    filter: (APathLookup<*>) -> Boolean = { true },
 ) {
     try {
         val lookup = gateway.lookup(this)
@@ -157,73 +151,55 @@ suspend fun <T : APath> T.deleteWalk(
 suspend fun <T : APath> T.file(
     gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>,
     readWrite: Boolean,
-): FileHandle {
-    return gateway.file(this, readWrite)
-}
+): FileHandle = gateway.file(this, readWrite)
 
 suspend fun <T : APath> T.createSymlink(
     gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>,
-    target: T
-): Boolean {
-    return gateway.createSymlink(this, target)
-}
+    target: T,
+): Boolean = gateway.createSymlink(this, target)
 
 suspend fun <T : APath> T.setModifiedAt(
     gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>,
-    modifiedAt: Instant
-): Boolean {
-    return gateway.setModifiedAt(this, modifiedAt)
-}
+    modifiedAt: Instant,
+): Boolean = gateway.setModifiedAt(this, modifiedAt)
 
 suspend fun <T : APath> T.setPermissions(
     gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>,
-    permissions: Permissions
-): Boolean {
-    return gateway.setPermissions(this, permissions)
-}
+    permissions: Permissions,
+): Boolean = gateway.setPermissions(this, permissions)
 
 suspend fun <T : APath> T.setOwnership(
     gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>,
-    ownership: Ownership
-): Boolean {
-    return gateway.setOwnership(this, ownership)
-}
+    ownership: Ownership,
+): Boolean = gateway.setOwnership(this, ownership)
 
-suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookup(gateway: APathGateway<P, PL, PLE>): PL {
-    return gateway.lookup(this)
-}
+suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookup(gateway: APathGateway<P, PL, PLE>): PL =
+    gateway.lookup(this)
 
-suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookupFiles(gateway: APathGateway<P, PL, PLE>): Collection<PL> {
-    return gateway.lookupFiles(this).toList()
-}
+suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookupFiles(
+    gateway: APathGateway<P, PL, PLE>,
+): Collection<PL> = gateway.lookupFiles(this).toList()
 
-suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookupFilesFlow(gateway: APathGateway<P, PL, PLE>): Flow<PL> {
-    return gateway.lookupFiles(this)
-}
+suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookupFilesFlow(gateway: APathGateway<P, PL, PLE>): Flow<PL> =
+    gateway.lookupFiles(this)
 
-suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookupFilesOrNull(gateway: APathGateway<P, PL, PLE>): Collection<PL>? {
-    return if (exists(gateway)) gateway.lookupFiles(this).toList() else null
-}
+suspend fun <P : APath, PL : APathLookup<P>, PLE : APathLookupExtended<P>> P.lookupFilesOrNull(
+    gateway: APathGateway<P, PL, PLE>,
+): Collection<PL>? = if (exists(gateway)) gateway.lookupFiles(this).toList() else null
 
-suspend fun <T : APath> T.listFiles(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Collection<T> {
-    return gateway.listFiles(this).toList()
-}
+suspend fun <T : APath> T.listFiles(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Collection<T> =
+    gateway.listFiles(this).toList()
 
-suspend fun <T : APath> T.canRead(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean {
-    return gateway.canRead(this)
-}
+suspend fun <T : APath> T.canRead(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean = gateway.canRead(this)
 
-suspend fun <T : APath> T.canWrite(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean {
-    return gateway.canWrite(this)
-}
+suspend fun <T : APath> T.canWrite(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean =
+    gateway.canWrite(this)
 
-suspend fun <T : APath> T.isFile(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean {
-    return gateway.lookup(this).fileType == FileType.FILE
-}
+suspend fun <T : APath> T.isFile(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean =
+    gateway.lookup(this).fileType == FileType.FILE
 
-suspend fun <T : APath> T.isDirectory(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean {
-    return gateway.lookup(this).fileType == FileType.DIRECTORY
-}
+suspend fun <T : APath> T.isDirectory(gateway: APathGateway<T, out APathLookup<T>, out APathLookupExtended<T>>): Boolean =
+    gateway.lookup(this).fileType == FileType.DIRECTORY
 
 fun APath.isAncestorOf(descendant: APath): Boolean {
     if (this.pathType != descendant.pathType) return false
@@ -266,9 +242,7 @@ fun APath.matches(other: APath): Boolean {
     }
 }
 
-fun APath.containsSegments(vararg target: String): Boolean {
-    return Collections.indexOfSubList(this.segments, target.toList()) != -1
-}
+fun APath.containsSegments(vararg target: String): Boolean = Collections.indexOfSubList(this.segments, target.toList()) != -1
 
 fun APath.startsWith(prefix: APath): Boolean {
     if (this.pathType != prefix.pathType) return false
@@ -279,7 +253,10 @@ fun APath.startsWith(prefix: APath): Boolean {
     }
 }
 
-fun APath.removePrefix(prefix: APath, overlap: Int = 0): Segments {
+fun APath.removePrefix(
+    prefix: APath,
+    overlap: Int = 0,
+): Segments {
     if (this.pathType != prefix.pathType) {
         throw IllegalArgumentException("removePrefix(): Can't compare different types ($this and $prefix)")
     }
@@ -303,6 +280,5 @@ val APath.extension: String?
     get() = name.substringAfterLast('.', "").takeIf { it.isNotEmpty() }
 
 fun APath.child(segs: Segments) = child(*segs.toTypedArray())
-
 
 private val TAG = logTag("APath", "Extensions")

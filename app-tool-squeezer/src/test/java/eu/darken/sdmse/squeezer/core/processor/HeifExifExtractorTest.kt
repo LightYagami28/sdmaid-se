@@ -14,10 +14,11 @@ class HeifExifExtractorTest : BaseTest() {
 
     @BeforeEach
     fun setup() {
-        testDir = File("build/tmp/heif_extractor_test").apply {
-            deleteRecursively()
-            mkdirs()
-        }
+        testDir =
+            File("build/tmp/heif_extractor_test").apply {
+                deleteRecursively()
+                mkdirs()
+            }
     }
 
     @AfterEach
@@ -144,14 +145,14 @@ class HeifExifExtractorTest : BaseTest() {
         return ftyp + meta
     }
 
-    private fun box(type: String, payload: ByteArray): ByteArray =
-        beInt(8 + payload.size) + type.ascii() + payload
+    private fun box(
+        type: String,
+        payload: ByteArray,
+    ): ByteArray = beInt(8 + payload.size) + type.ascii() + payload
 
-    private fun beInt(v: Int): ByteArray =
-        byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
+    private fun beInt(v: Int): ByteArray = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
 
-    private fun beShort(v: Int): ByteArray =
-        byteArrayOf((v ushr 8).toByte(), v.toByte())
+    private fun beShort(v: Int): ByteArray = byteArrayOf((v ushr 8).toByte(), v.toByte())
 
     private fun String.ascii(): ByteArray = toByteArray(Charsets.US_ASCII)
 }

@@ -8,19 +8,22 @@ data class ShellOpsEventsIPCWrapper(
 ) : Parcelable {
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     constructor(parcel: Parcel) : this(
-        parcel.readParcelableArray(ShellOpsStreamEvent::class.java.classLoader)!!
-            .toList() as List<ShellOpsStreamEvent>
+        parcel
+            .readParcelableArray(ShellOpsStreamEvent::class.java.classLoader)!!
+            .toList() as List<ShellOpsStreamEvent>,
     )
 
-    override fun writeToParcel(parcel: Parcel, flags: Int) {
+    override fun writeToParcel(
+        parcel: Parcel,
+        flags: Int,
+    ) {
         parcel.writeParcelableArray(payload.toTypedArray(), flags)
     }
 
     override fun describeContents(): Int = 0
 
     companion object CREATOR : Parcelable.Creator<ShellOpsEventsIPCWrapper> {
-        override fun createFromParcel(parcel: Parcel): ShellOpsEventsIPCWrapper =
-            ShellOpsEventsIPCWrapper(parcel)
+        override fun createFromParcel(parcel: Parcel): ShellOpsEventsIPCWrapper = ShellOpsEventsIPCWrapper(parcel)
 
         override fun newArray(size: Int): Array<ShellOpsEventsIPCWrapper?> = arrayOfNulls(size)
     }

@@ -35,16 +35,17 @@ import java.time.Instant
 class DebugLogSessionsScreenTest : BaseComposeRobolectricTest() {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-    private fun finishedSessions(count: Int): List<DebugLogSession> = (0 until count).map { i ->
-        DebugLogSession.Finished(
-            id = SessionId("ext:done$i"),
-            createdAt = Instant.now().minusSeconds(3600L * (i + 1)),
-            logDir = File("/tmp/done$i"),
-            diskSize = 8_000_000L,
-            zipFile = File("/tmp/done$i.zip"),
-            compressedSize = 1_024_000L,
-        )
-    }
+    private fun finishedSessions(count: Int): List<DebugLogSession> =
+        (0 until count).map { i ->
+            DebugLogSession.Finished(
+                id = SessionId("ext:done$i"),
+                createdAt = Instant.now().minusSeconds(3600L * (i + 1)),
+                logDir = File("/tmp/done$i"),
+                diskSize = 8_000_000L,
+                zipFile = File("/tmp/done$i.zip"),
+                compressedSize = 1_024_000L,
+            )
+        }
 
     @Test
     fun `footer stays within the sheet height when the session list is long`() {
@@ -55,20 +56,23 @@ class DebugLogSessionsScreenTest : BaseComposeRobolectricTest() {
                 DebugLogSessionsScreen(
                     // requiredHeight pins the sheet height regardless of the Robolectric host
                     // size, so the weight cap is the only thing keeping the footer on screen.
-                    modifier = Modifier
-                        .requiredHeight(sheetHeight)
-                        .testTag(CONTAINER_TAG),
-                    stateSource = MutableStateFlow(
-                        DebugLogSessionsViewModel.State(sessions = finishedSessions(10)),
-                    ),
+                    modifier =
+                        Modifier
+                            .requiredHeight(sheetHeight)
+                            .testTag(CONTAINER_TAG),
+                    stateSource =
+                        MutableStateFlow(
+                            DebugLogSessionsViewModel.State(sessions = finishedSessions(10)),
+                        ),
                 )
             }
         }
 
         val container = composeRule.onNodeWithTag(CONTAINER_TAG).getUnclippedBoundsInRoot()
-        val footer = composeRule
-            .onNodeWithText(context.getString(R.string.support_debuglog_folder_delete_confirmation_title))
-            .getUnclippedBoundsInRoot()
+        val footer =
+            composeRule
+                .onNodeWithText(context.getString(R.string.support_debuglog_folder_delete_confirmation_title))
+                .getUnclippedBoundsInRoot()
 
         withClue("footer bottom ${footer.bottom} must fit within sheet bottom ${container.bottom}") {
             (footer.bottom <= container.bottom + 1.dp) shouldBe true

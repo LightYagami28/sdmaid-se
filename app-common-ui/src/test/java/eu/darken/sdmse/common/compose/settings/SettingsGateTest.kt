@@ -36,8 +36,10 @@ class SettingsGateTest : BaseTest() {
         privilegedGateState(available = false, states = listOf(AccessState.Active)) shouldBe FeatureGateState.SETUP
         privilegedGateState(available = false, states = listOf(AccessState.Undecided)) shouldBe FeatureGateState.SETUP
         privilegedGateState(available = false, states = listOf(AccessState.Unavailable)) shouldBe FeatureGateState.BLOCKED
-        privilegedGateState(available = false, states = listOf(AccessState.Declined, AccessState.Unavailable)) shouldBe FeatureGateState.BLOCKED
-        privilegedGateState(available = false, states = listOf(AccessState.Unavailable, AccessState.Undecided)) shouldBe FeatureGateState.SETUP
+        privilegedGateState(available = false, states = listOf(AccessState.Declined, AccessState.Unavailable)) shouldBe
+            FeatureGateState.BLOCKED
+        privilegedGateState(available = false, states = listOf(AccessState.Unavailable, AccessState.Undecided)) shouldBe
+            FeatureGateState.SETUP
     }
 
     @Test

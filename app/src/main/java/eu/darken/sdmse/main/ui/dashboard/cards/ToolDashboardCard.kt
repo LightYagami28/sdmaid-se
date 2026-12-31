@@ -21,17 +21,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.asComposable
 import eu.darken.sdmse.common.compose.icons.FolderSearch
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.icon
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
-import eu.darken.sdmse.corpsefinder.core.tasks.CorpseFinderDeleteTask
 import eu.darken.sdmse.common.progress.Progress
+import eu.darken.sdmse.corpsefinder.core.tasks.CorpseFinderDeleteTask
 import eu.darken.sdmse.main.core.SDMTool
-
 import eu.darken.sdmse.main.ui.dashboard.MainActionItem
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
@@ -39,6 +37,7 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledActionButto
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardIconActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardOutlinedActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.ProgressContainer
+import eu.darken.sdmse.common.R as CommonR
 
 data class ToolDashboardCardItem(
     val toolType: SDMTool.Type,
@@ -53,7 +52,8 @@ data class ToolDashboardCardItem(
     val onCancel: () -> Unit,
     /** Clears a frozen post-cleanup result; null while one is not on screen. See DashboardCardFlows. */
     val onDismissResult: (() -> Unit)?,
-) : DashboardItem, MainActionItem {
+) : DashboardItem,
+    MainActionItem {
     override val stableId: Long = toolType.hashCode().toLong()
 }
 
@@ -107,7 +107,11 @@ internal fun ToolDashboardCard(
                 modifier = Modifier.fillMaxWidth(),
                 progress = item.progress,
                 resultPrimary = item.result?.primaryInfo?.asComposable(),
-                resultSecondary = item.result?.secondaryInfo?.asComposable()?.takeUnless { it.isBlank() },
+                resultSecondary =
+                    item.result
+                        ?.secondaryInfo
+                        ?.asComposable()
+                        ?.takeUnless { it.isBlank() },
                 onDismissResult = item.onDismissResult,
             )
         }
@@ -140,10 +144,11 @@ internal fun ToolDashboardCard(
                     DashboardFilledActionButton(
                         onClick = { item.onDelete.invoke() },
                         enabled = !item.isInitializing,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
-                        ),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
+                            ),
                     ) {
                         Icon(
                             imageVector = if (item.showProRequirement) Icons.TwoTone.Stars else Icons.TwoTone.Delete,
@@ -186,19 +191,20 @@ internal fun ToolDashboardCard(
 private fun ToolDashboardCardPreview() {
     PreviewWrapper {
         ToolDashboardCard(
-            item = ToolDashboardCardItem(
-                toolType = SDMTool.Type.CORPSEFINDER,
-                isInitializing = false,
-                result = null,
-                progress = Progress.Data(),
-                showProRequirement = false,
-                onScan = {},
-                onDelete = {},
-                onViewTool = {},
-                onViewDetails = {},
-                onCancel = {},
-                onDismissResult = null,
-            ),
+            item =
+                ToolDashboardCardItem(
+                    toolType = SDMTool.Type.CORPSEFINDER,
+                    isInitializing = false,
+                    result = null,
+                    progress = Progress.Data(),
+                    showProRequirement = false,
+                    onScan = {},
+                    onDelete = {},
+                    onViewTool = {},
+                    onViewDetails = {},
+                    onCancel = {},
+                    onDismissResult = null,
+                ),
         )
     }
 }
@@ -208,22 +214,24 @@ private fun ToolDashboardCardPreview() {
 private fun ToolDashboardCardDismissableResultPreview() {
     PreviewWrapper {
         ToolDashboardCard(
-            item = ToolDashboardCardItem(
-                toolType = SDMTool.Type.CORPSEFINDER,
-                isInitializing = false,
-                result = CorpseFinderDeleteTask.Success(
-                    affectedSpace = 2_100_000_000L,
-                    affectedPaths = emptySet(),
+            item =
+                ToolDashboardCardItem(
+                    toolType = SDMTool.Type.CORPSEFINDER,
+                    isInitializing = false,
+                    result =
+                        CorpseFinderDeleteTask.Success(
+                            affectedSpace = 2_100_000_000L,
+                            affectedPaths = emptySet(),
+                        ),
+                    progress = null,
+                    showProRequirement = false,
+                    onScan = {},
+                    onDelete = null,
+                    onViewTool = {},
+                    onViewDetails = {},
+                    onCancel = {},
+                    onDismissResult = {},
                 ),
-                progress = null,
-                showProRequirement = false,
-                onScan = {},
-                onDelete = null,
-                onViewTool = {},
-                onViewDetails = {},
-                onCancel = {},
-                onDismissResult = {},
-            ),
         )
     }
 }

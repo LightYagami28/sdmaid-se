@@ -32,16 +32,21 @@ data class CustomFilterConfig(
     @SerialName("sizeMax") val sizeMaximum: Long? = null,
     @SerialName("ageMin") @Serializable(with = DurationSerializer::class) val ageMinimum: Duration? = null,
     @SerialName("ageMax") @Serializable(with = DurationSerializer::class) val ageMaximum: Duration? = null,
-    @SerialName("pathRegexes") val pathRegexes: Set<@Serializable(with = RegexSerializer::class) Regex>? = null,
+    @SerialName("pathRegexes") val pathRegexes: Set<
+        @Serializable(with = RegexSerializer::class)
+        Regex,
+    >? = null,
 ) : Parcelable {
     val isUnderdefined: Boolean
         get() = pathCriteria.isNullOrEmpty() && nameCriteria.isNullOrEmpty()
 
     val isDefault: Boolean
-        get() = this == CustomFilterConfig(
-            identifier = identifier,
-            createdAt = createdAt,
-            modifiedAt = modifiedAt,
-            label = "",
-        )
+        get() =
+            this ==
+                CustomFilterConfig(
+                    identifier = identifier,
+                    createdAt = createdAt,
+                    modifiedAt = modifiedAt,
+                    label = "",
+                )
 }

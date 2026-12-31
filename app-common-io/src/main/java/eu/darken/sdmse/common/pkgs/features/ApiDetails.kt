@@ -12,5 +12,4 @@ interface ApiDetails : PkgInfo {
 
     val apiMinimumLevel: Int?
         get() = if (hasApiLevel(Build.VERSION_CODES.N)) applicationInfo?.minSdkVersion else null
-
 }

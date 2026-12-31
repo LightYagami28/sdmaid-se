@@ -21,11 +21,12 @@ class DpadRightmostLandingTest : BaseTest() {
         bottom: Int,
         viewId: String? = null,
         pkg: String? = SETTINGS,
-    ): ACSNodeInfo = mockk<ACSNodeInfo>(relaxed = true).also { n ->
-        every { n.viewIdResourceName } returns viewId
-        every { n.packageName } returns pkg
-        every { n.getScreenBounds() } returns ACSNodeInfo.ScreenBounds(left, top, right, bottom)
-    }
+    ): ACSNodeInfo =
+        mockk<ACSNodeInfo>(relaxed = true).also { n ->
+            every { n.viewIdResourceName } returns viewId
+            every { n.packageName } returns pkg
+            every { n.getScreenBounds() } returns ACSNodeInfo.ScreenBounds(left, top, right, bottom)
+        }
 
     private fun anchor() = node(42, 300, 1038, 702, viewId = ENTITY_HEADER_CONTENT_ID)
 
@@ -57,58 +58,70 @@ class DpadRightmostLandingTest : BaseTest() {
     }
 
     @Test
-    fun `a past-row reading on the third poll ends the wait at 300ms`() = runTest {
-        val readTimes = mutableListOf<Long>()
+    fun `a past-row reading on the third poll ends the wait at 300ms`() =
+        runTest {
+            val readTimes = mutableListOf<Long>()
 
-        val result = awaitPastRowLanding(
-            readPastRow = {
-                readTimes += testScheduler.currentTime
-                readTimes.size == 3
-            },
-            polls = RIGHT_PROBE_POLLS,
-            pollDelayMs = RIGHT_PROBE_POLL_DELAY_MS,
-        )
+            val result =
+                awaitPastRowLanding(
+                    readPastRow = {
+                        readTimes += testScheduler.currentTime
+                        readTimes.size == 3
+                    },
+                    polls = RIGHT_PROBE_POLLS,
+                    pollDelayMs = RIGHT_PROBE_POLL_DELAY_MS,
+                )
 
-        result shouldBe true
-        readTimes shouldContainExactly listOf(100L, 200L, 300L)
-        testScheduler.currentTime shouldBe 300L
-    }
-
-    @Test
-    fun `no past-row reading gives up after five polls at 500ms`() = runTest {
-        var reads = 0
-
-        val result = awaitPastRowLanding(
-            readPastRow = { reads++; false },
-            polls = RIGHT_PROBE_POLLS,
-            pollDelayMs = RIGHT_PROBE_POLL_DELAY_MS,
-        )
-
-        result shouldBe false
-        reads shouldBe 5
-        testScheduler.currentTime shouldBe 500L
-    }
-
-    @Test
-    fun `no read happens before the first poll delay`() = runTest {
-        val readTimes = mutableListOf<Long>()
-
-        val job = launch {
-            awaitPastRowLanding(
-                readPastRow = { readTimes += testScheduler.currentTime; false },
-                polls = RIGHT_PROBE_POLLS,
-                pollDelayMs = RIGHT_PROBE_POLL_DELAY_MS,
-            )
+            result shouldBe true
+            readTimes shouldContainExactly listOf(100L, 200L, 300L)
+            testScheduler.currentTime shouldBe 300L
         }
-        runCurrent()
-        readTimes.shouldBeEmpty()
-        advanceTimeBy(99)
-        runCurrent()
-        readTimes.shouldBeEmpty()
 
-        job.join()
-        readTimes.first() shouldBe 100L
-    }
+    @Test
+    fun `no past-row reading gives up after five polls at 500ms`() =
+        runTest {
+            var reads = 0
+
+            val result =
+                awaitPastRowLanding(
+                    readPastRow = {
+                        reads++
+                        false
+                    },
+                    polls = RIGHT_PROBE_POLLS,
+                    pollDelayMs = RIGHT_PROBE_POLL_DELAY_MS,
+                )
+
+            result shouldBe false
+            reads shouldBe 5
+            testScheduler.currentTime shouldBe 500L
+        }
+
+    @Test
+    fun `no read happens before the first poll delay`() =
+        runTest {
+            val readTimes = mutableListOf<Long>()
+
+            val job =
+                launch {
+                    awaitPastRowLanding(
+                        readPastRow = {
+                            readTimes += testScheduler.currentTime
+                            false
+                        },
+                        polls = RIGHT_PROBE_POLLS,
+                        pollDelayMs = RIGHT_PROBE_POLL_DELAY_MS,
+                    )
+                }
+            runCurrent()
+            readTimes.shouldBeEmpty()
+            advanceTimeBy(99)
+            runCurrent()
+            readTimes.shouldBeEmpty()
+
+            job.join()
+            readTimes.first() shouldBe 100L
+        }
 
     private class Fake(
         var bootstrap: Boolean = true,
@@ -118,64 +131,83 @@ class DpadRightmostLandingTest : BaseTest() {
     ) {
         val calls = mutableListOf<String>()
 
-        val ops = RightmostLandingOps(
-            bootstrapAnchorFocused = { calls += BOOTSTRAP; bootstrap },
-            dpadDown = { calls += DOWN; down },
-            focusVetoesCenter = { calls += GUARD; veto },
-            dpadCenter = { calls += CENTER; center },
+        val ops =
+            RightmostLandingOps(
+                bootstrapAnchorFocused = {
+                    calls += BOOTSTRAP
+                    bootstrap
+                },
+                dpadDown = {
+                    calls += DOWN
+                    down
+                },
+                focusVetoesCenter = {
+                    calls += GUARD
+                    veto
+                },
+                dpadCenter = {
+                    calls += CENTER
+                    center
+                },
+            )
+    }
+
+    private suspend fun Fake.press(): Boolean =
+        pressFromRightmostLanding(
+            tag = "test",
+            ops = ops,
+            stepDelayMs = 120,
         )
-    }
-
-    private suspend fun Fake.press(): Boolean = pressFromRightmostLanding(
-        tag = "test",
-        ops = ops,
-        stepDelayMs = 120,
-    )
 
     @Test
-    fun `happy path runs bootstrap, DOWN, guard and CENTER once in order`() = runTest {
-        val fake = Fake()
+    fun `happy path runs bootstrap, DOWN, guard and CENTER once in order`() =
+        runTest {
+            val fake = Fake()
 
-        fake.press() shouldBe true
+            fake.press() shouldBe true
 
-        fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN, GUARD, CENTER)
-    }
-
-    @Test
-    fun `the CENTER result is the result`() = runTest {
-        val fake = Fake(center = false)
-
-        fake.press() shouldBe false
-
-        fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN, GUARD, CENTER)
-    }
+            fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN, GUARD, CENTER)
+        }
 
     @Test
-    fun `unconfirmed bootstrap sends no key`() = runTest {
-        val fake = Fake(bootstrap = false)
+    fun `the CENTER result is the result`() =
+        runTest {
+            val fake = Fake(center = false)
 
-        fake.press() shouldBe false
+            fake.press() shouldBe false
 
-        fake.calls shouldContainExactly listOf(BOOTSTRAP)
-    }
-
-    @Test
-    fun `failed DOWN sends no CENTER`() = runTest {
-        val fake = Fake(down = false)
-
-        fake.press() shouldBe false
-
-        fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN)
-    }
+            fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN, GUARD, CENTER)
+        }
 
     @Test
-    fun `guard veto sends no CENTER`() = runTest {
-        val fake = Fake(veto = true)
+    fun `unconfirmed bootstrap sends no key`() =
+        runTest {
+            val fake = Fake(bootstrap = false)
 
-        fake.press() shouldBe false
+            fake.press() shouldBe false
 
-        fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN, GUARD)
-    }
+            fake.calls shouldContainExactly listOf(BOOTSTRAP)
+        }
+
+    @Test
+    fun `failed DOWN sends no CENTER`() =
+        runTest {
+            val fake = Fake(down = false)
+
+            fake.press() shouldBe false
+
+            fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN)
+        }
+
+    @Test
+    fun `guard veto sends no CENTER`() =
+        runTest {
+            val fake = Fake(veto = true)
+
+            fake.press() shouldBe false
+
+            fake.calls shouldContainExactly listOf(BOOTSTRAP, DOWN, GUARD)
+        }
 
     companion object {
         private const val SETTINGS = "com.android.settings"

@@ -15,20 +15,24 @@ import testhelpers.BaseTest
  * in StorageEntryFinderTest, where the title sits one level deeper than the summary.
  */
 class StorageRowReaderTest : BaseTest() {
-    private fun textNode(viewId: String?, text: String?) = mockk<ACSNodeInfo>(relaxed = true).also {
+    private fun textNode(
+        viewId: String?,
+        text: String?,
+    ) = mockk<ACSNodeInfo>(relaxed = true).also {
         every { it.viewIdResourceName } returns viewId
         every { it.text } returns text
         every { it.childCount } returns 0
         every { it.getChild(any()) } returns null
     }
 
-    private fun container(vararg kids: ACSNodeInfo) = mockk<ACSNodeInfo>(relaxed = true).also { parent ->
-        every { parent.viewIdResourceName } returns null
-        every { parent.text } returns null
-        every { parent.childCount } returns kids.size
-        every { parent.getChild(any()) } answers { kids.getOrNull(firstArg()) }
-        kids.forEach { kid -> every { kid.parent } returns parent }
-    }
+    private fun container(vararg kids: ACSNodeInfo) =
+        mockk<ACSNodeInfo>(relaxed = true).also { parent ->
+            every { parent.viewIdResourceName } returns null
+            every { parent.text } returns null
+            every { parent.childCount } returns kids.size
+            every { parent.getChild(any()) } answers { kids.getOrNull(firstArg()) }
+            kids.forEach { kid -> every { kid.parent } returns parent }
+        }
 
     @Test
     fun `reads the value from a flat row`() {

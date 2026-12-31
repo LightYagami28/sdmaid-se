@@ -24,46 +24,49 @@ import javax.inject.Singleton
  * so there is no check-then-act race between the two directions.
  */
 @Singleton
-class BackupOperationGate @Inject constructor() {
-    private val stateLock = Mutex()
-    private val exclusiveActive = MutableStateFlow(false)
-    private var sharedActive = 0
+class BackupOperationGate
+    @Inject
+    constructor() {
+        private val stateLock = Mutex()
+        private val exclusiveActive = MutableStateFlow(false)
+        private var sharedActive = 0
 
-    /** Runs a backup/restore operation, or throws [BackupBusyException] if anything else is active. */
-    suspend fun <T> runExclusive(block: suspend () -> T): T {
-        stateLock.withLock {
-            if (exclusiveActive.value || sharedActive > 0) throw BackupBusyException()
-            exclusiveActive.value = true
-        }
-        try {
-            return block()
-        } finally {
-            withContext(NonCancellable) {
-                stateLock.withLock { exclusiveActive.value = false }
+        /** Runs a backup/restore operation, or throws [BackupBusyException] if anything else is active. */
+        suspend fun <T> runExclusive(block: suspend () -> T): T {
+            stateLock.withLock {
+                if (exclusiveActive.value || sharedActive > 0) throw BackupBusyException()
+                exclusiveActive.value = true
             }
-        }
-    }
-
-    /** Runs tool work, waiting for an active backup operation to finish first. */
-    suspend fun <T> runShared(block: suspend () -> T): T {
-        while (true) {
-            val acquired = stateLock.withLock {
-                if (exclusiveActive.value) {
-                    false
-                } else {
-                    sharedActive++
-                    true
+            try {
+                return block()
+            } finally {
+                withContext(NonCancellable) {
+                    stateLock.withLock { exclusiveActive.value = false }
                 }
             }
-            if (acquired) break
-            exclusiveActive.first { !it }
         }
-        try {
-            return block()
-        } finally {
-            withContext(NonCancellable) {
-                stateLock.withLock { sharedActive-- }
+
+        /** Runs tool work, waiting for an active backup operation to finish first. */
+        suspend fun <T> runShared(block: suspend () -> T): T {
+            while (true) {
+                val acquired =
+                    stateLock.withLock {
+                        if (exclusiveActive.value) {
+                            false
+                        } else {
+                            sharedActive++
+                            true
+                        }
+                    }
+                if (acquired) break
+                exclusiveActive.first { !it }
+            }
+            try {
+                return block()
+            } finally {
+                withContext(NonCancellable) {
+                    stateLock.withLock { sharedActive-- }
+                }
             }
         }
     }
-}

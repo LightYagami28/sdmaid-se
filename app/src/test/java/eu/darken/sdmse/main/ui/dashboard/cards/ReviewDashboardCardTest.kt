@@ -33,10 +33,11 @@ class ReviewDashboardCardTest : BaseComposeRobolectricTest() {
     private var reviews = 0
     private var dismisses = 0
 
-    private val item = ReviewDashboardCardItem(
-        onReview = { reviews++ },
-        onDismiss = { dismisses++ },
-    )
+    private val item =
+        ReviewDashboardCardItem(
+            onReview = { reviews++ },
+            onDismiss = { dismisses++ },
+        )
 
     private fun setContent(activity: Activity? = mockk<Activity>(relaxed = true)) {
         composeRule.setContent {

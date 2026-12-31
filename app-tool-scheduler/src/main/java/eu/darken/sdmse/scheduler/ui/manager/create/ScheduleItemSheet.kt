@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
@@ -51,6 +50,7 @@ import eu.darken.sdmse.scheduler.R
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Duration
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun ScheduleItemSheetHost(
@@ -87,10 +87,11 @@ internal fun ScheduleItemSheet(
 
     if (!state.isReady) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(240.dp)
-                .navigationBarsPadding(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(240.dp)
+                    .navigationBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
             CircularProgressIndicator()
@@ -120,11 +121,12 @@ internal fun ScheduleItemSheet(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .navigationBarsPadding()
-            .imePadding(),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .navigationBarsPadding()
+                .imePadding(),
     ) {
         OutlinedTextField(
             value = state.label.orEmpty(),
@@ -148,15 +150,17 @@ internal fun ScheduleItemSheet(
                 },
                 label = { Text(stringResource(R.string.scheduler_schedule_time_label)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = {
-                    // Re-sync the field text from the parsed state, so a partial entry collapses to
-                    // the last valid value when the user dismisses the keyboard.
-                    timeText = formatTime(state.hour, state.minute)
-                }),
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
+                    ),
+                keyboardActions =
+                    KeyboardActions(onDone = {
+                        // Re-sync the field text from the parsed state, so a partial entry collapses to
+                        // the last valid value when the user dismisses the keyboard.
+                        timeText = formatTime(state.hour, state.minute)
+                    }),
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -199,13 +203,15 @@ internal fun ScheduleItemSheet(
                     }
                 },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = {
-                    daysText = state.repeatInterval.toDays().toString()
-                }),
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
+                    ),
+                keyboardActions =
+                    KeyboardActions(onDone = {
+                        daysText = state.repeatInterval.toDays().toString()
+                    }),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
                 modifier = Modifier.width(72.dp),
             )
@@ -239,7 +245,10 @@ internal fun ScheduleItemSheet(
     }
 }
 
-private fun formatTime(hour: Int?, minute: Int?): String {
+private fun formatTime(
+    hour: Int?,
+    minute: Int?,
+): String {
     if (hour == null || minute == null) return ""
     return "%02d:%02d".format(hour, minute)
 }
@@ -261,16 +270,17 @@ private fun ScheduleItemSheetPreview() {
     PreviewWrapper {
         Box {
             ScheduleItemSheet(
-                stateSource = MutableStateFlow(
-                    ScheduleItemViewModel.State(
-                        label = "Daily clean",
-                        hour = 22,
-                        minute = 0,
-                        repeatInterval = Duration.ofDays(3),
-                        canSave = true,
-                        isReady = true,
+                stateSource =
+                    MutableStateFlow(
+                        ScheduleItemViewModel.State(
+                            label = "Daily clean",
+                            hour = 22,
+                            minute = 0,
+                            repeatInterval = Duration.ofDays(3),
+                            canSave = true,
+                            isReady = true,
+                        ),
                     ),
-                ),
             )
         }
     }
@@ -282,9 +292,10 @@ private fun ScheduleItemSheetEmptyPreview() {
     PreviewWrapper {
         Box {
             ScheduleItemSheet(
-                stateSource = MutableStateFlow(
-                    ScheduleItemViewModel.State(isReady = true),
-                ),
+                stateSource =
+                    MutableStateFlow(
+                        ScheduleItemViewModel.State(isReady = true),
+                    ),
             )
         }
     }

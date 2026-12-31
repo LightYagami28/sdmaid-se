@@ -42,31 +42,35 @@ class DashboardCardConfigTest : BaseTest() {
     @Test
     fun `DashboardCardConfig default order places Swiper and Squeezer before Analyzer`() {
         val order = DashboardCardConfig().cards.map { it.type }
-        order shouldBe listOf(
-            DashboardCardType.CORPSEFINDER,
-            DashboardCardType.SYSTEMCLEANER,
-            DashboardCardType.APPCLEANER,
-            DashboardCardType.DEDUPLICATOR,
-            DashboardCardType.APPCONTROL,
-            DashboardCardType.SWIPER,
-            DashboardCardType.SQUEEZER,
-            DashboardCardType.ANALYZER,
-            DashboardCardType.SCHEDULER,
-            DashboardCardType.STATS,
-        )
+        order shouldBe
+            listOf(
+                DashboardCardType.CORPSEFINDER,
+                DashboardCardType.SYSTEMCLEANER,
+                DashboardCardType.APPCLEANER,
+                DashboardCardType.DEDUPLICATOR,
+                DashboardCardType.APPCONTROL,
+                DashboardCardType.SWIPER,
+                DashboardCardType.SQUEEZER,
+                DashboardCardType.ANALYZER,
+                DashboardCardType.SCHEDULER,
+                DashboardCardType.STATS,
+            )
     }
 
     @Test
     fun `DashboardCardConfig serialization format`() {
-        val config = DashboardCardConfig(
-            cards = listOf(
-                DashboardCardConfig.CardEntry(DashboardCardType.CORPSEFINDER, isVisible = true),
-                DashboardCardConfig.CardEntry(DashboardCardType.APPCLEANER, isVisible = false),
+        val config =
+            DashboardCardConfig(
+                cards =
+                    listOf(
+                        DashboardCardConfig.CardEntry(DashboardCardType.CORPSEFINDER, isVisible = true),
+                        DashboardCardConfig.CardEntry(DashboardCardType.APPCLEANER, isVisible = false),
+                    ),
             )
-        )
 
         val serialized = json.encodeToString(DashboardCardConfig.serializer(), config)
-        serialized.toComparableJson() shouldBe """
+        serialized.toComparableJson() shouldBe
+            """
             {
                 "cards": [
                     {"type": "CORPSEFINDER", "isVisible": true},
@@ -88,32 +92,36 @@ class DashboardCardConfigTest : BaseTest() {
 
     @Test
     fun `DashboardCardConfig card order is preserved`() {
-        val reorderedCards = listOf(
-            DashboardCardConfig.CardEntry(DashboardCardType.SCHEDULER),
-            DashboardCardConfig.CardEntry(DashboardCardType.ANALYZER),
-            DashboardCardConfig.CardEntry(DashboardCardType.CORPSEFINDER),
-        )
+        val reorderedCards =
+            listOf(
+                DashboardCardConfig.CardEntry(DashboardCardType.SCHEDULER),
+                DashboardCardConfig.CardEntry(DashboardCardType.ANALYZER),
+                DashboardCardConfig.CardEntry(DashboardCardType.CORPSEFINDER),
+            )
         val config = DashboardCardConfig(cards = reorderedCards)
 
         val serialized = json.encodeToString(DashboardCardConfig.serializer(), config)
         val deserialized = json.decodeFromString(DashboardCardConfig.serializer(), serialized)
 
-        deserialized.cards.map { it.type } shouldBe listOf(
-            DashboardCardType.SCHEDULER,
-            DashboardCardType.ANALYZER,
-            DashboardCardType.CORPSEFINDER,
-        )
+        deserialized.cards.map { it.type } shouldBe
+            listOf(
+                DashboardCardType.SCHEDULER,
+                DashboardCardType.ANALYZER,
+                DashboardCardType.CORPSEFINDER,
+            )
     }
 
     @Test
     fun `CardEntry with isVisible false`() {
-        val entry = DashboardCardConfig.CardEntry(
-            type = DashboardCardType.DEDUPLICATOR,
-            isVisible = false,
-        )
+        val entry =
+            DashboardCardConfig.CardEntry(
+                type = DashboardCardType.DEDUPLICATOR,
+                isVisible = false,
+            )
 
         val serialized = json.encodeToString(DashboardCardConfig.CardEntry.serializer(), entry)
-        serialized.toComparableJson() shouldBe """
+        serialized.toComparableJson() shouldBe
+            """
             {"type": "DEDUPLICATOR", "isVisible": false}
         """.toComparableJson()
 

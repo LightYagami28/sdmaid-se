@@ -6,7 +6,11 @@ import testhelpers.BaseTest
 import java.time.LocalDate
 
 class SdmMascotSeasonTest : BaseTest() {
-    private fun seasonOn(month: Int, day: Int, year: Int = 2026) = mascotSeasonOf(LocalDate.of(year, month, day))
+    private fun seasonOn(
+        month: Int,
+        day: Int,
+        year: Int = 2026,
+    ) = mascotSeasonOf(LocalDate.of(year, month, day))
 
     @Test
     fun `halloween runs from october 24th to 31st`() {

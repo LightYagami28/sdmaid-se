@@ -70,11 +70,13 @@ fun UpgradeScreenHost(
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                UpgradeEvents.RestoreSucceeded -> Toast.makeText(
-                    context,
-                    context.getString(R.string.upgrade_screen_restore_success_message),
-                    Toast.LENGTH_LONG,
-                ).show()
+                UpgradeEvents.RestoreSucceeded ->
+                    Toast
+                        .makeText(
+                            context,
+                            context.getString(R.string.upgrade_screen_restore_success_message),
+                            Toast.LENGTH_LONG,
+                        ).show()
 
                 UpgradeEvents.RestoreFailed -> showRestoreFailed = true
                 UpgradeEvents.RestoreInconclusive -> showRestoreInconclusive = true
@@ -110,17 +112,19 @@ fun UpgradeScreenHost(
             title = stringResource(R.string.upgrade_screen_sub_still_renewing_title),
             message = stringResource(R.string.upgrade_screen_sub_still_renewing_message),
             onDismissRequest = { showStillRenewing = false },
-            positive = SdmDialogAction(
-                label = stringResource(R.string.upgrade_screen_manage_subscription_action),
-                onClick = {
-                    showStillRenewing = false
-                    vm.onManageSubscription()
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_dismiss_action),
-                onClick = { showStillRenewing = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(R.string.upgrade_screen_manage_subscription_action),
+                    onClick = {
+                        showStillRenewing = false
+                        vm.onManageSubscription()
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_dismiss_action),
+                    onClick = { showStillRenewing = false },
+                ),
         )
     }
 
@@ -128,10 +132,11 @@ fun UpgradeScreenHost(
         SdmConfirmDialog(
             message = stringResource(R.string.upgrade_screen_purchase_check_failed_message),
             onDismissRequest = { showCheckFailed = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_dismiss_action),
-                onClick = { showCheckFailed = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_dismiss_action),
+                    onClick = { showCheckFailed = false },
+                ),
         )
     }
 
@@ -170,14 +175,16 @@ internal fun RestoreFailedDialog(
     SdmConfirmDialog(
         message = "$checkedMsg\n\n$multiAccountHint\n\n$syncHint\n\n$contactHint",
         onDismissRequest = onDismiss,
-        positive = SdmDialogAction(
-            label = stringResource(R.string.upgrade_screen_contact_support_action),
-            onClick = onContactSupport,
-        ),
-        negative = SdmDialogAction(
-            label = stringResource(CommonR.string.general_dismiss_action),
-            onClick = onDismiss,
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(R.string.upgrade_screen_contact_support_action),
+                onClick = onContactSupport,
+            ),
+        negative =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_dismiss_action),
+                onClick = onDismiss,
+            ),
     )
 }
 
@@ -187,16 +194,15 @@ internal fun RestoreFailedDialog(
  * clears, so the dialog offers only a dismiss.
  */
 @Composable
-internal fun PurchasePendingDialog(
-    onDismiss: () -> Unit = {},
-) {
+internal fun PurchasePendingDialog(onDismiss: () -> Unit = {}) {
     SdmConfirmDialog(
         message = stringResource(R.string.upgrade_screen_pending_dialog_message),
         onDismissRequest = onDismiss,
-        positive = SdmDialogAction(
-            label = stringResource(CommonR.string.general_dismiss_action),
-            onClick = onDismiss,
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_dismiss_action),
+                onClick = onDismiss,
+            ),
     )
 }
 
@@ -223,14 +229,16 @@ internal fun RestoreInconclusiveDialog(
     SdmConfirmDialog(
         message = "$inconclusiveMsg\n\n$syncHint",
         onDismissRequest = onDismiss,
-        positive = SdmDialogAction(
-            label = stringResource(CommonR.string.general_retry_action),
-            onClick = onRetry,
-        ),
-        negative = SdmDialogAction(
-            label = stringResource(CommonR.string.general_dismiss_action),
-            onClick = onDismiss,
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_retry_action),
+                onClick = onRetry,
+            ),
+        negative =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_dismiss_action),
+                onClick = onDismiss,
+            ),
     )
 }
 
@@ -238,10 +246,11 @@ internal fun RestoreInconclusiveDialog(
 // one brand rendering for both. Word-order-proof: the brand is spliced into the TRANSLATED pattern,
 // so Android's formatter owns placeholder semantics (numbering, reordering, escaping).
 @Composable
-private fun upgradeAcquisitionTitle(): AnnotatedString = spliceBrandTitle(
-    formatted = stringResource(R.string.upgrade_screen_title_template, BRAND_TITLE_MARKER),
-    brand = upgradeScreenTitle(upgraded = true),
-)
+private fun upgradeAcquisitionTitle(): AnnotatedString =
+    spliceBrandTitle(
+        formatted = stringResource(R.string.upgrade_screen_title_template, BRAND_TITLE_MARKER),
+        brand = upgradeScreenTitle(upgraded = true),
+    )
 
 @Composable
 internal fun UpgradeScreen(
@@ -265,11 +274,12 @@ internal fun UpgradeScreen(
         // status screen would contradict the rest of the app, which behaves upgraded. Acquisition
         // wraps that same brand in the pitch sentence. Either way the postfix is highlighted like
         // the dashboard title does it.
-        title = if (ownedState != null || loaded?.grace != null) {
-            upgradeScreenTitle(upgraded = true)
-        } else {
-            upgradeAcquisitionTitle()
-        },
+        title =
+            if (ownedState != null || loaded?.grace != null) {
+                upgradeScreenTitle(upgraded = true)
+            } else {
+                upgradeAcquisitionTitle()
+            },
         onNavigateUp = onNavigateUp,
     ) { paddingValues ->
         UpgradeScreenContent(
@@ -292,10 +302,11 @@ internal fun UpgradeScreen(
                 } else {
                     UpgradeHeroCard(
                         text = stringResource(R.string.upgrade_screen_preamble),
-                        colors = CardDefaults.elevatedCardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ),
+                        colors =
+                            CardDefaults.elevatedCardColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            ),
                     )
                 }
             }
@@ -421,51 +432,56 @@ private fun UpgradeOffersBox(
     ) { state ->
         when (state) {
             GplayUpgradeUiState.Loading -> UpgradeActionCard { UpgradeLoadingBlock() }
-            is GplayUpgradeUiState.Unavailable -> UpgradeInlineStateCard(
-                title = stringResource(R.string.upgrade_screen_offers_unavailable_title),
-                body = stringResource(R.string.upgrade_screen_offers_unavailable_message),
-                icon = Icons.TwoTone.WarningAmber,
-            ) {
-                // Play can be slow rather than broken (cold store, first sign-in): let
-                // the user re-run the offer queries instead of leaving a dead screen.
-                // No reset needed: this composable unmounts the moment the state leaves Unavailable.
-                var retryTapped by remember { mutableStateOf(false) }
-                val retryEnabled = !retryTapped
-                OutlinedButton(
-                    // Guard inside the callback, not just via `enabled`: `enabled` only takes effect
-                    // after recomposition, so two taps in the same frame would both fire.
-                    onClick = {
-                        if (!retryTapped) {
-                            retryTapped = true
-                            onRetry()
-                        }
-                    },
-                    enabled = retryEnabled,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(UpgradeScreenTags.GPLAY_RETRY),
-                    // The button sits on the errorContainer card, so the default primary-on-surface
-                    // outlined colors read as a foreign element with poor contrast.
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        disabledContentColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.38f),
-                    ),
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.onErrorContainer.copy(alpha = if (retryEnabled) 1f else 0.1f),
-                    ),
+            is GplayUpgradeUiState.Unavailable ->
+                UpgradeInlineStateCard(
+                    title = stringResource(R.string.upgrade_screen_offers_unavailable_title),
+                    body = stringResource(R.string.upgrade_screen_offers_unavailable_message),
+                    icon = Icons.TwoTone.WarningAmber,
                 ) {
-                    Text(stringResource(CommonR.string.general_retry_action))
+                    // Play can be slow rather than broken (cold store, first sign-in): let
+                    // the user re-run the offer queries instead of leaving a dead screen.
+                    // No reset needed: this composable unmounts the moment the state leaves Unavailable.
+                    var retryTapped by remember { mutableStateOf(false) }
+                    val retryEnabled = !retryTapped
+                    OutlinedButton(
+                        // Guard inside the callback, not just via `enabled`: `enabled` only takes effect
+                        // after recomposition, so two taps in the same frame would both fire.
+                        onClick = {
+                            if (!retryTapped) {
+                                retryTapped = true
+                                onRetry()
+                            }
+                        },
+                        enabled = retryEnabled,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .testTag(UpgradeScreenTags.GPLAY_RETRY),
+                        // The button sits on the errorContainer card, so the default primary-on-surface
+                        // outlined colors read as a foreign element with poor contrast.
+                        colors =
+                            ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                disabledContentColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.38f),
+                            ),
+                        border =
+                            BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.onErrorContainer.copy(alpha = if (retryEnabled) 1f else 0.1f),
+                            ),
+                    ) {
+                        Text(stringResource(CommonR.string.general_retry_action))
+                    }
                 }
-            }
-            is GplayUpgradeUiState.Loaded -> UpgradeActionCard {
-                LoadedOffers(
-                    uiState = state,
-                    onIap = onIap,
-                    onSubscription = onSubscription,
-                    onSubscriptionTrial = onSubscriptionTrial,
-                )
-            }
+            is GplayUpgradeUiState.Loaded ->
+                UpgradeActionCard {
+                    LoadedOffers(
+                        uiState = state,
+                        onIap = onIap,
+                        onSubscription = onSubscription,
+                        onSubscriptionTrial = onSubscriptionTrial,
+                    )
+                }
         }
     }
 }
@@ -483,13 +499,14 @@ private fun UpgradeScreenLoadingPreview() {
 private fun UpgradeScreenLoadedPreview() {
     PreviewWrapper {
         UpgradeScreen(
-            uiState = GplayUpgradeUiState.Loaded(
-                subscriptionAction = SubscriptionAction.TRIAL,
-                subscriptionEnabled = true,
-                subscriptionPrice = "$12.99",
-                iapEnabled = true,
-                iapPrice = "$24.99",
-            ),
+            uiState =
+                GplayUpgradeUiState.Loaded(
+                    subscriptionAction = SubscriptionAction.TRIAL,
+                    subscriptionEnabled = true,
+                    subscriptionPrice = "$12.99",
+                    iapEnabled = true,
+                    iapPrice = "$24.99",
+                ),
         )
     }
 }
@@ -499,14 +516,15 @@ private fun UpgradeScreenLoadedPreview() {
 private fun UpgradeScreenReturningBuyerPreview() {
     PreviewWrapper {
         UpgradeScreen(
-            uiState = GplayUpgradeUiState.Loaded(
-                subscriptionAction = SubscriptionAction.STANDARD,
-                subscriptionEnabled = true,
-                subscriptionPrice = "$12.99",
-                iapEnabled = true,
-                iapPrice = "$24.99",
-                wasPreviouslyPro = true,
-            ),
+            uiState =
+                GplayUpgradeUiState.Loaded(
+                    subscriptionAction = SubscriptionAction.STANDARD,
+                    subscriptionEnabled = true,
+                    subscriptionPrice = "$12.99",
+                    iapEnabled = true,
+                    iapPrice = "$24.99",
+                    wasPreviouslyPro = true,
+                ),
         )
     }
 }
@@ -517,14 +535,15 @@ private fun UpgradeScreenReturningBuyerPreview() {
 private fun UpgradeScreenPendingPreview() {
     PreviewWrapper {
         UpgradeScreen(
-            uiState = GplayUpgradeUiState.Loaded(
-                subscriptionAction = SubscriptionAction.STANDARD,
-                subscriptionEnabled = false,
-                subscriptionPrice = "$12.99",
-                iapEnabled = false,
-                iapPrice = "$24.99",
-                hasPendingPurchase = true,
-            ),
+            uiState =
+                GplayUpgradeUiState.Loaded(
+                    subscriptionAction = SubscriptionAction.STANDARD,
+                    subscriptionEnabled = false,
+                    subscriptionPrice = "$12.99",
+                    iapEnabled = false,
+                    iapPrice = "$24.99",
+                    hasPendingPurchase = true,
+                ),
         )
     }
 }
@@ -534,9 +553,10 @@ private fun UpgradeScreenPendingPreview() {
 private fun UpgradeScreenUnavailablePreview() {
     PreviewWrapper {
         UpgradeScreen(
-            uiState = GplayUpgradeUiState.Unavailable(
-                error = RuntimeException("Google Play unavailable"),
-            ),
+            uiState =
+                GplayUpgradeUiState.Unavailable(
+                    error = RuntimeException("Google Play unavailable"),
+                ),
         )
     }
 }

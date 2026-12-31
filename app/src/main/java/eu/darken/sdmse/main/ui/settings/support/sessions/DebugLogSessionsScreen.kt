@@ -31,7 +31,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -46,11 +45,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 import java.time.Instant
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun DebugLogSessionsScreenHost(
-    vm: DebugLogSessionsViewModel = hiltViewModel(),
-) {
+fun DebugLogSessionsScreenHost(vm: DebugLogSessionsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -64,8 +62,10 @@ fun DebugLogSessionsScreenHost(
         vm.events.collect { event ->
             when (event) {
                 is DebugLogSessionsViewModel.Event.LaunchRecorder -> {
-                    val intent = RecorderActivity.getLaunchIntent(context, event.sessionId)
-                        .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                    val intent =
+                        RecorderActivity
+                            .getLaunchIntent(context, event.sessionId)
+                            .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
                     context.startActivity(intent)
                     vm.navUp()
                 }
@@ -107,9 +107,10 @@ internal fun DebugLogSessionsScreen(
 
         if (state.sessions.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(32.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(32.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -120,13 +121,14 @@ internal fun DebugLogSessionsScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // fill=false: list shrinks to fit the sheet's remaining height (short TV
-                    // screens) instead of pushing the footer button off-screen, but still
-                    // wraps when only a few sessions exist.
-                    .weight(1f, fill = false)
-                    .heightIn(max = 400.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        // fill=false: list shrinks to fit the sheet's remaining height (short TV
+                        // screens) instead of pushing the footer button off-screen, but still
+                        // wraps when only a few sessions exist.
+                        .weight(1f, fill = false)
+                        .heightIn(max = 400.dp),
             ) {
                 items(state.sessions, key = { it.id.value }) { session ->
                     DebugLogSessionRow(
@@ -141,9 +143,10 @@ internal fun DebugLogSessionsScreen(
             TextButton(
                 onClick = { showClearAllConfirm = true },
                 enabled = state.hasDeletable,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.Delete,
@@ -160,17 +163,19 @@ internal fun DebugLogSessionsScreen(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = stringResource(R.string.debug_debuglog_sessions_delete_confirmation_message),
             onDismissRequest = { pendingDeleteId = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    onDeleteSession(id)
-                    pendingDeleteId = null
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDeleteId = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        onDeleteSession(id)
+                        pendingDeleteId = null
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDeleteId = null },
+                ),
         )
     }
 
@@ -179,17 +184,19 @@ internal fun DebugLogSessionsScreen(
             title = stringResource(R.string.support_debuglog_folder_delete_confirmation_title),
             message = stringResource(R.string.support_debuglog_folder_delete_confirmation_message),
             onDismissRequest = { showClearAllConfirm = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    onClearAll()
-                    showClearAllConfirm = false
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { showClearAllConfirm = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        onClearAll()
+                        showClearAllConfirm = false
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { showClearAllConfirm = false },
+                ),
         )
     }
 }
@@ -209,26 +216,28 @@ private fun DebugLogSessionsEmptyPreview() {
 private fun DebugLogSessionsPopulatedPreview() {
     PreviewWrapper {
         DebugLogSessionsScreen(
-            stateSource = MutableStateFlow(
-                DebugLogSessionsViewModel.State(
-                    sessions = listOf(
-                        DebugLogSession.Recording(
-                            id = SessionId("cache:rec"),
-                            createdAt = Instant.now(),
-                            logDir = File("/tmp/rec"),
-                            diskSize = 1024L,
-                        ),
-                        DebugLogSession.Finished(
-                            id = SessionId("ext:done"),
-                            createdAt = Instant.now().minusSeconds(3600),
-                            logDir = File("/tmp/done"),
-                            diskSize = 8_000_000L,
-                            zipFile = File("/tmp/done.zip"),
-                            compressedSize = 1_024_000L,
-                        ),
+            stateSource =
+                MutableStateFlow(
+                    DebugLogSessionsViewModel.State(
+                        sessions =
+                            listOf(
+                                DebugLogSession.Recording(
+                                    id = SessionId("cache:rec"),
+                                    createdAt = Instant.now(),
+                                    logDir = File("/tmp/rec"),
+                                    diskSize = 1024L,
+                                ),
+                                DebugLogSession.Finished(
+                                    id = SessionId("ext:done"),
+                                    createdAt = Instant.now().minusSeconds(3600),
+                                    logDir = File("/tmp/done"),
+                                    diskSize = 8_000_000L,
+                                    zipFile = File("/tmp/done.zip"),
+                                    compressedSize = 1_024_000L,
+                                ),
+                            ),
                     ),
                 ),
-            ),
         )
     }
 }

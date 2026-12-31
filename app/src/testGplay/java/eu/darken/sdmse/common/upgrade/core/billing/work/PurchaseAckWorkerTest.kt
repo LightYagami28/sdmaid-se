@@ -18,100 +18,120 @@ class PurchaseAckWorkerTest : BaseTest() {
     }
 
     @Test fun `a complete sweep succeeds`() {
-        PurchaseAckWorker.mapSweep(AckSweepResult.COMPLETE, now = 100L, expiresAt = 200L)
+        PurchaseAckWorker
+            .mapSweep(AckSweepResult.COMPLETE, now = 100L, expiresAt = 200L)
             .shouldBeInstanceOf<Result.Success>()
     }
 
     @Test fun `a permanently rejected ack stops the retries`() {
-        PurchaseAckWorker.mapSweep(AckSweepResult.PERMANENT_FAILURE, now = 100L, expiresAt = 200L)
+        PurchaseAckWorker
+            .mapSweep(AckSweepResult.PERMANENT_FAILURE, now = 100L, expiresAt = 200L)
             .shouldBeInstanceOf<Result.Failure>()
     }
 
     @Test fun `transient outcomes retry until the deadline`() {
-        PurchaseAckWorker.mapSweep(AckSweepResult.RETRY, now = 100L, expiresAt = 200L)
+        PurchaseAckWorker
+            .mapSweep(AckSweepResult.RETRY, now = 100L, expiresAt = 200L)
             .shouldBeInstanceOf<Result.Retry>()
         // null = the sweep timed out: same transient treatment.
-        PurchaseAckWorker.mapSweep(null, now = 100L, expiresAt = 200L)
+        PurchaseAckWorker
+            .mapSweep(null, now = 100L, expiresAt = 200L)
             .shouldBeInstanceOf<Result.Retry>()
         // Past the deadline Play has already refunded: give up visibly.
-        PurchaseAckWorker.mapSweep(AckSweepResult.RETRY, now = 200L, expiresAt = 200L)
+        PurchaseAckWorker
+            .mapSweep(AckSweepResult.RETRY, now = 200L, expiresAt = 200L)
             .shouldBeInstanceOf<Result.Failure>()
-        PurchaseAckWorker.mapSweep(null, now = 200L, expiresAt = 200L)
+        PurchaseAckWorker
+            .mapSweep(null, now = 200L, expiresAt = 200L)
             .shouldBeInstanceOf<Result.Failure>()
     }
 
     @Test fun `a periodic sweep that completed succeeds`() {
-        PurchaseAckWorker.mapPeriodicSweep(AckSweepResult.COMPLETE, runAttemptCount = 0)
+        PurchaseAckWorker
+            .mapPeriodicSweep(AckSweepResult.COMPLETE, runAttemptCount = 0)
             .shouldBeInstanceOf<Result.Success>()
     }
 
     @Test fun `a permanently rejected periodic ack stops the retries`() {
-        PurchaseAckWorker.mapPeriodicSweep(AckSweepResult.PERMANENT_FAILURE, runAttemptCount = 0)
+        PurchaseAckWorker
+            .mapPeriodicSweep(AckSweepResult.PERMANENT_FAILURE, runAttemptCount = 0)
             .shouldBeInstanceOf<Result.Failure>()
     }
 
     @Test fun `transient periodic outcomes retry within the period, then wait for the next one`() {
-        PurchaseAckWorker.mapPeriodicSweep(AckSweepResult.RETRY, runAttemptCount = 0)
+        PurchaseAckWorker
+            .mapPeriodicSweep(AckSweepResult.RETRY, runAttemptCount = 0)
             .shouldBeInstanceOf<Result.Retry>()
-        PurchaseAckWorker.mapPeriodicSweep(null, runAttemptCount = 0)
+        PurchaseAckWorker
+            .mapPeriodicSweep(null, runAttemptCount = 0)
             .shouldBeInstanceOf<Result.Retry>()
-        PurchaseAckWorker.mapPeriodicSweep(AckSweepResult.RETRY, runAttemptCount = 1)
+        PurchaseAckWorker
+            .mapPeriodicSweep(AckSweepResult.RETRY, runAttemptCount = 1)
             .shouldBeInstanceOf<Result.Retry>()
-        PurchaseAckWorker.mapPeriodicSweep(null, runAttemptCount = 1)
+        PurchaseAckWorker
+            .mapPeriodicSweep(null, runAttemptCount = 1)
             .shouldBeInstanceOf<Result.Retry>()
         // Attempts exhausted: the next period is the retry, a Play outage must not chain backoff
         // retries across the whole interval.
-        PurchaseAckWorker.mapPeriodicSweep(AckSweepResult.RETRY, runAttemptCount = 2)
+        PurchaseAckWorker
+            .mapPeriodicSweep(AckSweepResult.RETRY, runAttemptCount = 2)
             .shouldBeInstanceOf<Result.Failure>()
-        PurchaseAckWorker.mapPeriodicSweep(null, runAttemptCount = 2)
+        PurchaseAckWorker
+            .mapPeriodicSweep(null, runAttemptCount = 2)
             .shouldBeInstanceOf<Result.Failure>()
     }
 
-    @Test fun `work without a mode keeps the deadline gate`() = runTest2 {
-        var swept = false
-        val result = PurchaseAckWorker.run(
-            mode = null,
-            expiresAt = 0L,
-            runAttemptCount = 0,
-            now = { 100L },
-        ) {
-            swept = true
-            AckSweepResult.COMPLETE
+    @Test fun `work without a mode keeps the deadline gate`() =
+        runTest2 {
+            var swept = false
+            val result =
+                PurchaseAckWorker.run(
+                    mode = null,
+                    expiresAt = 0L,
+                    runAttemptCount = 0,
+                    now = { 100L },
+                ) {
+                    swept = true
+                    AckSweepResult.COMPLETE
+                }
+
+            result.shouldBeInstanceOf<Result.Failure>()
+            swept shouldBe false
         }
 
-        result.shouldBeInstanceOf<Result.Failure>()
-        swept shouldBe false
-    }
+    @Test fun `deadline work sweeps and maps by deadline`() =
+        runTest2 {
+            var swept = false
+            val result =
+                PurchaseAckWorker.run(
+                    mode = PurchaseAckWorker.MODE_DEADLINE,
+                    expiresAt = 200L,
+                    runAttemptCount = 0,
+                    now = { 100L },
+                ) {
+                    swept = true
+                    AckSweepResult.RETRY
+                }
 
-    @Test fun `deadline work sweeps and maps by deadline`() = runTest2 {
-        var swept = false
-        val result = PurchaseAckWorker.run(
-            mode = PurchaseAckWorker.MODE_DEADLINE,
-            expiresAt = 200L,
-            runAttemptCount = 0,
-            now = { 100L },
-        ) {
-            swept = true
-            AckSweepResult.RETRY
+            swept shouldBe true
+            result.shouldBeInstanceOf<Result.Retry>()
         }
 
-        swept shouldBe true
-        result.shouldBeInstanceOf<Result.Retry>()
-    }
+    @Test fun `periodic work sweeps without a deadline`() =
+        runTest2 {
+            var swept = false
+            val result =
+                PurchaseAckWorker.run(
+                    mode = PurchaseAckWorker.MODE_PERIODIC,
+                    expiresAt = 0L,
+                    runAttemptCount = 0,
+                    now = { 100L },
+                ) {
+                    swept = true
+                    AckSweepResult.COMPLETE
+                }
 
-    @Test fun `periodic work sweeps without a deadline`() = runTest2 {
-        var swept = false
-        val result = PurchaseAckWorker.run(
-            mode = PurchaseAckWorker.MODE_PERIODIC,
-            expiresAt = 0L,
-            runAttemptCount = 0,
-            now = { 100L },
-        ) {
-            swept = true
-            AckSweepResult.COMPLETE
+            swept shouldBe true
+            result.shouldBeInstanceOf<Result.Success>()
         }
-
-        swept shouldBe true
-        result.shouldBeInstanceOf<Result.Success>()
-    }
 }

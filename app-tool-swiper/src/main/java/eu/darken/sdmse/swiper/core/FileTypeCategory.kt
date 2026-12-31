@@ -4,37 +4,112 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class FileTypeCategory(val extensions: Set<String>) {
-    @SerialName("IMAGES") IMAGES(
+enum class FileTypeCategory(
+    val extensions: Set<String>,
+) {
+    @SerialName("IMAGES")
+    IMAGES(
         setOf(
-            "jpg", "jpeg", "png", "gif", "bmp", "webp", "heic", "heif",
-            "svg", "ico", "tiff", "tif", "raw", "cr2", "nef", "arw", "dng",
-        )
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "bmp",
+            "webp",
+            "heic",
+            "heif",
+            "svg",
+            "ico",
+            "tiff",
+            "tif",
+            "raw",
+            "cr2",
+            "nef",
+            "arw",
+            "dng",
+        ),
     ),
-    @SerialName("VIDEOS") VIDEOS(
+
+    @SerialName("VIDEOS")
+    VIDEOS(
         setOf(
-            "mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "m4v",
-            "3gp", "3g2", "ts", "mts", "m2ts", "vob",
-        )
+            "mp4",
+            "mkv",
+            "avi",
+            "mov",
+            "wmv",
+            "flv",
+            "webm",
+            "m4v",
+            "3gp",
+            "3g2",
+            "ts",
+            "mts",
+            "m2ts",
+            "vob",
+        ),
     ),
-    @SerialName("AUDIO") AUDIO(
+
+    @SerialName("AUDIO")
+    AUDIO(
         setOf(
-            "mp3", "flac", "aac", "ogg", "wav", "wma", "m4a", "opus",
-            "alac", "aiff", "mid", "midi",
-        )
+            "mp3",
+            "flac",
+            "aac",
+            "ogg",
+            "wav",
+            "wma",
+            "m4a",
+            "opus",
+            "alac",
+            "aiff",
+            "mid",
+            "midi",
+        ),
     ),
-    @SerialName("DOCUMENTS") DOCUMENTS(
+
+    @SerialName("DOCUMENTS")
+    DOCUMENTS(
         setOf(
-            "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-            "txt", "rtf", "csv", "odt", "ods", "odp", "epub",
-            "html", "htm", "xml", "json", "md",
-        )
+            "pdf",
+            "doc",
+            "docx",
+            "xls",
+            "xlsx",
+            "ppt",
+            "pptx",
+            "txt",
+            "rtf",
+            "csv",
+            "odt",
+            "ods",
+            "odp",
+            "epub",
+            "html",
+            "htm",
+            "xml",
+            "json",
+            "md",
+        ),
     ),
-    @SerialName("ARCHIVES") ARCHIVES(
+
+    @SerialName("ARCHIVES")
+    ARCHIVES(
         setOf(
-            "zip", "rar", "7z", "tar", "gz", "bz2", "xz", "zst",
-            "apk", "jar", "cab", "iso", "dmg",
-        )
+            "zip",
+            "rar",
+            "7z",
+            "tar",
+            "gz",
+            "bz2",
+            "xz",
+            "zst",
+            "apk",
+            "jar",
+            "cab",
+            "iso",
+            "dmg",
+        ),
     ),
     ;
 
@@ -65,11 +140,11 @@ data class FileTypeFilter(
     companion object {
         val EMPTY = FileTypeFilter()
 
-        fun parseCustomExtensions(input: String): Set<String> {
-            return input.split(",", " ", "\n")
+        fun parseCustomExtensions(input: String): Set<String> =
+            input
+                .split(",", " ", "\n")
                 .map { it.trim().removePrefix(".").lowercase() }
                 .filter { it.isNotBlank() }
                 .toSet()
-        }
     }
 }

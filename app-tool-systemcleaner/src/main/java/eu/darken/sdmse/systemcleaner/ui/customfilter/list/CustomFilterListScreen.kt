@@ -22,14 +22,13 @@ import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.Close
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.Edit
-import androidx.compose.material.icons.twotone.SelectAll
 import androidx.compose.material.icons.twotone.FileDownload
 import androidx.compose.material.icons.twotone.FileUpload
+import androidx.compose.material.icons.twotone.SelectAll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,14 +43,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -68,13 +66,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
+import eu.darken.sdmse.common.R as CommonR
 
 private val TAG = logTag("SystemCleaner", "CustomFilter", "List", "Screen")
 
 @Composable
-fun CustomFilterListScreenHost(
-    vm: CustomFilterListViewModel = hiltViewModel(),
-) {
+fun CustomFilterListScreenHost(vm: CustomFilterListViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -82,84 +79,96 @@ fun CustomFilterListScreenHost(
     val snackbarHostState = remember { SnackbarHostState() }
     val snackScope = rememberCoroutineScope()
 
-    val importLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        val uris = buildList {
-            val clip = result.data?.clipData
-            if (clip != null) {
-                for (i in 0 until clip.itemCount) add(clip.getItemAt(i).uri)
-            } else {
-                result.data?.data?.let { add(it) }
-            }
+    val importLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+            val uris =
+                buildList {
+                    val clip = result.data?.clipData
+                    if (clip != null) {
+                        for (i in 0 until clip.itemCount) add(clip.getItemAt(i).uri)
+                    } else {
+                        result.data?.data?.let { add(it) }
+                    }
+                }
+            if (uris.isNotEmpty()) vm.importFilter(uris)
         }
-        if (uris.isNotEmpty()) vm.importFilter(uris)
-    }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) {
-            vm.onExportAborted()
-            return@rememberLauncherForActivityResult
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode != Activity.RESULT_OK) {
+                vm.onExportAborted()
+                return@rememberLauncherForActivityResult
+            }
+            result.data?.data?.let { vm.performExport(it) }
         }
-        result.data?.data?.let { vm.performExport(it) }
-    }
 
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                is CustomFilterListViewModel.Event.LaunchImport -> try {
-                    importLauncher.launch(event.intent)
-                } catch (e: ActivityNotFoundException) {
-                    log(TAG, WARN) { "Import picker unavailable: $e" }
-                    vm.errorEvents.emit(e)
-                }
+                is CustomFilterListViewModel.Event.LaunchImport ->
+                    try {
+                        importLauncher.launch(event.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        log(TAG, WARN) { "Import picker unavailable: $e" }
+                        vm.errorEvents.emit(e)
+                    }
 
-                is CustomFilterListViewModel.Event.LaunchExport -> try {
-                    exportLauncher.launch(event.intent)
-                } catch (e: ActivityNotFoundException) {
-                    vm.onExportAborted(e)
-                }
+                is CustomFilterListViewModel.Event.LaunchExport ->
+                    try {
+                        exportLauncher.launch(event.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        vm.onExportAborted(e)
+                    }
 
-                is CustomFilterListViewModel.Event.UndoRemove -> snackScope.launch {
-                    val result = snackbarHostState.showSnackbar(
-                        message = context.resources.getQuantityString(
-                            CommonR.plurals.general_remove_success_x_items,
-                            event.configs.size,
-                            event.configs.size,
-                        ),
-                        actionLabel = context.getString(CommonR.string.general_undo_action),
-                        duration = SnackbarDuration.Indefinite,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) vm.restore(event.configs)
-                }
+                is CustomFilterListViewModel.Event.UndoRemove ->
+                    snackScope.launch {
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message =
+                                    context.resources.getQuantityString(
+                                        CommonR.plurals.general_remove_success_x_items,
+                                        event.configs.size,
+                                        event.configs.size,
+                                    ),
+                                actionLabel = context.getString(CommonR.string.general_undo_action),
+                                duration = SnackbarDuration.Indefinite,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) vm.restore(event.configs)
+                    }
 
-                is CustomFilterListViewModel.Event.ExportFinished -> snackScope.launch {
-                    val result = snackbarHostState.showSnackbar(
-                        message = context.resources.getQuantityString(
-                            CommonR.plurals.result_x_successful,
-                            event.files.size,
-                            event.files.size,
-                        ),
-                        actionLabel = context.getString(CommonR.string.general_view_action),
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW).apply {
-                                setDataAndType(event.path.uri, event.path.type)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                is CustomFilterListViewModel.Event.ExportFinished ->
+                    snackScope.launch {
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message =
+                                    context.resources.getQuantityString(
+                                        CommonR.plurals.result_x_successful,
+                                        event.files.size,
+                                        event.files.size,
+                                    ),
+                                actionLabel = context.getString(CommonR.string.general_view_action),
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            try {
+                                val intent =
+                                    Intent(Intent.ACTION_VIEW).apply {
+                                        setDataAndType(event.path.uri, event.path.type)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                context.startActivity(intent)
+                            } catch (e: ActivityNotFoundException) {
+                                // Surface via the error dialog (legacy used asErrorDialogBuilder) — no
+                                // app to view the exported file should not silently do nothing.
+                                vm.errorEvents.tryEmit(e)
                             }
-                            context.startActivity(intent)
-                        } catch (e: ActivityNotFoundException) {
-                            // Surface via the error dialog (legacy used asErrorDialogBuilder) — no
-                            // app to view the exported file should not silently do nothing.
-                            vm.errorEvents.tryEmit(e)
                         }
                     }
-                }
             }
         }
     }
@@ -299,15 +308,17 @@ internal fun CustomFilterListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             when {
-                state.loading -> Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                state.loading ->
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) { CircularProgressIndicator() }
 
                 state.rows.isEmpty() -> EmptyStateBody()
 
@@ -348,9 +359,10 @@ internal fun CustomFilterListScreen(
 @Composable
 private fun EmptyStateBody() {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -367,9 +379,10 @@ private fun EmptyStateBody() {
 private fun CustomFilterListScreenEmptyPreview() {
     PreviewWrapper {
         CustomFilterListScreen(
-            stateSource = MutableStateFlow(
-                CustomFilterListViewModel.State(rows = emptyList(), loading = false, isPro = true),
-            ),
+            stateSource =
+                MutableStateFlow(
+                    CustomFilterListViewModel.State(rows = emptyList(), loading = false, isPro = true),
+                ),
         )
     }
 }
@@ -379,32 +392,36 @@ private fun CustomFilterListScreenEmptyPreview() {
 private fun CustomFilterListScreenPopulatedPreview() {
     PreviewWrapper {
         CustomFilterListScreen(
-            stateSource = MutableStateFlow(
-                CustomFilterListViewModel.State(
-                    rows = listOf(
-                        CustomFilterListViewModel.FilterRow(
-                            config = CustomFilterConfig(
-                                identifier = "abc",
-                                label = "Old downloads",
-                                createdAt = Instant.now(),
-                                modifiedAt = Instant.now(),
+            stateSource =
+                MutableStateFlow(
+                    CustomFilterListViewModel.State(
+                        rows =
+                            listOf(
+                                CustomFilterListViewModel.FilterRow(
+                                    config =
+                                        CustomFilterConfig(
+                                            identifier = "abc",
+                                            label = "Old downloads",
+                                            createdAt = Instant.now(),
+                                            modifiedAt = Instant.now(),
+                                        ),
+                                    isEnabled = true,
+                                ),
+                                CustomFilterListViewModel.FilterRow(
+                                    config =
+                                        CustomFilterConfig(
+                                            identifier = "def",
+                                            label = "Receipt PDFs",
+                                            createdAt = Instant.now(),
+                                            modifiedAt = Instant.now().minusSeconds(86400),
+                                        ),
+                                    isEnabled = false,
+                                ),
                             ),
-                            isEnabled = true,
-                        ),
-                        CustomFilterListViewModel.FilterRow(
-                            config = CustomFilterConfig(
-                                identifier = "def",
-                                label = "Receipt PDFs",
-                                createdAt = Instant.now(),
-                                modifiedAt = Instant.now().minusSeconds(86400),
-                            ),
-                            isEnabled = false,
-                        ),
+                        loading = false,
+                        isPro = true,
                     ),
-                    loading = false,
-                    isPro = true,
                 ),
-            ),
         )
     }
 }

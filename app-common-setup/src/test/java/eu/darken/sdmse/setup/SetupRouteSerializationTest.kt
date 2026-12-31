@@ -15,7 +15,8 @@ class SetupRouteSerializationTest : BaseTest() {
         val original = SetupRoute(options = null)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {}
         """.toComparableKotlinxJson()
 
@@ -25,16 +26,19 @@ class SetupRouteSerializationTest : BaseTest() {
 
     @Test
     fun `SetupRoute with populated options`() {
-        val original = SetupRoute(
-            options = SetupScreenOptions(
-                typeFilter = setOf(SetupModule.Type.USAGE_STATS, SetupModule.Type.AUTOMATION),
-                isOnboarding = true,
-                showCompleted = true,
+        val original =
+            SetupRoute(
+                options =
+                    SetupScreenOptions(
+                        typeFilter = setOf(SetupModule.Type.USAGE_STATS, SetupModule.Type.AUTOMATION),
+                        isOnboarding = true,
+                        showCompleted = true,
+                    ),
             )
-        )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "options": {
                     "typeFilter": ["USAGE_STATS", "AUTOMATION"],

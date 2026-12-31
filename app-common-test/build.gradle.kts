@@ -13,7 +13,6 @@ android {
 
     setupCompileOptions()
 
-
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -46,7 +45,6 @@ dependencies {
     runtimeOnly("org.junit.jupiter:junit-jupiter-engine:5.14.2")
     implementation("org.junit.jupiter:junit-jupiter-api:5.14.2")
     implementation("org.junit.jupiter:junit-jupiter-params:5.14.2")
-
 
     implementation("io.kotest:kotest-runner-junit5:5.9.1")
     implementation("io.kotest:kotest-assertions-core-jvm:5.9.1")

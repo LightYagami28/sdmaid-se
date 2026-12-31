@@ -10,13 +10,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.automirrored.twotone.ListAlt
 import androidx.compose.material.icons.twotone.Close
-import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -40,20 +38,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
-import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
-import eu.darken.sdmse.common.compose.tour.guidedTourTarget
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
+import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
+import eu.darken.sdmse.common.compose.tour.guidedTourTarget
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
 import eu.darken.sdmse.common.debug.logging.asLog
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.error.ErrorEventHandler
-import eu.darken.sdmse.common.exclusion.R as ExclusionR
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.previews.PreviewOptions
 import eu.darken.sdmse.common.previews.PreviewRoute
@@ -70,6 +68,8 @@ import eu.darken.sdmse.swiper.ui.swipe.items.SwiperStatsCard
 import eu.darken.sdmse.swiper.ui.swipe.tour.SwiperSwipeTour
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.exclusion.R as ExclusionR
 
 private val TAG = logTag("Swiper", "Swipe", "Screen")
 
@@ -93,12 +93,13 @@ fun SwiperSwipeScreenHost(
             when (event) {
                 is SwiperSwipeViewModel.Event.TriggerHapticFeedback ->
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                is SwiperSwipeViewModel.Event.OpenExternally -> runCatching {
-                    context.startActivity(event.intent)
-                }.onFailure {
-                    log(TAG, ERROR) { "Failed to start activity for ${event.intent}: ${it.asLog()}" }
-                    snackbarHostState.showSnackbar(openNotSupportedText)
-                }
+                is SwiperSwipeViewModel.Event.OpenExternally ->
+                    runCatching {
+                        context.startActivity(event.intent)
+                    }.onFailure {
+                        log(TAG, ERROR) { "Failed to start activity for ${event.intent}: ${it.asLog()}" }
+                        snackbarHostState.showSnackbar(openNotSupportedText)
+                    }
                 is SwiperSwipeViewModel.Event.ShowOpenNotSupported ->
                     snackbarHostState.showSnackbar(openNotSupportedText)
             }
@@ -146,21 +147,28 @@ internal fun SwiperSwipeScreen(
     val leaving = remember { mutableStateListOf<LeavingCard>() }
     var leavingKey by remember { mutableIntStateOf(0) }
 
-    fun commit(item: SwipeItem, outcome: SwipeOutcome, releaseX: Float, releaseY: Float) {
+    fun commit(
+        item: SwipeItem,
+        outcome: SwipeOutcome,
+        releaseX: Float,
+        releaseY: Float,
+    ) {
         val snapshot = state ?: return
+
         // Park the outgoing card so its fly-off plays on top of the already-promoted next card.
-        fun park() = leaving.add(
-            LeavingCard(
-                key = leavingKey++,
-                item = item,
-                outcome = outcome,
-                releaseX = releaseX,
-                releaseY = releaseY,
-                swapDirections = snapshot.swapDirections,
-                showDetails = snapshot.showDetails,
-                totalItems = snapshot.totalItems,
-            ),
-        )
+        fun park() =
+            leaving.add(
+                LeavingCard(
+                    key = leavingKey++,
+                    item = item,
+                    outcome = outcome,
+                    releaseX = releaseX,
+                    releaseY = releaseY,
+                    swapDirections = snapshot.swapDirections,
+                    showDetails = snapshot.showDetails,
+                    totalItems = snapshot.totalItems,
+                ),
+            )
         // Park only ACCEPTED commits: a rejected one (stale/double-tap guard in the VM) records
         // nothing, and playing a stamped fly-off for it would falsely confirm a decision on a
         // file-deletion surface.
@@ -196,10 +204,11 @@ internal fun SwiperSwipeScreen(
                     title = {
                         Column {
                             Text(stringResource(R.string.swiper_label))
-                            val subtitle = state?.sessionLabel
-                                ?: state?.sessionPosition?.let {
-                                    stringResource(R.string.swiper_session_default_label, it)
-                                }
+                            val subtitle =
+                                state?.sessionLabel
+                                    ?: state?.sessionPosition?.let {
+                                        stringResource(R.string.swiper_session_default_label, it)
+                                    }
                             if (subtitle != null) {
                                 Text(
                                     text = subtitle,
@@ -289,9 +298,10 @@ internal fun SwiperSwipeScreen(
                     onItemClick = onSetCurrentIndex,
                 )
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .weight(1f),
                     contentAlignment = Alignment.Center,
                 ) {
                     val front = current.currentItem
@@ -333,17 +343,22 @@ internal fun SwiperSwipeScreen(
                 }
             }
         }
-
     }
 
     if (showHelpDialog) {
         val swap = state?.swapDirections == true
         val leftAction =
-            if (swap) stringResource(R.string.swiper_keep_action)
-            else stringResource(CommonR.string.general_delete_action)
+            if (swap) {
+                stringResource(R.string.swiper_keep_action)
+            } else {
+                stringResource(CommonR.string.general_delete_action)
+            }
         val rightAction =
-            if (swap) stringResource(CommonR.string.general_delete_action)
-            else stringResource(R.string.swiper_keep_action)
+            if (swap) {
+                stringResource(CommonR.string.general_delete_action)
+            } else {
+                stringResource(R.string.swiper_keep_action)
+            }
         SdmAlertDialog(
             onDismissRequest = { showHelpDialog = false },
             icon = {
@@ -367,22 +382,25 @@ internal fun SwiperSwipeScreen(
         val context = LocalContext.current
         SdmConfirmDialog(
             title = stringResource(ExclusionR.string.exclusion_create_action),
-            message = stringResource(
-                R.string.swiper_exclude_confirmation_message,
-                item.lookup.userReadablePath.get(context),
-            ),
+            message =
+                stringResource(
+                    R.string.swiper_exclude_confirmation_message,
+                    item.lookup.userReadablePath.get(context),
+                ),
             onDismissRequest = { excludeRequest = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_exclude_action),
-                onClick = {
-                    onExcludeAndRemove(item)
-                    excludeRequest = null
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { excludeRequest = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_exclude_action),
+                    onClick = {
+                        onExcludeAndRemove(item)
+                        excludeRequest = null
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { excludeRequest = null },
+                ),
         )
     }
 }

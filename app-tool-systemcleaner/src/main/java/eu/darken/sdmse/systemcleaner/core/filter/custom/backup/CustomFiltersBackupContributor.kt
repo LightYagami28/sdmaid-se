@@ -22,41 +22,46 @@ import javax.inject.Singleton
  * at [ORDER_CONTENT][ConfigBackupContributor.ORDER_CONTENT], settings at the later default order).
  */
 @Singleton
-class CustomFiltersBackupContributor @Inject constructor(
-    private val customFilterRepo: CustomFilterRepo,
-    private val json: Json,
-) : ConfigBackupContributor {
-    override val key = "customfilters"
-    override val restoreOrder = ConfigBackupContributor.ORDER_CONTENT
+class CustomFiltersBackupContributor
+    @Inject
+    constructor(
+        private val customFilterRepo: CustomFilterRepo,
+        private val json: Json,
+    ) : ConfigBackupContributor {
+        override val key = "customfilters"
+        override val restoreOrder = ConfigBackupContributor.ORDER_CONTENT
 
-    private val serializer = SetSerializer(CustomFilterConfig.serializer())
+        private val serializer = SetSerializer(CustomFilterConfig.serializer())
 
-    override suspend fun snapshot(): JsonElement? {
-        val current = customFilterRepo.configs.first().toSet()
-        if (current.isEmpty()) return null
-        return json.encodeToJsonElement(serializer, current)
-    }
+        override suspend fun snapshot(): JsonElement? {
+            val current = customFilterRepo.configs.first().toSet()
+            if (current.isEmpty()) return null
+            return json.encodeToJsonElement(serializer, current)
+        }
 
-    override suspend fun validate(data: JsonElement) {
-        json.decodeFromJsonElement(serializer, data).forEach { config ->
-            // Identifiers become file names inside the repo's filter dir — reject anything that
-            // could traverse out of it (the repo's canonical-path check is the backstop).
-            val id = config.identifier
-            require(id.isNotBlank() && !id.contains('/') && !id.contains('\\') && !id.contains("..")) {
-                "Invalid filter identifier: $id"
+        override suspend fun validate(data: JsonElement) {
+            json.decodeFromJsonElement(serializer, data).forEach { config ->
+                // Identifiers become file names inside the repo's filter dir — reject anything that
+                // could traverse out of it (the repo's canonical-path check is the backstop).
+                val id = config.identifier
+                require(id.isNotBlank() && !id.contains('/') && !id.contains('\\') && !id.contains("..")) {
+                    "Invalid filter identifier: $id"
+                }
+            }
+        }
+
+        override suspend fun restore(
+            data: JsonElement,
+            mode: RestoreMode,
+        ) {
+            val restored = json.decodeFromJsonElement(serializer, data)
+            when (mode) {
+                // Atomic swap — never deletes existing filters before the new set is fully written.
+                RestoreMode.REPLACE -> customFilterRepo.replaceAll(restored)
+                RestoreMode.MERGE -> if (restored.isNotEmpty()) customFilterRepo.save(restored)
             }
         }
     }
-
-    override suspend fun restore(data: JsonElement, mode: RestoreMode) {
-        val restored = json.decodeFromJsonElement(serializer, data)
-        when (mode) {
-            // Atomic swap — never deletes existing filters before the new set is fully written.
-            RestoreMode.REPLACE -> customFilterRepo.replaceAll(restored)
-            RestoreMode.MERGE -> if (restored.isNotEmpty()) customFilterRepo.save(restored)
-        }
-    }
-}
 
 @Module
 @InstallIn(SingletonComponent::class)

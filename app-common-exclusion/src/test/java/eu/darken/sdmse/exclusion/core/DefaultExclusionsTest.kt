@@ -13,9 +13,10 @@ import testhelpers.BaseTest
 
 class DefaultExclusionsTest : BaseTest() {
     private val removedValue = mockk<DataStoreValue<Set<String>>>(relaxed = true)
-    private val settings = mockk<ExclusionSettings>().apply {
-        every { removedDefaultExclusions } returns removedValue
-    }
+    private val settings =
+        mockk<ExclusionSettings>().apply {
+            every { removedDefaultExclusions } returns removedValue
+        }
 
     private fun create() = DefaultExclusions(settings)
 
@@ -27,16 +28,18 @@ class DefaultExclusionsTest : BaseTest() {
     }
 
     @Test
-    fun `remove ignores IDs that are not built-in defaults`() = runTest {
-        create().remove(setOf("not-a-default-id"))
-        // Nothing should be written to the removed-defaults set for an unknown/user ID.
-        coVerify(exactly = 0) { removedValue.update(any()) }
-    }
+    fun `remove ignores IDs that are not built-in defaults`() =
+        runTest {
+            create().remove(setOf("not-a-default-id"))
+            // Nothing should be written to the removed-defaults set for an unknown/user ID.
+            coVerify(exactly = 0) { removedValue.update(any()) }
+        }
 
     @Test
-    fun `remove persists a real default ID`() = runTest {
-        val defaults = create()
-        defaults.remove(setOf(defaults.defaultIds.first()))
-        coVerify(exactly = 1) { removedValue.update(any()) }
-    }
+    fun `remove persists a real default ID`() =
+        runTest {
+            val defaults = create()
+            defaults.remove(setOf(defaults.defaultIds.first()))
+            coVerify(exactly = 1) { removedValue.update(any()) }
+        }
 }

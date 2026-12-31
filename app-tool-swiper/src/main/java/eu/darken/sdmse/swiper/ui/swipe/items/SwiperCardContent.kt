@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.FilePreviewImage
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -54,8 +53,14 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.abs
+import eu.darken.sdmse.common.R as CommonR
 
-internal data class StampSeeds(val keep: Int, val delete: Int, val skip: Int, val undo: Int)
+internal data class StampSeeds(
+    val keep: Int,
+    val delete: Int,
+    val skip: Int,
+    val undo: Int,
+)
 
 /**
  * Stamp wording variants derived deterministically from the item id, so the same item shows the same
@@ -135,14 +140,16 @@ internal fun SwiperCardContent(
             if (interactive) {
                 FilledTonalIconButton(
                     onClick = onOpenExternallyClick,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
-                    ),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .graphicsLayer { alpha = chromeAlpha }
-                        .guidedTourTarget(SwiperSwipeTour.OPEN_IN_TARGET),
+                    colors =
+                        IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+                        ),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp)
+                            .graphicsLayer { alpha = chromeAlpha }
+                            .guidedTourTarget(SwiperSwipeTour.OPEN_IN_TARGET),
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.TwoTone.OpenInNew,
@@ -151,14 +158,16 @@ internal fun SwiperCardContent(
                 }
                 FilledTonalIconButton(
                     onClick = onPreviewClick,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
-                    ),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .graphicsLayer { alpha = chromeAlpha }
-                        .guidedTourTarget(SwiperSwipeTour.FULLSCREEN_PREVIEW_TARGET),
+                    colors =
+                        IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+                        ),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .graphicsLayer { alpha = chromeAlpha }
+                            .guidedTourTarget(SwiperSwipeTour.FULLSCREEN_PREVIEW_TARGET),
                 ) {
                     Icon(
                         imageVector = Icons.TwoTone.ZoomOutMap,
@@ -169,9 +178,10 @@ internal fun SwiperCardContent(
 
             SwiperFileTypeChip(
                 item = item,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(8.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(8.dp),
             )
 
             if (showDetails) {
@@ -179,10 +189,11 @@ internal fun SwiperCardContent(
                     item = item,
                     sessionPosition = sessionPosition,
                     totalItems = totalItems,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .graphicsLayer { alpha = chromeAlpha },
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .graphicsLayer { alpha = chromeAlpha },
                 )
             }
 
@@ -192,11 +203,12 @@ internal fun SwiperCardContent(
             val deleteDirection = if (swapDirections) StampDirection.DELETE_LEFT else StampDirection.DELETE_RIGHT
 
             // Existing decision indicator (faded stamp at 0.3 alpha, fades in with chrome)
-            val existing = when (item.decision) {
-                SwipeDecision.KEEP -> keepDirection to 0.3f
-                SwipeDecision.DELETE -> deleteDirection to 0.3f
-                else -> null
-            }
+            val existing =
+                when (item.decision) {
+                    SwipeDecision.KEEP -> keepDirection to 0.3f
+                    SwipeDecision.DELETE -> deleteDirection to 0.3f
+                    else -> null
+                }
 
             val existingKeep = if (existing?.first == keepDirection) existing.second * chromeAlpha else 0f
             val existingDelete = if (existing?.first == deleteDirection) existing.second * chromeAlpha else 0f
@@ -256,21 +268,26 @@ private fun FileInfoOverlay(
     val context = LocalContext.current
     val fullPath = item.lookup.userReadablePath.get(context)
     val pathOnly = fullPath.removeSuffix(item.lookup.name)
-    val dateFormatter = remember {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-    }
-    val date = remember(item.id) {
-        item.lookup.modifiedAt.atZone(ZoneId.systemDefault()).format(dateFormatter)
-    }
+    val dateFormatter =
+        remember {
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        }
+    val date =
+        remember(item.id) {
+            item.lookup.modifiedAt
+                .atZone(ZoneId.systemDefault())
+                .format(dateFormatter)
+        }
     val size = Formatter.formatFileSize(context, item.lookup.size)
     Box(
-        modifier = modifier
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
-                ),
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .background(
+                    brush =
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
+                        ),
+                ).padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -312,33 +329,40 @@ private enum class StampDirection { KEEP_RIGHT, KEEP_LEFT, DELETE_LEFT, DELETE_R
 
 private enum class StampKind { KEEP, DELETE, SKIP, UNDO }
 
-private fun stampStringId(kind: StampKind, seed: Int): Int {
+private fun stampStringId(
+    kind: StampKind,
+    seed: Int,
+): Int {
     val index = seed.coerceIn(0, 3)
     return when (kind) {
-        StampKind.KEEP -> when (index) {
-            0 -> R.string.swiper_stamp_keep_1
-            1 -> R.string.swiper_stamp_keep_2
-            2 -> R.string.swiper_stamp_keep_3
-            else -> R.string.swiper_stamp_keep_4
-        }
-        StampKind.DELETE -> when (index) {
-            0 -> R.string.swiper_stamp_delete_1
-            1 -> R.string.swiper_stamp_delete_2
-            2 -> R.string.swiper_stamp_delete_3
-            else -> R.string.swiper_stamp_delete_4
-        }
-        StampKind.SKIP -> when (index) {
-            0 -> R.string.swiper_stamp_skip_1
-            1 -> R.string.swiper_stamp_skip_2
-            2 -> R.string.swiper_stamp_skip_3
-            else -> R.string.swiper_stamp_skip_4
-        }
-        StampKind.UNDO -> when (index) {
-            0 -> R.string.swiper_stamp_undo_1
-            1 -> R.string.swiper_stamp_undo_2
-            2 -> R.string.swiper_stamp_undo_3
-            else -> R.string.swiper_stamp_undo_4
-        }
+        StampKind.KEEP ->
+            when (index) {
+                0 -> R.string.swiper_stamp_keep_1
+                1 -> R.string.swiper_stamp_keep_2
+                2 -> R.string.swiper_stamp_keep_3
+                else -> R.string.swiper_stamp_keep_4
+            }
+        StampKind.DELETE ->
+            when (index) {
+                0 -> R.string.swiper_stamp_delete_1
+                1 -> R.string.swiper_stamp_delete_2
+                2 -> R.string.swiper_stamp_delete_3
+                else -> R.string.swiper_stamp_delete_4
+            }
+        StampKind.SKIP ->
+            when (index) {
+                0 -> R.string.swiper_stamp_skip_1
+                1 -> R.string.swiper_stamp_skip_2
+                2 -> R.string.swiper_stamp_skip_3
+                else -> R.string.swiper_stamp_skip_4
+            }
+        StampKind.UNDO ->
+            when (index) {
+                0 -> R.string.swiper_stamp_undo_1
+                1 -> R.string.swiper_stamp_undo_2
+                2 -> R.string.swiper_stamp_undo_3
+                else -> R.string.swiper_stamp_undo_4
+            }
     }
 }
 
@@ -351,45 +375,50 @@ private fun BoxScope.Stamp(
     if (progress <= 0f) return
     val alpha = progress.coerceIn(0f, 1f)
     val scale = 0.5f + alpha * 0.5f
-    val color = when (direction) {
-        StampDirection.KEEP_RIGHT, StampDirection.KEEP_LEFT -> MaterialTheme.colorScheme.primary
-        StampDirection.DELETE_LEFT, StampDirection.DELETE_RIGHT -> MaterialTheme.colorScheme.error
-        StampDirection.SKIP_BOTTOM, StampDirection.UNDO_TOP -> MaterialTheme.colorScheme.tertiary
-    }
-    val rotationDeg = when (direction) {
-        StampDirection.KEEP_RIGHT, StampDirection.DELETE_RIGHT -> -15f
-        StampDirection.KEEP_LEFT, StampDirection.DELETE_LEFT -> 15f
-        StampDirection.SKIP_BOTTOM, StampDirection.UNDO_TOP -> 0f
-    }
-    val align = when (direction) {
-        StampDirection.KEEP_RIGHT, StampDirection.DELETE_RIGHT -> Alignment.TopEnd
-        StampDirection.KEEP_LEFT, StampDirection.DELETE_LEFT -> Alignment.TopStart
-        StampDirection.SKIP_BOTTOM -> Alignment.BottomCenter
-        StampDirection.UNDO_TOP -> Alignment.TopCenter
-    }
+    val color =
+        when (direction) {
+            StampDirection.KEEP_RIGHT, StampDirection.KEEP_LEFT -> MaterialTheme.colorScheme.primary
+            StampDirection.DELETE_LEFT, StampDirection.DELETE_RIGHT -> MaterialTheme.colorScheme.error
+            StampDirection.SKIP_BOTTOM, StampDirection.UNDO_TOP -> MaterialTheme.colorScheme.tertiary
+        }
+    val rotationDeg =
+        when (direction) {
+            StampDirection.KEEP_RIGHT, StampDirection.DELETE_RIGHT -> -15f
+            StampDirection.KEEP_LEFT, StampDirection.DELETE_LEFT -> 15f
+            StampDirection.SKIP_BOTTOM, StampDirection.UNDO_TOP -> 0f
+        }
+    val align =
+        when (direction) {
+            StampDirection.KEEP_RIGHT, StampDirection.DELETE_RIGHT -> Alignment.TopEnd
+            StampDirection.KEEP_LEFT, StampDirection.DELETE_LEFT -> Alignment.TopStart
+            StampDirection.SKIP_BOTTOM -> Alignment.BottomCenter
+            StampDirection.UNDO_TOP -> Alignment.TopCenter
+        }
     // Keep stamps clear of the surrounding chrome: the round corner buttons sit at the top
     // (≈48dp tall incl. padding) and the file-info overlay occupies the bottom (~90dp).
-    val padding = when (direction) {
-        StampDirection.KEEP_RIGHT, StampDirection.DELETE_RIGHT,
-        StampDirection.KEEP_LEFT, StampDirection.DELETE_LEFT,
-        StampDirection.UNDO_TOP,
+    val padding =
+        when (direction) {
+            StampDirection.KEEP_RIGHT, StampDirection.DELETE_RIGHT,
+            StampDirection.KEEP_LEFT, StampDirection.DELETE_LEFT,
+            StampDirection.UNDO_TOP,
             -> PaddingValues(start = 24.dp, top = 72.dp, end = 24.dp, bottom = 24.dp)
-        StampDirection.SKIP_BOTTOM -> PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 100.dp)
-    }
+            StampDirection.SKIP_BOTTOM -> PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 100.dp)
+        }
     Surface(
         shape = RoundedCornerShape(8.dp),
         color = Color.Transparent,
         border = BorderStroke(4.dp, color),
         contentColor = color,
-        modifier = Modifier
-            .align(align)
-            .padding(padding)
-            .graphicsLayer {
-                this.alpha = alpha
-                scaleX = scale
-                scaleY = scale
-                rotationZ = rotationDeg
-            },
+        modifier =
+            Modifier
+                .align(align)
+                .padding(padding)
+                .graphicsLayer {
+                    this.alpha = alpha
+                    scaleX = scale
+                    scaleY = scale
+                    rotationZ = rotationDeg
+                },
     ) {
         Text(
             text = text,

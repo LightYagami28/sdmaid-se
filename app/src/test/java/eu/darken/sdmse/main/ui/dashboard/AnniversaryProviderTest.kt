@@ -52,110 +52,128 @@ class AnniversaryProviderTest : BaseTest() {
 
     private fun instantOf(date: LocalDate): Instant = date.atStartOfDay(zone).toInstant()
 
-    private fun upgradeInfo(isPro: Boolean) = mockk<UpgradeRepo.Info>().apply {
-        every { this@apply.isPro } returns isPro
-    }
+    private fun upgradeInfo(isPro: Boolean) =
+        mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+        }
 
-    private fun stub(dismissedOrdinal: Int?, installedAt: Instant, isPro: Boolean = true) {
+    private fun stub(
+        dismissedOrdinal: Int?,
+        installedAt: Instant,
+        isPro: Boolean = true,
+    ) {
         every { dismissedSetting.flow } returns flowOf(dismissedOrdinal)
         every { generalSettings.anniversaryDismissedOrdinal } returns dismissedSetting
         every { curriculumVitae.installedAt } returns flowOf(installedAt)
         every { upgradeRepo.upgradeInfo } returns flowOf(upgradeInfo(isPro))
         every { upgradeRepo.storeSite } returns "https://example.test"
-        every { statsRepo.state } returns flowOf(
-            StatsRepo.State(
-                reportsCount = 1,
-                snapshotsCount = 1,
-                totalSpaceFreed = 1024L,
-                itemsProcessed = 7L,
-                databaseSize = 128L,
-            ),
-        )
+        every { statsRepo.state } returns
+            flowOf(
+                StatsRepo.State(
+                    reportsCount = 1,
+                    snapshotsCount = 1,
+                    totalSpaceFreed = 1024L,
+                    itemsProcessed = 7L,
+                    databaseSize = 128L,
+                ),
+            )
     }
 
-    private fun TestScope.provider() = AnniversaryProvider(
-        appScope = this,
-        context = context,
-        curriculumVitae = curriculumVitae,
-        generalSettings = generalSettings,
-        upgradeRepo = upgradeRepo,
-        statsRepo = statsRepo,
-    )
-
-    @Test fun `dismissing a December window in January stores the occurrence ordinal`() = runTest2 {
-        // The dismissal must not be keyed on the calendar year: today is 2027 but the celebration
-        // running is still the 2026 (second) anniversary of a 2024-12-20 install.
-        val installedAt = instantOf(LocalDate.of(2024, 12, 20))
-        stub(dismissedOrdinal = null, installedAt = installedAt)
-
-        val item = provider().buildItem(
-            dismissedOrdinal = null,
-            installedAt = installedAt,
-            upgradeInfo = upgradeInfo(true),
-            zone = zone,
-            today = LocalDate.of(2027, 1, 2),
+    private fun TestScope.provider() =
+        AnniversaryProvider(
+            appScope = this,
+            context = context,
+            curriculumVitae = curriculumVitae,
+            generalSettings = generalSettings,
+            upgradeRepo = upgradeRepo,
+            statsRepo = statsRepo,
         )
 
-        item.shouldNotBeNull()
-        item.years shouldBe 2
+    @Test fun `dismissing a December window in January stores the occurrence ordinal`() =
+        runTest2 {
+            // The dismissal must not be keyed on the calendar year: today is 2027 but the celebration
+            // running is still the 2026 (second) anniversary of a 2024-12-20 install.
+            val installedAt = instantOf(LocalDate.of(2024, 12, 20))
+            stub(dismissedOrdinal = null, installedAt = installedAt)
 
-        item.onDismiss()
-        advanceUntilIdle()
+            val item =
+                provider().buildItem(
+                    dismissedOrdinal = null,
+                    installedAt = installedAt,
+                    upgradeInfo = upgradeInfo(true),
+                    zone = zone,
+                    today = LocalDate.of(2027, 1, 2),
+                )
 
-        val update = slot<(Int?) -> Int?>()
-        coVerify { dismissedSetting.update(capture(update)) }
-        update.captured.invoke(null) shouldBe 2
-    }
+            item.shouldNotBeNull()
+            item.years shouldBe 2
 
-    @Test fun `a dismissed occurrence stays hidden`() = runTest2 {
-        val installedAt = instantOf(LocalDate.of(2024, 12, 20))
-        stub(dismissedOrdinal = 2, installedAt = installedAt)
+            item.onDismiss()
+            advanceUntilIdle()
 
-        provider().buildItem(
-            dismissedOrdinal = 2,
-            installedAt = installedAt,
-            upgradeInfo = upgradeInfo(true),
-            zone = zone,
-            today = LocalDate.of(2027, 1, 2),
-        ).shouldBeNull()
-    }
+            val update = slot<(Int?) -> Int?>()
+            coVerify { dismissedSetting.update(capture(update)) }
+            update.captured.invoke(null) shouldBe 2
+        }
 
-    @Test fun `non-pro users never see the card`() = runTest2 {
-        val installedAt = instantOf(LocalDate.of(2024, 12, 20))
-        stub(dismissedOrdinal = null, installedAt = installedAt, isPro = false)
+    @Test fun `a dismissed occurrence stays hidden`() =
+        runTest2 {
+            val installedAt = instantOf(LocalDate.of(2024, 12, 20))
+            stub(dismissedOrdinal = 2, installedAt = installedAt)
 
-        provider().buildItem(
-            dismissedOrdinal = null,
-            installedAt = installedAt,
-            upgradeInfo = upgradeInfo(false),
-            zone = zone,
-            today = LocalDate.of(2027, 1, 2),
-        ).shouldBeNull()
-    }
+            provider()
+                .buildItem(
+                    dismissedOrdinal = 2,
+                    installedAt = installedAt,
+                    upgradeInfo = upgradeInfo(true),
+                    zone = zone,
+                    today = LocalDate.of(2027, 1, 2),
+                ).shouldBeNull()
+        }
 
-    @Test fun `the next anniversary is shown again after a dismissal`() = runTest2 {
-        val installedAt = instantOf(LocalDate.of(2024, 12, 20))
-        stub(dismissedOrdinal = 2, installedAt = installedAt)
+    @Test fun `non-pro users never see the card`() =
+        runTest2 {
+            val installedAt = instantOf(LocalDate.of(2024, 12, 20))
+            stub(dismissedOrdinal = null, installedAt = installedAt, isPro = false)
 
-        val item = provider().buildItem(
-            dismissedOrdinal = 2,
-            installedAt = installedAt,
-            upgradeInfo = upgradeInfo(true),
-            zone = zone,
-            today = LocalDate.of(2027, 12, 25),
-        )
+            provider()
+                .buildItem(
+                    dismissedOrdinal = null,
+                    installedAt = installedAt,
+                    upgradeInfo = upgradeInfo(false),
+                    zone = zone,
+                    today = LocalDate.of(2027, 1, 2),
+                ).shouldBeNull()
+        }
 
-        item.shouldNotBeNull()
-        item.years shouldBe 3
-    }
+    @Test fun `the next anniversary is shown again after a dismissal`() =
+        runTest2 {
+            val installedAt = instantOf(LocalDate.of(2024, 12, 20))
+            stub(dismissedOrdinal = 2, installedAt = installedAt)
 
-    @Test fun `the item flow reads the dismissal ordinal setting`() = runTest2 {
-        val installedAt = LocalDate.now(ZoneId.systemDefault())
-            .minusYears(1)
-            .atStartOfDay(ZoneId.systemDefault())
-            .toInstant()
-        stub(dismissedOrdinal = null, installedAt = installedAt)
+            val item =
+                provider().buildItem(
+                    dismissedOrdinal = 2,
+                    installedAt = installedAt,
+                    upgradeInfo = upgradeInfo(true),
+                    zone = zone,
+                    today = LocalDate.of(2027, 12, 25),
+                )
 
-        provider().item.first().shouldNotBeNull()
-    }
+            item.shouldNotBeNull()
+            item.years shouldBe 3
+        }
+
+    @Test fun `the item flow reads the dismissal ordinal setting`() =
+        runTest2 {
+            val installedAt =
+                LocalDate
+                    .now(ZoneId.systemDefault())
+                    .minusYears(1)
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+            stub(dismissedOrdinal = null, installedAt = installedAt)
+
+            provider().item.first().shouldNotBeNull()
+        }
 }

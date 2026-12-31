@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import kotlin.time.Duration
 
-fun intervalFlow(interval: Duration, intitialDelay: Duration = Duration.ZERO) = flow {
+fun intervalFlow(
+    interval: Duration,
+    intitialDelay: Duration = Duration.ZERO,
+) = flow {
     delay(intitialDelay)
     while (currentCoroutineContext().isActive) {
         emit(Unit)

@@ -8,14 +8,15 @@ data class RootHostOptions(
     val isDebug: Boolean = false,
     val isTrace: Boolean = false,
     val isDryRun: Boolean = false,
-    val recorderPath: String? = null
+    val recorderPath: String? = null,
 ) : Parcelable {
     companion object {
-        fun fromInitArgs(initArgs: RootHostInitArgs) = RootHostOptions(
-            isDebug = initArgs.isDebug,
-            isTrace = initArgs.isTrace,
-            isDryRun = initArgs.isDryRun,
-            recorderPath = initArgs.recorderPath,
-        )
+        fun fromInitArgs(initArgs: RootHostInitArgs) =
+            RootHostOptions(
+                isDebug = initArgs.isDebug,
+                isTrace = initArgs.isTrace,
+                isDryRun = initArgs.isDryRun,
+                recorderPath = initArgs.recorderPath,
+            )
     }
 }

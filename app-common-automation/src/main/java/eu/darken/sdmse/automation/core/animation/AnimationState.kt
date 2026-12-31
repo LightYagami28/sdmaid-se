@@ -10,10 +10,11 @@ data class AnimationState(
     @SerialName("globalAnimatorDurationScale") val globalAnimatorDurationscale: Float?,
 ) {
     companion object {
-        val DISABLED = AnimationState(
-            windowAnimationScale = 0f,
-            globalTransitionAnimationScale = 0f,
-            globalAnimatorDurationscale = 0f,
-        )
+        val DISABLED =
+            AnimationState(
+                windowAnimationScale = 0f,
+                globalTransitionAnimationScale = 0f,
+                globalAnimatorDurationscale = 0f,
+            )
     }
 }

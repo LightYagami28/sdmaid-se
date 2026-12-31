@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Share
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -23,18 +23,17 @@ import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.R
 import eu.darken.sdmse.common.compose.SdmMascot
 import eu.darken.sdmse.common.compose.SdmMascotMode
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
-
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
 
 data class AnniversaryDashboardCardItem(
     val years: Int,
@@ -54,9 +53,10 @@ internal fun AnniversaryDashboardCard(item: AnniversaryDashboardCardItem) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SdmMascot(
-                modifier = Modifier
-                    .height(96.dp)
-                    .padding(start = 4.dp),
+                modifier =
+                    Modifier
+                        .height(96.dp)
+                        .padding(start = 4.dp),
                 mode = SdmMascotMode.Party,
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -67,25 +67,29 @@ internal fun AnniversaryDashboardCard(item: AnniversaryDashboardCardItem) {
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                val formatter = remember {
-                    DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-                        .withZone(ZoneId.systemDefault())
-                }
+                val formatter =
+                    remember {
+                        DateTimeFormatter
+                            .ofLocalizedDate(FormatStyle.LONG)
+                            .withZone(ZoneId.systemDefault())
+                    }
                 Text(
-                    text = stringResource(
-                        R.string.anniversary_card_install_date,
-                        formatter.format(item.installDate),
-                    ),
+                    text =
+                        stringResource(
+                            R.string.anniversary_card_install_date,
+                            formatter.format(item.installDate),
+                        ),
                     style = MaterialTheme.typography.labelSmall,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = pluralStringResource(
-                        R.plurals.anniversary_card_body,
-                        item.years,
-                        item.years,
-                        item.spaceFreed,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.anniversary_card_body,
+                            item.years,
+                            item.years,
+                            item.spaceFreed,
+                        ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -118,13 +122,14 @@ internal fun AnniversaryDashboardCard(item: AnniversaryDashboardCardItem) {
 private fun AnniversaryDashboardCardPreview() {
     PreviewWrapper {
         AnniversaryDashboardCard(
-            item = AnniversaryDashboardCardItem(
-                years = 4,
-                installDate = Instant.now().minusSeconds(60L * 60L * 24L * 365L * 4L),
-                spaceFreed = "42 GB",
-                onShare = {},
-                onDismiss = {},
-            ),
+            item =
+                AnniversaryDashboardCardItem(
+                    years = 4,
+                    installDate = Instant.now().minusSeconds(60L * 60L * 24L * 365L * 4L),
+                    spaceFreed = "42 GB",
+                    onShare = {},
+                    onDismiss = {},
+                ),
         )
     }
 }

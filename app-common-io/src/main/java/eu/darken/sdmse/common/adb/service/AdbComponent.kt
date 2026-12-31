@@ -13,8 +13,8 @@ import javax.inject.Singleton
 @Component(
     modules = [
         AdbModule::class,
-        CoroutineModule::class
-    ]
+        CoroutineModule::class,
+    ],
 )
 interface AdbComponent {
     fun inject(main: AdbHost)
@@ -25,5 +25,4 @@ interface AdbComponent {
 
         @BindsInstance fun application(context: Context): Builder
     }
-
 }

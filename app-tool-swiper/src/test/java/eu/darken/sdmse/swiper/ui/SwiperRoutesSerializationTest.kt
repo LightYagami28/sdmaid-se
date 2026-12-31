@@ -15,7 +15,8 @@ class SwiperRoutesSerializationTest : BaseTest() {
         val original = SwiperSwipeRoute(sessionId = "session-abc")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "sessionId": "session-abc"
             }
@@ -30,7 +31,8 @@ class SwiperRoutesSerializationTest : BaseTest() {
         val original = SwiperSwipeRoute(sessionId = "session-abc", startIndex = 5)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "sessionId": "session-abc",
                 "startIndex": 5
@@ -46,7 +48,8 @@ class SwiperRoutesSerializationTest : BaseTest() {
         val original = SwiperStatusRoute(sessionId = "session-xyz")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "sessionId": "session-xyz"
             }

@@ -13,5 +13,4 @@ class SimplePathExtensionsTest {
 
         crumbs shouldBe arrayOf("has", "a", "child")
     }
-
 }

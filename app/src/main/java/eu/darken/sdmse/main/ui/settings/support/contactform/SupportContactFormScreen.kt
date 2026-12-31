@@ -13,7 +13,6 @@ import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.Email
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -33,10 +32,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.SdmSeLinks
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -54,11 +53,10 @@ import eu.darken.sdmse.main.ui.settings.support.contactform.items.ContactFormFoo
 import eu.darken.sdmse.main.ui.settings.support.contactform.items.ContactFormToolCard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SupportContactFormScreenHost(
-    vm: SupportContactFormViewModel = hiltViewModel(),
-) {
+fun SupportContactFormScreenHost(vm: SupportContactFormViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -88,10 +86,12 @@ fun SupportContactFormScreenHost(
                 }
 
                 is SupportContactFormEvents.OpenUrl -> {
-                    val intent = android.content.Intent(
-                        android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(event.url),
-                    ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
+                    val intent =
+                        android.content
+                            .Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(event.url),
+                            ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
                     try {
                         context.startActivity(intent)
                     } catch (_: ActivityNotFoundException) {
@@ -133,17 +133,19 @@ fun SupportContactFormScreenHost(
         SdmConfirmDialog(
             message = stringResource(R.string.support_contact_post_send_message),
             onDismissRequest = { showPostSendPrompt = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_done_action),
-                onClick = {
-                    showPostSendPrompt = false
-                    vm.navUp()
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { showPostSendPrompt = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_done_action),
+                    onClick = {
+                        showPostSendPrompt = false
+                        vm.navUp()
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { showPostSendPrompt = false },
+                ),
         )
     }
 
@@ -152,17 +154,19 @@ fun SupportContactFormScreenHost(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = stringResource(CommonR.string.general_delete_confirmation_message_x, id.toString()),
             onDismissRequest = { pendingDeleteSessionId = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    vm.deleteLogSession(id)
-                    pendingDeleteSessionId = null
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDeleteSessionId = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        vm.deleteLogSession(id)
+                        pendingDeleteSessionId = null
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDeleteSessionId = null },
+                ),
         )
     }
 
@@ -222,14 +226,16 @@ internal fun SupportContactFormScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .padding(paddingValues)
-                .consumeWindowInsets(paddingValues),
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .consumeWindowInsets(paddingValues),
         ) {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .imePadding(),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .imePadding(),
             ) {
                 item {
                     ContactFormCategoryCard(
@@ -278,9 +284,10 @@ internal fun SupportContactFormScreen(
                     Button(
                         enabled = canSend,
                         onClick = onSend,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
                     ) {
                         Icon(
                             imageVector = Icons.TwoTone.Email,
@@ -309,13 +316,14 @@ private fun SupportContactFormScreenQuestionPreview() {
 private fun SupportContactFormScreenBugPreview() {
     PreviewWrapper {
         SupportContactFormScreen(
-            stateSource = MutableStateFlow(
-                SupportContactFormViewModel.State(
-                    category = SupportContactFormViewModel.Category.BUG,
-                    description = "Repro: open X, tap Y, crash.",
-                    expectedBehavior = "Should not crash.",
+            stateSource =
+                MutableStateFlow(
+                    SupportContactFormViewModel.State(
+                        category = SupportContactFormViewModel.Category.BUG,
+                        description = "Repro: open X, tap Y, crash.",
+                        expectedBehavior = "Should not crash.",
+                    ),
                 ),
-            ),
         )
     }
 }

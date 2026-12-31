@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class CorpseFinderSettingsBackupContributor @Inject constructor(
-    settings: CorpseFinderSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "corpsefinder"
-}
+class CorpseFinderSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: CorpseFinderSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "corpsefinder"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

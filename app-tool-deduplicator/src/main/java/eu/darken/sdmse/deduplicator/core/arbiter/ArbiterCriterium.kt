@@ -30,9 +30,14 @@ sealed interface ArbiterCriterium {
 
         @Serializable
         @Keep
-        enum class Mode(@StringRes override val labelRes: Int) : ArbiterCriterium.Mode {
-            @SerialName("PREFER_CHECKSUM") PREFER_CHECKSUM(R.string.deduplicator_arbiter_mode_prefer_checksum),
-            @SerialName("PREFER_PHASH") PREFER_PHASH(R.string.deduplicator_arbiter_mode_prefer_phash),
+        enum class Mode(
+            @StringRes override val labelRes: Int,
+        ) : ArbiterCriterium.Mode {
+            @SerialName("PREFER_CHECKSUM")
+            PREFER_CHECKSUM(R.string.deduplicator_arbiter_mode_prefer_checksum),
+
+            @SerialName("PREFER_PHASH")
+            PREFER_PHASH(R.string.deduplicator_arbiter_mode_prefer_phash),
         }
     }
 
@@ -45,9 +50,14 @@ sealed interface ArbiterCriterium {
 
         @Serializable
         @Keep
-        enum class Mode(@StringRes override val labelRes: Int) : ArbiterCriterium.Mode {
-            @SerialName("PREFER_INDEXED") PREFER_INDEXED(R.string.deduplicator_arbiter_mode_prefer_indexed),
-            @SerialName("PREFER_UNKNOWN") PREFER_UNKNOWN(R.string.deduplicator_arbiter_mode_prefer_unknown),
+        enum class Mode(
+            @StringRes override val labelRes: Int,
+        ) : ArbiterCriterium.Mode {
+            @SerialName("PREFER_INDEXED")
+            PREFER_INDEXED(R.string.deduplicator_arbiter_mode_prefer_indexed),
+
+            @SerialName("PREFER_UNKNOWN")
+            PREFER_UNKNOWN(R.string.deduplicator_arbiter_mode_prefer_unknown),
         }
     }
 
@@ -60,9 +70,14 @@ sealed interface ArbiterCriterium {
 
         @Serializable
         @Keep
-        enum class Mode(@StringRes override val labelRes: Int) : ArbiterCriterium.Mode {
-            @SerialName("PREFER_PRIMARY") PREFER_PRIMARY(R.string.deduplicator_arbiter_mode_prefer_primary),
-            @SerialName("PREFER_SECONDARY") PREFER_SECONDARY(R.string.deduplicator_arbiter_mode_prefer_secondary),
+        enum class Mode(
+            @StringRes override val labelRes: Int,
+        ) : ArbiterCriterium.Mode {
+            @SerialName("PREFER_PRIMARY")
+            PREFER_PRIMARY(R.string.deduplicator_arbiter_mode_prefer_primary),
+
+            @SerialName("PREFER_SECONDARY")
+            PREFER_SECONDARY(R.string.deduplicator_arbiter_mode_prefer_secondary),
         }
     }
 
@@ -75,9 +90,14 @@ sealed interface ArbiterCriterium {
 
         @Serializable
         @Keep
-        enum class Mode(@StringRes override val labelRes: Int) : ArbiterCriterium.Mode {
-            @SerialName("PREFER_SHALLOW") PREFER_SHALLOW(R.string.deduplicator_arbiter_mode_prefer_shallow),
-            @SerialName("PREFER_DEEPER") PREFER_DEEPER(R.string.deduplicator_arbiter_mode_prefer_deeper),
+        enum class Mode(
+            @StringRes override val labelRes: Int,
+        ) : ArbiterCriterium.Mode {
+            @SerialName("PREFER_SHALLOW")
+            PREFER_SHALLOW(R.string.deduplicator_arbiter_mode_prefer_shallow),
+
+            @SerialName("PREFER_DEEPER")
+            PREFER_DEEPER(R.string.deduplicator_arbiter_mode_prefer_deeper),
         }
     }
 
@@ -90,9 +110,14 @@ sealed interface ArbiterCriterium {
 
         @Serializable
         @Keep
-        enum class Mode(@StringRes override val labelRes: Int) : ArbiterCriterium.Mode {
-            @SerialName("PREFER_OLDER") PREFER_OLDER(R.string.deduplicator_arbiter_mode_prefer_older),
-            @SerialName("PREFER_NEWER") PREFER_NEWER(R.string.deduplicator_arbiter_mode_prefer_newer),
+        enum class Mode(
+            @StringRes override val labelRes: Int,
+        ) : ArbiterCriterium.Mode {
+            @SerialName("PREFER_OLDER")
+            PREFER_OLDER(R.string.deduplicator_arbiter_mode_prefer_older),
+
+            @SerialName("PREFER_NEWER")
+            PREFER_NEWER(R.string.deduplicator_arbiter_mode_prefer_newer),
         }
     }
 
@@ -105,9 +130,14 @@ sealed interface ArbiterCriterium {
 
         @Serializable
         @Keep
-        enum class Mode(@StringRes override val labelRes: Int) : ArbiterCriterium.Mode {
-            @SerialName("PREFER_LARGER") PREFER_LARGER(R.string.deduplicator_arbiter_mode_prefer_larger),
-            @SerialName("PREFER_SMALLER") PREFER_SMALLER(R.string.deduplicator_arbiter_mode_prefer_smaller),
+        enum class Mode(
+            @StringRes override val labelRes: Int,
+        ) : ArbiterCriterium.Mode {
+            @SerialName("PREFER_LARGER")
+            PREFER_LARGER(R.string.deduplicator_arbiter_mode_prefer_larger),
+
+            @SerialName("PREFER_SMALLER")
+            PREFER_SMALLER(R.string.deduplicator_arbiter_mode_prefer_smaller),
         }
     }
 
@@ -116,5 +146,4 @@ sealed interface ArbiterCriterium {
     data class PreferredPath(
         @SerialName("keepPreferPaths") val keepPreferPaths: Set<APath> = emptySet(),
     ) : ArbiterCriterium
-
 }

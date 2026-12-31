@@ -39,60 +39,62 @@ object DashboardTour : GuidedTour {
         prepareTools: (suspend () -> Unit)? = null,
         prepareManualTool: (suspend () -> Unit)? = null,
         onComplete: (suspend () -> Unit)? = null,
-    ): TourDefinition = TourDefinition(
-        id = id,
-        clickProtection = true,
-        onComplete = onComplete,
-        steps = buildList {
-            add(
-                TourStep(
-                    stepId = "overview",
-                    targetId = null,
-                    body = R.string.tour_dashboard_overview_body.toCaString(),
-                ),
-            )
-            if (includeSetup) {
-                add(
-                    TourStep(
-                        stepId = "setup",
-                        targetId = SETUP_TARGET,
-                        body = R.string.tour_dashboard_setup_body.toCaString(),
-                        prepareTarget = prepareSetup,
-                    ),
-                )
-            }
-            add(
-                TourStep(
-                    stepId = "tools",
-                    targetId = TOOLS_TARGET,
-                    body = R.string.tour_dashboard_tools_body.toCaString(),
-                    prepareTarget = prepareTools,
-                ),
-            )
-            add(
-                TourStep(
-                    stepId = "mainAction",
-                    targetId = MAIN_ACTION_TARGET,
-                    body = R.string.tour_dashboard_main_action_body.toCaString(),
-                ),
-            )
-            if (includeManualTool) {
-                add(
-                    TourStep(
-                        stepId = "manualTools",
-                        targetId = MANUAL_TOOL_TARGET,
-                        body = R.string.tour_dashboard_manual_tools_body.toCaString(),
-                        prepareTarget = prepareManualTool,
-                    ),
-                )
-            }
-            add(
-                TourStep(
-                    stepId = "settings",
-                    targetId = SETTINGS_TARGET,
-                    body = R.string.tour_dashboard_settings_body.toCaString(),
-                ),
-            )
-        },
-    )
+    ): TourDefinition =
+        TourDefinition(
+            id = id,
+            clickProtection = true,
+            onComplete = onComplete,
+            steps =
+                buildList {
+                    add(
+                        TourStep(
+                            stepId = "overview",
+                            targetId = null,
+                            body = R.string.tour_dashboard_overview_body.toCaString(),
+                        ),
+                    )
+                    if (includeSetup) {
+                        add(
+                            TourStep(
+                                stepId = "setup",
+                                targetId = SETUP_TARGET,
+                                body = R.string.tour_dashboard_setup_body.toCaString(),
+                                prepareTarget = prepareSetup,
+                            ),
+                        )
+                    }
+                    add(
+                        TourStep(
+                            stepId = "tools",
+                            targetId = TOOLS_TARGET,
+                            body = R.string.tour_dashboard_tools_body.toCaString(),
+                            prepareTarget = prepareTools,
+                        ),
+                    )
+                    add(
+                        TourStep(
+                            stepId = "mainAction",
+                            targetId = MAIN_ACTION_TARGET,
+                            body = R.string.tour_dashboard_main_action_body.toCaString(),
+                        ),
+                    )
+                    if (includeManualTool) {
+                        add(
+                            TourStep(
+                                stepId = "manualTools",
+                                targetId = MANUAL_TOOL_TARGET,
+                                body = R.string.tour_dashboard_manual_tools_body.toCaString(),
+                                prepareTarget = prepareManualTool,
+                            ),
+                        )
+                    }
+                    add(
+                        TourStep(
+                            stepId = "settings",
+                            targetId = SETTINGS_TARGET,
+                            body = R.string.tour_dashboard_settings_body.toCaString(),
+                        ),
+                    )
+                },
+        )
 }

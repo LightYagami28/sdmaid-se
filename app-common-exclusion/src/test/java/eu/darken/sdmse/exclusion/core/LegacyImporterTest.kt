@@ -15,75 +15,83 @@ import testhelpers.BaseTest
 class LegacyImporterTest : BaseTest() {
     private val json = SerializationIOModule().json()
 
-
-    fun create() = LegacyImporter(
-        json = json
-    )
+    fun create() =
+        LegacyImporter(
+            json = json,
+        )
 
     @Test
-    fun `invalid data returns null`() = runTest {
-        val importer = create()
+    fun `invalid data returns null`() =
+        runTest {
+            val importer = create()
 
-        shouldThrow<IllegalArgumentException> {
-            importer.tryConvert("")
+            shouldThrow<IllegalArgumentException> {
+                importer.tryConvert("")
+            }
+
+            shouldThrow<IllegalArgumentException> {
+                importer.tryConvert("{\"exclusions\": [], \"version\": 5}") shouldBe null
+            }
         }
 
-        shouldThrow<IllegalArgumentException> {
-            importer.tryConvert("{\"exclusions\": [], \"version\": 5}") shouldBe null
+    @Test
+    fun `empty data returns empty`() =
+        runTest {
+            val importer = create()
+
+            importer.tryConvert("{\"exclusions\": [], \"version\": 6}") shouldBe emptySet()
         }
-    }
 
     @Test
-    fun `empty data returns empty`() = runTest {
-        val importer = create()
+    fun `regex is not yet supported data returns empty`() =
+        runTest {
+            val importer = create()
 
-        importer.tryConvert("{\"exclusions\": [], \"version\": 6}") shouldBe emptySet()
-    }
-
-    @Test
-    fun `regex is not yet supported data returns empty`() = runTest {
-        val importer = create()
-
-        importer.tryConvert(TEST_DATA_REGEX_PATH) shouldBe emptySet()
-    }
+            importer.tryConvert(TEST_DATA_REGEX_PATH) shouldBe emptySet()
+        }
 
     @Test
-    fun `path to segment exclusions`() = runTest {
-        val importer = create()
+    fun `path to segment exclusions`() =
+        runTest {
+            val importer = create()
 
-        importer.tryConvert(TEST_DATA_PATHS) shouldBe setOf(
-            SegmentExclusion(
-                segments = "/storage/emulated/0/DCIM".toSegs(),
-                tags = setOf(Exclusion.Tag.CORPSEFINDER, Exclusion.Tag.SYSTEMCLEANER),
-                allowPartial = true,
-                ignoreCase = true,
-            ),
-            SegmentExclusion(
-                segments = "/storage/emulated/0/Audiobooks".toSegs(),
-                tags = setOf(Exclusion.Tag.GENERAL),
-                allowPartial = true,
-                ignoreCase = true,
-            )
-        )
-    }
+            importer.tryConvert(TEST_DATA_PATHS) shouldBe
+                setOf(
+                    SegmentExclusion(
+                        segments = "/storage/emulated/0/DCIM".toSegs(),
+                        tags = setOf(Exclusion.Tag.CORPSEFINDER, Exclusion.Tag.SYSTEMCLEANER),
+                        allowPartial = true,
+                        ignoreCase = true,
+                    ),
+                    SegmentExclusion(
+                        segments = "/storage/emulated/0/Audiobooks".toSegs(),
+                        tags = setOf(Exclusion.Tag.GENERAL),
+                        allowPartial = true,
+                        ignoreCase = true,
+                    ),
+                )
+        }
 
     @Test
-    fun `pkg to pkg  exclusions`() = runTest {
-        val importer = create()
+    fun `pkg to pkg  exclusions`() =
+        runTest {
+            val importer = create()
 
-        importer.tryConvert(TEST_DATA_PKGS) shouldBe setOf(
-            PkgExclusion(
-                pkgId = "eu.thedarken.sdm".toPkgId(),
-                tags = setOf(Exclusion.Tag.GENERAL)
-            ),
-            PkgExclusion(
-                pkgId = "android".toPkgId(),
-                tags = setOf(Exclusion.Tag.GENERAL)
-            )
-        )
-    }
+            importer.tryConvert(TEST_DATA_PKGS) shouldBe
+                setOf(
+                    PkgExclusion(
+                        pkgId = "eu.thedarken.sdm".toPkgId(),
+                        tags = setOf(Exclusion.Tag.GENERAL),
+                    ),
+                    PkgExclusion(
+                        pkgId = "android".toPkgId(),
+                        tags = setOf(Exclusion.Tag.GENERAL),
+                    ),
+                )
+        }
 
-    private val TEST_DATA_REGEX_PATH = """
+    private val TEST_DATA_REGEX_PATH =
+        """
         {
             "exclusions": [
                 {
@@ -97,9 +105,10 @@ class LegacyImporterTest : BaseTest() {
             ],
             "version": 6
         }
-    """.trimIndent()
+        """.trimIndent()
 
-    private val TEST_DATA_PATHS = """
+    private val TEST_DATA_PATHS =
+        """
         {
             "exclusions": [
 
@@ -123,9 +132,10 @@ class LegacyImporterTest : BaseTest() {
             ],
             "version": 6
         }
-    """.trimIndent()
+        """.trimIndent()
 
-    private val TEST_DATA_PKGS = """
+    private val TEST_DATA_PKGS =
+        """
         {
             "exclusions": [
                 {
@@ -147,5 +157,5 @@ class LegacyImporterTest : BaseTest() {
             ],
             "version": 6
         }
-    """.trimIndent()
+        """.trimIndent()
 }

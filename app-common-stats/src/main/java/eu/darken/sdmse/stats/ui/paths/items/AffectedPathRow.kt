@@ -23,12 +23,15 @@ fun AffectedPathRow(
     row: AffectedPathsViewModel.Row,
 ) {
     val context = LocalContext.current
-    val pathText = row.affectedPath.path.userReadablePath.get(context)
+    val pathText =
+        row.affectedPath.path.userReadablePath
+            .get(context)
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

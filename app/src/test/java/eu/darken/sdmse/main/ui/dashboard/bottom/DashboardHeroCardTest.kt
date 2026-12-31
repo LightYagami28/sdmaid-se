@@ -9,29 +9,28 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.R
 import eu.darken.sdmse.common.ByteFormatter
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
+import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.main.ui.dashboard.BottomBarState
 import eu.darken.sdmse.main.ui.dashboard.HeroSummary
 import eu.darken.sdmse.main.ui.dashboard.showsUpgradeBlock
-import eu.darken.sdmse.main.core.SDMTool
 import io.kotest.matchers.shouldBe
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,6 +38,7 @@ import org.junit.Test
 import org.robolectric.annotation.Config
 import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
+import eu.darken.sdmse.common.R as CommonR
 
 class DashboardHeroCardTest : BaseComposeRobolectricTest() {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
@@ -50,10 +50,11 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         mode = HeroSummary.Mode.FREEABLE,
         totalSize = 2L * 1024 * 1024 * 1024,
         itemCount = itemCount,
-        tools = listOf(
-            HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
-            HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1L * 1024 * 1024 * 1024, 25),
-        ),
+        tools =
+            listOf(
+                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
+                HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1L * 1024 * 1024 * 1024, 25),
+            ),
         timestamp = timestamp,
     )
 
@@ -101,15 +102,15 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
                 LocalDensity provides Density(density = base.density, fontScale = fontScale),
             ) {
                 PreviewWrapper {
-                BottomBar(
-                    state = deleteState(hero, now = now),
-                    isVisible = true,
-                    heroVisible = true,
-                    onMainAction = {},
-                    onSettings = {},
-                    onUpgrade = onUpgrade,
-                    onDismissHero = {},
-                    onLockedToolClick = onLockedToolClick,
+                    BottomBar(
+                        state = deleteState(hero, now = now),
+                        isVisible = true,
+                        heroVisible = true,
+                        onMainAction = {},
+                        onSettings = {},
+                        onUpgrade = onUpgrade,
+                        onDismissHero = {},
+                        onLockedToolClick = onLockedToolClick,
                     )
                 }
             }
@@ -169,14 +170,16 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `freed-mode hero shows the freed caption`() {
-        val freed = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = 1L * 1024 * 1024 * 1024,
-            itemCount = 12,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
-            ),
-        )
+        val freed =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = 1L * 1024 * 1024 * 1024,
+                itemCount = 12,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
+                    ),
+            )
         composeRule.setContent {
             PreviewWrapper {
                 BottomBar(
@@ -195,16 +198,18 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `freed-mode hero renders what the cleanup left behind`() {
-        val freed = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = 1L * 1024 * 1024 * 1024,
-            itemCount = 12,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
-            ),
-            residueSize = 5L * 1024 * 1024,
-            residueCount = 2,
-        )
+        val freed =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = 1L * 1024 * 1024 * 1024,
+                itemCount = 12,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
+                    ),
+                residueSize = 5L * 1024 * 1024,
+                residueCount = 2,
+            )
         renderHero(freed)
         composeRule.onNodeWithText("left", substring = true).assertExists()
     }
@@ -224,19 +229,21 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         // heights push the hint off the card in the harness while it renders fine on a device — the
         // test would fail for a reason that does not exist. At 2.0 the fixed-dp parts of the body
         // are proportionally small enough that the distortion no longer decides the outcome.
-        val freed = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = 2L * 1024 * 1024 * 1024,
-            itemCount = 8147,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129L * 1024, 12),
-                HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852L * 1024 * 1024, 51),
-                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 87L * 1024 * 1024, 498),
-                HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32L * 1024 * 1024, 60),
-            ),
-            residueSize = 5L * 1024 * 1024,
-            residueCount = 2,
-        )
+        val freed =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = 2L * 1024 * 1024 * 1024,
+                itemCount = 8147,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129L * 1024, 12),
+                        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852L * 1024 * 1024, 51),
+                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 87L * 1024 * 1024, 498),
+                        HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32L * 1024 * 1024, 60),
+                    ),
+                residueSize = 5L * 1024 * 1024,
+                residueCount = 2,
+            )
         renderHero(freed, fontScale = 2f)
 
         composeRule.onNodeWithText("left", substring = true).assertIsDisplayed()
@@ -246,26 +253,29 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
     @Test
     fun `freed-mode hero omits the leftover line when nothing was left`() {
         // The common outcome is a clean sweep; a "0 B left" line would be noise on every one of them.
-        val freed = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = 1L * 1024 * 1024 * 1024,
-            itemCount = 12,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
-            ),
-        )
+        val freed =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = 1L * 1024 * 1024 * 1024,
+                itemCount = 12,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
+                    ),
+            )
         renderHero(freed)
         composeRule.onNodeWithText("left", substring = true).assertDoesNotExist()
     }
 
     @Test
     fun `nothing-freed hero states the outcome without printing a zero size`() {
-        val nothingFreed = HeroSummary(
-            mode = HeroSummary.Mode.NOTHING_FREED,
-            totalSize = 0L,
-            itemCount = 0,
-            tools = emptyList(),
-        )
+        val nothingFreed =
+            HeroSummary(
+                mode = HeroSummary.Mode.NOTHING_FREED,
+                totalSize = 0L,
+                itemCount = 0,
+                tools = emptyList(),
+            )
         composeRule.setContent {
             PreviewWrapper {
                 BottomBar(
@@ -281,10 +291,11 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         }
         composeRule.onNodeWithText(context.getString(R.string.dashboard_hero_nothing_freed_headline)).assertExists()
         // The size-interpolating headline path would render "0 B" here; this mode must not.
-        composeRule.onNodeWithText(
-            ByteFormatter.formatSize(context, 0L).first,
-            substring = true,
-        ).assertDoesNotExist()
+        composeRule
+            .onNodeWithText(
+                ByteFormatter.formatSize(context, 0L).first,
+                substring = true,
+            ).assertDoesNotExist()
     }
 
     @Test
@@ -301,7 +312,10 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
                     onSettings = {},
                     onUpgrade = {},
                     onDismissHero = {},
-                    onToolClick = { mode, type -> clickedMode = mode; clickedType = type },
+                    onToolClick = { mode, type ->
+                        clickedMode = mode
+                        clickedType = type
+                    },
                 )
             }
         }
@@ -310,7 +324,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         // doesn't reliably dispatch to small clickable Surfaces inside the offset/alpha hero layer, but
         // the chip IS exposed as a clickable button (asserted) and the real tap is verified on-device.
         val corpseName = context.getString(CommonR.string.corpsefinder_tool_name)
-        composeRule.onNodeWithContentDescription(corpseName)
+        composeRule
+            .onNodeWithContentDescription(corpseName)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle {
@@ -322,14 +337,16 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
     @Test
     fun `freed-mode chip click reports the freed mode`() {
         var clickedMode: HeroSummary.Mode? = null
-        val freed = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = 1L * 1024 * 1024 * 1024,
-            itemCount = 12,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
-            ),
-        )
+        val freed =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = 1L * 1024 * 1024 * 1024,
+                itemCount = 12,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
+                    ),
+            )
         composeRule.setContent {
             PreviewWrapper {
                 BottomBar(
@@ -345,7 +362,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
             }
         }
         val corpseName = context.getString(CommonR.string.corpsefinder_tool_name)
-        composeRule.onNodeWithContentDescription(corpseName)
+        composeRule
+            .onNodeWithContentDescription(corpseName)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle { assertEquals(HeroSummary.Mode.FREED, clickedMode) }
@@ -409,7 +427,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
             }
         }
         val label = ByteFormatter.formatSize(context, hero.totalSize).first
-        composeRule.onNodeWithText(label)
+        composeRule
+            .onNodeWithText(label)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle { assertEquals(1, expanded) }
@@ -436,7 +455,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
                 )
             }
         }
-        composeRule.onNodeWithText(ByteFormatter.formatSize(context, hero.totalSize).first)
+        composeRule
+            .onNodeWithText(ByteFormatter.formatSize(context, hero.totalSize).first)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle { assertEquals(1, expanded) }
@@ -462,7 +482,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
                 )
             }
         }
-        composeRule.onNodeWithText(ByteFormatter.formatSize(context, hero.totalSize).first)
+        composeRule
+            .onNodeWithText(ByteFormatter.formatSize(context, hero.totalSize).first)
             .assertHasNoClickAction()
     }
 
@@ -483,7 +504,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
                 )
             }
         }
-        composeRule.onNodeWithText(context.getString(CommonR.string.general_discard_action))
+        composeRule
+            .onNodeWithText(context.getString(CommonR.string.general_discard_action))
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle { assertEquals(1, discarded) }
@@ -492,14 +514,16 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
     @Test
     fun `freed-mode hero offers discard too, since its X only collapses it into the bar chip`() {
         var discarded = 0
-        val freed = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = 1L * 1024 * 1024 * 1024,
-            itemCount = 12,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
-            ),
-        )
+        val freed =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = 1L * 1024 * 1024 * 1024,
+                itemCount = 12,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1L * 1024 * 1024 * 1024, 12),
+                    ),
+            )
         composeRule.setContent {
             PreviewWrapper {
                 BottomBar(
@@ -514,7 +538,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
                 )
             }
         }
-        composeRule.onNodeWithText(context.getString(CommonR.string.general_discard_action))
+        composeRule
+            .onNodeWithText(context.getString(CommonR.string.general_discard_action))
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle { assertEquals(1, discarded) }
@@ -525,11 +550,13 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         val now = Instant.parse("2026-06-10T12:00:00Z")
         val scannedAt = now.minusSeconds(5 * 60)
         // Same call the card makes — locale-proof expectation.
-        val expected = DateUtils.getRelativeTimeSpanString(
-            scannedAt.toEpochMilli(),
-            now.toEpochMilli(),
-            DateUtils.MINUTE_IN_MILLIS,
-        ).toString()
+        val expected =
+            DateUtils
+                .getRelativeTimeSpanString(
+                    scannedAt.toEpochMilli(),
+                    now.toEpochMilli(),
+                    DateUtils.MINUTE_IN_MILLIS,
+                ).toString()
         composeRule.setContent {
             PreviewWrapper {
                 BottomBar(
@@ -544,9 +571,10 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
             }
         }
         composeRule.onNodeWithText(expected).assertExists()
-        composeRule.onNodeWithContentDescription(
-            context.getString(R.string.dashboard_hero_scanned_timestamp_description, expected),
-        ).assertExists()
+        composeRule
+            .onNodeWithContentDescription(
+                context.getString(R.string.dashboard_hero_scanned_timestamp_description, expected),
+            ).assertExists()
     }
 
     @Test
@@ -570,7 +598,10 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
     private val appCleanerName get() = context.getString(CommonR.string.appcleaner_tool_name)
     private val deduplicatorName get() = context.getString(CommonR.string.deduplicator_tool_name)
 
-    private fun lockedOnly(lockedSize: Long = 512L * 1024 * 1024, lockedCount: Int = 9) = HeroSummary(
+    private fun lockedOnly(
+        lockedSize: Long = 512L * 1024 * 1024,
+        lockedCount: Int = 9,
+    ) = HeroSummary(
         mode = HeroSummary.Mode.LOCKED_ONLY,
         totalSize = 0L,
         itemCount = 0,
@@ -593,9 +624,13 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         // chip callback that routes FREED chips to reports.
         var lockedClicks = 0
         var clickedType: SDMTool.Type? = null
-        renderHero(lockedOnly(), onLockedToolClick = { lockedClicks++; clickedType = it })
+        renderHero(lockedOnly(), onLockedToolClick = {
+            lockedClicks++
+            clickedType = it
+        })
 
-        composeRule.onNodeWithContentDescription(appCleanerName)
+        composeRule
+            .onNodeWithContentDescription(appCleanerName)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle {
@@ -611,15 +646,17 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
 
         // The headline splices in the *locked* size — totalSize is 0 in this mode by design, and
         // the size-interpolating path would otherwise print "0 B".
-        composeRule.onNodeWithText(
-            context.getString(
-                R.string.dashboard_hero_locked_headline,
-                ByteFormatter.formatSize(context, locked.lockedSize).first,
-            ),
-        ).assertExists()
-        composeRule.onNodeWithContentDescription(
-            context.getString(CommonR.string.corpsefinder_tool_name),
-        ).assertDoesNotExist()
+        composeRule
+            .onNodeWithText(
+                context.getString(
+                    R.string.dashboard_hero_locked_headline,
+                    ByteFormatter.formatSize(context, locked.lockedSize).first,
+                ),
+            ).assertExists()
+        composeRule
+            .onNodeWithContentDescription(
+                context.getString(CommonR.string.corpsefinder_tool_name),
+            ).assertDoesNotExist()
     }
 
     @Test
@@ -627,7 +664,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         var upgrades = 0
         renderHero(lockedOnly(), onUpgrade = { upgrades++ })
 
-        composeRule.onNodeWithText(context.getString(R.string.dashboard_hero_locked_hint))
+        composeRule
+            .onNodeWithText(context.getString(R.string.dashboard_hero_locked_hint))
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle { assertEquals(1, upgrades) }
@@ -638,13 +676,14 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         // That hint diagnoses why the cleanup came up empty; an unlock line must not displace it.
         // With no free chips there is nothing for a nested block to be additional to, so the locked
         // chips stay flat in the main row instead of forming a nested block.
-        val nothingFreed = HeroSummary(
-            mode = HeroSummary.Mode.NOTHING_FREED,
-            totalSize = 0L,
-            itemCount = 0,
-            tools = emptyList(),
-            lockedTools = listOf(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 512L * 1024 * 1024, 9)),
-        )
+        val nothingFreed =
+            HeroSummary(
+                mode = HeroSummary.Mode.NOTHING_FREED,
+                totalSize = 0L,
+                itemCount = 0,
+                tools = emptyList(),
+                lockedTools = listOf(HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 512L * 1024 * 1024, 9)),
+            )
         nothingFreed.showsUpgradeBlock shouldBe false
         renderHero(nothingFreed)
 
@@ -684,46 +723,51 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithText(ByteFormatter.formatSize(context, 0L).first).assertDoesNotExist()
         // The star is not decorative here: without this the chip announces a bare size with no
         // indication that the space is out of reach.
-        composeRule.onNodeWithContentDescription(
-            context.getString(R.string.dashboard_hero_locked_chip_description),
-            substring = true,
-        ).assertExists()
+        composeRule
+            .onNodeWithContentDescription(
+                context.getString(R.string.dashboard_hero_locked_chip_description),
+                substring = true,
+            ).assertExists()
     }
 
     private val blockCaption get() = context.getString(R.string.dashboard_hero_locked_block_caption)
 
     private val freedAt = Instant.parse("2026-06-10T12:00:00Z")
 
-    private fun freedWithLocked() = HeroSummary(
-        mode = HeroSummary.Mode.FREED,
-        totalSize = 2L * 1024 * 1024 * 1024,
-        itemCount = 8147,
-        tools = listOf(
-            HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129L * 1024, 12),
-            HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852L * 1024 * 1024, 51),
-        ),
-        timestamp = freedAt,
-        residueSize = 5L * 1024 * 1024,
-        residueCount = 2,
-        lockedTools = listOf(
-            HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 87L * 1024 * 1024, 498),
-            HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32L * 1024 * 1024, 60),
-        ),
-    )
+    private fun freedWithLocked() =
+        HeroSummary(
+            mode = HeroSummary.Mode.FREED,
+            totalSize = 2L * 1024 * 1024 * 1024,
+            itemCount = 8147,
+            tools =
+                listOf(
+                    HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129L * 1024, 12),
+                    HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852L * 1024 * 1024, 51),
+                ),
+            timestamp = freedAt,
+            residueSize = 5L * 1024 * 1024,
+            residueCount = 2,
+            lockedTools =
+                listOf(
+                    HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 87L * 1024 * 1024, 498),
+                    HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32L * 1024 * 1024, 60),
+                ),
+        )
 
     /** Same mode, same single chip; [withResidue] adds the one extra "left behind" line. */
-    private fun freedWithoutBlock(withResidue: Boolean) = HeroSummary(
-        mode = HeroSummary.Mode.FREED,
-        totalSize = 1L * 1024 * 1024 * 1024,
-        itemCount = 12,
-        tools = listOf(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 700L * 1024 * 1024, 12)),
-        timestamp = freedAt,
-        residueSize = if (withResidue) 5L * 1024 * 1024 else 0L,
-        residueCount = if (withResidue) 2 else 0,
-        // Empty on purpose: showsUpgradeBlock is tools.isNotEmpty() && lockedTools.isNotEmpty(), so
-        // this keeps both cards on the same side of that predicate. See the test below for why.
-        lockedTools = emptyList(),
-    )
+    private fun freedWithoutBlock(withResidue: Boolean) =
+        HeroSummary(
+            mode = HeroSummary.Mode.FREED,
+            totalSize = 1L * 1024 * 1024 * 1024,
+            itemCount = 12,
+            tools = listOf(HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 700L * 1024 * 1024, 12)),
+            timestamp = freedAt,
+            residueSize = if (withResidue) 5L * 1024 * 1024 else 0L,
+            residueCount = if (withResidue) 2 else 0,
+            // Empty on purpose: showsUpgradeBlock is tools.isNotEmpty() && lockedTools.isNotEmpty(), so
+            // this keeps both cards on the same side of that predicate. See the test below for why.
+            lockedTools = emptyList(),
+        )
 
     @Test
     // Two docks stacked, and this harness inflates every line height, so the default window is not
@@ -764,23 +808,29 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
             }
         }
 
-        val relativeTime = DateUtils.getRelativeTimeSpanString(
-            freedAt.toEpochMilli(),
-            now.toEpochMilli(),
-            DateUtils.MINUTE_IN_MILLIS,
-        ).toString()
+        val relativeTime =
+            DateUtils
+                .getRelativeTimeSpanString(
+                    freedAt.toEpochMilli(),
+                    now.toEpochMilli(),
+                    DateUtils.MINUTE_IN_MILLIS,
+                ).toString()
         // Measured off the dismiss button and the footer timestamp rather than the headline: both
         // exist in every mode and neither depends on how ByteFormatter renders a size, so the test
         // does not break when a formatter or a headline string changes. The lean card renders first,
         // so within each sorted pair index 0 is its own and index 1 the fuller card's.
-        val dismissTops = composeRule.onAllNodesWithContentDescription("Dismiss")
-            .fetchSemanticsNodes()
-            .map { it.boundsInRoot.top }
-            .sorted()
-        val footerTops = composeRule.onAllNodesWithText(relativeTime)
-            .fetchSemanticsNodes()
-            .map { it.boundsInRoot.top }
-            .sorted()
+        val dismissTops =
+            composeRule
+                .onAllNodesWithContentDescription("Dismiss")
+                .fetchSemanticsNodes()
+                .map { it.boundsInRoot.top }
+                .sorted()
+        val footerTops =
+            composeRule
+                .onAllNodesWithText(relativeTime)
+                .fetchSemanticsNodes()
+                .map { it.boundsInRoot.top }
+                .sorted()
         // Fail loudly on a composition that did not render both cards, rather than on an index.
         assertEquals("expected both hero cards to render a dismiss button", 2, dismissTops.size)
         assertEquals("expected both hero cards to render a footer timestamp", 2, footerTops.size)
@@ -849,16 +899,19 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
 
         composeRule.onNodeWithText(blockCaption).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(appCleanerName).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(
-            context.getString(CommonR.string.deduplicator_tool_name),
-        ).assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(
+                context.getString(CommonR.string.deduplicator_tool_name),
+            ).assertIsDisplayed()
         composeRule.onNodeWithText("left", substring = true).assertIsDisplayed()
         // The footer sits below everything; if the block overran the budget this is what it buries.
-        val relativeTime = DateUtils.getRelativeTimeSpanString(
-            freedAt.toEpochMilli(),
-            now.toEpochMilli(),
-            DateUtils.MINUTE_IN_MILLIS,
-        ).toString()
+        val relativeTime =
+            DateUtils
+                .getRelativeTimeSpanString(
+                    freedAt.toEpochMilli(),
+                    now.toEpochMilli(),
+                    DateUtils.MINUTE_IN_MILLIS,
+                ).toString()
         composeRule.onNodeWithText(relativeTime).assertIsDisplayed()
     }
 
@@ -884,11 +937,12 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
      * with findings, never submitted.
      */
     private fun freedWithThreeFreeAndLocked(): HeroSummary {
-        val tools = listOf(
-            HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129L * 1024, 12),
-            HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852L * 1024 * 1024, 51),
-            HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 512L * 1024 * 1024, 87),
-        )
+        val tools =
+            listOf(
+                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129L * 1024, 12),
+                HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852L * 1024 * 1024, 51),
+                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 512L * 1024 * 1024, 87),
+            )
         return HeroSummary(
             mode = HeroSummary.Mode.FREED,
             totalSize = tools.sumOf { it.size },
@@ -897,9 +951,10 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
             timestamp = freedAt,
             residueSize = 5L * 1024 * 1024,
             residueCount = 2,
-            lockedTools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32L * 1024 * 1024, 60),
-            ),
+            lockedTools =
+                listOf(
+                    HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32L * 1024 * 1024, 60),
+                ),
         )
     }
 
@@ -914,15 +969,18 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         renderHero(hero, fontScale = 2f, now = now)
 
         composeRule.onNodeWithText(blockCaption).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(
-            context.getString(CommonR.string.deduplicator_tool_name),
-        ).assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(
+                context.getString(CommonR.string.deduplicator_tool_name),
+            ).assertIsDisplayed()
         composeRule.onNodeWithText("left", substring = true).assertIsDisplayed()
-        val relativeTime = DateUtils.getRelativeTimeSpanString(
-            freedAt.toEpochMilli(),
-            now.toEpochMilli(),
-            DateUtils.MINUTE_IN_MILLIS,
-        ).toString()
+        val relativeTime =
+            DateUtils
+                .getRelativeTimeSpanString(
+                    freedAt.toEpochMilli(),
+                    now.toEpochMilli(),
+                    DateUtils.MINUTE_IN_MILLIS,
+                ).toString()
         composeRule.onNodeWithText(relativeTime).assertIsDisplayed()
     }
 
@@ -939,13 +997,18 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
         val now = freedAt.plusSeconds(5 * 60)
         renderHero(hero, fontScale = 2f, now = now)
 
-        val relativeTime = DateUtils.getRelativeTimeSpanString(
-            freedAt.toEpochMilli(),
-            now.toEpochMilli(),
-            DateUtils.MINUTE_IN_MILLIS,
-        ).toString()
-        val chipBottom = composeRule.onNodeWithContentDescription(deduplicatorName)
-            .getUnclippedBoundsInRoot().bottom
+        val relativeTime =
+            DateUtils
+                .getRelativeTimeSpanString(
+                    freedAt.toEpochMilli(),
+                    now.toEpochMilli(),
+                    DateUtils.MINUTE_IN_MILLIS,
+                ).toString()
+        val chipBottom =
+            composeRule
+                .onNodeWithContentDescription(deduplicatorName)
+                .getUnclippedBoundsInRoot()
+                .bottom
         val footerTop = composeRule.onNodeWithText(relativeTime).getUnclippedBoundsInRoot().top
         assertTrue(
             "locked chip bottom=$chipBottom must sit strictly above footer top=$footerTop",
@@ -964,7 +1027,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
             onLockedToolClick = { clickedType = it },
         )
 
-        composeRule.onNodeWithContentDescription(appCleanerName)
+        composeRule
+            .onNodeWithContentDescription(appCleanerName)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle {
@@ -988,7 +1052,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
 
         // The caption belongs to the block's own (merging) clickable node, so activating it is the
         // "tapped the block, not a chip" case.
-        composeRule.onNodeWithText(blockCaption)
+        composeRule
+            .onNodeWithText(blockCaption)
             .assertHasClickAction()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle {

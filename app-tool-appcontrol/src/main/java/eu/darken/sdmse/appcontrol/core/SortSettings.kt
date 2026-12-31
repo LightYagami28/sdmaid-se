@@ -10,12 +10,22 @@ data class SortSettings(
 ) {
     @Serializable
     enum class Mode {
-        @SerialName("NAME") NAME,
-        @SerialName("LAST_UPDATE") LAST_UPDATE,
-        @SerialName("INSTALLED_AT") INSTALLED_AT,
-        @SerialName("PACKAGENAME") PACKAGENAME,
-        @SerialName("SIZE") SIZE,
-        @SerialName("SCREEN_TIME") SCREEN_TIME,
-        ;
+        @SerialName("NAME")
+        NAME,
+
+        @SerialName("LAST_UPDATE")
+        LAST_UPDATE,
+
+        @SerialName("INSTALLED_AT")
+        INSTALLED_AT,
+
+        @SerialName("PACKAGENAME")
+        PACKAGENAME,
+
+        @SerialName("SIZE")
+        SIZE,
+
+        @SerialName("SCREEN_TIME")
+        SCREEN_TIME,
     }
 }

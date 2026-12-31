@@ -35,29 +35,29 @@ data class Schedule(
     // A zero/negative/sub-day interval (possible via hand-edited backup restores) would make the
     // plusDays stepping in the calc functions below spin forever; the scheduler's real minimum is 1 day.
     private val intervalDaysSafe: Long
-        get() = repeatInterval.toDays().let {
-            if (it < 1) {
-                log(SchedulerManager.TAG, WARN) { "schedule($label): invalid repeatInterval $repeatInterval, clamping to 1 day" }
-                1L
-            } else {
-                it
+        get() =
+            repeatInterval.toDays().let {
+                if (it < 1) {
+                    log(SchedulerManager.TAG, WARN) { "schedule($label): invalid repeatInterval $repeatInterval, clamping to 1 day" }
+                    1L
+                } else {
+                    it
+                }
             }
-        }
 
-    private fun resolveZone(): ZoneId = userZone?.let {
-        try {
-            ZoneId.of(it)
-        } catch (e: Exception) {
-            log(SchedulerManager.TAG, WARN) { "Invalid stored timezone '$it', falling back to system default: $e" }
-            null
-        }
-    } ?: ZoneId.systemDefault()
+    private fun resolveZone(): ZoneId =
+        userZone?.let {
+            try {
+                ZoneId.of(it)
+            } catch (e: Exception) {
+                log(SchedulerManager.TAG, WARN) { "Invalid stored timezone '$it', falling back to system default: $e" }
+                null
+            }
+        } ?: ZoneId.systemDefault()
 
     private fun calcTargetTime(zone: ZoneId) = scheduledAt?.atZone(zone)?.withHour(hour)?.withMinute(minute)
 
-    internal fun calcFirstExecutionAt(
-        zone: ZoneId = resolveZone()
-    ): Instant? {
+    internal fun calcFirstExecutionAt(zone: ZoneId = resolveZone()): Instant? {
         val targetToday = calcTargetTime(zone) ?: return null
         val scheduledAtZoned = scheduledAt!!.atZone(zone)
         val intervalDays = intervalDaysSafe
@@ -105,5 +105,4 @@ data class Schedule(
                 }
             }
     }
-
 }

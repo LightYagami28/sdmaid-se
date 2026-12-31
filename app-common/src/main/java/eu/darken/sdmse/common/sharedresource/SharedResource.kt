@@ -105,7 +105,9 @@ open class SharedResource<T : Any>(
     ) {
         /** Completed when the first value arrives; completed exceptionally if the source fails first. */
         val ready = CompletableDeferred<Unit>()
+
         @Volatile var value: T? = null
+
         @Volatile var error: Throwable? = null
         var job: Job? = null
     }
@@ -120,32 +122,34 @@ open class SharedResource<T : Any>(
     suspend fun get(): Resource<T> {
         var attempt = 0
         while (true) {
-            val (generation, value, lease) = try {
-                acquireGeneration()
-            } catch (e: StaleReuseAcquireException) {
-                // A REUSED generation died before producing a value — the failure belongs to that
-                // dying generation, not to this caller. It has been force-detached; retry fresh
-                // instead of rethrowing an error a moment-later call would never have seen.
-                if (Bugs.isTrace) log(iTag, DEBUG) { "[${e.generationId}]-get() reused a dying generation, retrying" }
-                if (++attempt >= reuseValidationAttempts) {
-                    throw IllegalStateException(
-                        "[$iTag] kept acquiring dying generations after $attempt attempts",
-                        e.cause,
-                    )
+            val (generation, value, lease) =
+                try {
+                    acquireGeneration()
+                } catch (e: StaleReuseAcquireException) {
+                    // A REUSED generation died before producing a value — the failure belongs to that
+                    // dying generation, not to this caller. It has been force-detached; retry fresh
+                    // instead of rethrowing an error a moment-later call would never have seen.
+                    if (Bugs.isTrace) log(iTag, DEBUG) { "[${e.generationId}]-get() reused a dying generation, retrying" }
+                    if (++attempt >= reuseValidationAttempts) {
+                        throw IllegalStateException(
+                            "[$iTag] kept acquiring dying generations after $attempt attempts",
+                            e.cause,
+                        )
+                    }
+                    continue
                 }
-                continue
-            }
 
             val reusable = isReusable
             if (reusable != null) {
-                val alive = try {
-                    reusable(value)
-                } catch (e: Throwable) {
-                    // The validator threw, or the caller was cancelled at this suspension point. Release only
-                    // our provisional lease and propagate — do NOT tear down the shared generation for others.
-                    releaseProvisionalLease(lease, "reuse-validation-error")
-                    throw e
-                }
+                val alive =
+                    try {
+                        reusable(value)
+                    } catch (e: Throwable) {
+                        // The validator threw, or the caller was cancelled at this suspension point. Release only
+                        // our provisional lease and propagate — do NOT tear down the shared generation for others.
+                        releaseProvisionalLease(lease, "reuse-validation-error")
+                        throw e
+                    }
                 if (!alive) {
                     // The cached generation's resource has died (e.g. its shell process exited) but the async
                     // onCompletion detach hasn't cleared `active` yet, so acquireGeneration() handed back a dead
@@ -201,21 +205,23 @@ open class SharedResource<T : Any>(
         coreLock.withLock("[$sId|$lId]-get()-sourcejob") {
             withContext(NonCancellable) {
                 if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$lId]-get() getting lease..." }
-                lease = Lease(
-                    id = lId,
-                    job = leaseScope.launch {
-                        if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$lId]-get() Lease is active" }
-                        awaitCancellation()
-                    },
-                ).also {
-                    leases.add(it)
-                    if (Bugs.isTrace) {
-                        log(iTag, VERBOSE) { "[$sId|$lId]-get() Now holding ${leases.size} lease(s)" }
-                        leases.toList().forEachIndexed { i, l ->
-                            log(iTag, VERBOSE) { "[$sId|$lId]-get() Now holding #$i - $l" }
+                lease =
+                    Lease(
+                        id = lId,
+                        job =
+                            leaseScope.launch {
+                                if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$lId]-get() Lease is active" }
+                                awaitCancellation()
+                            },
+                    ).also {
+                        leases.add(it)
+                        if (Bugs.isTrace) {
+                            log(iTag, VERBOSE) { "[$sId|$lId]-get() Now holding ${leases.size} lease(s)" }
+                            leases.toList().forEachIndexed { i, l ->
+                                log(iTag, VERBOSE) { "[$sId|$lId]-get() Now holding #$i - $l" }
+                            }
                         }
                     }
-                }
 
                 if (Bugs.isTrace) log(iTag, DEBUG) { "[$sId|$lId]-get() Checking for source job..." }
                 active?.let {
@@ -225,74 +231,84 @@ open class SharedResource<T : Any>(
                     return@withContext
                 }
 
-                val newGen = Generation<T>(
-                    token = ++generationCounter,
-                    id = "S:${UUID.randomUUID().toString().takeLast(4)}",
-                )
+                val newGen =
+                    Generation<T>(
+                        token = ++generationCounter,
+                        id = "S:${UUID.randomUUID().toString().takeLast(4)}",
+                    )
                 active = newGen
                 gen = newGen
                 lifecycleLog { "[${newGen.id}|$lId]-get() Launching source job..." }
-                newGen.job = source
-                    .onStart {
-                        lifecycleLog { "[${newGen.id}|$lId]-source: Starting source..." }
-                    }
-                    .onEach {
-                        if (Bugs.isTrace) log(iTag) { "[${newGen.id}|$lId]-source: sourceValue=$it" }
-                        // Only the still-active generation may publish its value; a detached/stale
-                        // generation must never clobber a fresh one's state.
-                        if (active === newGen) newGen.value = it
-                        newGen.ready.complete(Unit)
-                    }
-                    .onCompletion { reason ->
-                        lifecycleLog { "[${newGen.id}|$lId]-source: onCompletion due to $reason" }
-                        if (active === newGen) newGen.error = reason
-                        // Wake any get() still waiting on the first value.
-                        if (!newGen.ready.isCompleted) {
-                            newGen.ready.completeExceptionally(
-                                reason ?: IllegalStateException("Source completed without a value")
-                            )
-                        }
-                        if (reason is InternalCancelationException) {
-                            if (Bugs.isTrace) log(iTag, DEBUG) { "[${newGen.id}|$lId]-source: Internal cancel, no cleanup" }
-                            return@onCompletion
-                        }
-                        // Self-completion (error / natural end) of the *active* generation: release leases
-                        // and detach. The schedule-time `active === newGen` guard can go stale before the
-                        // launched coroutine runs — a concurrent close()+get() may detach newGen and install
-                        // a fresh generation — so re-validate under coreLock and close-leases + detach in ONE
-                        // atomic hold. Otherwise we'd globally close the *fresh* generation's lease and detach
-                        // it instead.
-                        if (active === newGen) {
-                            leaseScope.launch(NonCancellable) {
-                                // leaseCheckLock -> coreLock: the SAME order leaseCheck() uses, so no deadlock.
-                                leaseCheckLock.withLock {
-                                    val detached = coreLock.withLock("onCompletion-${newGen.id}") {
-                                        if (active !== newGen) {
-                                            if (Bugs.isTrace) log(iTag, DEBUG) { "[${newGen.id}|$lId]-source: onCompletion superseded, skipping teardown" }
-                                            return@withLock false
+                newGen.job =
+                    source
+                        .onStart {
+                            lifecycleLog { "[${newGen.id}|$lId]-source: Starting source..." }
+                        }.onEach {
+                            if (Bugs.isTrace) log(iTag) { "[${newGen.id}|$lId]-source: sourceValue=$it" }
+                            // Only the still-active generation may publish its value; a detached/stale
+                            // generation must never clobber a fresh one's state.
+                            if (active === newGen) newGen.value = it
+                            newGen.ready.complete(Unit)
+                        }.onCompletion { reason ->
+                            lifecycleLog { "[${newGen.id}|$lId]-source: onCompletion due to $reason" }
+                            if (active === newGen) newGen.error = reason
+                            // Wake any get() still waiting on the first value.
+                            if (!newGen.ready.isCompleted) {
+                                newGen.ready.completeExceptionally(
+                                    reason ?: IllegalStateException("Source completed without a value"),
+                                )
+                            }
+                            if (reason is InternalCancelationException) {
+                                if (Bugs.isTrace) log(iTag, DEBUG) { "[${newGen.id}|$lId]-source: Internal cancel, no cleanup" }
+                                return@onCompletion
+                            }
+                            // Self-completion (error / natural end) of the *active* generation: release leases
+                            // and detach. The schedule-time `active === newGen` guard can go stale before the
+                            // launched coroutine runs — a concurrent close()+get() may detach newGen and install
+                            // a fresh generation — so re-validate under coreLock and close-leases + detach in ONE
+                            // atomic hold. Otherwise we'd globally close the *fresh* generation's lease and detach
+                            // it instead.
+                            if (active === newGen) {
+                                leaseScope.launch(NonCancellable) {
+                                    // leaseCheckLock -> coreLock: the SAME order leaseCheck() uses, so no deadlock.
+                                    leaseCheckLock.withLock {
+                                        val detached =
+                                            coreLock.withLock("onCompletion-${newGen.id}") {
+                                                if (active !== newGen) {
+                                                    if (Bugs.isTrace) {
+                                                        log(
+                                                            iTag,
+                                                            DEBUG,
+                                                        ) { "[${newGen.id}|$lId]-source: onCompletion superseded, skipping teardown" }
+                                                    }
+                                                    return@withLock false
+                                                }
+                                                if (Bugs.isTrace) {
+                                                    log(
+                                                        iTag,
+                                                        DEBUG,
+                                                    ) { "[${newGen.id}|$lId]-source: onCompletion closing leases + detaching" }
+                                                }
+                                                closeLeasesLocked("onCompletion")
+                                                detachLocked("onCompletion")
+                                                true
+                                            }
+                                        // Only when we actually force-detached newGen: cancel its pending delayed
+                                        // timer (if any) so a stale timer can't later detach a future idle
+                                        // generation early. Done OFF coreLock (the timer body needs it), mirroring
+                                        // leaseCheck()'s own cancel ordering. The superseded path above leaves
+                                        // leaseCheckJob untouched, so it can never cancel a *different*
+                                        // generation's timer.
+                                        if (detached) {
+                                            leaseCheckJob?.cancelAndJoin()
+                                            leaseCheckJob = null
                                         }
-                                        if (Bugs.isTrace) log(iTag, DEBUG) { "[${newGen.id}|$lId]-source: onCompletion closing leases + detaching" }
-                                        closeLeasesLocked("onCompletion")
-                                        detachLocked("onCompletion")
-                                        true
-                                    }
-                                    // Only when we actually force-detached newGen: cancel its pending delayed
-                                    // timer (if any) so a stale timer can't later detach a future idle
-                                    // generation early. Done OFF coreLock (the timer body needs it), mirroring
-                                    // leaseCheck()'s own cancel ordering. The superseded path above leaves
-                                    // leaseCheckJob untouched, so it can never cancel a *different*
-                                    // generation's timer.
-                                    if (detached) {
-                                        leaseCheckJob?.cancelAndJoin()
-                                        leaseCheckJob = null
                                     }
                                 }
                             }
-                        }
-                        if (Bugs.isTrace) log(iTag, DEBUG) { "[${newGen.id}|$lId]-source: onCompletion done" }
-                    }
-                    .catch { error -> log(iTag, WARN) { "[${newGen.id}|$lId]-source ERROR: ${error.asLog()}" } }
-                    .launchIn(leaseScope)
+                            if (Bugs.isTrace) log(iTag, DEBUG) { "[${newGen.id}|$lId]-source: onCompletion done" }
+                        }.catch { error -> log(iTag, WARN) { "[${newGen.id}|$lId]-source ERROR: ${error.asLog()}" } }
+                        .launchIn(leaseScope)
                 if (Bugs.isTrace) log(iTag, DEBUG) { "[${newGen.id}|$lId]-get() ...source job launched ${newGen.job}" }
             }
         }
@@ -307,7 +323,12 @@ open class SharedResource<T : Any>(
         try {
             generation.ready.await()
         } catch (e: Throwable) {
-            if (Bugs.isTrace) log(iTag, DEBUG) { "[${generation.id}|$lId]-get() await failed (${e.javaClass.simpleName}), releasing provisional lease" }
+            if (Bugs.isTrace) {
+                log(
+                    iTag,
+                    DEBUG,
+                ) { "[${generation.id}|$lId]-get() await failed (${e.javaClass.simpleName}), releasing provisional lease" }
+            }
             if (reused && e !is CancellationException && isRetryableStartupFailure(e)) {
                 // We latched onto an already-running generation that then died before producing a value.
                 // Its startup error belongs to the caller that STARTED it, not to us — force-detach the
@@ -341,7 +362,10 @@ open class SharedResource<T : Any>(
      * caller was cancelled. Does NOT detach the generation, so other holders are unaffected. NonCancellable so
      * the lease can't leak if we're being cancelled.
      */
-    private suspend fun releaseProvisionalLease(lease: Lease, tag: String) = withContext(NonCancellable) {
+    private suspend fun releaseProvisionalLease(
+        lease: Lease,
+        tag: String,
+    ) = withContext(NonCancellable) {
         coreLock.withLock("releaseProvisional-$tag") { closeLease(tag, lease) }
         leaseCheck(tag, forced = false)
     }
@@ -352,54 +376,69 @@ open class SharedResource<T : Any>(
      * generation. leaseCheckLock -> coreLock, the order leaseCheck()/onCompletion use. NonCancellable so a
      * cancellation mid-detach can't strand a half-torn-down generation.
      */
-    private suspend fun detachInvalidReuse(generation: Generation<T>, lease: Lease, tag: String) =
-        withContext(NonCancellable) {
-            val detached = leaseCheckLock.withLock {
-                val didDetach = coreLock.withLock("detachInvalidReuse-$tag") {
-                    if (active !== generation) {
-                        // Superseded: a fresh generation is already installed. Only drop our provisional lease.
-                        closeLease(tag, lease)
-                        false
-                    } else {
-                        closeLeasesLocked(tag) // closes every lease on the dead generation, including ours
-                        detachLocked(tag)
-                        true
+    private suspend fun detachInvalidReuse(
+        generation: Generation<T>,
+        lease: Lease,
+        tag: String,
+    ) = withContext(NonCancellable) {
+        val detached =
+            leaseCheckLock.withLock {
+                val didDetach =
+                    coreLock.withLock("detachInvalidReuse-$tag") {
+                        if (active !== generation) {
+                            // Superseded: a fresh generation is already installed. Only drop our provisional lease.
+                            closeLease(tag, lease)
+                            false
+                        } else {
+                            closeLeasesLocked(tag) // closes every lease on the dead generation, including ours
+                            detachLocked(tag)
+                            true
+                        }
                     }
-                }
                 if (didDetach) {
                     leaseCheckJob?.cancelAndJoin()
                     leaseCheckJob = null
                 }
                 didDetach
             }
-            // Superseded path only dropped one lease; idle-check the leases that remain.
-            if (!detached) leaseCheck(tag, forced = false)
-        }
-
-    // Must be called with coreLock.withLock { }
-    private suspend fun closeLease(tag: String, lease: Lease): Unit = withContext(NonCancellable) {
-        val lId = lease.id
-        if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag on $lease" }
-
-        leases.remove(lease).also {
-            if (Bugs.isTrace) {
-                val leaseSize = leases.size
-                if (it) log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag Removed this lease (now $leaseSize)" }
-                else log(iTag, WARN) { "[$sId|$lId]-closeLease()-$tag Already removed? (now $leaseSize) " }
-            }
-        }
-
-        if (Bugs.isTrace) log(iTag) { "[$sId|$lId]-closeLease()-$tag Canceling lease job: ${lease.job}" }
-        lease.job.cancelAndJoin()
-        if (Bugs.isTrace) {
-            log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag Lease job completed" }
-            leases.forEachIndexed { index, lease ->
-                log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag Remaining lease #$index - $lease" }
-            }
-        }
+        // Superseded path only dropped one lease; idle-check the leases that remain.
+        if (!detached) leaseCheck(tag, forced = false)
     }
 
-    private suspend fun leaseCheck(tag: String, forced: Boolean) = leaseCheckLock.withLock {
+    // Must be called with coreLock.withLock { }
+    private suspend fun closeLease(
+        tag: String,
+        lease: Lease,
+    ): Unit =
+        withContext(NonCancellable) {
+            val lId = lease.id
+            if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag on $lease" }
+
+            leases.remove(lease).also {
+                if (Bugs.isTrace) {
+                    val leaseSize = leases.size
+                    if (it) {
+                        log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag Removed this lease (now $leaseSize)" }
+                    } else {
+                        log(iTag, WARN) { "[$sId|$lId]-closeLease()-$tag Already removed? (now $leaseSize) " }
+                    }
+                }
+            }
+
+            if (Bugs.isTrace) log(iTag) { "[$sId|$lId]-closeLease()-$tag Canceling lease job: ${lease.job}" }
+            lease.job.cancelAndJoin()
+            if (Bugs.isTrace) {
+                log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag Lease job completed" }
+                leases.forEachIndexed { index, lease ->
+                    log(iTag, VERBOSE) { "[$sId|$lId]-closeLease()-$tag Remaining lease #$index - $lease" }
+                }
+            }
+        }
+
+    private suspend fun leaseCheck(
+        tag: String,
+        forced: Boolean,
+    ) = leaseCheckLock.withLock {
         if (Bugs.isTrace) log(iTag, DEBUG) { "[$sId|_]-leaseCheck(forced=$forced)-$tag" }
 
         if (leaseCheckJob != null) {
@@ -413,34 +452,36 @@ open class SharedResource<T : Any>(
             doLeaseCheck(tag)
         } else {
             if (Bugs.isTrace) log(iTag, DEBUG) { "[$sId|_]-leaseCheck()-$tag Launching delayed doLeaseCheck() job" }
-            leaseCheckJob = leaseScope.launch {
+            leaseCheckJob =
+                leaseScope.launch {
+                    if (Bugs.isTrace) {
+                        log(iTag, DEBUG) { "[$sId|_]-leaseCheck()-$tag waiting for expiration ($stopTimeout)" }
+                    }
+                    delay(stopTimeout.toMillis())
+                    doLeaseCheck(tag)
+                }
+        }
+    }
+
+    private suspend fun doLeaseCheck(tag: String) =
+        coreLock.withLock("doLeaseCheck()-$tag") {
+            if (leases.isNotEmpty()) {
                 if (Bugs.isTrace) {
-                    log(iTag, DEBUG) { "[$sId|_]-leaseCheck()-$tag waiting for expiration ($stopTimeout)" }
+                    log(iTag, DEBUG) { "[$sId|_]-doLeaseCheck()-$tag There are leases (${leases.size}), aborting" }
+                    leases.forEachIndexed { index, lease ->
+                        log(iTag, VERBOSE) { "[$sId|_]-doLeaseCheck()-$tag Current lease #$index - $lease" }
+                    }
                 }
-                delay(stopTimeout.toMillis())
-                doLeaseCheck(tag)
+                return
             }
-        }
-    }
+            if (Bugs.isTrace) log(iTag, DEBUG) { "[$sId|_]-doLeaseCheck()-$tag ZERO leases left" }
 
-    private suspend fun doLeaseCheck(tag: String) = coreLock.withLock("doLeaseCheck()-$tag") {
-        if (leases.isNotEmpty()) {
-            if (Bugs.isTrace) {
-                log(iTag, DEBUG) { "[$sId|_]-doLeaseCheck()-$tag There are leases (${leases.size}), aborting" }
-                leases.forEachIndexed { index, lease ->
-                    log(iTag, VERBOSE) { "[$sId|_]-doLeaseCheck()-$tag Current lease #$index - $lease" }
-                }
+            if (active == null) {
+                if (Bugs.isTrace) log(iTag, DEBUG) { "[$sId|_]-doLeaseCheck()-$tag active was already null" }
+                return@withLock
             }
-            return
+            detachLocked(tag)
         }
-        if (Bugs.isTrace) log(iTag, DEBUG) { "[$sId|_]-doLeaseCheck()-$tag ZERO leases left" }
-
-        if (active == null) {
-            if (Bugs.isTrace) log(iTag, DEBUG) { "[$sId|_]-doLeaseCheck()-$tag active was already null" }
-            return@withLock
-        }
-        detachLocked(tag)
-    }
 
     /**
      * Detach the active generation and schedule its (possibly slow) teardown off-lock.
@@ -465,7 +506,7 @@ open class SharedResource<T : Any>(
         // No-op when a value was already produced (the common detach-after-use case).
         if (!generation.ready.isCompleted) {
             generation.ready.completeExceptionally(
-                IllegalStateException("[${generation.id}|_]-detach()-$tag detached before a value was produced")
+                IllegalStateException("[${generation.id}|_]-detach()-$tag detached before a value was produced"),
             )
         }
 
@@ -496,16 +537,17 @@ open class SharedResource<T : Any>(
             // publishes `active` atomically under coreLock; an unsynchronized isClosed (== active == null)
             // fast-path could observe null while such a get() holds the lock about to set it, return early,
             // and leak the just-created lease/source. Reading the decision under the lock closes that window.
-            val hadState = coreLock.withLock("close()") {
-                if (active == null && leases.isEmpty()) {
-                    if (Bugs.isTrace) log(iTag) { "[$sId|_]-close() already closed" }
-                    return@withLock false
+            val hadState =
+                coreLock.withLock("close()") {
+                    if (active == null && leases.isEmpty()) {
+                        if (Bugs.isTrace) log(iTag) { "[$sId|_]-close() already closed" }
+                        return@withLock false
+                    }
+                    if (Bugs.isTrace) log(iTag) { "[$sId|_]-close() via ${Exception().asLog()}" }
+                    if (Bugs.isTrace) log(iTag) { "[$sId|_]-close() calling closeLeases()" }
+                    closeLeasesLocked("close()")
+                    true
                 }
-                if (Bugs.isTrace) log(iTag) { "[$sId|_]-close() via ${Exception().asLog()}" }
-                if (Bugs.isTrace) log(iTag) { "[$sId|_]-close() calling closeLeases()" }
-                closeLeasesLocked("close()")
-                true
-            }
             // leaseCheck must run OFF coreLock (it takes leaseCheckLock -> coreLock via doLeaseCheck). A
             // get() that starts after the locked decision is a legitimate new acquisition; doLeaseCheck
             // keeps it if its lease survives, detaches it otherwise — both correct.
@@ -545,30 +587,31 @@ open class SharedResource<T : Any>(
             return
         }
         // Decide under lock whether adoption is needed and pin the generation we are adopting FOR.
-        val adoptingGen = coreLock.withLock("addChild-check-${child.resourceId}") {
-            val existing = children[child]
-            if (existing != null && !existing.isClosed) {
-                if (Bugs.isTrace) {
-                    log(iTag, VERBOSE) { "[$sId|_]-addChild() Already keeping child alive: $child" }
+        val adoptingGen =
+            coreLock.withLock("addChild-check-${child.resourceId}") {
+                val existing = children[child]
+                if (existing != null && !existing.isClosed) {
+                    if (Bugs.isTrace) {
+                        log(iTag, VERBOSE) { "[$sId|_]-addChild() Already keeping child alive: $child" }
+                    }
+                    return
                 }
-                return
-            }
-            if (existing != null && Bugs.isTrace) {
-                log(iTag, VERBOSE) { "[$sId|_]-addChild() Replacing stale closed child: $child" }
-            }
-
-            if (isClosed) {
-                if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Can't add child, we are not alive: $child" }
-                if (!child.isClosed) {
-                    val trace = IllegalStateException("Tried to add open child to closed parent")
-                    log(iTag, WARN) { "[$sId|_]-addChild() We are closed! Can't add open child $child:\n${trace.asLog()}" }
+                if (existing != null && Bugs.isTrace) {
+                    log(iTag, VERBOSE) { "[$sId|_]-addChild() Replacing stale closed child: $child" }
                 }
-                return
-            }
 
-            if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Adding child to us: $child" }
-            active!! // !isClosed == (active != null)
-        }
+                if (isClosed) {
+                    if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Can't add child, we are not alive: $child" }
+                    if (!child.isClosed) {
+                        val trace = IllegalStateException("Tried to add open child to closed parent")
+                        log(iTag, WARN) { "[$sId|_]-addChild() We are closed! Can't add open child $child:\n${trace.asLog()}" }
+                    }
+                    return
+                }
+
+                if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Adding child to us: $child" }
+                active!! // !isClosed == (active != null)
+            }
 
         // Acquire the child OFF our lock: child.get() can be expensive (e.g. launching a root helper takes
         // seconds) and takes the CHILD's locks. Holding our coreLock across it would wedge every concurrent
@@ -580,36 +623,37 @@ open class SharedResource<T : Any>(
         // children map may have changed while we were acquiring the child. NonCancellable: once we hold the
         // child's keep-alive, we must either register or release it — a cancellation in between would leak
         // the acquisition and pin the child open forever.
-        val superfluous: KeepAlive? = withContext(NonCancellable) {
-            coreLock.withLock("addChild-register-${child.resourceId}") {
-                val existing = children[child]
-                when {
-                    existing != null && !existing.isClosed -> {
-                        // A concurrent addChild() adopted this child while we were acquiring it — keep theirs.
-                        if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Lost adoption race, keeping existing: $child" }
-                        keepAlive
-                    }
-
-                    active !== adoptingGen -> {
-                        // The generation we adopted for was detached (or replaced) in the meantime; registering
-                        // now would attach a keep-alive that generation's detach-cleanup has already missed.
-                        if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Parent generation gone during adoption: $child" }
-                        keepAlive
-                    }
-
-                    else -> {
-                        children[child] = Child(child, keepAlive)
-                        if (Bugs.isTrace) {
-                            log(iTag, VERBOSE) { "[$sId|_]-addChild() Resource now has ${children.size} " }
-                            children.onEachIndexed { index, entry ->
-                                log(iTag, VERBOSE) { "[$sId|_]-addChild() Now has #$index ${entry.value} " }
-                            }
+        val superfluous: KeepAlive? =
+            withContext(NonCancellable) {
+                coreLock.withLock("addChild-register-${child.resourceId}") {
+                    val existing = children[child]
+                    when {
+                        existing != null && !existing.isClosed -> {
+                            // A concurrent addChild() adopted this child while we were acquiring it — keep theirs.
+                            if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Lost adoption race, keeping existing: $child" }
+                            keepAlive
                         }
-                        null
+
+                        active !== adoptingGen -> {
+                            // The generation we adopted for was detached (or replaced) in the meantime; registering
+                            // now would attach a keep-alive that generation's detach-cleanup has already missed.
+                            if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|_]-addChild() Parent generation gone during adoption: $child" }
+                            keepAlive
+                        }
+
+                        else -> {
+                            children[child] = Child(child, keepAlive)
+                            if (Bugs.isTrace) {
+                                log(iTag, VERBOSE) { "[$sId|_]-addChild() Resource now has ${children.size} " }
+                                children.onEachIndexed { index, entry ->
+                                    log(iTag, VERBOSE) { "[$sId|_]-addChild() Now has #$index ${entry.value} " }
+                                }
+                            }
+                            null
+                        }
                     }
                 }
             }
-        }
         // Release a superfluous acquisition OFF our lock — closing takes the child's locks.
         superfluous?.close()
     }
@@ -620,11 +664,12 @@ open class SharedResource<T : Any>(
      * child-close loop with a child whose `close()` misbehaves (throws), to verify one bad child can
      * neither abort the rest of the cleanup nor strand the off-lock source teardown. Not for production.
      */
-    internal suspend fun injectChildForTest(key: SharedResource<*>, child: KeepAlive) =
-        coreLock.withLock("injectChildForTest") { children[key] = child }
+    internal suspend fun injectChildForTest(
+        key: SharedResource<*>,
+        child: KeepAlive,
+    ) = coreLock.withLock("injectChildForTest") { children[key] = child }
 
-    override fun toString(): String =
-        "SharedResource(tag=$iTag, sId=$sId, leases=${leases.size}, children=${children.size})"
+    override fun toString(): String = "SharedResource(tag=$iTag, sId=$sId, leases=${leases.size}, children=${children.size})"
 
     inner class Lease(
         internal val id: String,
@@ -635,29 +680,30 @@ open class SharedResource<T : Any>(
         override val isClosed: Boolean
             get() = !job.isActive
 
-        override fun close() = runBlocking(NonCancellable) {
-            if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$id]-Lease.close() Close called on lease..." }
+        override fun close() =
+            runBlocking(NonCancellable) {
+                if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$id]-Lease.close() Close called on lease..." }
 
-            if (isClosed) {
-                if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$id]-Lease.close() Already closed" }
-                return@runBlocking
+                if (isClosed) {
+                    if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$id]-Lease.close() Already closed" }
+                    return@runBlocking
+                }
+
+                coreLock.withLock("[$sId|$id]-Lease.close()") {
+                    closeLease("Lease.close", this@Lease)
+                }
+
+                leaseCheck("Lease.close", forced = false)
+
+                if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$id]-Lease.close() ... finished close on lease" }
             }
-
-            coreLock.withLock("[$sId|$id]-Lease.close()") {
-                closeLease("Lease.close", this@Lease)
-            }
-
-            leaseCheck("Lease.close", forced = false)
-
-            if (Bugs.isTrace) log(iTag, VERBOSE) { "[$sId|$id]-Lease.close() ... finished close on lease" }
-        }
 
         override fun toString(): String = "Lease(id=$id, job=$job)"
     }
 
     private inner class Child(
         private val child: SharedResource<*>,
-        private val ourKeepAlive: KeepAlive
+        private val ourKeepAlive: KeepAlive,
     ) : KeepAlive {
         override val resourceId: String = child.resourceId
 
@@ -685,22 +731,25 @@ open class SharedResource<T : Any>(
         override fun hashCode(): Int = resourceId.hashCode()
     }
 
-    private class InternalCancelationException(override val message: String) : CancellationException()
+    private class InternalCancelationException(
+        override val message: String,
+    ) : CancellationException()
 
     companion object {
         fun createKeepAlive(
             tag: String,
             scope: CoroutineScope,
             stopTimeout: Duration = Duration.ofSeconds(3),
-        ): SharedResource<Any> = SharedResource(
-            tag = tag,
-            parentScope = scope,
-            stopTimeout = stopTimeout,
-            source = callbackFlow {
-                send("$tag{${Any().hashCode()}}")
-                awaitClose()
-            }
-        )
+        ): SharedResource<Any> =
+            SharedResource(
+                tag = tag,
+                parentScope = scope,
+                stopTimeout = stopTimeout,
+                source =
+                    callbackFlow {
+                        send("$tag{${Any().hashCode()}}")
+                        awaitClose()
+                    },
+            )
     }
-
 }

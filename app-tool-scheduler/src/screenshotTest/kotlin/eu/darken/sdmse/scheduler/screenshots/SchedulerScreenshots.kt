@@ -18,30 +18,32 @@ import kotlinx.coroutines.flow.MutableStateFlow
 fun SchedulerScreenshot() {
     PreviewWrapper {
         SchedulerManagerScreen(
-            stateSource = MutableStateFlow(
-                SchedulerManagerViewModel.State(
-                    schedules = listOf(
-                        Schedule(
-                            id = "screenshot-1",
-                            label = "System Cleaning Weekly",
-                            hour = 22,
-                            minute = 0,
-                            useSystemCleaner = true,
-                        ),
-                        Schedule(
-                            id = "screenshot-2",
-                            label = "Corpse Finding",
-                            hour = 10,
-                            minute = 0,
-                            useCorpseFinder = true,
-                        ),
+            stateSource =
+                MutableStateFlow(
+                    SchedulerManagerViewModel.State(
+                        schedules =
+                            listOf(
+                                Schedule(
+                                    id = "screenshot-1",
+                                    label = "System Cleaning Weekly",
+                                    hour = 22,
+                                    minute = 0,
+                                    useSystemCleaner = true,
+                                ),
+                                Schedule(
+                                    id = "screenshot-2",
+                                    label = "Corpse Finding",
+                                    hour = 10,
+                                    minute = 0,
+                                    useCorpseFinder = true,
+                                ),
+                            ),
+                        showAlarmHint = false,
+                        showBatteryHint = false,
+                        showCommands = false,
+                        isLoading = false,
                     ),
-                    showAlarmHint = false,
-                    showBatteryHint = false,
-                    showCommands = false,
-                    isLoading = false,
                 ),
-            ),
         )
     }
 }

@@ -50,200 +50,223 @@ class AreaAccessProbeTest : BaseTest() {
         }
     }
 
-    private suspend fun FakeProbe.probeIt() = probeWriteAccess(
-        tag = "Test",
-        probe = probe,
-        create = { create() },
-        exists = { exists() },
-        delete = { delete() },
-        cleanupTimeout = 5.seconds,
-    )
-
-    @Test
-    fun `accessible probe is created and removed`() = runTest {
-        val fake = FakeProbe()
-
-        fake.probeIt() shouldBe true
-
-        fake.creates shouldBe 1
-        fake.deletes shouldBe 1
-        fake.present shouldBe false
-    }
-
-    @Test
-    fun `existing file at the probe path is left alone`() = runTest {
-        val fake = FakeProbe(present = true)
-
-        fake.probeIt() shouldBe false
-
-        fake.creates shouldBe 0
-        fake.deletes shouldBe 0
-        fake.present shouldBe true
-    }
-
-    @Test
-    fun `failed create still attempts cleanup`() = runTest {
-        // The create can have taken effect even though it reported an error
-        val fake = FakeProbe(onCreate = {
-            present = true
-            throw IOException("create failed")
-        })
-
-        fake.probeIt() shouldBe false
-
-        fake.deletes shouldBe 1
-        fake.present shouldBe false
-    }
-
-    @Test
-    fun `cancellation after create returned still removes the probe`() = runTest {
-        val created = CompletableDeferred<Unit>()
-        val fake = FakeProbe(onExists = { call ->
-            if (call == 1) return@FakeProbe present
-            created.complete(Unit)
-            awaitCancellation()
-        })
-
-        val job = launch { fake.probeIt() }
-        created.await()
-        job.cancel()
-        job.join()
-
-        job.isCancelled shouldBe true
-        fake.deletes shouldBe 1
-        fake.present shouldBe false
-    }
-
-    @Test
-    fun `cancellation during create still removes the probe`() = runTest {
-        val created = CompletableDeferred<Unit>()
-        val fake = FakeProbe(
-            onCreate = {
-                present = true
-                created.complete(Unit)
-                awaitCancellation()
-            },
-            onDelete = {
-                // Cleanup has to get past its own suspension points while the caller is cancelled
-                delay(100)
-                present = false
-            },
+    private suspend fun FakeProbe.probeIt() =
+        probeWriteAccess(
+            tag = "Test",
+            probe = probe,
+            create = { create() },
+            exists = { exists() },
+            delete = { delete() },
+            cleanupTimeout = 5.seconds,
         )
 
-        val job = launch { fake.probeIt() }
-        created.await()
-        job.cancel()
-        job.join()
+    @Test
+    fun `accessible probe is created and removed`() =
+        runTest {
+            val fake = FakeProbe()
 
-        fake.deletes shouldBe 1
-        fake.present shouldBe false
-    }
+            fake.probeIt() shouldBe true
+
+            fake.creates shouldBe 1
+            fake.deletes shouldBe 1
+            fake.present shouldBe false
+        }
 
     @Test
-    fun `failing cleanup does not change the result`() = runTest {
-        val fake = FakeProbe(onDelete = { throw IOException("delete failed") })
+    fun `existing file at the probe path is left alone`() =
+        runTest {
+            val fake = FakeProbe(present = true)
 
-        fake.probeIt() shouldBe true
-        fake.deletes shouldBe 1
-    }
+            fake.probeIt() shouldBe false
 
-    @Test
-    fun `hanging cleanup is bounded by the timeout`() = runTest {
-        val fake = FakeProbe(onDelete = { awaitCancellation() })
-
-        fake.probeIt() shouldBe true
-        fake.deletes shouldBe 1
-        currentTime shouldBe 5_000L
-    }
+            fake.creates shouldBe 0
+            fake.deletes shouldBe 0
+            fake.present shouldBe true
+        }
 
     @Test
-    fun `cancelled caller does not get a result for an existing probe`() = runTest {
-        lateinit var job: Job
-        var returned = false
-        val fake = FakeProbe(present = true, onExists = {
+    fun `failed create still attempts cleanup`() =
+        runTest {
+            // The create can have taken effect even though it reported an error
+            val fake =
+                FakeProbe(onCreate = {
+                    present = true
+                    throw IOException("create failed")
+                })
+
+            fake.probeIt() shouldBe false
+
+            fake.deletes shouldBe 1
+            fake.present shouldBe false
+        }
+
+    @Test
+    fun `cancellation after create returned still removes the probe`() =
+        runTest {
+            val created = CompletableDeferred<Unit>()
+            val fake =
+                FakeProbe(onExists = { call ->
+                    if (call == 1) return@FakeProbe present
+                    created.complete(Unit)
+                    awaitCancellation()
+                })
+
+            val job = launch { fake.probeIt() }
+            created.await()
             job.cancel()
-            present
-        })
+            job.join()
 
-        job = launch {
-            fake.probeIt()
-            returned = true
+            job.isCancelled shouldBe true
+            fake.deletes shouldBe 1
+            fake.present shouldBe false
         }
-        job.join()
-
-        returned shouldBe false
-        fake.deletes shouldBe 0
-    }
 
     @Test
-    fun `unexpected errors propagate after cleanup`() = runTest {
-        val fake = FakeProbe(onExists = { call ->
-            if (call == 1) present else throw IllegalStateException("service lost")
-        })
+    fun `cancellation during create still removes the probe`() =
+        runTest {
+            val created = CompletableDeferred<Unit>()
+            val fake =
+                FakeProbe(
+                    onCreate = {
+                        present = true
+                        created.complete(Unit)
+                        awaitCancellation()
+                    },
+                    onDelete = {
+                        // Cleanup has to get past its own suspension points while the caller is cancelled
+                        delay(100)
+                        present = false
+                    },
+                )
 
-        shouldThrow<IllegalStateException> { fake.probeIt() }
-
-        fake.deletes shouldBe 1
-        fake.present shouldBe false
-    }
-
-    @Test
-    fun `cancelled caller does not get a result`() = runTest {
-        lateinit var job: Job
-        var returned = false
-        val fake = FakeProbe(onExists = { call ->
-            if (call == 1) return@FakeProbe present
-            // A lower layer turning the caller's cancellation into an IOException
+            val job = launch { fake.probeIt() }
+            created.await()
             job.cancel()
-            throw IOException("interrupted")
-        })
+            job.join()
 
-        job = launch {
-            fake.probeIt()
-            returned = true
+            fake.deletes shouldBe 1
+            fake.present shouldBe false
         }
-        job.join()
-
-        returned shouldBe false
-        fake.deletes shouldBe 1
-    }
 
     @Test
-    fun `LocalGateway probe cleanup ignores dry-run and keeps the mode`() = runTest {
-        val gateway = mockk<LocalGateway>().apply {
-            coEvery { exists(probe, mode = LocalGateway.Mode.ROOT) } returnsMany listOf(false, true)
-            coEvery { createFile(probe, mode = LocalGateway.Mode.ROOT) } just Runs
-            coEvery { delete(probe, recursive = any(), mode = any(), dryRun = any()) } just Runs
-        }
+    fun `failing cleanup does not change the result`() =
+        runTest {
+            val fake = FakeProbe(onDelete = { throw IOException("delete failed") })
 
-        Bugs.isDryRun = true
-        try {
-            gateway.probeWriteAccess("Test", probe, LocalGateway.Mode.ROOT) shouldBe true
-        } finally {
-            Bugs.isDryRun = false
+            fake.probeIt() shouldBe true
+            fake.deletes shouldBe 1
         }
-
-        coVerify(exactly = 1) {
-            gateway.delete(probe, recursive = false, mode = LocalGateway.Mode.ROOT, dryRun = false)
-        }
-    }
 
     @Test
-    fun `SAFGateway probe cleanup ignores dry-run`() = runTest {
-        val safProbe = mockk<SAFPath>(relaxed = true)
-        val gateway = mockk<SAFGateway>().apply {
-            coEvery { exists(safProbe) } returnsMany listOf(false, true)
-            coEvery { createFile(safProbe) } just Runs
-            coEvery { delete(safProbe, recursive = any(), dryRun = any()) } just Runs
+    fun `hanging cleanup is bounded by the timeout`() =
+        runTest {
+            val fake = FakeProbe(onDelete = { awaitCancellation() })
+
+            fake.probeIt() shouldBe true
+            fake.deletes shouldBe 1
+            currentTime shouldBe 5_000L
         }
 
-        Bugs.isDryRun = true
-        try {
-            gateway.probeWriteAccess("Test", safProbe) shouldBe true
-        } finally {
-            Bugs.isDryRun = false
+    @Test
+    fun `cancelled caller does not get a result for an existing probe`() =
+        runTest {
+            lateinit var job: Job
+            var returned = false
+            val fake =
+                FakeProbe(present = true, onExists = {
+                    job.cancel()
+                    present
+                })
+
+            job =
+                launch {
+                    fake.probeIt()
+                    returned = true
+                }
+            job.join()
+
+            returned shouldBe false
+            fake.deletes shouldBe 0
         }
 
-        coVerify(exactly = 1) { gateway.delete(safProbe, recursive = false, dryRun = false) }
-    }
+    @Test
+    fun `unexpected errors propagate after cleanup`() =
+        runTest {
+            val fake =
+                FakeProbe(onExists = { call ->
+                    if (call == 1) present else throw IllegalStateException("service lost")
+                })
+
+            shouldThrow<IllegalStateException> { fake.probeIt() }
+
+            fake.deletes shouldBe 1
+            fake.present shouldBe false
+        }
+
+    @Test
+    fun `cancelled caller does not get a result`() =
+        runTest {
+            lateinit var job: Job
+            var returned = false
+            val fake =
+                FakeProbe(onExists = { call ->
+                    if (call == 1) return@FakeProbe present
+                    // A lower layer turning the caller's cancellation into an IOException
+                    job.cancel()
+                    throw IOException("interrupted")
+                })
+
+            job =
+                launch {
+                    fake.probeIt()
+                    returned = true
+                }
+            job.join()
+
+            returned shouldBe false
+            fake.deletes shouldBe 1
+        }
+
+    @Test
+    fun `LocalGateway probe cleanup ignores dry-run and keeps the mode`() =
+        runTest {
+            val gateway =
+                mockk<LocalGateway>().apply {
+                    coEvery { exists(probe, mode = LocalGateway.Mode.ROOT) } returnsMany listOf(false, true)
+                    coEvery { createFile(probe, mode = LocalGateway.Mode.ROOT) } just Runs
+                    coEvery { delete(probe, recursive = any(), mode = any(), dryRun = any()) } just Runs
+                }
+
+            Bugs.isDryRun = true
+            try {
+                gateway.probeWriteAccess("Test", probe, LocalGateway.Mode.ROOT) shouldBe true
+            } finally {
+                Bugs.isDryRun = false
+            }
+
+            coVerify(exactly = 1) {
+                gateway.delete(probe, recursive = false, mode = LocalGateway.Mode.ROOT, dryRun = false)
+            }
+        }
+
+    @Test
+    fun `SAFGateway probe cleanup ignores dry-run`() =
+        runTest {
+            val safProbe = mockk<SAFPath>(relaxed = true)
+            val gateway =
+                mockk<SAFGateway>().apply {
+                    coEvery { exists(safProbe) } returnsMany listOf(false, true)
+                    coEvery { createFile(safProbe) } just Runs
+                    coEvery { delete(safProbe, recursive = any(), dryRun = any()) } just Runs
+                }
+
+            Bugs.isDryRun = true
+            try {
+                gateway.probeWriteAccess("Test", safProbe) shouldBe true
+            } finally {
+                Bugs.isDryRun = false
+            }
+
+            coVerify(exactly = 1) { gateway.delete(safProbe, recursive = false, dryRun = false) }
+        }
 }

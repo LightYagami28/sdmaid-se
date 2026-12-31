@@ -44,99 +44,110 @@ abstract class StandardCorpseFilterTest : CorpseFilterTest() {
 
     // ─────────────────────────── corpse identification ───────────────────────────
 
-    @Test fun `an abandoned item becomes a NORMAL corpse with walked content`() = runTest2 {
-        val target = candidate(area1, "com.orphan.pkg", preset = defaultPreset, children = listOf("file1", "file2"))
+    @Test fun `an abandoned item becomes a NORMAL corpse with walked content`() =
+        runTest2 {
+            val target = candidate(area1, "com.orphan.pkg", preset = defaultPreset, children = listOf("file1", "file2"))
 
-        val corpses = create().scan()
+            val corpses = create().scan()
 
-        corpses.single().shouldMatch(target, filterClass, RiskLevel.NORMAL)
-    }
+            corpses.single().shouldMatch(target, filterClass, RiskLevel.NORMAL)
+        }
 
-    @Test fun `item with an installed owner is not a corpse`() = runTest2 {
-        candidate(area1, "com.alive.pkg", preset = Preset.InstalledOwner())
+    @Test fun `item with an installed owner is not a corpse`() =
+        runTest2 {
+            candidate(area1, "com.alive.pkg", preset = Preset.InstalledOwner())
 
-        create().scan() shouldBe emptyList()
-    }
+            create().scan() shouldBe emptyList()
+        }
 
-    @Test fun `item reported for a different area is dropped`() = runTest2 {
-        // A perfectly good corpse, but the CSI attributed it to another area than the one we scan.
-        candidate(area1, "com.wrongarea.pkg", preset = defaultPreset, forensicArea = wrongArea)
+    @Test fun `item reported for a different area is dropped`() =
+        runTest2 {
+            // A perfectly good corpse, but the CSI attributed it to another area than the one we scan.
+            candidate(area1, "com.wrongarea.pkg", preset = defaultPreset, forensicArea = wrongArea)
 
-        create().scan() shouldBe emptyList()
-    }
+            create().scan() shouldBe emptyList()
+        }
 
-    @Test fun `unidentified item is skipped and the scan continues`() = runTest2 {
-        unidentifiedCandidate(area1, "com.unidentified.pkg")
-        val target = candidate(area1, "com.orphan.pkg", preset = defaultPreset)
+    @Test fun `unidentified item is skipped and the scan continues`() =
+        runTest2 {
+            unidentifiedCandidate(area1, "com.unidentified.pkg")
+            val target = candidate(area1, "com.orphan.pkg", preset = defaultPreset)
 
-        val corpses = create().scan()
+            val corpses = create().scan()
 
-        corpses.single().shouldMatch(target, filterClass)
-    }
+            corpses.single().shouldMatch(target, filterClass)
+        }
 
     // ─────────────────────────── exclusions ───────────────────────────
 
-    @Test fun `path exclusion drops the candidate before forensics run`() = runTest2 {
-        val excluded = candidate(area1, "com.excluded.pkg", preset = defaultPreset)
-        val target = candidate(area1, "com.orphan.pkg", preset = defaultPreset)
-        excludePath(excluded.path)
+    @Test fun `path exclusion drops the candidate before forensics run`() =
+        runTest2 {
+            val excluded = candidate(area1, "com.excluded.pkg", preset = defaultPreset)
+            val target = candidate(area1, "com.orphan.pkg", preset = defaultPreset)
+            excludePath(excluded.path)
 
-        val corpses = create().scan()
+            val corpses = create().scan()
 
-        corpses.single().shouldMatch(target, filterClass)
-        // Exclusions are applied to the raw listing, forensics are the expensive part.
-        coVerify(exactly = 0) { fileForensics.findOwners(excluded.path) }
-    }
+            corpses.single().shouldMatch(target, filterClass)
+            // Exclusions are applied to the raw listing, forensics are the expensive part.
+            coVerify(exactly = 0) { fileForensics.findOwners(excluded.path) }
+        }
 
     // ─────────────────────────── shape of the result ───────────────────────────
 
-    @Test fun `corpses from both roots of the area are aggregated`() = runTest2 {
-        val first = candidate(area1, "com.orphan.one", preset = defaultPreset)
-        val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
+    @Test fun `corpses from both roots of the area are aggregated`() =
+        runTest2 {
+            val first = candidate(area1, "com.orphan.one", preset = defaultPreset)
+            val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
 
-        val corpses = create().scan()
+            val corpses = create().scan()
 
-        corpses.paths() shouldContainExactlyInAnyOrder listOf(first.path, second.path)
-    }
+            corpses.paths() shouldContainExactlyInAnyOrder listOf(first.path, second.path)
+        }
 
-    @Test fun `a file corpse has no content and is never walked`() = runTest2 {
-        val target = candidate(area1, "com.orphan.pkg.file", preset = defaultPreset, fileType = FileType.FILE)
+    @Test fun `a file corpse has no content and is never walked`() =
+        runTest2 {
+            val target = candidate(area1, "com.orphan.pkg.file", preset = defaultPreset, fileType = FileType.FILE)
 
-        val corpses = create().scan()
+            val corpses = create().scan()
 
-        corpses.single().shouldMatch(target, filterClass)
-        corpses.single().content shouldBe emptyList()
-        coVerify(exactly = 0) { gatewaySwitch.walk(target.path, any()) }
-    }
+            corpses.single().shouldMatch(target, filterClass)
+            corpses.single().content shouldBe emptyList()
+            coVerify(exactly = 0) { gatewaySwitch.walk(target.path, any()) }
+        }
 
     // ─────────────────────────── unreadable areas ───────────────────────────
 
-    @Test fun `an area whose listing fails right away is skipped`() = runTest2 {
-        candidate(area1, "com.orphan.one", preset = defaultPreset)
-        val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
-        coEvery { gatewaySwitch.listFiles(area1.path) } throws ReadException(path = area1.path)
+    @Test fun `an area whose listing fails right away is skipped`() =
+        runTest2 {
+            candidate(area1, "com.orphan.one", preset = defaultPreset)
+            val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
+            coEvery { gatewaySwitch.listFiles(area1.path) } throws ReadException(path = area1.path)
 
-        create().scan().paths() shouldBe setOf(second.path)
-    }
-
-    @Test fun `an area whose listing fails on collection is skipped`() = runTest2 {
-        candidate(area1, "com.orphan.one", preset = defaultPreset)
-        val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
-        coEvery { gatewaySwitch.listFiles(area1.path) } returns flow { throw ReadException(path = area1.path) }
-
-        create().scan().paths() shouldBe setOf(second.path)
-    }
-
-    @Test fun `an area whose listing fails part-way is dropped as a whole`() = runTest2 {
-        val partial = candidate(area1, "com.orphan.one", preset = defaultPreset)
-        val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
-        coEvery { gatewaySwitch.listFiles(area1.path) } returns flow<APath> {
-            emit(partial.path)
-            throw ReadException(path = area1.path)
+            create().scan().paths() shouldBe setOf(second.path)
         }
 
-        create().scan().paths() shouldBe setOf(second.path)
-    }
+    @Test fun `an area whose listing fails on collection is skipped`() =
+        runTest2 {
+            candidate(area1, "com.orphan.one", preset = defaultPreset)
+            val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
+            coEvery { gatewaySwitch.listFiles(area1.path) } returns flow { throw ReadException(path = area1.path) }
+
+            create().scan().paths() shouldBe setOf(second.path)
+        }
+
+    @Test fun `an area whose listing fails part-way is dropped as a whole`() =
+        runTest2 {
+            val partial = candidate(area1, "com.orphan.one", preset = defaultPreset)
+            val second = candidate(area2, "com.orphan.two", preset = defaultPreset)
+            coEvery { gatewaySwitch.listFiles(area1.path) } returns
+                flow<APath> {
+                    emit(partial.path)
+                    throw ReadException(path = area1.path)
+                }
+
+            create().scan().paths() shouldBe setOf(second.path)
+        }
 
     // ─────────────────────────── helpers for per-filter gates ───────────────────────────
 

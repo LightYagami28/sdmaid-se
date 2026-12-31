@@ -54,7 +54,6 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.capZoomDecodeSize
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
 import eu.darken.sdmse.common.debug.logging.asLog
@@ -73,6 +72,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.concurrent.thread
+import eu.darken.sdmse.common.R as CommonR
 
 private val TAG = logTag("Squeezer", "Comparison", "Dialog")
 
@@ -89,21 +89,24 @@ fun SqueezerComparisonDialog(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
-    val gatewaySwitch = remember {
-        EntryPointAccessors.fromApplication(
-            context.applicationContext,
-            SqueezerComparisonEntryPoint::class.java,
-        ).gatewaySwitch()
-    }
+    val gatewaySwitch =
+        remember {
+            EntryPointAccessors
+                .fromApplication(
+                    context.applicationContext,
+                    SqueezerComparisonEntryPoint::class.java,
+                ).gatewaySwitch()
+        }
     val heifWriterEncoder = remember { HeifWriterEncoder() }
     val isVideo = media is CompressibleVideo
 
     Dialog(
         onDismissRequest = onClose,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
     ) {
         var originalFile by remember(media) { mutableStateOf<File?>(null) }
         var compressedFile by remember(media, quality) { mutableStateOf<File?>(null) }
@@ -135,26 +138,27 @@ fun SqueezerComparisonDialog(
                     // then re-encodes it at the selected quality on the "Compressed" side. This is
                     // approximate (single I-frame doesn't model H.264 motion artifacts) but gives
                     // users a feel for the quality slider without paying for a real partial transcode.
-                    val sourceForPipeline: File = if (media is CompressibleVideo) {
-                        val rawVideo = File(dir, "raw_video")
-                        gatewaySwitch.file(media.path, readWrite = false).use { handle ->
-                            handle.source().copyToAutoClose(rawVideo)
+                    val sourceForPipeline: File =
+                        if (media is CompressibleVideo) {
+                            val rawVideo = File(dir, "raw_video")
+                            gatewaySwitch.file(media.path, readWrite = false).use { handle ->
+                                handle.source().copyToAutoClose(rawVideo)
+                            }
+                            val frameFile = File(dir, "frame.jpg")
+                            val frameOk = extractRepresentativeFrame(rawVideo, frameFile)
+                            rawVideo.delete()
+                            if (!frameOk) {
+                                failed = true
+                                return@withContext
+                            }
+                            frameFile
+                        } else {
+                            val cachedOriginal = File(dir, "original")
+                            gatewaySwitch.file(media.path, readWrite = false).use { handle ->
+                                handle.source().copyToAutoClose(cachedOriginal)
+                            }
+                            cachedOriginal
                         }
-                        val frameFile = File(dir, "frame.jpg")
-                        val frameOk = extractRepresentativeFrame(rawVideo, frameFile)
-                        rawVideo.delete()
-                        if (!frameOk) {
-                            failed = true
-                            return@withContext
-                        }
-                        frameFile
-                    } else {
-                        val cachedOriginal = File(dir, "original")
-                        gatewaySwitch.file(media.path, readWrite = false).use { handle ->
-                            handle.source().copyToAutoClose(cachedOriginal)
-                        }
-                        cachedOriginal
-                    }
                     originalFile = sourceForPipeline
 
                     val sampled = BitmapSampler.decodeSampledBitmap(sourceForPipeline)
@@ -164,23 +168,26 @@ fun SqueezerComparisonDialog(
                             // in-memory stream — route it through HeifWriter (writes to a file)
                             // so the preview reflects a real HEIF re-encode. JPEG/WebP keep their
                             // native format; videos re-encode the sampled frame as JPEG.
-                            val outFile = if (media is CompressibleImage && media.isHeic) {
-                                val heic = File(dir, "compressed_q$quality.heic")
-                                heifWriterEncoder.encode(sampled, media.mimeType, quality, heic, null)
-                                heic
-                            } else {
-                                val format = (media as? CompressibleImage)?.compressFormat
-                                    ?: Bitmap.CompressFormat.JPEG
-                                val baos = ByteArrayOutputStream()
-                                sampled.compress(format, quality, baos)
-                                val extension = when {
-                                    media is CompressibleImage && media.isWebp -> "webp"
-                                    else -> "jpg"
+                            val outFile =
+                                if (media is CompressibleImage && media.isHeic) {
+                                    val heic = File(dir, "compressed_q$quality.heic")
+                                    heifWriterEncoder.encode(sampled, media.mimeType, quality, heic, null)
+                                    heic
+                                } else {
+                                    val format =
+                                        (media as? CompressibleImage)?.compressFormat
+                                            ?: Bitmap.CompressFormat.JPEG
+                                    val baos = ByteArrayOutputStream()
+                                    sampled.compress(format, quality, baos)
+                                    val extension =
+                                        when {
+                                            media is CompressibleImage && media.isWebp -> "webp"
+                                            else -> "jpg"
+                                        }
+                                    val jpegOrWebp = File(dir, "compressed_q$quality.$extension")
+                                    FileOutputStream(jpegOrWebp).use { it.write(baos.toByteArray()) }
+                                    jpegOrWebp
                                 }
-                                val jpegOrWebp = File(dir, "compressed_q$quality.$extension")
-                                FileOutputStream(jpegOrWebp).use { it.write(baos.toByteArray()) }
-                                jpegOrWebp
-                            }
                             compressedFile = outFile
                         } finally {
                             sampled.recycle()
@@ -228,18 +235,20 @@ fun SqueezerComparisonDialog(
             color = Color.Black,
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                val originalLabel = if (isVideo) {
-                    stringResource(R.string.squeezer_onboarding_video_original_label)
-                } else {
-                    stringResource(R.string.squeezer_onboarding_original_label)
-                }
-                val compressedLabel = if (isVideo) {
-                    stringResource(R.string.squeezer_onboarding_video_compressed_label) +
-                        " ($quality%)\n" +
-                        stringResource(R.string.squeezer_onboarding_video_quality_disclaimer)
-                } else {
-                    stringResource(R.string.squeezer_onboarding_compressed_label) + " ($quality%)"
-                }
+                val originalLabel =
+                    if (isVideo) {
+                        stringResource(R.string.squeezer_onboarding_video_original_label)
+                    } else {
+                        stringResource(R.string.squeezer_onboarding_original_label)
+                    }
+                val compressedLabel =
+                    if (isVideo) {
+                        stringResource(R.string.squeezer_onboarding_video_compressed_label) +
+                            " ($quality%)\n" +
+                            stringResource(R.string.squeezer_onboarding_video_quality_disclaimer)
+                    } else {
+                        stringResource(R.string.squeezer_onboarding_compressed_label) + " ($quality%)"
+                    }
 
                 if (isLandscape) {
                     Row(modifier = Modifier.fillMaxSize()) {
@@ -250,14 +259,16 @@ fun SqueezerComparisonDialog(
                             labelAlignment = Alignment.BottomStart,
                             onViewReady = { originalView = it },
                             onViewReleased = { if (originalView === it) originalView = null },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                         )
                         PaneDivider(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .width(1.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxHeight()
+                                    .width(1.dp),
                         )
                         ImagePane(
                             label = compressedLabel,
@@ -266,9 +277,10 @@ fun SqueezerComparisonDialog(
                             labelAlignment = Alignment.BottomEnd,
                             onViewReady = { compressedView = it },
                             onViewReleased = { if (compressedView === it) compressedView = null },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                         )
                     }
                 } else {
@@ -280,14 +292,16 @@ fun SqueezerComparisonDialog(
                             labelAlignment = Alignment.TopCenter,
                             onViewReady = { originalView = it },
                             onViewReleased = { if (originalView === it) originalView = null },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
                         )
                         PaneDivider(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(1.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(1.dp),
                         )
                         ImagePane(
                             label = compressedLabel,
@@ -296,22 +310,25 @@ fun SqueezerComparisonDialog(
                             labelAlignment = Alignment.BottomCenter,
                             onViewReady = { compressedView = it },
                             onViewReleased = { if (compressedView === it) compressedView = null },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
                         )
                     }
                 }
 
                 FilledTonalIconButton(
                     onClick = onClose,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                    ),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
-                        .padding(16.dp),
+                    colors =
+                        IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                        ),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+                            .padding(16.dp),
                 ) {
                     Icon(
                         imageVector = Icons.TwoTone.Close,
@@ -337,9 +354,10 @@ private fun ImagePane(
         // Clip the zoom view to the pane: when zoomed in, its enlarged content would otherwise
         // draw past its bounds and overlap the adjacent pane (Compose's AndroidView host doesn't
         // clip the embedded view's overflow).
-        modifier = modifier
-            .clipToBounds()
-            .background(Color.Black),
+        modifier =
+            modifier
+                .clipToBounds()
+                .background(Color.Black),
     ) {
         when {
             file != null -> {
@@ -373,10 +391,11 @@ private fun ImagePane(
 
         Surface(
             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-            modifier = Modifier
-                .align(labelAlignment)
-                .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
-                .padding(8.dp),
+            modifier =
+                Modifier
+                    .align(labelAlignment)
+                    .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+                    .padding(8.dp),
         ) {
             Text(
                 text = label,
@@ -401,7 +420,10 @@ private fun PaneDivider(modifier: Modifier = Modifier) {
  * so there is no feedback loop; returning false lets the originating view still handle the gesture.
  */
 @SuppressLint("ClickableViewAccessibility")
-private fun linkZoomGestures(viewA: CoilZoomImageView, viewB: CoilZoomImageView) {
+private fun linkZoomGestures(
+    viewA: CoilZoomImageView,
+    viewB: CoilZoomImageView,
+) {
     viewA.setOnTouchListener { _, event ->
         val cloned = MotionEvent.obtain(event)
         try {
@@ -426,17 +448,22 @@ private fun linkZoomGestures(viewA: CoilZoomImageView, viewB: CoilZoomImageView)
  * Pulls a representative frame from `videoFile` and writes it to `outFile` as JPEG. Picks a frame
  * around the 25% mark to avoid leading black/title frames. Returns true on success.
  */
-private fun extractRepresentativeFrame(videoFile: File, outFile: File): Boolean {
+private fun extractRepresentativeFrame(
+    videoFile: File,
+    outFile: File,
+): Boolean {
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(videoFile.absolutePath)
-        val durationMs = retriever
-            .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-            ?.toLongOrNull() ?: 0L
+        val durationMs =
+            retriever
+                .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                ?.toLongOrNull() ?: 0L
         val targetUs = (durationMs * 1000L * 25L / 100L).coerceAtLeast(0L)
-        val bitmap = retriever.getFrameAtTime(targetUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-            ?: retriever.frameAtTime
-            ?: return false
+        val bitmap =
+            retriever.getFrameAtTime(targetUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                ?: retriever.frameAtTime
+                ?: return false
         try {
             FileOutputStream(outFile).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)

@@ -20,15 +20,13 @@ import javax.inject.Singleton
 class RootModule {
     @Provides
     @Singleton
-    fun sharedShell(@AppScope scope: CoroutineScope, dispatcherProvider: DispatcherProvider): SharedShell {
-        return SharedShell(RootHost.TAG + "-sharedShell", scope + dispatcherProvider.IO)
-    }
+    fun sharedShell(
+        @AppScope scope: CoroutineScope,
+        dispatcherProvider: DispatcherProvider,
+    ): SharedShell = SharedShell(RootHost.TAG + "-sharedShell", scope + dispatcherProvider.IO)
 
     @Provides
     @Singleton
     @ApplicationContext
-    fun rootContext(context: Context): Context {
-        return context
-    }
-
+    fun rootContext(context: Context): Context = context
 }

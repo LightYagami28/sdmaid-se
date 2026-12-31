@@ -21,7 +21,6 @@ import eu.darken.sdmse.main.core.GeneralSettings
 import javax.inject.Provider
 import javax.inject.Singleton
 
-
 @InstallIn(SingletonComponent::class)
 @Module
 class CoilModule {
@@ -34,42 +33,54 @@ class CoilModule {
         pathPreviewFetcher: PathPreviewFetcher.Factory,
         bitmapFetcher: BitmapFetcher.Factory,
         dispatcherProvider: DispatcherProvider,
-    ): ImageLoader = ImageLoader.Builder(context).apply {
-        if (BuildConfigWrap.DEBUG) {
-            val logger = object : Logger {
-                override var level: Int = Log.VERBOSE
-                override fun log(tag: String, priority: Int, message: String?, throwable: Throwable?) {
-                    val sdmPriority = Logging.Priority.fromAndroid(priority)
-                    val cappedPriority = if (sdmPriority == Logging.Priority.DEBUG || sdmPriority == Logging.Priority.INFO) {
-                        Logging.Priority.VERBOSE
-                    } else {
-                        sdmPriority
-                    }
-                    log("Coil:$tag", cappedPriority) { "$message ${throwable?.asLog()}" }
+    ): ImageLoader =
+        ImageLoader
+            .Builder(context)
+            .apply {
+                if (BuildConfigWrap.DEBUG) {
+                    val logger =
+                        object : Logger {
+                            override var level: Int = Log.VERBOSE
+
+                            override fun log(
+                                tag: String,
+                                priority: Int,
+                                message: String?,
+                                throwable: Throwable?,
+                            ) {
+                                val sdmPriority = Logging.Priority.fromAndroid(priority)
+                                val cappedPriority =
+                                    if (sdmPriority == Logging.Priority.DEBUG || sdmPriority == Logging.Priority.INFO) {
+                                        Logging.Priority.VERBOSE
+                                    } else {
+                                        sdmPriority
+                                    }
+                                log("Coil:$tag", cappedPriority) { "$message ${throwable?.asLog()}" }
+                            }
+                        }
+                    logger(logger)
                 }
-            }
-            logger(logger)
-        }
-        components {
-            add(AppIconKeyer())
-            add(appIconFetcherFactory)
-            add(pathPreviewFetcher)
-            add(bitmapFetcher)
-            add(VideoFrameDecoder.Factory())
-        }
-        dispatcher(
-            dispatcherProvider.Default.limitedParallelism(
-                (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(2)
-            )
-        )
-    }.build()
+                components {
+                    add(AppIconKeyer())
+                    add(appIconFetcherFactory)
+                    add(pathPreviewFetcher)
+                    add(bitmapFetcher)
+                    add(VideoFrameDecoder.Factory())
+                }
+                dispatcher(
+                    dispatcherProvider.Default.limitedParallelism(
+                        (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(2),
+                    ),
+                )
+            }.build()
 
     @Singleton
     @Provides
-    fun imageLoaderFactory(imageLoaderSource: Provider<ImageLoader>): ImageLoaderFactory = ImageLoaderFactory {
-        log(TAG) { "Preparing imageloader factory" }
-        imageLoaderSource.get()
-    }
+    fun imageLoaderFactory(imageLoaderSource: Provider<ImageLoader>): ImageLoaderFactory =
+        ImageLoaderFactory {
+            log(TAG) { "Preparing imageloader factory" }
+            imageLoaderSource.get()
+        }
 
     companion object {
         private val TAG = logTag("Coil", "Module")

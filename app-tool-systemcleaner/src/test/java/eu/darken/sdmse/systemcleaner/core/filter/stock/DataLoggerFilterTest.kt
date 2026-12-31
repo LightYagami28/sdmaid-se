@@ -28,77 +28,86 @@ class DataLoggerFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = DataLoggerFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        DataLoggerFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
-        neg(Type.DATA, "logger", Flag.Dir)
-        neg(Type.DATA, "logger", Flag.File)
-        neg(Type.DATA, "logger/adir", Flag.Dir)
-        neg(Type.DATA, "logger/setup", Flag.Dir)
-        neg(Type.DATA, "logger/setup/adir", Flag.Dir)
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
+            neg(Type.DATA, "logger", Flag.Dir)
+            neg(Type.DATA, "logger", Flag.File)
+            neg(Type.DATA, "logger/adir", Flag.Dir)
+            neg(Type.DATA, "logger/setup", Flag.Dir)
+            neg(Type.DATA, "logger/setup/adir", Flag.Dir)
 
-        pos(Type.DATA, "logger/something_thing", Flag.File)
-        pos(Type.DATA, "logger/mode_debug_info", Flag.File)
-        pos(Type.DATA, "logger/kernel.log", Flag.File)
-        pos(Type.DATA, "logger/kernel.log.1", Flag.File)
-        pos(Type.DATA, "logger/last_log", Flag.File)
-        pos(Type.DATA, "logger/setup/something_thing", Flag.File)
-        pos(Type.DATA, "logger/setup/something_thing.log", Flag.File)
+            pos(Type.DATA, "logger/something_thing", Flag.File)
+            pos(Type.DATA, "logger/mode_debug_info", Flag.File)
+            pos(Type.DATA, "logger/kernel.log", Flag.File)
+            pos(Type.DATA, "logger/kernel.log.1", Flag.File)
+            pos(Type.DATA, "logger/last_log", Flag.File)
+            pos(Type.DATA, "logger/setup/something_thing", Flag.File)
+            pos(Type.DATA, "logger/setup/something_thing.log", Flag.File)
 
-        neg(Type.DATA, "log", Flag.Dir)
-        neg(Type.DATA, "log", Flag.File)
-        neg(Type.DATA, "log/acore", Flag.Dir)
-        neg(Type.DATA, "log/batterystats", Flag.Dir)
-        neg(Type.DATA, "log/bt", Flag.Dir)
-        neg(Type.DATA, "log/core", Flag.Dir)
-        neg(Type.DATA, "log/err", Flag.Dir)
-        neg(Type.DATA, "log/ewlogd", Flag.Dir)
-        neg(Type.DATA, "log/imscr", Flag.Dir)
-        neg(Type.DATA, "log/omc", Flag.Dir)
-        neg(Type.DATA, "log/sepunion", Flag.Dir)
-        neg(Type.DATA, "log/wifi", Flag.Dir)
+            neg(Type.DATA, "log", Flag.Dir)
+            neg(Type.DATA, "log", Flag.File)
+            neg(Type.DATA, "log/acore", Flag.Dir)
+            neg(Type.DATA, "log/batterystats", Flag.Dir)
+            neg(Type.DATA, "log/bt", Flag.Dir)
+            neg(Type.DATA, "log/core", Flag.Dir)
+            neg(Type.DATA, "log/err", Flag.Dir)
+            neg(Type.DATA, "log/ewlogd", Flag.Dir)
+            neg(Type.DATA, "log/imscr", Flag.Dir)
+            neg(Type.DATA, "log/omc", Flag.Dir)
+            neg(Type.DATA, "log/sepunion", Flag.Dir)
+            neg(Type.DATA, "log/wifi", Flag.Dir)
 
-        pos(Type.DATA, "log/0_com.samsung.android.bixby.service_bixbysearch_index.log", Flag.File)
-        pos(Type.DATA, "log/dark_mode_log0.txt", Flag.File)
-        pos(Type.DATA, "log/power_off_reset_reason.txt", Flag.File)
-        pos(Type.DATA, "log/$rngString", Flag.File)
+            pos(Type.DATA, "log/0_com.samsung.android.bixby.service_bixbysearch_index.log", Flag.File)
+            pos(Type.DATA, "log/dark_mode_log0.txt", Flag.File)
+            pos(Type.DATA, "log/power_off_reset_reason.txt", Flag.File)
+            pos(Type.DATA, "log/$rngString", Flag.File)
 
-        neg(Type.DATA, "log_other_mode", Flag.Dir)
-        neg(Type.DATA, "log_other_mode", Flag.File)
-        neg(Type.DATA, "log_other_mode/$rngString", Flag.Dir)
-        pos(Type.DATA, "log_other_mode/$rngString", Flag.File)
-        neg(Type.DATA, "log_other_mode/subfolder", Flag.Dir)
-        pos(Type.DATA, "log_other_mode/subfolder/$rngString", Flag.File)
+            neg(Type.DATA, "log_other_mode", Flag.Dir)
+            neg(Type.DATA, "log_other_mode", Flag.File)
+            neg(Type.DATA, "log_other_mode/$rngString", Flag.Dir)
+            pos(Type.DATA, "log_other_mode/$rngString", Flag.File)
+            neg(Type.DATA, "log_other_mode/subfolder", Flag.Dir)
+            pos(Type.DATA, "log_other_mode/subfolder/$rngString", Flag.File)
 
-        confirm(create())
-    }
+            confirm(create())
+        }
 
-    @Test fun `only with root`() = runTest {
-        DataLoggerFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterDataLoggerEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(true)
-            }
-        ).isEnabled() shouldBe true
+    @Test fun `only with root`() =
+        runTest {
+            DataLoggerFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterDataLoggerEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(true)
+                        },
+                ).isEnabled() shouldBe true
 
-        DataLoggerFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterDataLoggerEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(false)
-            }
-        ).isEnabled() shouldBe false
-    }
+            DataLoggerFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterDataLoggerEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(false)
+                        },
+                ).isEnabled() shouldBe false
+        }
 }

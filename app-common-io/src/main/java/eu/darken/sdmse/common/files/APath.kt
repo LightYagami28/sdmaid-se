@@ -25,9 +25,13 @@ interface APath : Parcelable {
     @Keep
     @Serializable
     enum class PathType {
-        @SerialName("RAW") RAW,
-        @SerialName("LOCAL") LOCAL,
-        @SerialName("SAF") SAF,
-    }
+        @SerialName("RAW")
+        RAW,
 
+        @SerialName("LOCAL")
+        LOCAL,
+
+        @SerialName("SAF")
+        SAF,
+    }
 }

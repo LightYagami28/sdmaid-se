@@ -11,10 +11,11 @@ import eu.darken.sdmse.common.pkgs.features.InstallDetails
 
 fun Pkg.getSettingsIntent(context: Context) = id.getSettingsIntent(context)
 
-fun Pkg.Id.getSettingsIntent(context: Context): Intent = Intent().apply {
-    action = android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-    data = "package:${this@getSettingsIntent.name}".toUri()
-}
+fun Pkg.Id.getSettingsIntent(context: Context): Intent =
+    Intent().apply {
+        action = android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+        data = "package:${this@getSettingsIntent.name}".toUri()
+    }
 
 fun String.toPkgId() = Pkg.Id(this)
 
@@ -54,5 +55,4 @@ val Pkg.isUpdatedSystemApp: Boolean
 val Pkg.isDebuggable: Boolean
     get() = (this is InstallDetails) && this.isDebuggable
 
-fun Pkg.Id.getLaunchIntent(context: Context) =
-    context.packageManager.getLaunchIntentForPackage(this.name)
+fun Pkg.Id.getLaunchIntent(context: Context) = context.packageManager.getLaunchIntentForPackage(this.name)

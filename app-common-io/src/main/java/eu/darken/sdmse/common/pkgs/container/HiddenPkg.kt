@@ -24,7 +24,8 @@ data class HiddenPkg(
     override val userHandle: UserHandle2,
     override val installerInfo: InstallerInfo = InstallerInfo(),
     val apkPath: APath? = null,
-) : Installed, InstallDetails {
+) : Installed,
+    InstallDetails {
     override val id: Pkg.Id = packageInfo.packageName.toPkgId()
 
     override val isSystemApp: Boolean
@@ -45,9 +46,10 @@ data class HiddenPkg(
     val isInstalledForUser: Boolean
         get() = apkPath == null && applicationInfo?.let { it.flags and ApplicationInfo.FLAG_INSTALLED != 0 } == true
 
-    override val label: CaString = caString { context ->
-        context.packageManager.getLabel2(id) ?: id.name
-    }.cache()
+    override val label: CaString =
+        caString { context ->
+            context.packageManager.getLabel2(id) ?: id.name
+        }.cache()
 
     override val icon: ((Context) -> Drawable)? = { context ->
         packageInfo.loadIconFromArchive(context.packageManager)
@@ -57,13 +59,14 @@ data class HiddenPkg(
     override fun toString(): String = "HiddenPkg(packageName=$packageName, userHandle=$userHandle)"
 
     companion object {
-        private val SYSTEM_PARTITIONS = listOf(
-            "/system/",
-            "/system_ext/",
-            "/product/",
-            "/vendor/",
-            "/odm/",
-            "/apex/",
-        )
+        private val SYSTEM_PARTITIONS =
+            listOf(
+                "/system/",
+                "/system_ext/",
+                "/product/",
+                "/vendor/",
+                "/odm/",
+                "/apex/",
+            )
     }
 }

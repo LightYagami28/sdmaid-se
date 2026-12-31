@@ -8,10 +8,12 @@ import eu.darken.sdmse.squeezer.ui.settings.SqueezerSettingsScreenHost
 import eu.darken.sdmse.squeezer.ui.setup.SqueezerSetupScreenHost
 import javax.inject.Inject
 
-class SqueezerNavigation @Inject constructor() : NavigationEntry {
-    override fun EntryProviderScope<NavKey>.setup() {
-        entry<SqueezerSettingsRoute> { SqueezerSettingsScreenHost() }
-        entry<SqueezerSetupRoute> { SqueezerSetupScreenHost() }
-        entry<SqueezerListRoute> { SqueezerListScreenHost() }
+class SqueezerNavigation
+    @Inject
+    constructor() : NavigationEntry {
+        override fun EntryProviderScope<NavKey>.setup() {
+            entry<SqueezerSettingsRoute> { SqueezerSettingsScreenHost() }
+            entry<SqueezerSetupRoute> { SqueezerSetupScreenHost() }
+            entry<SqueezerListRoute> { SqueezerListScreenHost() }
+        }
     }
-}

@@ -21,5 +21,7 @@ data class DirectoryGroup(
     val totalSize: Long
         get() = duplicates.sumOf { it.size }
 
-    data class Id(val value: String)
+    data class Id(
+        val value: String,
+    )
 }

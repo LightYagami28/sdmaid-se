@@ -18,28 +18,33 @@ data class ContentDeleteTask(
     val groupId: ContentGroup.Id,
     val targetPkg: InstallId? = null,
     val targets: Set<APath>,
-) : AnalyzerTask, Reportable {
+) : AnalyzerTask,
+    Reportable {
     @Parcelize
     data class Result(
         override val affectedSpace: Long,
         override val affectedPaths: Set<APath>,
-    ) : AnalyzerTask.Result, ReportDetails.AffectedSpace, ReportDetails.AffectedPaths {
-
+    ) : AnalyzerTask.Result,
+        ReportDetails.AffectedSpace,
+        ReportDetails.AffectedPaths {
         override val primaryInfo: CaString
-            get() = caString {
-                val itemText = getQuantityString2(
-                    eu.darken.sdmse.common.R.plurals.general_delete_success_deleted_x,
-                    affectedPaths.size,
-                )
-                val spaceText = run {
-                    val (spaceFormatted, spaceQuantity) = ByteFormatter.formatSize(this, affectedSpace)
-                    getQuantityString2(
-                        eu.darken.sdmse.common.R.plurals.general_result_x_space_freed,
-                        spaceQuantity,
-                        spaceFormatted,
-                    )
+            get() =
+                caString {
+                    val itemText =
+                        getQuantityString2(
+                            eu.darken.sdmse.common.R.plurals.general_delete_success_deleted_x,
+                            affectedPaths.size,
+                        )
+                    val spaceText =
+                        run {
+                            val (spaceFormatted, spaceQuantity) = ByteFormatter.formatSize(this, affectedSpace)
+                            getQuantityString2(
+                                eu.darken.sdmse.common.R.plurals.general_result_x_space_freed,
+                                spaceQuantity,
+                                spaceFormatted,
+                            )
+                        }
+                    "$itemText $spaceText"
                 }
-                "$itemText $spaceText"
-            }
     }
 }

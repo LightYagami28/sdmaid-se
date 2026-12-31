@@ -19,6 +19,7 @@ class StorageVolumeXPathTest : BaseTest() {
 
     class VolumeWithGetPath {
         fun getPath() = "/storage/emulated/0"
+
         fun getPathFile() = File("/somewhere/else")
     }
 

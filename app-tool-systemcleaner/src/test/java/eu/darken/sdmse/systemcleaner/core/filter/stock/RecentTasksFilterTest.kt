@@ -27,48 +27,57 @@ class RecentTasksFilterTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = RecentTasksFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        RecentTasksFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
 
-        neg(Type.DATA_SYSTEM_CE, "testdir", Flag.Dir)
-        neg(Type.DATA_SYSTEM_CE, "testfile", Flag.File)
-        neg(Type.DATA_SYSTEM_CE, "recent_tasks", Flag.Dir)
-        neg(Type.DATA_SYSTEM_CE, "recent_tasks", Flag.File)
-        pos(Type.DATA_SYSTEM_CE, "recent_tasks/test", Flag.File)
-        neg(Type.DATA_SYSTEM_CE, "recent_images", Flag.Dir)
-        neg(Type.DATA_SYSTEM_CE, "recent_images", Flag.File)
-        pos(Type.DATA_SYSTEM_CE, "recent_images/test", Flag.File)
+            neg(Type.DATA_SYSTEM_CE, "testdir", Flag.Dir)
+            neg(Type.DATA_SYSTEM_CE, "testfile", Flag.File)
+            neg(Type.DATA_SYSTEM_CE, "recent_tasks", Flag.Dir)
+            neg(Type.DATA_SYSTEM_CE, "recent_tasks", Flag.File)
+            pos(Type.DATA_SYSTEM_CE, "recent_tasks/test", Flag.File)
+            neg(Type.DATA_SYSTEM_CE, "recent_images", Flag.Dir)
+            neg(Type.DATA_SYSTEM_CE, "recent_images", Flag.File)
+            pos(Type.DATA_SYSTEM_CE, "recent_images/test", Flag.File)
 
-        confirm(create())
-    }
+            confirm(create())
+        }
 
-    @Test fun `only with root`() = runTest {
-        RecentTasksFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterRecentTasksEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(true)
-            }
-        ).isEnabled() shouldBe true
+    @Test fun `only with root`() =
+        runTest {
+            RecentTasksFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterRecentTasksEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(true)
+                        },
+                ).isEnabled() shouldBe true
 
-        RecentTasksFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterRecentTasksEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(false)
-            }
-        ).isEnabled() shouldBe false
-    }
+            RecentTasksFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterRecentTasksEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(false)
+                        },
+                ).isEnabled() shouldBe false
+        }
 }

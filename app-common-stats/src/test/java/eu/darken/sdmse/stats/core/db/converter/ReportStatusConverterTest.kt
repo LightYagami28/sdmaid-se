@@ -11,11 +11,12 @@ class ReportStatusConverterTest : BaseTest() {
 
     // Changing any string below is a breaking DB schema change.
     // See "Intentional rename workflow" before editing.
-    private val golden = mapOf(
-        Report.Status.SUCCESS to "SUCCESS",
-        Report.Status.PARTIAL_SUCCESS to "PARTIAL_SUCCESS",
-        Report.Status.FAILURE to "FAILURE",
-    )
+    private val golden =
+        mapOf(
+            Report.Status.SUCCESS to "SUCCESS",
+            Report.Status.PARTIAL_SUCCESS to "PARTIAL_SUCCESS",
+            Report.Status.FAILURE to "FAILURE",
+        )
 
     @Test
     fun `golden mappings cover every enum value`() {

@@ -53,22 +53,25 @@ internal fun AppDetailsHeaderCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(context).data(pkgStat.pkg).build(),
                     contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .aspectRatio(1f),
+                    modifier =
+                        Modifier
+                            .fillMaxHeight()
+                            .aspectRatio(1f),
                 )
                 Spacer(Modifier.size(12.dp))
                 Column(
@@ -87,22 +90,25 @@ internal fun AppDetailsHeaderCard(
                 }
             }
             val sizeText = Formatter.formatShortFileSize(context, pkgStat.totalSize)
-            val occupiesText = stringResource(
-                R.string.analyzer_app_details_app_occupies_x_on_y,
-                sizeText,
-                storage.label.get(context),
-            )
-            val displayText = if (pkgStat.pkg.isArchived) {
-                "$occupiesText ${stringResource(R.string.analyzer_app_details_app_is_archived)}"
-            } else {
-                occupiesText
-            }
+            val occupiesText =
+                stringResource(
+                    R.string.analyzer_app_details_app_occupies_x_on_y,
+                    sizeText,
+                    storage.label.get(context),
+                )
+            val displayText =
+                if (pkgStat.pkg.isArchived) {
+                    "$occupiesText ${stringResource(R.string.analyzer_app_details_app_is_archived)}"
+                } else {
+                    occupiesText
+                }
             Text(
                 text = displayText,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
             )
             Spacer(Modifier.size(12.dp))
             FilledTonalButton(onClick = onSettingsClick) {
@@ -124,9 +130,10 @@ private fun AppDetailsHeaderCardPreview() {
     PreviewWrapper {
         AppDetailsHeaderCard(
             storage = previewDeviceStorage(),
-            pkgStat = previewPkgStat(
-                pkg = previewInstalled(pkgName = "com.example.app", label = "Example App"),
-            ),
+            pkgStat =
+                previewPkgStat(
+                    pkg = previewInstalled(pkgName = "com.example.app", label = "Example App"),
+                ),
             onSettingsClick = {},
         )
     }

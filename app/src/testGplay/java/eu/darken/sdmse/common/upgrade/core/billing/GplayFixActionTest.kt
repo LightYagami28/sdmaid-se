@@ -37,8 +37,11 @@ class GplayFixActionTest : BaseTest() {
     }
 
     private val fixAction: (Activity) -> Unit
-        get() = GplayServiceUnavailableException(RuntimeException("Play hiccup"))
-            .getLocalizedError().fixAction.shouldNotBeNull()
+        get() =
+            GplayServiceUnavailableException(RuntimeException("Play hiccup"))
+                .getLocalizedError()
+                .fixAction
+                .shouldNotBeNull()
 
     private fun <T : Activity> activityOf(clazz: Class<T>): T = Robolectric.buildActivity(clazz).setup().get()
 
@@ -80,8 +83,11 @@ class GplayFixActionTest : BaseTest() {
     fun `the failure message travels with the error for the dialog to show`() {
         val activity = activityOf(Activity::class.java)
 
-        val message = GplayServiceUnavailableException(RuntimeException("Play hiccup"))
-            .getLocalizedError().fixActionErrorMessage.shouldNotBeNull()
+        val message =
+            GplayServiceUnavailableException(RuntimeException("Play hiccup"))
+                .getLocalizedError()
+                .fixActionErrorMessage
+                .shouldNotBeNull()
 
         message.get(activity) shouldBe activity.getString(R.string.upgrades_gplay_not_installed_message)
     }

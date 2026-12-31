@@ -28,8 +28,7 @@ data class TestACSNodeInfo(
     override val childCount: Int get() = childrenArray?.size ?: children.size
     override val parent: ACSNodeInfo? get() = parentNode
 
-    override fun getChild(index: Int): ACSNodeInfo? =
-        childrenArray?.getOrNull(index) ?: children.getOrNull(index)
+    override fun getChild(index: Int): ACSNodeInfo? = childrenArray?.getOrNull(index) ?: children.getOrNull(index)
 
     private val _performedActions = mutableListOf<Int>()
     val performedActions: List<Int> get() = _performedActions.toList()
@@ -42,20 +41,24 @@ data class TestACSNodeInfo(
     fun clearPerformedActions() {
         _performedActions.clear()
     }
+
     override fun refresh(): Boolean = true
+
     override fun getBoundsInScreen(outBounds: Rect) {
         outBounds.set(bounds.left, bounds.top, bounds.right, bounds.bottom)
     }
 
-    override fun getScreenBounds() = screenBoundsOverride
-        ?: ACSNodeInfo.ScreenBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
+    override fun getScreenBounds() =
+        screenBoundsOverride
+            ?: ACSNodeInfo.ScreenBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
 
     override fun findFocus(focusType: Int): ACSNodeInfo? {
-        val predicate: (ACSNodeInfo) -> Boolean = when (focusType) {
-            ACSNodeInfo.FOCUS_INPUT -> { node -> node.isFocused }
-            ACSNodeInfo.FOCUS_ACCESSIBILITY -> { node -> node.isAccessibilityFocused }
-            else -> return null
-        }
+        val predicate: (ACSNodeInfo) -> Boolean =
+            when (focusType) {
+                ACSNodeInfo.FOCUS_INPUT -> { node -> node.isFocused }
+                ACSNodeInfo.FOCUS_ACCESSIBILITY -> { node -> node.isAccessibilityFocused }
+                else -> return null
+            }
         return crawl().map { it.node }.firstOrNull(predicate)
     }
 
@@ -70,26 +73,25 @@ data class TestACSNodeInfo(
         return this
     }
 
-    override fun toString(): String {
-        return "TestACSNodeInfo(text='$text', contentDesc='$contentDescription', isClickable=$isClickable, isFocused=$isFocused, isA11yFocused=$isAccessibilityFocused, childCount=$childCount, hasParent=${parent != null})"
-    }
+    override fun toString(): String =
+        "TestACSNodeInfo(text='$text', contentDesc='$contentDescription', isClickable=$isClickable, isFocused=$isFocused, isA11yFocused=$isAccessibilityFocused, childCount=$childCount, hasParent=${parent != null})"
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is TestACSNodeInfo) return false
         return text == other.text &&
-                contentDescription == other.contentDescription &&
-                className == other.className &&
-                packageName == other.packageName &&
-                viewIdResourceName == other.viewIdResourceName &&
-                isClickable == other.isClickable &&
-                isEnabled == other.isEnabled &&
-                isCheckable == other.isCheckable &&
-                isScrollable == other.isScrollable &&
-                isFocused == other.isFocused &&
-                isAccessibilityFocused == other.isAccessibilityFocused &&
-                children == other.children &&
-                childrenArray?.contentEquals(other.childrenArray) == true
+            contentDescription == other.contentDescription &&
+            className == other.className &&
+            packageName == other.packageName &&
+            viewIdResourceName == other.viewIdResourceName &&
+            isClickable == other.isClickable &&
+            isEnabled == other.isEnabled &&
+            isCheckable == other.isCheckable &&
+            isScrollable == other.isScrollable &&
+            isFocused == other.isFocused &&
+            isAccessibilityFocused == other.isAccessibilityFocused &&
+            children == other.children &&
+            childrenArray?.contentEquals(other.childrenArray) == true
     }
 
     override fun hashCode(): Int {

@@ -22,71 +22,78 @@ import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @Reusable
-class ScreenState @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val powerManager: PowerManager,
-    private val keyguardManager: KeyguardManager,
-) {
-    private suspend fun isScreenOn(): Boolean = powerManager.isInteractive
-
-    private suspend fun isUnlocked(): Boolean = !keyguardManager.isKeyguardLocked
-
-    val state: Flow<State> = callbackFlow {
-        trySendBlocking(State(isScreenOn = isScreenOn(), isUnlocked = isUnlocked()))
-
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                log(TAG) { "onReceive(context=$context, intent=$intent)" }
-
-                when (intent.action) {
-                    Intent.ACTION_SCREEN_ON -> {
-                        runBlocking {
-                            trySend(State(isScreenOn = true, isUnlocked = isUnlocked()))
-                        }
-                    }
-
-                    Intent.ACTION_SCREEN_OFF -> {
-                        runBlocking {
-                            trySend(State(isScreenOn = false, isUnlocked = false))
-                        }
-                    }
-
-                    Intent.ACTION_USER_PRESENT -> {
-                        runBlocking {
-                            trySend(State(isScreenOn = isScreenOn(), isUnlocked = true))
-                        }
-                    }
-
-                    else -> log(TAG, ERROR) { "Unknown intent: $intent" }
-                }
-            }
-        }
-
-        val intentFilter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_USER_PRESENT)
-        }
-
-        // ACTION_USER_PRESENT is not being send without RECEIVER_EXPORTED, seems like a bug?
-        ContextCompat.registerReceiver(context, receiver, intentFilter, ContextCompat.RECEIVER_EXPORTED)
-
-        awaitClose {
-            log(TAG, VERBOSE) { "unregisterReceiver($receiver)" }
-            context.unregisterReceiver(receiver)
-        }
-    }
-        .setupCommonEventHandlers(TAG) { "state" }
-
-    data class State(
-        val isScreenOn: Boolean,
-        val isUnlocked: Boolean,
+class ScreenState
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val powerManager: PowerManager,
+        private val keyguardManager: KeyguardManager,
     ) {
-        val isScreenAvailable: Boolean
-            get() = isScreenOn && isUnlocked
-    }
+        private suspend fun isScreenOn(): Boolean = powerManager.isInteractive
 
-    companion object {
-        private val TAG = logTag("Automation", "ScreenState")
+        private suspend fun isUnlocked(): Boolean = !keyguardManager.isKeyguardLocked
+
+        val state: Flow<State> =
+            callbackFlow {
+                trySendBlocking(State(isScreenOn = isScreenOn(), isUnlocked = isUnlocked()))
+
+                val receiver =
+                    object : BroadcastReceiver() {
+                        override fun onReceive(
+                            context: Context,
+                            intent: Intent,
+                        ) {
+                            log(TAG) { "onReceive(context=$context, intent=$intent)" }
+
+                            when (intent.action) {
+                                Intent.ACTION_SCREEN_ON -> {
+                                    runBlocking {
+                                        trySend(State(isScreenOn = true, isUnlocked = isUnlocked()))
+                                    }
+                                }
+
+                                Intent.ACTION_SCREEN_OFF -> {
+                                    runBlocking {
+                                        trySend(State(isScreenOn = false, isUnlocked = false))
+                                    }
+                                }
+
+                                Intent.ACTION_USER_PRESENT -> {
+                                    runBlocking {
+                                        trySend(State(isScreenOn = isScreenOn(), isUnlocked = true))
+                                    }
+                                }
+
+                                else -> log(TAG, ERROR) { "Unknown intent: $intent" }
+                            }
+                        }
+                    }
+
+                val intentFilter =
+                    IntentFilter().apply {
+                        addAction(Intent.ACTION_SCREEN_ON)
+                        addAction(Intent.ACTION_SCREEN_OFF)
+                        addAction(Intent.ACTION_USER_PRESENT)
+                    }
+
+                // ACTION_USER_PRESENT is not being send without RECEIVER_EXPORTED, seems like a bug?
+                ContextCompat.registerReceiver(context, receiver, intentFilter, ContextCompat.RECEIVER_EXPORTED)
+
+                awaitClose {
+                    log(TAG, VERBOSE) { "unregisterReceiver($receiver)" }
+                    context.unregisterReceiver(receiver)
+                }
+            }.setupCommonEventHandlers(TAG) { "state" }
+
+        data class State(
+            val isScreenOn: Boolean,
+            val isUnlocked: Boolean,
+        ) {
+            val isScreenAvailable: Boolean
+                get() = isScreenOn && isUnlocked
+        }
+
+        companion object {
+            private val TAG = logTag("Automation", "ScreenState")
+        }
     }
-}

@@ -19,7 +19,8 @@ class RawPathTest {
         val original = RawPath.build("test", "file")
 
         val jsonStr = json.encodeToString(APathSerializer, original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "path": "test/file"
             }
@@ -40,7 +41,8 @@ class RawPathTest {
         val original = RawPath.build("test", "file")
 
         val jsonStr = json.encodeToString(RawPath.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "path": "test/file"
             }

@@ -34,15 +34,17 @@ class SegmentExclusionTest : BaseTest() {
     @Test
     fun `custom tags`() {
         testFile.tryMkFile()
-        val original = SegmentExclusion(
-            segments = segs("test", "path"),
-            tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
-            allowPartial = true,
-            ignoreCase = true,
-        )
+        val original =
+            SegmentExclusion(
+                segments = segs("test", "path"),
+                tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
+                allowPartial = true,
+                ignoreCase = true,
+            )
 
         val jsonStr = json.encodeToString(SegmentExclusion.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "segments": [
                     "test",
@@ -63,15 +65,17 @@ class SegmentExclusionTest : BaseTest() {
     @Test
     fun `direct serialization`() {
         testFile.tryMkFile()
-        val original = SegmentExclusion(
-            segments = segs("test", "path"),
-            tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
-            allowPartial = true,
-            ignoreCase = true,
-        )
+        val original =
+            SegmentExclusion(
+                segments = segs("test", "path"),
+                tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
+                allowPartial = true,
+                ignoreCase = true,
+            )
 
         val jsonStr = json.encodeToString(SegmentExclusion.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "segments": [
                     "test",
@@ -92,15 +96,17 @@ class SegmentExclusionTest : BaseTest() {
     @Test
     fun `polymorph serialization`() {
         testFile.tryMkFile()
-        val original = SegmentExclusion(
-            segments = segs("test", "path"),
-            tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
-            allowPartial = true,
-            ignoreCase = true,
-        )
+        val original =
+            SegmentExclusion(
+                segments = segs("test", "path"),
+                tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
+                allowPartial = true,
+                ignoreCase = true,
+            )
 
         val jsonStr = json.encodeToString(ExclusionSerializer, original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "segments": [
                     "test",
@@ -120,12 +126,13 @@ class SegmentExclusionTest : BaseTest() {
 
     @Test
     fun `force typing`() {
-        val original = SegmentExclusion(
-            segments = segs("test", "path"),
-            tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
-            allowPartial = true,
-            ignoreCase = true,
-        )
+        val original =
+            SegmentExclusion(
+                segments = segs("test", "path"),
+                tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
+                allowPartial = true,
+                ignoreCase = true,
+            )
 
         shouldThrow<SerializationException> {
             val jsonStr = json.encodeToString(SegmentExclusion.serializer(), original)

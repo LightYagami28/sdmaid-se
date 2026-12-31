@@ -10,16 +10,18 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class SqueezerExtensionsTest : BaseTest() {
-    private fun image(path: String) = CompressibleImage(
-        lookup = LocalPathLookup(
-            lookedUp = LocalPath(File(path)),
-            fileType = FileType.FILE,
-            size = 1024L,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        ),
-        mimeType = CompressibleImage.MIME_TYPE_JPEG,
-    )
+    private fun image(path: String) =
+        CompressibleImage(
+            lookup =
+                LocalPathLookup(
+                    lookedUp = LocalPath(File(path)),
+                    fileType = FileType.FILE,
+                    size = 1024L,
+                    modifiedAt = Instant.EPOCH,
+                    target = null,
+                ),
+            mimeType = CompressibleImage.MIME_TYPE_JPEG,
+        )
 
     @Test
     fun `hasData is false when Data is null`() {

@@ -11,13 +11,14 @@ class SwipeDecisionConverterTest : BaseTest() {
 
     // Changing any string below is a breaking DB schema change.
     // See "Intentional rename workflow" before editing.
-    private val golden = mapOf(
-        SwipeDecision.UNDECIDED to "UNDECIDED",
-        SwipeDecision.KEEP to "KEEP",
-        SwipeDecision.DELETE to "DELETE",
-        SwipeDecision.DELETED to "DELETED",
-        SwipeDecision.DELETE_FAILED to "DELETE_FAILED",
-    )
+    private val golden =
+        mapOf(
+            SwipeDecision.UNDECIDED to "UNDECIDED",
+            SwipeDecision.KEEP to "KEEP",
+            SwipeDecision.DELETE to "DELETE",
+            SwipeDecision.DELETED to "DELETED",
+            SwipeDecision.DELETE_FAILED to "DELETE_FAILED",
+        )
 
     @Test
     fun `golden mappings cover every enum value`() {

@@ -17,13 +17,15 @@ class InstantAdapterTest : BaseTest() {
 
     @Test
     fun `serialize matches golden JSON`() {
-        val obj = TestContainer(
-            value = Instant.parse("2024-01-15T10:30:00Z"),
-        )
+        val obj =
+            TestContainer(
+                value = Instant.parse("2024-01-15T10:30:00Z"),
+            )
 
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "2024-01-15T10:30:00Z"
             }
@@ -39,9 +41,10 @@ class InstantAdapterTest : BaseTest() {
 
     @Test
     fun `round trip preserves value`() {
-        val original = TestContainer(
-            value = Instant.parse("2023-06-15T23:59:59.123Z"),
-        )
+        val original =
+            TestContainer(
+                value = Instant.parse("2023-06-15T23:59:59.123Z"),
+            )
         val jsonStr = json.encodeToString(TestContainer.serializer(), original)
         val restored = json.decodeFromString(TestContainer.serializer(), jsonStr)
         restored shouldBe original

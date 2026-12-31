@@ -33,133 +33,146 @@ class InputInjectorTest : BaseTest() {
         every { rootManager.useRoot } returns useRootFlow
         coEvery { shellOps.execute(any(), any()) } returns ShellOpsResult(0, emptyList(), emptyList())
 
-        injector = InputInjector(
-            adbManager = adbManager,
-            rootManager = rootManager,
-            shellOps = shellOps,
-        )
+        injector =
+            InputInjector(
+                adbManager = adbManager,
+                rootManager = rootManager,
+                shellOps = shellOps,
+            )
     }
 
     @Test
-    fun `canInject returns true when ADB available`() = runTest {
-        useAdbFlow.value = true
-        useRootFlow.value = false
+    fun `canInject returns true when ADB available`() =
+        runTest {
+            useAdbFlow.value = true
+            useRootFlow.value = false
 
-        injector.canInject() shouldBe true
-    }
-
-    @Test
-    fun `canInject returns true when Root available`() = runTest {
-        useAdbFlow.value = false
-        useRootFlow.value = true
-
-        injector.canInject() shouldBe true
-    }
-
-    @Test
-    fun `canInject returns false when neither ADB nor Root available`() = runTest {
-        useAdbFlow.value = false
-        useRootFlow.value = false
-
-        injector.canInject() shouldBe false
-    }
-
-    @Test
-    fun `inject executes correct shell command for DpadRight`() = runTest {
-        useAdbFlow.value = true
-
-        val cmdSlot = slot<ShellOpsCmd>()
-        coEvery { shellOps.execute(capture(cmdSlot), any()) } returns ShellOpsResult(0, emptyList(), emptyList())
-
-        injector.inject(InputInjector.Event.DpadRight)
-
-        cmdSlot.captured.cmds shouldBe listOf("input keyevent 22")
-    }
-
-    @Test
-    fun `inject executes correct shell command for DpadCenter`() = runTest {
-        useAdbFlow.value = true
-
-        val cmdSlot = slot<ShellOpsCmd>()
-        coEvery { shellOps.execute(capture(cmdSlot), any()) } returns ShellOpsResult(0, emptyList(), emptyList())
-
-        injector.inject(InputInjector.Event.DpadCenter)
-
-        cmdSlot.captured.cmds shouldBe listOf("input keyevent 23")
-    }
-
-    @Test
-    fun `inject uses ADB mode when available`() = runTest {
-        useAdbFlow.value = true
-        useRootFlow.value = false
-
-        injector.inject(InputInjector.Event.DpadRight)
-
-        coVerify { shellOps.execute(any(), ShellOps.Mode.ADB) }
-    }
-
-    @Test
-    fun `inject uses ROOT mode when ADB not available`() = runTest {
-        useAdbFlow.value = false
-        useRootFlow.value = true
-
-        injector.inject(InputInjector.Event.DpadRight)
-
-        coVerify { shellOps.execute(any(), ShellOps.Mode.ROOT) }
-    }
-
-    @Test
-    fun `inject vararg executes all events in order`() = runTest {
-        useAdbFlow.value = true
-
-        val cmds = mutableListOf<String>()
-        coEvery { shellOps.execute(any(), any()) } answers {
-            cmds.add(firstArg<ShellOpsCmd>().cmds.first())
-            ShellOpsResult(0, emptyList(), emptyList())
+            injector.canInject() shouldBe true
         }
 
-        injector.inject(
-            InputInjector.Event.DpadRight,
-            InputInjector.Event.DpadRight,
-            InputInjector.Event.DpadCenter,
-        )
+    @Test
+    fun `canInject returns true when Root available`() =
+        runTest {
+            useAdbFlow.value = false
+            useRootFlow.value = true
 
-        cmds shouldBe listOf(
-            "input keyevent 22",
-            "input keyevent 22",
-            "input keyevent 23",
-        )
-    }
+            injector.canInject() shouldBe true
+        }
 
     @Test
-    fun `tap executes correct shell command`() = runTest {
-        useAdbFlow.value = true
+    fun `canInject returns false when neither ADB nor Root available`() =
+        runTest {
+            useAdbFlow.value = false
+            useRootFlow.value = false
 
-        val cmdSlot = slot<ShellOpsCmd>()
-        coEvery { shellOps.execute(capture(cmdSlot), any()) } returns ShellOpsResult(0, emptyList(), emptyList())
-
-        injector.tap(500, 750)
-
-        cmdSlot.captured.cmds shouldBe listOf("input tap 500 750")
-    }
+            injector.canInject() shouldBe false
+        }
 
     @Test
-    fun `tap uses ADB mode when available`() = runTest {
-        useAdbFlow.value = true
-        useRootFlow.value = false
+    fun `inject executes correct shell command for DpadRight`() =
+        runTest {
+            useAdbFlow.value = true
 
-        injector.tap(100, 200)
+            val cmdSlot = slot<ShellOpsCmd>()
+            coEvery { shellOps.execute(capture(cmdSlot), any()) } returns ShellOpsResult(0, emptyList(), emptyList())
 
-        coVerify { shellOps.execute(any(), ShellOps.Mode.ADB) }
-    }
+            injector.inject(InputInjector.Event.DpadRight)
+
+            cmdSlot.captured.cmds shouldBe listOf("input keyevent 22")
+        }
 
     @Test
-    fun `tap uses ROOT mode when ADB not available`() = runTest {
-        useAdbFlow.value = false
-        useRootFlow.value = true
+    fun `inject executes correct shell command for DpadCenter`() =
+        runTest {
+            useAdbFlow.value = true
 
-        injector.tap(100, 200)
+            val cmdSlot = slot<ShellOpsCmd>()
+            coEvery { shellOps.execute(capture(cmdSlot), any()) } returns ShellOpsResult(0, emptyList(), emptyList())
 
-        coVerify { shellOps.execute(any(), ShellOps.Mode.ROOT) }
-    }
+            injector.inject(InputInjector.Event.DpadCenter)
+
+            cmdSlot.captured.cmds shouldBe listOf("input keyevent 23")
+        }
+
+    @Test
+    fun `inject uses ADB mode when available`() =
+        runTest {
+            useAdbFlow.value = true
+            useRootFlow.value = false
+
+            injector.inject(InputInjector.Event.DpadRight)
+
+            coVerify { shellOps.execute(any(), ShellOps.Mode.ADB) }
+        }
+
+    @Test
+    fun `inject uses ROOT mode when ADB not available`() =
+        runTest {
+            useAdbFlow.value = false
+            useRootFlow.value = true
+
+            injector.inject(InputInjector.Event.DpadRight)
+
+            coVerify { shellOps.execute(any(), ShellOps.Mode.ROOT) }
+        }
+
+    @Test
+    fun `inject vararg executes all events in order`() =
+        runTest {
+            useAdbFlow.value = true
+
+            val cmds = mutableListOf<String>()
+            coEvery { shellOps.execute(any(), any()) } answers {
+                cmds.add(firstArg<ShellOpsCmd>().cmds.first())
+                ShellOpsResult(0, emptyList(), emptyList())
+            }
+
+            injector.inject(
+                InputInjector.Event.DpadRight,
+                InputInjector.Event.DpadRight,
+                InputInjector.Event.DpadCenter,
+            )
+
+            cmds shouldBe
+                listOf(
+                    "input keyevent 22",
+                    "input keyevent 22",
+                    "input keyevent 23",
+                )
+        }
+
+    @Test
+    fun `tap executes correct shell command`() =
+        runTest {
+            useAdbFlow.value = true
+
+            val cmdSlot = slot<ShellOpsCmd>()
+            coEvery { shellOps.execute(capture(cmdSlot), any()) } returns ShellOpsResult(0, emptyList(), emptyList())
+
+            injector.tap(500, 750)
+
+            cmdSlot.captured.cmds shouldBe listOf("input tap 500 750")
+        }
+
+    @Test
+    fun `tap uses ADB mode when available`() =
+        runTest {
+            useAdbFlow.value = true
+            useRootFlow.value = false
+
+            injector.tap(100, 200)
+
+            coVerify { shellOps.execute(any(), ShellOps.Mode.ADB) }
+        }
+
+    @Test
+    fun `tap uses ROOT mode when ADB not available`() =
+        runTest {
+            useAdbFlow.value = false
+            useRootFlow.value = true
+
+            injector.tap(100, 200)
+
+            coVerify { shellOps.execute(any(), ShellOps.Mode.ROOT) }
+        }
 }

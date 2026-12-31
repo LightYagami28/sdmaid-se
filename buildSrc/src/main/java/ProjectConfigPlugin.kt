@@ -15,24 +15,24 @@ open class ProjectConfig {
 
     lateinit var version: Version
 
-    override fun toString(): String {
-        return "ProjectConfig($packageName, min=$minSdk, compile=$compileSdk, target=$targetSdk, version=$version)"
-    }
+    override fun toString(): String = "ProjectConfig($packageName, min=$minSdk, compile=$compileSdk, target=$targetSdk, version=$version)"
 
     fun init(project: Project) {
-        val versionProperties = Properties().apply {
-            val propsPath = File(project.rootDir, "version.properties")
-            println("Version: From $propsPath:")
-            load(FileInputStream(propsPath))
-            println("$this")
-        }
-        version = Version(
-            major = versionProperties.getProperty("project.versioning.major").toInt(),
-            minor = versionProperties.getProperty("project.versioning.minor").toInt(),
-            patch = versionProperties.getProperty("project.versioning.patch").toInt(),
-            build = versionProperties.getProperty("project.versioning.build").toInt(),
-            type = versionProperties.getProperty("project.versioning.type"),
-        )
+        val versionProperties =
+            Properties().apply {
+                val propsPath = File(project.rootDir, "version.properties")
+                println("Version: From $propsPath:")
+                load(FileInputStream(propsPath))
+                println("$this")
+            }
+        version =
+            Version(
+                major = versionProperties.getProperty("project.versioning.major").toInt(),
+                minor = versionProperties.getProperty("project.versioning.minor").toInt(),
+                patch = versionProperties.getProperty("project.versioning.patch").toInt(),
+                build = versionProperties.getProperty("project.versioning.build").toInt(),
+                type = versionProperties.getProperty("project.versioning.type"),
+            )
     }
 
     data class Version(
@@ -43,7 +43,7 @@ open class ProjectConfig {
         val type: String,
     ) {
         val name: String
-            get() = "${major}.${minor}.${patch}-$type${build}"
+            get() = "$major.$minor.$patch-$type$build"
         val code: Long
             get() = major * 10000000 + minor * 100000 + patch * 1000 + build * 10L
     }

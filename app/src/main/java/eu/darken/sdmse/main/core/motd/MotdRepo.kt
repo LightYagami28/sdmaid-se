@@ -24,59 +24,66 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class MotdRepo @Inject constructor(
-    @AppScope private val scope: CoroutineScope,
-    private val endpoint: MotdEndpoint,
-    private val settings: MotdSettings,
-    generalSettings: GeneralSettings,
-    localeManager: LocaleManager,
-) {
-    private val refreshTrigger = MutableStateFlow(UUID.randomUUID())
+class MotdRepo
+    @Inject
+    constructor(
+        @AppScope private val scope: CoroutineScope,
+        private val endpoint: MotdEndpoint,
+        private val settings: MotdSettings,
+        generalSettings: GeneralSettings,
+        localeManager: LocaleManager,
+    ) {
+        private val refreshTrigger = MutableStateFlow(UUID.randomUUID())
 
-    val motd: Flow<MotdState?> = combine(
-        refreshTrigger,
-        settings.isMotdEnabled.flow,
-        generalSettings.isOnboardingCompleted.flow,
-        localeManager.currentLocales,
-    ) { _, isEnabled, isOnboardingCompleted, locales ->
-        log(TAG, VERBOSE) { "isEnabled=$isEnabled, isOnboardingCompleted=$isOnboardingCompleted" }
+        val motd: Flow<MotdState?> =
+            combine(
+                refreshTrigger,
+                settings.isMotdEnabled.flow,
+                generalSettings.isOnboardingCompleted.flow,
+                localeManager.currentLocales,
+            ) { _, isEnabled, isOnboardingCompleted, locales ->
+                log(TAG, VERBOSE) { "isEnabled=$isEnabled, isOnboardingCompleted=$isOnboardingCompleted" }
 
-        if (!isOnboardingCompleted) {
-            log(TAG, INFO) { "Onboarding is not yet complete!" }
-            return@combine null
+                if (!isOnboardingCompleted) {
+                    log(TAG, INFO) { "Onboarding is not yet complete!" }
+                    return@combine null
+                }
+                if (!isEnabled) {
+                    log(TAG, INFO) { "MOTD is disabled." }
+                    return@combine null
+                }
+                try {
+                    val newMotd =
+                        endpoint
+                            .getMotd(locales.primary)
+                            ?.takeIf {
+                                val min = it.motd.minimumVersion
+                                min == null || BuildConfigWrap.VERSION_CODE >= min
+                            }?.takeIf {
+                                val max = it.motd.maximumVersion
+                                max == null || BuildConfigWrap.VERSION_CODE <= max
+                            }
+
+                    settings.lastMotd.value(newMotd)
+                    log(TAG) { "New MOTD is $newMotd" }
+                    newMotd
+                } catch (e: Exception) {
+                    log(TAG, ERROR) { "Failed to retrieve MOTD" }
+                    null
+                }
+            }.onStart {
+                emit(if (settings.isMotdEnabled.value()) settings.lastMotd.value() else null)
+            }.flatMapLatest { motd -> settings.lastDismissedMotd.flow.map { motd to it } }
+                .map { (motd, dismissedId) ->
+                    if (motd != null && motd.id != dismissedId) motd else null
+                }.replayingShare(scope)
+
+        suspend fun dismiss(id: UUID) {
+            log(TAG) { "dismiss($id)" }
+            settings.lastDismissedMotd.value(id)
         }
-        if (!isEnabled) {
-            log(TAG, INFO) { "MOTD is disabled." }
-            return@combine null
-        }
-        try {
-            val newMotd = endpoint.getMotd(locales.primary)
-                ?.takeIf { val min = it.motd.minimumVersion; min == null || BuildConfigWrap.VERSION_CODE >= min }
-                ?.takeIf { val max = it.motd.maximumVersion; max == null || BuildConfigWrap.VERSION_CODE <= max }
 
-            settings.lastMotd.value(newMotd)
-            log(TAG) { "New MOTD is $newMotd" }
-            newMotd
-        } catch (e: Exception) {
-            log(TAG, ERROR) { "Failed to retrieve MOTD" }
-            null
+        companion object {
+            private val TAG = logTag("Motd", "Repo")
         }
     }
-        .onStart {
-            emit(if (settings.isMotdEnabled.value()) settings.lastMotd.value() else null)
-        }
-        .flatMapLatest { motd -> settings.lastDismissedMotd.flow.map { motd to it } }
-        .map { (motd, dismissedId) ->
-            if (motd != null && motd.id != dismissedId) motd else null
-        }
-        .replayingShare(scope)
-
-    suspend fun dismiss(id: UUID) {
-        log(TAG) { "dismiss(${id})" }
-        settings.lastDismissedMotd.value(id)
-    }
-
-    companion object {
-        private val TAG = logTag("Motd", "Repo")
-    }
-}

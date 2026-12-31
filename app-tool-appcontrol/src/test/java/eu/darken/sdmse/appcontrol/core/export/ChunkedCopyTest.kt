@@ -25,13 +25,17 @@ class ChunkedCopyTest : BaseTest() {
         val job = Job()
         var reads = 0
         val upstream = Buffer().write(ByteArray(chunk * 3))
-        val source = object : ForwardingSource(upstream) {
-            override fun read(sink: Buffer, byteCount: Long): Long {
-                reads++
-                job.cancel()
-                return super.read(sink, byteCount)
+        val source =
+            object : ForwardingSource(upstream) {
+                override fun read(
+                    sink: Buffer,
+                    byteCount: Long,
+                ): Long {
+                    reads++
+                    job.cancel()
+                    return super.read(sink, byteCount)
+                }
             }
-        }
         val sink = Buffer()
 
         shouldThrow<CancellationException> { copyChunked(source.buffer(), sink, job) }
@@ -44,16 +48,21 @@ class ChunkedCopyTest : BaseTest() {
     fun `the stream copy stops after the chunk that was in flight`() {
         val job = Job()
         var reads = 0
-        val input = object : InputStream() {
-            override fun read(): Int = throw UnsupportedOperationException("Chunk reads only")
+        val input =
+            object : InputStream() {
+                override fun read(): Int = throw UnsupportedOperationException("Chunk reads only")
 
-            override fun read(b: ByteArray, off: Int, len: Int): Int {
-                reads++
-                job.cancel()
-                b.fill(1, off, off + len)
-                return len
+                override fun read(
+                    b: ByteArray,
+                    off: Int,
+                    len: Int,
+                ): Int {
+                    reads++
+                    job.cancel()
+                    b.fill(1, off, off + len)
+                    return len
+                }
             }
-        }
         val output = ByteArrayOutputStream()
 
         shouldThrow<CancellationException> { copyChunked(input, output, job) }

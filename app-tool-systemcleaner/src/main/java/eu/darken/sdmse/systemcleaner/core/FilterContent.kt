@@ -10,7 +10,7 @@ data class FilterContent(
     val icon: ImageVector,
     val label: CaString,
     val description: CaString,
-    val items: Collection<SystemCleanerFilter.Match>
+    val items: Collection<SystemCleanerFilter.Match>,
 ) {
     val size: Long
         get() = items.sumOf { it.lookup.size }

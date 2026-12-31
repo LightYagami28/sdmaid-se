@@ -6,15 +6,15 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.squeezer.core.tasks.SqueezerProcessTask
-import eu.darken.sdmse.squeezer.R as SqueezerR
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.squeezer.R as SqueezerR
 
 /**
  * The Squeezer card used to render neither progress nor a result: a full compression drains the
@@ -26,17 +26,19 @@ class SqueezerDashboardCardTest : BaseComposeRobolectricTest() {
 
     private var cancels = 0
 
-    private val result = SqueezerProcessTask.Success(
-        affectedSpace = 34 * 1024 * 1024L,
-        affectedPaths = emptySet(),
-        processedCount = 2,
-    )
+    private val result =
+        SqueezerProcessTask.Success(
+            affectedSpace = 34 * 1024 * 1024L,
+            affectedPaths = emptySet(),
+            processedCount = 2,
+        )
 
-    private val progress = Progress.Data(
-        primary = "Compressing images".toCaString(),
-        secondary = "".toCaString(),
-        count = Progress.Count.Counter(current = 1, max = 2),
-    )
+    private val progress =
+        Progress.Data(
+            primary = "Compressing images".toCaString(),
+            secondary = "".toCaString(),
+            count = Progress.Count.Counter(current = 1, max = 2),
+        )
 
     private fun setContent(
         progress: Progress.Data? = null,
@@ -45,14 +47,15 @@ class SqueezerDashboardCardTest : BaseComposeRobolectricTest() {
         composeRule.setContent {
             PreviewWrapper {
                 SqueezerDashboardCard(
-                    item = SqueezerDashboardCardItem(
-                        data = null,
-                        isInitializing = false,
-                        progress = progress,
-                        result = result,
-                        onViewDetails = {},
-                        onCancel = { cancels++ },
-                    ),
+                    item =
+                        SqueezerDashboardCardItem(
+                            data = null,
+                            isInitializing = false,
+                            progress = progress,
+                            result = result,
+                            onViewDetails = {},
+                            onCancel = { cancels++ },
+                        ),
                 )
             }
         }
@@ -66,8 +69,7 @@ class SqueezerDashboardCardTest : BaseComposeRobolectricTest() {
 
     private fun cancelButton() = composeRule.onNodeWithText(context.getString(CommonR.string.general_cancel_action))
 
-    private fun configureButton() =
-        composeRule.onNodeWithText(context.getString(CommonR.string.general_configure_action))
+    private fun configureButton() = composeRule.onNodeWithText(context.getString(CommonR.string.general_configure_action))
 
     @Test
     fun `without progress or result the card shows its description`() {
@@ -91,14 +93,15 @@ class SqueezerDashboardCardTest : BaseComposeRobolectricTest() {
         composeRule.setContent {
             PreviewWrapper {
                 SqueezerDashboardCard(
-                    item = SqueezerDashboardCardItem(
-                        data = null,
-                        isInitializing = false,
-                        progress = liveProgress.value,
-                        result = result,
-                        onViewDetails = {},
-                        onCancel = { cancels++ },
-                    ),
+                    item =
+                        SqueezerDashboardCardItem(
+                            data = null,
+                            isInitializing = false,
+                            progress = liveProgress.value,
+                            result = result,
+                            onViewDetails = {},
+                            onCancel = { cancels++ },
+                        ),
                 )
             }
         }

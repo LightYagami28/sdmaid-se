@@ -39,12 +39,14 @@ import kotlin.math.min
 class ZoomImageRequestsTest : BaseTest() {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val tempDir: File = createTempDirectory("zoom-image-requests").toFile()
-    private val imageLoader = ImageLoader.Builder(context)
-        .diskCache(null)
-        .memoryCache(null)
-        .dispatcher(Dispatchers.Unconfined)
-        .interceptorDispatcher(Dispatchers.Unconfined)
-        .build()
+    private val imageLoader =
+        ImageLoader
+            .Builder(context)
+            .diskCache(null)
+            .memoryCache(null)
+            .dispatcher(Dispatchers.Unconfined)
+            .interceptorDispatcher(Dispatchers.Unconfined)
+            .build()
 
     @After
     fun teardown() {
@@ -54,9 +56,11 @@ class ZoomImageRequestsTest : BaseTest() {
 
     @Test
     fun `request is capped with inexact precision and fit scale`() {
-        val request = ImageRequest.Builder(context)
-            .capZoomDecodeSize()
-            .build()
+        val request =
+            ImageRequest
+                .Builder(context)
+                .capZoomDecodeSize()
+                .build()
 
         runBlocking { request.sizeResolver.size() } shouldBe Size(MAX, MAX)
         request.precision shouldBe Precision.INEXACT
@@ -106,7 +110,10 @@ class ZoomImageRequestsTest : BaseTest() {
         decode(file).config shouldBe Bitmap.Config.RGBA_F16
     }
 
-    private fun assertCapped(srcWidth: Int, srcHeight: Int) {
+    private fun assertCapped(
+        srcWidth: Int,
+        srcHeight: Int,
+    ) {
         val bitmap = decode(jpegFixture(srcWidth, srcHeight))
 
         bitmap.width shouldBeLessThanOrEqual MAX
@@ -123,7 +130,10 @@ class ZoomImageRequestsTest : BaseTest() {
         bitmap.byteCount shouldBeLessThan 100 * 1024 * 1024
     }
 
-    private fun jpegFixture(width: Int, height: Int): File {
+    private fun jpegFixture(
+        width: Int,
+        height: Int,
+    ): File {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
         val file = File(tempDir, "${width}x$height.jpg")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 80, it) }
@@ -131,15 +141,18 @@ class ZoomImageRequestsTest : BaseTest() {
         return file
     }
 
-    private fun decode(file: File): Bitmap = runBlocking {
-        val request = ImageRequest.Builder(context)
-            .data(file)
-            .capZoomDecodeSize()
-            .allowHardware(false)
-            .build()
-        val result = imageLoader.execute(request) as SuccessResult
-        (result.drawable as BitmapDrawable).bitmap
-    }
+    private fun decode(file: File): Bitmap =
+        runBlocking {
+            val request =
+                ImageRequest
+                    .Builder(context)
+                    .data(file)
+                    .capZoomDecodeSize()
+                    .allowHardware(false)
+                    .build()
+            val result = imageLoader.execute(request) as SuccessResult
+            (result.drawable as BitmapDrawable).bitmap
+        }
 
     companion object {
         private const val CANVAS_LIMIT = 100L * 1024 * 1024

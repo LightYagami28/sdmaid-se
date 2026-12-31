@@ -51,9 +51,10 @@ internal fun InventorySetupCard(
         Text(
             text = stringResource(R.string.setup_inventory_card_body),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
 
         // An incomplete list or a failed probe is left to the limitation boxes below: they already carry
@@ -61,9 +62,10 @@ internal fun InventorySetupCard(
         // error header with strictly less information.
         if (item.state.missingPermission.isEmpty() && item.state.access is InventoryAccess.Valid) {
             Row(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -127,9 +129,10 @@ internal fun InventorySetupCard(
         if (item.state.missingPermission.isNotEmpty()) {
             Button(
                 onClick = item.onGrantAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
             ) {
                 Text(stringResource(CommonR.string.general_grant_access_action))
             }
@@ -140,9 +143,10 @@ internal fun InventorySetupCard(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
     }
 }
@@ -152,16 +156,18 @@ internal fun InventorySetupCard(
 private fun InventorySetupCardInvalidPreview() {
     PreviewWrapper {
         InventorySetupCard(
-            item = InventorySetupCardItem(
-                state = InventorySetupModule.Result(
-                    missingPermission = emptySet(),
-                    access = InventorySetupModule.InventoryAccess.Incomplete,
-                    settingsIntent = Intent(),
+            item =
+                InventorySetupCardItem(
+                    state =
+                        InventorySetupModule.Result(
+                            missingPermission = emptySet(),
+                            access = InventorySetupModule.InventoryAccess.Incomplete,
+                            settingsIntent = Intent(),
+                        ),
+                    onGrantAction = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onGrantAction = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }
@@ -171,16 +177,18 @@ private fun InventorySetupCardInvalidPreview() {
 private fun InventorySetupCardProbeFailedPreview() {
     PreviewWrapper {
         InventorySetupCard(
-            item = InventorySetupCardItem(
-                state = InventorySetupModule.Result(
-                    missingPermission = emptySet(),
-                    access = InventorySetupModule.InventoryAccess.ProbeFailed,
-                    settingsIntent = Intent(),
+            item =
+                InventorySetupCardItem(
+                    state =
+                        InventorySetupModule.Result(
+                            missingPermission = emptySet(),
+                            access = InventorySetupModule.InventoryAccess.ProbeFailed,
+                            settingsIntent = Intent(),
+                        ),
+                    onGrantAction = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onGrantAction = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }
@@ -190,16 +198,18 @@ private fun InventorySetupCardProbeFailedPreview() {
 private fun InventorySetupCardMissingPermissionPreview() {
     PreviewWrapper {
         InventorySetupCard(
-            item = InventorySetupCardItem(
-                state = InventorySetupModule.Result(
-                    missingPermission = setOf(Permission.GET_INSTALLED_APPS),
-                    access = InventorySetupModule.InventoryAccess.NotChecked,
-                    settingsIntent = Intent(),
+            item =
+                InventorySetupCardItem(
+                    state =
+                        InventorySetupModule.Result(
+                            missingPermission = setOf(Permission.GET_INSTALLED_APPS),
+                            access = InventorySetupModule.InventoryAccess.NotChecked,
+                            settingsIntent = Intent(),
+                        ),
+                    onGrantAction = {},
+                    onHelp = {},
+                    onRetry = {},
                 ),
-                onGrantAction = {},
-                onHelp = {},
-                onRetry = {},
-            ),
         )
     }
 }

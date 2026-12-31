@@ -13,11 +13,13 @@ import javax.inject.Singleton
 
 /** FOSS-only. On a GPLAY restore this section has no matching contributor and is skipped. */
 @Singleton
-class FossUpdateSettingsBackupContributor @Inject constructor(
-    settings: FossUpdateSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "updater.foss"
-}
+class FossUpdateSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: FossUpdateSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "updater.foss"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

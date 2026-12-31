@@ -15,17 +15,19 @@ import javax.inject.Singleton
 
 /** Backs up swipe sessions + their items (valid on a same-device restore; cross-device sessions point at absent paths). */
 @Singleton
-class SwipeDbBackupContributor @Inject constructor(
-    @ApplicationContext context: Context,
-    db: SwiperRoomDb,
-) : RoomDbBackupContributor(
-    sqliteProvider = { db.openHelper.writableDatabase },
-    dbFileProvider = { context.getDatabasePath("swiper.db") },
-    tables = listOf("swipe_sessions", "swipe_items"),
-    onRestored = { db.invalidationTracker.refreshAsync() },
-) {
-    override val key = "swiper.db"
-}
+class SwipeDbBackupContributor
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        db: SwiperRoomDb,
+    ) : RoomDbBackupContributor(
+            sqliteProvider = { db.openHelper.writableDatabase },
+            dbFileProvider = { context.getDatabasePath("swiper.db") },
+            tables = listOf("swipe_sessions", "swipe_items"),
+            onRestored = { db.invalidationTracker.refreshAsync() },
+        ) {
+        override val key = "swiper.db"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

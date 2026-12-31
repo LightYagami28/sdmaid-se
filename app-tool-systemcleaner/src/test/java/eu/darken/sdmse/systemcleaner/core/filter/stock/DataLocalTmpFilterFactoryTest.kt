@@ -28,42 +28,51 @@ class DataLocalTmpFilterFactoryTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = DataLocalTmpFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        DataLocalTmpFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
-        neg(DataArea.Type.DATA, "local", Flag.Dir)
-        neg(DataArea.Type.DATA, "local/tmp", Flag.Dir)
-        pos(DataArea.Type.DATA, "local/tmp/$rngString", Flag.Dir)
-        pos(DataArea.Type.DATA, "local/tmp/$rngString", Flag.File)
-        confirm(create())
-    }
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
+            neg(DataArea.Type.DATA, "local", Flag.Dir)
+            neg(DataArea.Type.DATA, "local/tmp", Flag.Dir)
+            pos(DataArea.Type.DATA, "local/tmp/$rngString", Flag.Dir)
+            pos(DataArea.Type.DATA, "local/tmp/$rngString", Flag.File)
+            confirm(create())
+        }
 
-    @Test fun `only with root`() = runTest {
-        DataLocalTmpFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterLocalTmpEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(true)
-            }
-        ).isEnabled() shouldBe true
+    @Test fun `only with root`() =
+        runTest {
+            DataLocalTmpFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterLocalTmpEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(true)
+                        },
+                ).isEnabled() shouldBe true
 
-        DataLocalTmpFilter.Factory(
-            settings = mockk<SystemCleanerSettings>().apply {
-                coEvery { filterLocalTmpEnabled } returns mockDataStoreValue(true)
-            },
-            filterProvider = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { useRoot } returns flowOf(false)
-            }
-        ).isEnabled() shouldBe false
-    }
+            DataLocalTmpFilter
+                .Factory(
+                    settings =
+                        mockk<SystemCleanerSettings>().apply {
+                            coEvery { filterLocalTmpEnabled } returns mockDataStoreValue(true)
+                        },
+                    filterProvider = mockk(),
+                    rootManager =
+                        mockk<RootManager>().apply {
+                            every { useRoot } returns flowOf(false)
+                        },
+                ).isEnabled() shouldBe false
+        }
 }

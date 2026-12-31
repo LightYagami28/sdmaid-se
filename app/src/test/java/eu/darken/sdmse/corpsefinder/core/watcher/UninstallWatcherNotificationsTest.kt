@@ -32,7 +32,9 @@ class UninstallWatcherNotificationsTest : BaseTest() {
     private val notificationManager: NotificationManager
         get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    private class RecordingContext(base: Context) : ContextWrapper(base) {
+    private class RecordingContext(
+        base: Context,
+    ) : ContextWrapper(base) {
         var packageManagerCalls = 0
 
         override fun getPackageManager(): PackageManager {

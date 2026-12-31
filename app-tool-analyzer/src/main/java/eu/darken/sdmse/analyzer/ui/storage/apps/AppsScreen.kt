@@ -10,14 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.Close
 import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import eu.darken.sdmse.common.compose.layout.SdmListDefaults
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -33,15 +32,15 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.analyzer.R
 import eu.darken.sdmse.analyzer.ui.AppsRoute
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.AppIconExtraSlot
+import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.layout.plusBottom
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -52,6 +51,7 @@ import eu.darken.sdmse.common.getSpanCount
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AppsScreenHost(
@@ -106,18 +106,20 @@ internal fun AppsScreen(
                             placeholder = { Text(stringResource(CommonR.string.general_search_action)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(focusRequester),
                         )
                     } else {
                         Column {
                             Text(stringResource(R.string.analyzer_storage_content_title))
-                            val subtitle = if (state.isSearchActive) {
-                                pluralStringResource(CommonR.plurals.result_x_items, state.apps.size, state.apps.size)
-                            } else {
-                                state.storage?.label?.get(context) ?: ""
-                            }
+                            val subtitle =
+                                if (state.isSearchActive) {
+                                    pluralStringResource(CommonR.plurals.result_x_items, state.apps.size, state.apps.size)
+                                } else {
+                                    state.storage?.label?.get(context) ?: ""
+                                }
                             if (subtitle.isNotEmpty()) {
                                 Text(
                                     text = subtitle,
@@ -158,16 +160,18 @@ internal fun AppsScreen(
     ) { paddingValues ->
         ProgressOverlay(
             data = state.progress,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
             extraSlot = AppIconExtraSlot,
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(context.getSpanCount(widthDp = 360)),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                    .plusBottom(SdmListDefaults.ContentBottomSpacing),
+                contentPadding =
+                    PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        .plusBottom(SdmListDefaults.ContentBottomSpacing),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

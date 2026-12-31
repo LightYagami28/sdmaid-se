@@ -58,64 +58,71 @@ class SAFDocFileTest : BaseTest() {
     fun `test tree uri no segments`() {
         SAFDocFile.buildTreeUri(
             Uri.parse("content://auth.ority/tree/primary%3A"),
-            emptyList()
+            emptyList(),
         ) shouldBe Uri.parse("content://auth.ority/tree/primary%3A/document/primary%3A")
 
-        SAFDocFile.buildTreeUri(
-            Uri.parse("content://auth.ority/tree/primary%3A"),
-            emptyList()
-        ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A"
+        SAFDocFile
+            .buildTreeUri(
+                Uri.parse("content://auth.ority/tree/primary%3A"),
+                emptyList(),
+            ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A"
     }
 
     @Test
     fun `test tree uri 1 segment`() {
-        SAFDocFile.buildTreeUri(
-            Uri.parse("content://auth.ority/tree/primary%3A"),
-            listOf("segment1")
-        ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Fsegment1"
+        SAFDocFile
+            .buildTreeUri(
+                Uri.parse("content://auth.ority/tree/primary%3A"),
+                listOf("segment1"),
+            ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Fsegment1"
     }
 
     @Test
     fun `test tree uri 2 segments`() {
-        SAFDocFile.buildTreeUri(
-            Uri.parse("content://auth.ority/tree/primary%3A"),
-            listOf("segment1", "segment2")
-        ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Fsegment1%2Fsegment2"
+        SAFDocFile
+            .buildTreeUri(
+                Uri.parse("content://auth.ority/tree/primary%3A"),
+                listOf("segment1", "segment2"),
+            ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Fsegment1%2Fsegment2"
     }
 
     @Test
     fun `test tree uri 2 empty segment`() {
-        SAFDocFile.buildTreeUri(
-            Uri.parse("content://auth.ority/tree/primary%3A"),
-            listOf("")
-        ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2F"
+        SAFDocFile
+            .buildTreeUri(
+                Uri.parse("content://auth.ority/tree/primary%3A"),
+                listOf(""),
+            ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2F"
     }
 
     @Test
     fun `test tree seperator addition`() {
-        SAFDocFile.buildTreeUri(
-            Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata"),
-            listOf("com.samsung.android.smartmirroring")
-        )
-            .toString() shouldBe "content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata/document/primary%3AAndroid%2Fdata%2Fcom.samsung.android.smartmirroring"
+        SAFDocFile
+            .buildTreeUri(
+                Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata"),
+                listOf("com.samsung.android.smartmirroring"),
+            ).toString() shouldBe
+            "content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata/document/primary%3AAndroid%2Fdata%2Fcom.samsung.android.smartmirroring"
     }
 
     @Test
     fun `test tree uri with repeated first crumb`() {
         // Separators are placed by position: a later crumb repeating the first one used to lose its
         // separator and get glued to its predecessor.
-        SAFDocFile.buildTreeUri(
-            Uri.parse("content://auth.ority/tree/primary%3A"),
-            listOf("files", "cache", "files")
-        ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Ffiles%2Fcache%2Ffiles"
+        SAFDocFile
+            .buildTreeUri(
+                Uri.parse("content://auth.ority/tree/primary%3A"),
+                listOf("files", "cache", "files"),
+            ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Ffiles%2Fcache%2Ffiles"
     }
 
     @Test
     fun `test tree uri with repeated non-first crumb`() {
-        SAFDocFile.buildTreeUri(
-            Uri.parse("content://auth.ority/tree/primary%3A"),
-            listOf("files", "cache", "cache")
-        ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Ffiles%2Fcache%2Fcache"
+        SAFDocFile
+            .buildTreeUri(
+                Uri.parse("content://auth.ority/tree/primary%3A"),
+                listOf("files", "cache", "cache"),
+            ).toString() shouldBe "content://auth.ority/tree/primary%3A/document/primary%3A%2Ffiles%2Fcache%2Fcache"
     }
 
     @Test
@@ -126,7 +133,7 @@ class SAFDocFileTest : BaseTest() {
         DocumentsContract.isDocumentUri(harness.context, strangerUri) shouldBe false
 
         SAFDocFile.fromTreeUri(harness.context, harness.contentResolver, strangerUri).uri shouldBe
-                DocumentsContract.buildDocumentUriUsingTree(strangerUri, FakeDocumentsProvider.ROOT_ID)
+            DocumentsContract.buildDocumentUriUsingTree(strangerUri, FakeDocumentsProvider.ROOT_ID)
     }
 
     @Test
@@ -136,7 +143,7 @@ class SAFDocFileTest : BaseTest() {
         // A plain tree uri is not a document uri, registered or not, so both take the same branch.
         DocumentsContract.isDocumentUri(harness.context, harness.treeUri) shouldBe false
         SAFDocFile.fromTreeUri(harness.context, harness.contentResolver, harness.treeUri).uri shouldBe
-                DocumentsContract.buildDocumentUriUsingTree(harness.treeUri, FakeDocumentsProvider.ROOT_ID)
+            DocumentsContract.buildDocumentUriUsingTree(harness.treeUri, FakeDocumentsProvider.ROOT_ID)
 
         // A tree-scoped *document* uri only resolves as one because of the PackageManager registration.
         val docUri = harness.docUri("dir")
@@ -146,12 +153,13 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `name, exists, type, length and lastModified`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                dir("dir", lastModified = 1000L)
-                file("dir/file.txt", content = "12345", lastModified = 2000L)
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    dir("dir", lastModified = 1000L)
+                    file("dir/file.txt", content = "12345", lastModified = 2000L)
+                },
+            )
 
         harness.docFile("dir", "file.txt").apply {
             name shouldBe "file.txt"
@@ -182,30 +190,33 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `listFiles returns the children`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("dir/one.txt")
-                file("dir/two.txt")
-                dir("dir/sub")
-                file("other.txt")
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("dir/one.txt")
+                    file("dir/two.txt")
+                    dir("dir/sub")
+                    file("other.txt")
+                },
+            )
 
-        harness.docFile("dir").listFiles().map { it.uri } shouldContainExactly listOf(
-            harness.docUri("dir", "one.txt"),
-            harness.docUri("dir", "two.txt"),
-            harness.docUri("dir", "sub"),
-        )
+        harness.docFile("dir").listFiles().map { it.uri } shouldContainExactly
+            listOf(
+                harness.docUri("dir", "one.txt"),
+                harness.docUri("dir", "two.txt"),
+                harness.docUri("dir", "sub"),
+            )
     }
 
     @Test
     fun `hasChildren answers from the child cursor alone`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("populated/file.txt")
-                dir("empty")
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("populated/file.txt")
+                    dir("empty")
+                },
+            )
 
         harness.docFile("populated").hasChildren() shouldBe true
         harness.docFile("empty").hasChildren() shouldBe false
@@ -232,14 +243,15 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `listChildDisplayNames returns every child name`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("dir/one.txt")
-                file("dir/two.txt")
-                dir("dir/sub")
-                file("other.txt")
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("dir/one.txt")
+                    file("dir/two.txt")
+                    dir("dir/sub")
+                    file("other.txt")
+                },
+            )
 
         harness.docFile("dir").listChildDisplayNames() shouldBe setOf("one.txt", "two.txt", "sub")
         harness.docFile("dir", "sub").listChildDisplayNames() shouldBe emptySet()
@@ -247,12 +259,13 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `listChildDisplayNames skips rows without a display name`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("dir/named.txt")
-                file("dir/nameless.txt", nullDisplayName = true)
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("dir/named.txt")
+                    file("dir/nameless.txt", nullDisplayName = true)
+                },
+            )
 
         harness.docFile("dir").listChildDisplayNames() shouldBe setOf("named.txt")
     }
@@ -267,7 +280,7 @@ class SAFDocFileTest : BaseTest() {
                 parentId = "root:dir",
                 displayName = "twin.txt",
                 mimeType = "application/octet-stream",
-            )
+            ),
         )
 
         harness.docFile("dir").listChildDisplayNames() shouldBe setOf("twin.txt")
@@ -310,12 +323,13 @@ class SAFDocFileTest : BaseTest() {
     fun `readDisplayNameStrict propagates what name swallows`() {
         // "We couldn't ask" must not read as "the provider supplies no display name", otherwise a
         // caller that verifies the name it asked for accepts whatever it got instead.
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("dir/file.txt")
-                file("dir/nameless.txt", nullDisplayName = true)
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("dir/file.txt")
+                    file("dir/nameless.txt", nullDisplayName = true)
+                },
+            )
         val docFile = harness.docFile("dir", "file.txt")
 
         docFile.readDisplayNameStrict() shouldBe "file.txt"
@@ -331,12 +345,13 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `findFile matches by display name`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("dir/wanted.txt")
-                file("dir/other.txt")
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("dir/wanted.txt")
+                    file("dir/other.txt")
+                },
+            )
 
         harness.docFile("dir").findFile("wanted.txt")!!.uri shouldBe harness.docUri("dir", "wanted.txt")
     }
@@ -369,10 +384,11 @@ class SAFDocFileTest : BaseTest() {
         newDir.uri shouldBe harness.docUri("dir", "newdir")
         harness.provider.node("dir", "newdir")!!.mimeType shouldBe Document.MIME_TYPE_DIR
 
-        harness.provider.createdDocuments shouldContainExactly listOf(
-            "root:dir" to "new.bin",
-            "root:dir" to "newdir",
-        )
+        harness.provider.createdDocuments shouldContainExactly
+            listOf(
+                "root:dir" to "new.bin",
+                "root:dir" to "newdir",
+            )
     }
 
     @Test
@@ -427,11 +443,12 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `readable truth table`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("dir/file.txt")
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("dir/file.txt")
+                },
+            )
 
         // Grant allows read + document has a mime type
         harness.docFile("dir", "file.txt").readable shouldBe true
@@ -445,15 +462,16 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `writable truth table`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                file("deletable", flags = Document.FLAG_SUPPORTS_DELETE)
-                file("writable", flags = Document.FLAG_SUPPORTS_WRITE)
-                file("inert", flags = 0)
-                dir("createable", flags = Document.FLAG_DIR_SUPPORTS_CREATE)
-                dir("inertdir", flags = 0)
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    file("deletable", flags = Document.FLAG_SUPPORTS_DELETE)
+                    file("writable", flags = Document.FLAG_SUPPORTS_WRITE)
+                    file("inert", flags = 0)
+                    dir("createable", flags = Document.FLAG_DIR_SUPPORTS_CREATE)
+                    dir("inertdir", flags = 0)
+                },
+            )
 
         harness.docFile("deletable").writable shouldBe true
         harness.docFile("writable").writable shouldBe true
@@ -488,12 +506,13 @@ class SAFDocFileTest : BaseTest() {
     @Test
     fun `setPermissions propagates a failure to open the descriptor`() {
         // openPFD sits outside the try in SAFDocFile.setPermissions, so this does not return false.
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                dir("dir")
-                file("unopenable.txt", openable = false)
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    dir("dir")
+                    file("unopenable.txt", openable = false)
+                },
+            )
 
         shouldThrow<FileNotFoundException> { harness.docFile("dir").setPermissions(Permissions(0b111000000)) }
         shouldThrow<FileNotFoundException> {
@@ -528,12 +547,13 @@ class SAFDocFileTest : BaseTest() {
     @Test
     fun `setOwnership propagates a failure to open the descriptor`() {
         // openPFD sits outside the try in SAFDocFile.setOwnership too.
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                dir("dir")
-                file("unopenable.txt", openable = false)
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    dir("dir")
+                    file("unopenable.txt", openable = false)
+                },
+            )
 
         shouldThrow<FileNotFoundException> { harness.docFile("dir").setOwnership(Ownership(1000L, 1000L)) }
         shouldThrow<FileNotFoundException> {
@@ -569,12 +589,13 @@ class SAFDocFileTest : BaseTest() {
 
     @Test
     fun `fstat returns null when the descriptor can not be opened`() {
-        val harness = harness(
-            FakeDocumentsProvider.tree {
-                dir("dir")
-                file("unopenable.txt", openable = false)
-            }
-        )
+        val harness =
+            harness(
+                FakeDocumentsProvider.tree {
+                    dir("dir")
+                    file("unopenable.txt", openable = false)
+                },
+            )
 
         harness.docFile("dir").fstat().shouldBeNull()
         harness.docFile("unopenable.txt").fstat().shouldBeNull()

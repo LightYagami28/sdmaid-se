@@ -20,44 +20,47 @@ import eu.darken.sdmse.common.user.UserManager2
 import javax.inject.Inject
 
 @Reusable
-class DataSystemCEModule @Inject constructor(
-    private val userManager2: UserManager2,
-    private val gatewaySwitch: GatewaySwitch,
-) : DataAreaModule {
-    override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {
-        val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
+class DataSystemCEModule
+    @Inject
+    constructor(
+        private val userManager2: UserManager2,
+        private val gatewaySwitch: GatewaySwitch,
+    ) : DataAreaModule {
+        override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {
+            val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
 
-        if (!gateway.hasRoot()) {
-            log(TAG, INFO) { "LocalGateway has no root, skipping." }
-            return emptySet()
+            if (!gateway.hasRoot()) {
+                log(TAG, INFO) { "LocalGateway has no root, skipping." }
+                return emptySet()
+            }
+
+            return firstPass
+                .filter { it.type == DataArea.Type.DATA && it.hasFlags(DataArea.Flag.PRIMARY) }
+                .map { parentArea ->
+                    userManager2.allUsers().map { profile ->
+                        DataArea(
+                            type = DataArea.Type.DATA_SYSTEM_CE,
+                            path = parentArea.path.child("system_ce", profile.handle.handleId.toString()),
+                            userHandle = profile.handle,
+                            flags = parentArea.flags,
+                        )
+                    }
+                }.flatten()
+                .filter {
+                    val canRead = it.path.canRead(gatewaySwitch)
+                    if (!canRead) log(TAG) { "Can't read $it" }
+                    canRead
+                }
         }
 
-        return firstPass
-            .filter { it.type == DataArea.Type.DATA && it.hasFlags(DataArea.Flag.PRIMARY) }
-            .map { parentArea ->
-                userManager2.allUsers().map { profile ->
-                    DataArea(
-                        type = DataArea.Type.DATA_SYSTEM_CE,
-                        path = parentArea.path.child("system_ce", profile.handle.handleId.toString()),
-                        userHandle = profile.handle,
-                        flags = parentArea.flags,
-                    )
-                }
-            }
-            .flatten()
-            .filter {
-                val canRead = it.path.canRead(gatewaySwitch)
-                if (!canRead) log(TAG) { "Can't read $it" }
-                canRead
-            }
-    }
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: DataSystemCEModule): DataAreaModule
+        }
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: DataSystemCEModule): DataAreaModule
+        companion object {
+            val TAG: String = logTag("DataArea", "Module", "DataSystemCE")
+        }
     }
-
-    companion object {
-        val TAG: String = logTag("DataArea", "Module", "DataSystemCE")
-    }
-}

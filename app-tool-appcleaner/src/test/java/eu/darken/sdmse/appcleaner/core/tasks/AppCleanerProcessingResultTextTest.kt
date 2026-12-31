@@ -19,13 +19,15 @@ class AppCleanerProcessingResultTextTest : BaseTest() {
         count: Int,
         stoppedEarly: AppCleanerTask.StopReason?,
         skipped: Int = 0,
-    ) = AppCleanerProcessingTask.Success(
-        affectedSpace = 1024L,
-        affectedPaths = emptySet(),
-        affectedCount = count,
-        stoppedEarly = stoppedEarly,
-        skippedCount = skipped,
-    ).primaryInfo.get(context)
+    ) = AppCleanerProcessingTask
+        .Success(
+            affectedSpace = 1024L,
+            affectedPaths = emptySet(),
+            affectedCount = count,
+            stoppedEarly = stoppedEarly,
+            skippedCount = skipped,
+        ).primaryInfo
+        .get(context)
 
     @Test
     fun `a completed run just states what was deleted`() {

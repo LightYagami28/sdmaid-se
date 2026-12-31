@@ -23,12 +23,13 @@ class PathExclusionTest : BaseTest() {
     }
 
     @Test
-    fun `match local path`() = runTest {
-        val excl = PathExclusion(LocalPath.build("test", "path"))
-        excl.match(LocalPath.build("test", "path")) shouldBe true
-        excl.match(LocalPath.build("testpath")) shouldBe false
-        excl.match(LocalPath.build()) shouldBe false
-    }
+    fun `match local path`() =
+        runTest {
+            val excl = PathExclusion(LocalPath.build("test", "path"))
+            excl.match(LocalPath.build("test", "path")) shouldBe true
+            excl.match(LocalPath.build("testpath")) shouldBe false
+            excl.match(LocalPath.build()) shouldBe false
+        }
 
     @Test
     fun `id keeps the persisted prefix`() {
@@ -39,13 +40,15 @@ class PathExclusionTest : BaseTest() {
     @Test
     fun `custom tags`() {
         testFile.tryMkFile()
-        val original = PathExclusion(
-            path = LocalPath.build("test", "path"),
-            tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER)
-        )
+        val original =
+            PathExclusion(
+                path = LocalPath.build("test", "path"),
+                tags = setOf(Exclusion.Tag.DEDUPLICATOR, Exclusion.Tag.APPCLEANER),
+            )
 
         val jsonStr = json.encodeToString(PathExclusion.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "path": {
                     "file": "/test/path"
@@ -66,7 +69,8 @@ class PathExclusionTest : BaseTest() {
         val original = PathExclusion(LocalPath.build("test", "path"))
 
         val jsonStr = json.encodeToString(PathExclusion.serializer(), original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "path": {
                     "file": "/test/path"
@@ -86,7 +90,8 @@ class PathExclusionTest : BaseTest() {
         val original = PathExclusion(LocalPath.build("test", "path"))
 
         val jsonStr = json.encodeToString(ExclusionSerializer, original)
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "path": {
                     "file": "/test/path"
@@ -105,20 +110,22 @@ class PathExclusionTest : BaseTest() {
     @Test
     fun `legacy JSON with pathType in nested path deserializes correctly`() {
         val legacyJson = """{"path":{"file":"/storage/emulated/0/DCIM","pathType":"LOCAL"},"tags":["GENERAL"]}"""
-        val expected = PathExclusion(
-            path = LocalPath.build("/storage/emulated/0/DCIM"),
-            tags = setOf(Exclusion.Tag.GENERAL),
-        )
+        val expected =
+            PathExclusion(
+                path = LocalPath.build("/storage/emulated/0/DCIM"),
+                tags = setOf(Exclusion.Tag.GENERAL),
+            )
         json.decodeFromString(PathExclusion.serializer(), legacyJson) shouldBe expected
     }
 
     @Test
     fun `legacy JSON with pathType via polymorphic deserializer`() {
         val legacyJson = """{"path":{"file":"/test/path","pathType":"LOCAL"},"tags":["APPCLEANER","DEDUPLICATOR"]}"""
-        val expected = PathExclusion(
-            path = LocalPath.build("test", "path"),
-            tags = setOf(Exclusion.Tag.APPCLEANER, Exclusion.Tag.DEDUPLICATOR),
-        )
+        val expected =
+            PathExclusion(
+                path = LocalPath.build("test", "path"),
+                tags = setOf(Exclusion.Tag.APPCLEANER, Exclusion.Tag.DEDUPLICATOR),
+            )
         json.decodeFromString(ExclusionSerializer, legacyJson) shouldBe expected
     }
 

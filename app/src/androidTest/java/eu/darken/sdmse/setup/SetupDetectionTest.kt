@@ -138,20 +138,21 @@ class SetupDetectionTest : BaseAppFlowTest() {
     // Root access stays incomplete throughout, so its card proves the list is still Setup's.
     private fun awaitSetupScreen() = awaitListItem(hasText(str(R.string.setup_root_card_title)))
 
-    private fun isGranted(permission: String): Boolean =
-        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    private fun isGranted(permission: String): Boolean = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     private fun enabledAccessibilityServices(): List<String> =
-        shell("settings get secure ${Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES}").trim()
+        shell("settings get secure ${Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES}")
+            .trim()
             .takeUnless { it == "null" }
             ?.split(':')
             ?.filter { it.isNotEmpty() }
             ?: emptyList()
 
-    private fun writeEnabledAccessibilityServices(services: List<String>) = when {
-        services.isEmpty() -> shell("settings delete secure ${Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES}")
-        else -> shell("settings put secure ${Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES} ${services.joinToString(":")}")
-    }
+    private fun writeEnabledAccessibilityServices(services: List<String>) =
+        when {
+            services.isEmpty() -> shell("settings delete secure ${Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES}")
+            else -> shell("settings put secure ${Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES} ${services.joinToString(":")}")
+        }
 
     // A bound service dumps by label only, e.g. `Service[label=SD Maid SE, feedbackType[], …]`. Ours has no label of
     // its own, so it shows the app label.
@@ -161,8 +162,9 @@ class SetupDetectionTest : BaseAppFlowTest() {
     }
 
     @Suppress("DEPRECATION")
-    private fun usageStatsMode(): Int = (context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager)
-        .checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, context.applicationInfo.uid, pkg)
+    private fun usageStatsMode(): Int =
+        (context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager)
+            .checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, context.applicationInfo.uid, pkg)
 
     companion object {
         private const val ACS_CLASS = "eu.darken.sdmse.automation.core.AutomationService"

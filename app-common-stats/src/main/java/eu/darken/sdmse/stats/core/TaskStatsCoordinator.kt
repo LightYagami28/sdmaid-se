@@ -18,55 +18,56 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class TaskStatsCoordinator @Inject constructor(
-    @AppScope private val appScope: CoroutineScope,
-    private val taskSubmitter: TaskSubmitter,
-    private val statsRepo: StatsRepo,
-    private val storageRescue: StorageRescue,
-) {
-    private val isStarted = AtomicBoolean(false)
+class TaskStatsCoordinator
+    @Inject
+    constructor(
+        @AppScope private val appScope: CoroutineScope,
+        private val taskSubmitter: TaskSubmitter,
+        private val statsRepo: StatsRepo,
+        private val storageRescue: StorageRescue,
+    ) {
+        private val isStarted = AtomicBoolean(false)
 
-    fun start() {
-        if (!isStarted.compareAndSet(false, true)) return
+        fun start() {
+            if (!isStarted.compareAndSet(false, true)) return
 
-        taskSubmitter.state
-            .map { state -> state.tasks.associateBy { task -> task.id } }
-            .withPrevious()
-            .onEach { (oldTasks, newTasks) ->
-                val oldById = oldTasks ?: emptyMap()
-                val newlyCompleted = newTasks.values.filter { task ->
-                    task.isComplete && oldById[task.id]?.isComplete != true
-                }
-                newlyCompleted.forEach { task ->
-                    try {
-                        statsRepo.report(task)
-                    } catch (e: Exception) {
-                        log(TAG, WARN) { "Failed to report task ${task.id}: ${e.asLog()}" }
+            taskSubmitter.state
+                .map { state -> state.tasks.associateBy { task -> task.id } }
+                .withPrevious()
+                .onEach { (oldTasks, newTasks) ->
+                    val oldById = oldTasks ?: emptyMap()
+                    val newlyCompleted =
+                        newTasks.values.filter { task ->
+                            task.isComplete && oldById[task.id]?.isComplete != true
+                        }
+                    newlyCompleted.forEach { task ->
+                        try {
+                            statsRepo.report(task)
+                        } catch (e: Exception) {
+                            log(TAG, WARN) { "Failed to report task ${task.id}: ${e.asLog()}" }
+                        }
                     }
-                }
-            }
-            .launchIn(appScope)
+                }.launchIn(appScope)
 
-        taskSubmitter.state
-            .map { it.isIdle }
-            .distinctUntilChanged()
-            .withPrevious()
-            .onEach { (oldIdle, newIdle) ->
-                if (oldIdle == false && newIdle) {
-                    try {
-                        statsRepo.recordSnapshot(force = true)
-                    } catch (e: Exception) {
-                        log(TAG, WARN) { "Failed to record idle snapshot: ${e.asLog()}" }
+            taskSubmitter.state
+                .map { it.isIdle }
+                .distinctUntilChanged()
+                .withPrevious()
+                .onEach { (oldIdle, newIdle) ->
+                    if (oldIdle == false && newIdle) {
+                        try {
+                            statsRepo.recordSnapshot(force = true)
+                        } catch (e: Exception) {
+                            log(TAG, WARN) { "Failed to record idle snapshot: ${e.asLog()}" }
+                        }
+                        // restoreIfPossible() catches all non-cancellation exceptions internally,
+                        // so a wrapper try/catch here would be dead code.
+                        storageRescue.restoreIfPossible()
                     }
-                    // restoreIfPossible() catches all non-cancellation exceptions internally,
-                    // so a wrapper try/catch here would be dead code.
-                    storageRescue.restoreIfPossible()
-                }
-            }
-            .launchIn(appScope)
-    }
+                }.launchIn(appScope)
+        }
 
-    companion object {
-        private val TAG = logTag("Stats", "TaskCoordinator")
+        companion object {
+            private val TAG = logTag("Stats", "TaskCoordinator")
+        }
     }
-}

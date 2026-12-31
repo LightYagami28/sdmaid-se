@@ -22,16 +22,13 @@ val ACSNodeInfo.textVariants: Set<String>
 
         return setOf(
             target,
-            target.replace(' ', ' ')
+            target.replace(' ', ' '),
         )
     }
 
-fun ACSNodeInfo.textMatchesAny(candidates: Collection<String>): Boolean =
-    candidates.any { textMatches(it) }
+fun ACSNodeInfo.textMatchesAny(candidates: Collection<String>): Boolean = candidates.any { textMatches(it) }
 
-fun ACSNodeInfo.textMatches(candidate: String): Boolean {
-    return textVariants.any { it.equals(candidate, ignoreCase = true) }
-}
+fun ACSNodeInfo.textMatches(candidate: String): Boolean = textVariants.any { it.equals(candidate, ignoreCase = true) }
 
 fun ACSNodeInfo.textContainsAny(candidates: Collection<String>): Boolean =
     candidates.any { candidate -> textVariants.any { it.contains(candidate, ignoreCase = true) } }
@@ -45,38 +42,25 @@ val ACSNodeInfo.contentDescVariants: Set<String>
         return setOf(target, target.replace(' ', ' '))
     }
 
-fun ACSNodeInfo.contentDescMatches(candidate: String): Boolean {
-    return contentDescVariants.any { it.equals(candidate, ignoreCase = true) }
-}
+fun ACSNodeInfo.contentDescMatches(candidate: String): Boolean = contentDescVariants.any { it.equals(candidate, ignoreCase = true) }
 
-fun ACSNodeInfo.contentDescMatchesAny(candidates: Collection<String>): Boolean =
-    candidates.any { contentDescMatches(it) }
+fun ACSNodeInfo.contentDescMatchesAny(candidates: Collection<String>): Boolean = candidates.any { contentDescMatches(it) }
 
-fun ACSNodeInfo.idMatches(id: String): Boolean {
-    return viewIdResourceName == id
-}
+fun ACSNodeInfo.idMatches(id: String): Boolean = viewIdResourceName == id
 
-fun ACSNodeInfo.idContains(id: String): Boolean {
-    return viewIdResourceName?.contains(id) == true
-}
+fun ACSNodeInfo.idContains(id: String): Boolean = viewIdResourceName?.contains(id) == true
 
-fun ACSNodeInfo.isClickyButton(): Boolean {
-    return isClickable && className == "android.widget.Button"
-}
+fun ACSNodeInfo.isClickyButton(): Boolean = isClickable && className == "android.widget.Button"
 
-fun ACSNodeInfo.isTextView(): Boolean {
-    return className == "android.widget.TextView"
-}
+fun ACSNodeInfo.isTextView(): Boolean = className == "android.widget.TextView"
 
-fun ACSNodeInfo.isRadioButton(): Boolean {
-    return className == "android.widget.RadioButton"
-}
+fun ACSNodeInfo.isRadioButton(): Boolean = className == "android.widget.RadioButton"
 
 fun ACSNodeInfo.children() = (0 until childCount).mapNotNull { getChild(it) }
 
 fun ACSNodeInfo.findParentOrNull(
     maxNesting: Int = 3,
-    predicate: (ACSNodeInfo) -> Boolean
+    predicate: (ACSNodeInfo) -> Boolean,
 ): ACSNodeInfo? {
     var target = this.parent ?: return null
     for (i in 1..maxNesting) {
@@ -96,30 +80,31 @@ fun ACSNodeInfo.getRoot(maxNesting: Int = 15 /*AOSP*/): ACSNodeInfo {
     return target
 }
 
-fun ACSNodeInfo.crawl(debug: Boolean = Bugs.isTrace): Sequence<CrawledNode> = sequence {
-    try {
-        if (this@crawl.getChild(0) == null) {
-            this@crawl.refresh().let { log(TAG) { "Refresh success: $it" } }
+fun ACSNodeInfo.crawl(debug: Boolean = Bugs.isTrace): Sequence<CrawledNode> =
+    sequence {
+        try {
+            if (this@crawl.getChild(0) == null) {
+                this@crawl.refresh().let { log(TAG) { "Refresh success: $it" } }
+            }
+        } catch (e: Exception) {
+            log(TAG, WARN) { "Null crawl failed to refresh: ${e.asLog()}" }
         }
-    } catch (e: Exception) {
-        log(TAG, WARN) { "Null crawl failed to refresh: ${e.asLog()}" }
-    }
 
-    val queue = LinkedBlockingDeque<CrawledNode>()
-    queue.add(CrawledNode(this@crawl, 0))
+        val queue = LinkedBlockingDeque<CrawledNode>()
+        queue.add(CrawledNode(this@crawl, 0))
 
-    while (!queue.isEmpty()) {
-        val cur = queue.poll()!!
+        while (!queue.isEmpty()) {
+            val cur = queue.poll()!!
 
-        if (debug) log(TAG, VERBOSE) { cur.infoShort }
+            if (debug) log(TAG, VERBOSE) { cur.infoShort }
 
-        yield(cur)
+            yield(cur)
 
-        cur.node.children().reversed().forEach { child ->
-            queue.addFirst(CrawledNode(child, cur.level + 1))
+            cur.node.children().reversed().forEach { child ->
+                queue.addFirst(CrawledNode(child, cur.level + 1))
+            }
         }
     }
-}
 
 // Recursive
 fun ACSNodeInfo.scrollNode(): Boolean {

@@ -12,9 +12,7 @@ import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 
 @Composable
-fun SdmLoadingState(
-    modifier: Modifier = Modifier,
-) {
+fun SdmLoadingState(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,

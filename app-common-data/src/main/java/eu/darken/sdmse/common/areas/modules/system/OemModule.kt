@@ -26,46 +26,51 @@ import javax.inject.Inject
  * https://github.com/d4rken/sdmaid-public/issues/441
  */
 @Reusable
-class OemModule @Inject constructor(
-    private val userManager2: UserManager2,
-    private val gatewaySwitch: GatewaySwitch,
-) : DataAreaModule {
-    override suspend fun firstPass(): Collection<DataArea> {
-        val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
+class OemModule
+    @Inject
+    constructor(
+        private val userManager2: UserManager2,
+        private val gatewaySwitch: GatewaySwitch,
+    ) : DataAreaModule {
+        override suspend fun firstPass(): Collection<DataArea> {
+            val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
 
-        if (!gateway.hasRoot()) {
-            log(TAG, INFO) { "LocalGateway has no root, skipping." }
-            return emptySet()
-        }
+            if (!gateway.hasRoot()) {
+                log(TAG, INFO) { "LocalGateway has no root, skipping." }
+                return emptySet()
+            }
 
-        val originalPath = File("/oem")
-        val resolvedPath = try {
-            originalPath.canonicalFile
-        } catch (e: IOException) {
-            log(TAG, ERROR) { "Failed to resolve canonical oem path" }
-            originalPath
-        }
-        val finalPath = LocalPath.build(resolvedPath)
-        return if (finalPath.canRead(gatewaySwitch)) {
-            setOf(
-                DataArea(
-                    type = DataArea.Type.OEM,
-                    path = LocalPath.build(resolvedPath),
-                    userHandle = userManager2.systemUser().handle,
-                    flags = emptySet(),
+            val originalPath = File("/oem")
+            val resolvedPath =
+                try {
+                    originalPath.canonicalFile
+                } catch (e: IOException) {
+                    log(TAG, ERROR) { "Failed to resolve canonical oem path" }
+                    originalPath
+                }
+            val finalPath = LocalPath.build(resolvedPath)
+            return if (finalPath.canRead(gatewaySwitch)) {
+                setOf(
+                    DataArea(
+                        type = DataArea.Type.OEM,
+                        path = LocalPath.build(resolvedPath),
+                        userHandle = userManager2.systemUser().handle,
+                        flags = emptySet(),
+                    ),
                 )
-            )
-        } else {
-            emptySet()
+            } else {
+                emptySet()
+            }
+        }
+
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: OemModule): DataAreaModule
+        }
+
+        companion object {
+            val TAG = logTag("DataArea", "Module", "Oem")
         }
     }
-
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: OemModule): DataAreaModule
-    }
-
-    companion object {
-        val TAG = logTag("DataArea", "Module", "Oem")
-    }
-}

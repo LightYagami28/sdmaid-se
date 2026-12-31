@@ -26,14 +26,19 @@ object AcsSimulation {
 
     private fun flags(): Set<String> {
         if (!BuildConfigWrap.DEBUG) return emptySet()
-        val raw = try {
-            @SuppressLint("PrivateApi")
-            val clazz = Class.forName("android.os.SystemProperties")
-            clazz.getMethod("get", String::class.java).invoke(null, PROP) as String
-        } catch (e: Exception) {
-            ""
-        }
-        return raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        val raw =
+            try {
+                @SuppressLint("PrivateApi")
+                val clazz = Class.forName("android.os.SystemProperties")
+                clazz.getMethod("get", String::class.java).invoke(null, PROP) as String
+            } catch (e: Exception) {
+                ""
+            }
+        return raw
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
     }
 
     fun windowRoot(root: ACSNodeInfo): ACSNodeInfo {
@@ -41,7 +46,10 @@ object AcsSimulation {
         return HidingNode(root) { it.packageName == SETTINGS_PKG && it.viewIdResourceName in STORAGE_ACTION_IDS }
     }
 
-    fun cacheStats(pkg: String, bytes: Long?): Long? {
+    fun cacheStats(
+        pkg: String,
+        bytes: Long?,
+    ): Long? {
         if ("freeze_cache_stats" !in flags() || bytes == null) return bytes
         val frozen = frozenStats.getOrPut(pkg) { bytes }
         if (frozen != bytes) log(TAG, INFO) { "freeze_cache_stats: $pkg read $bytes, answering $frozen" }
@@ -52,11 +60,11 @@ object AcsSimulation {
         private val node: ACSNodeInfo,
         private val hidden: (ACSNodeInfo) -> Boolean,
     ) : ACSNodeInfo by node {
-
         private var cachedChildren: List<ACSNodeInfo>? = null
         private val visibleChildren: List<ACSNodeInfo>
-            get() = cachedChildren
-                ?: (0 until node.childCount).mapNotNull { node.getChild(it) }.filterNot(hidden).also { cachedChildren = it }
+            get() =
+                cachedChildren
+                    ?: (0 until node.childCount).mapNotNull { node.getChild(it) }.filterNot(hidden).also { cachedChildren = it }
 
         override fun refresh(): Boolean = node.refresh().also { cachedChildren = null }
 

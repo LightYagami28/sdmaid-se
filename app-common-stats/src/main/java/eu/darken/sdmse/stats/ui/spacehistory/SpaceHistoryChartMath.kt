@@ -8,7 +8,10 @@ import kotlin.math.min
 
 internal object SpaceHistoryChartMath {
     /** Per 1-px column keeps the first, min-value, max-value and last point, in original order. */
-    fun downsampleIndices(xs: FloatArray, values: LongArray): IntArray {
+    fun downsampleIndices(
+        xs: FloatArray,
+        values: LongArray,
+    ): IntArray {
         val size = xs.size
         val out = IntArray(size)
         var count = 0
@@ -40,7 +43,11 @@ internal object SpaceHistoryChartMath {
         return out.copyOf(count)
     }
 
-    fun interpolateUsed(times: LongArray, used: LongArray, t: Long): Double? {
+    fun interpolateUsed(
+        times: LongArray,
+        used: LongArray,
+        t: Long,
+    ): Double? {
         if (times.isEmpty()) return null
 
         var low = 0
@@ -68,7 +75,10 @@ internal object SpaceHistoryChartMath {
     }
 
     /** Index of the x position closest to [x]; on a tie the earlier one wins, -1 when [xs] is empty. */
-    fun nearestIndex(xs: FloatArray, x: Float): Int {
+    fun nearestIndex(
+        xs: FloatArray,
+        x: Float,
+    ): Int {
         var bestIndex = -1
         var bestDist = Float.MAX_VALUE
         for (i in xs.indices) {
@@ -81,19 +91,31 @@ internal object SpaceHistoryChartMath {
         return bestIndex
     }
 
-    fun yFraction(value: Double, min: Long, spread: Long): Float = if (spread <= 0L) {
-        0.5f
-    } else {
-        ((value - min) / spread).toFloat()
-    }
+    fun yFraction(
+        value: Double,
+        min: Long,
+        spread: Long,
+    ): Float =
+        if (spread <= 0L) {
+            0.5f
+        } else {
+            ((value - min) / spread).toFloat()
+        }
 
     /** Date and time skeleton for one reading; the year only shows outside the current year. */
-    fun readingSkeleton(date: LocalDate, today: LocalDate, is24Hour: Boolean): String {
+    fun readingSkeleton(
+        date: LocalDate,
+        today: LocalDate,
+        is24Hour: Boolean,
+    ): String {
         val dateSkeleton = if (includeYear(date, date, today)) "yMMMd" else "MMMd"
         val timeSkeleton = if (is24Hour) "Hm" else "hm"
         return dateSkeleton + timeSkeleton
     }
 
-    fun includeYear(start: LocalDate, end: LocalDate, today: LocalDate): Boolean =
-        start.year != end.year || end.year != today.year
+    fun includeYear(
+        start: LocalDate,
+        end: LocalDate,
+        today: LocalDate,
+    ): Boolean = start.year != end.year || end.year != today.year
 }

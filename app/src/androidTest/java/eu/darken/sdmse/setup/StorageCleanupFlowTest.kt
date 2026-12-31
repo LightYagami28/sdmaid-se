@@ -96,8 +96,9 @@ class StorageCleanupFlowTest : BaseAppFlowTest() {
 
     /** The way a user grants it, so the app's own handling of the result runs. */
     private fun grantStorageThroughTheCard(scenario: ActivityScenario<MainActivity>) {
-        val grant = hasText(str(CommonR.string.general_grant_access_action)) and
-            hasAnySibling(hasText(str(R.string.setup_manage_storage_card_body)))
+        val grant =
+            hasText(str(CommonR.string.general_grant_access_action)) and
+                hasAnySibling(hasText(str(R.string.setup_manage_storage_card_body)))
         awaitListItem(grant)
         composeRule.onNode(grant).performClick()
         composeRule.waitForIdle()
@@ -105,28 +106,31 @@ class StorageCleanupFlowTest : BaseAppFlowTest() {
         if (Build.VERSION.SDK_INT >= 30) {
             // The "All files access" page has a single switch.
             val allFilesSwitch = By.pkg(SETTINGS_PKG).checkable(true)
-            val switch = device.wait(Until.findObject(allFilesSwitch), SYSTEM_UI_TIMEOUT_MS)
-                ?: failWithScreen("All files access switch not found")
+            val switch =
+                device.wait(Until.findObject(allFilesSwitch), SYSTEM_UI_TIMEOUT_MS)
+                    ?: failWithScreen("All files access switch not found")
             switch.click()
             if (device.wait(Until.hasObject(allFilesSwitch.checked(true)), SYSTEM_UI_TIMEOUT_MS) != true) {
                 failWithScreen("All files access switch didn't turn on")
             }
             scenario.pressBackUntilResumed()
         } else {
-            val allow = device.wait(Until.findObject(By.res(ALLOW_BUTTON)), SYSTEM_UI_TIMEOUT_MS)
-                ?: failWithScreen("Permission dialog's allow button not found")
+            val allow =
+                device.wait(Until.findObject(By.res(ALLOW_BUTTON)), SYSTEM_UI_TIMEOUT_MS)
+                    ?: failWithScreen("Permission dialog's allow button not found")
             allow.click()
         }
     }
 
-    private fun hasStorageAccess(): Boolean = when {
-        Build.VERSION.SDK_INT >= 30 -> Environment.isExternalStorageManager()
-        else -> isGranted(Manifest.permission.WRITE_EXTERNAL_STORAGE) &&
-            isGranted(Manifest.permission.READ_EXTERNAL_STORAGE)
-    }
+    private fun hasStorageAccess(): Boolean =
+        when {
+            Build.VERSION.SDK_INT >= 30 -> Environment.isExternalStorageManager()
+            else ->
+                isGranted(Manifest.permission.WRITE_EXTERNAL_STORAGE) &&
+                    isGranted(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
 
-    private fun isGranted(permission: String): Boolean =
-        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    private fun isGranted(permission: String): Boolean = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     companion object {
         private const val PLANT_DIR = "/sdcard/Download/sdmse-dashboard-flow"

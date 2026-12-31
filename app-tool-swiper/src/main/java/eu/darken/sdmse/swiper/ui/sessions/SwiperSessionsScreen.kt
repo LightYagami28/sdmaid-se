@@ -1,7 +1,6 @@
 package eu.darken.sdmse.swiper.ui.sessions
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,16 +16,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.Add
-import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
-import eu.darken.sdmse.common.compose.layout.SdmListDefaults
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -44,9 +39,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.ScrollAwareFab
+import eu.darken.sdmse.common.compose.layout.SdmListDefaults
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -63,16 +61,30 @@ import eu.darken.sdmse.swiper.ui.sessions.items.SwiperSessionsHeaderCard
 import eu.darken.sdmse.swiper.ui.sessions.items.SwiperSessionsUpgradeCard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import eu.darken.sdmse.common.R as CommonR
 
-private data class PendingRename(val sessionId: String, val currentLabel: String?)
-private data class PendingFilter(val sessionId: String, val current: FileTypeFilter)
-private data class PendingSort(val sessionId: String, val current: SortOrder)
-private data class PendingScanWarn(val sessionId: String, val sensitivePaths: List<APath>)
+private data class PendingRename(
+    val sessionId: String,
+    val currentLabel: String?,
+)
+
+private data class PendingFilter(
+    val sessionId: String,
+    val current: FileTypeFilter,
+)
+
+private data class PendingSort(
+    val sessionId: String,
+    val current: SortOrder,
+)
+
+private data class PendingScanWarn(
+    val sessionId: String,
+    val sensitivePaths: List<APath>,
+)
 
 @Composable
-fun SwiperSessionsScreenHost(
-    vm: SwiperSessionsViewModel = hiltViewModel(),
-) {
+fun SwiperSessionsScreenHost(vm: SwiperSessionsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -165,9 +177,10 @@ internal fun SwiperSessionsScreen(
     ) { paddingValues ->
         LazyColumn(
             state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
             contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + SdmListDefaults.FabClearance),
         ) {
             if (state.areSessionsLoaded && state.sessionsWithStats.isEmpty()) {
@@ -184,8 +197,9 @@ internal fun SwiperSessionsScreen(
             }
             itemsIndexed(state.sessionsWithStats) { index, entry ->
                 val sessionId = entry.session.sessionId
-                val displayLabel = entry.session.label
-                    ?: context.getString(R.string.swiper_session_default_label, index + 1)
+                val displayLabel =
+                    entry.session.label
+                        ?: context.getString(R.string.swiper_session_default_label, index + 1)
                 SwiperSessionRow(
                     sessionWithStats = entry,
                     position = index + 1,
@@ -253,22 +267,25 @@ internal fun SwiperSessionsScreen(
         val pathsLabel = req.sensitivePaths.joinToString("\n") { it.userReadablePath.get(context) }
         SdmConfirmDialog(
             title = stringResource(R.string.swiper_sensitive_root_warning_title),
-            message = stringResource(
-                R.string.swiper_sensitive_root_warning_message,
-                pathsLabel,
-            ),
+            message =
+                stringResource(
+                    R.string.swiper_sensitive_root_warning_message,
+                    pathsLabel,
+                ),
             onDismissRequest = { pendingScanWarn = null },
-            positive = SdmDialogAction(
-                label = stringResource(R.string.swiper_sensitive_root_warning_continue_action),
-                onClick = {
-                    pendingScanWarn = null
-                    if (state.areasUnavailable) showAreasUnavailable = true else onScan(req.sessionId)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingScanWarn = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(R.string.swiper_sensitive_root_warning_continue_action),
+                    onClick = {
+                        pendingScanWarn = null
+                        if (state.areasUnavailable) showAreasUnavailable = true else onScan(req.sessionId)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingScanWarn = null },
+                ),
         )
     }
 
@@ -277,17 +294,19 @@ internal fun SwiperSessionsScreen(
             title = stringResource(R.string.swiper_discard_session_confirmation_title),
             message = stringResource(R.string.swiper_discard_session_confirmation_message),
             onDismissRequest = { pendingDiscard = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_remove_action),
-                onClick = {
-                    pendingDiscard = null
-                    onDiscard(sessionId)
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDiscard = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_remove_action),
+                    onClick = {
+                        pendingDiscard = null
+                        onDiscard(sessionId)
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDiscard = null },
+                ),
         )
     }
 
@@ -296,10 +315,11 @@ internal fun SwiperSessionsScreen(
             title = stringResource(R.string.swiper_session_risky_label),
             message = stringResource(R.string.swiper_session_risky_info_message),
             onDismissRequest = { showRiskyInfo = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_close_action),
-                onClick = { showRiskyInfo = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_close_action),
+                    onClick = { showRiskyInfo = false },
+                ),
         )
     }
 
@@ -308,10 +328,11 @@ internal fun SwiperSessionsScreen(
             title = stringResource(CommonR.string.general_error_label),
             message = stringResource(CommonR.string.general_data_areas_unavailable_message),
             onDismissRequest = { showAreasUnavailable = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_close_action),
-                onClick = { showAreasUnavailable = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_close_action),
+                    onClick = { showAreasUnavailable = false },
+                ),
         )
     }
 }
@@ -388,11 +409,31 @@ private fun FileTypeFilterDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                CategoryRow(R.string.swiper_file_type_category_images, R.string.swiper_file_type_category_images_subtitle, images) { images = it }
-                CategoryRow(R.string.swiper_file_type_category_videos, R.string.swiper_file_type_category_videos_subtitle, videos) { videos = it }
-                CategoryRow(R.string.swiper_file_type_category_audio, R.string.swiper_file_type_category_audio_subtitle, audio) { audio = it }
-                CategoryRow(R.string.swiper_file_type_category_documents, R.string.swiper_file_type_category_documents_subtitle, documents) { documents = it }
-                CategoryRow(R.string.swiper_file_type_category_archives, R.string.swiper_file_type_category_archives_subtitle, archives) { archives = it }
+                CategoryRow(R.string.swiper_file_type_category_images, R.string.swiper_file_type_category_images_subtitle, images) {
+                    images =
+                        it
+                }
+                CategoryRow(R.string.swiper_file_type_category_videos, R.string.swiper_file_type_category_videos_subtitle, videos) {
+                    videos =
+                        it
+                }
+                CategoryRow(
+                    R.string.swiper_file_type_category_audio,
+                    R.string.swiper_file_type_category_audio_subtitle,
+                    audio,
+                ) { audio = it }
+                CategoryRow(
+                    R.string.swiper_file_type_category_documents,
+                    R.string.swiper_file_type_category_documents_subtitle,
+                    documents,
+                ) {
+                    documents =
+                        it
+                }
+                CategoryRow(R.string.swiper_file_type_category_archives, R.string.swiper_file_type_category_archives_subtitle, archives) {
+                    archives =
+                        it
+                }
                 OutlinedTextField(
                     value = customExtensions,
                     onValueChange = { customExtensions = it },
@@ -404,13 +445,14 @@ private fun FileTypeFilterDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val categories = buildSet {
-                    if (images) add(FileTypeCategory.IMAGES)
-                    if (videos) add(FileTypeCategory.VIDEOS)
-                    if (audio) add(FileTypeCategory.AUDIO)
-                    if (documents) add(FileTypeCategory.DOCUMENTS)
-                    if (archives) add(FileTypeCategory.ARCHIVES)
-                }
+                val categories =
+                    buildSet {
+                        if (images) add(FileTypeCategory.IMAGES)
+                        if (videos) add(FileTypeCategory.VIDEOS)
+                        if (audio) add(FileTypeCategory.AUDIO)
+                        if (documents) add(FileTypeCategory.DOCUMENTS)
+                        if (archives) add(FileTypeCategory.ARCHIVES)
+                    }
                 onApply(FileTypeFilter(categories, FileTypeFilter.parseCustomExtensions(customExtensions)))
             }) {
                 Text(stringResource(R.string.swiper_file_type_filter_apply_action))
@@ -432,9 +474,10 @@ private fun CategoryRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = checked, onClick = { onCheckedChange(!checked) }),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .selectable(selected = checked, onClick = { onCheckedChange(!checked) }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
@@ -466,14 +509,14 @@ private fun SortOrderDialog(
             Column {
                 SortOrder.entries.forEach { order ->
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = order == current,
-                                role = Role.RadioButton,
-                                onClick = { onSelect(order) },
-                            )
-                            .heightIn(min = 48.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = order == current,
+                                    role = Role.RadioButton,
+                                    onClick = { onSelect(order) },
+                                ).heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -503,12 +546,13 @@ private fun SortOrderDialog(
 private fun SwiperSessionsScreenEmptyPreview() {
     PreviewWrapper {
         SwiperSessionsScreen(
-            stateSource = MutableStateFlow(
-                SwiperSessionsViewModel.State(
-                    areSessionsLoaded = true,
-                    isPro = false,
+            stateSource =
+                MutableStateFlow(
+                    SwiperSessionsViewModel.State(
+                        areSessionsLoaded = true,
+                        isPro = false,
+                    ),
                 ),
-            ),
         )
     }
 }

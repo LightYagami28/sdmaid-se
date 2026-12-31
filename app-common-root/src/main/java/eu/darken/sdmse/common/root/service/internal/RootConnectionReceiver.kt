@@ -25,9 +25,11 @@ import java.lang.ref.WeakReference
  * This class handles receiving the (wrapped) Binder interface, casting it to your own interface,
  * and handling connection state.
  */
-//@SuppressWarnings({"unused", "WeakerAccess", "Convert2Diamond", "TryWithIdenticalCatches"})
+// @SuppressWarnings({"unused", "WeakerAccess", "Convert2Diamond", "TryWithIdenticalCatches"})
 @Keep
-abstract class RootConnectionReceiver(private val pairingCode: String) {
+abstract class RootConnectionReceiver(
+    private val pairingCode: String,
+) {
     private val tag = logTag("Root", "Connection", "Receiver", pairingCode)
     private val handlerThread: HandlerThread by lazy {
         HandlerThread("javaroot:RootConnectionReceiver#$pairingCode")
@@ -44,72 +46,82 @@ abstract class RootConnectionReceiver(private val pairingCode: String) {
     private var contextRef: WeakReference<Context>? = null
 
     @Volatile private var binder: IBinder? = null
+
     @Volatile private var internalIpc: RootConnection? = null
+
     @Volatile private var inEvent = false
+
     @Volatile private var disconnectAfterEvent = false
 
     private val filter = IntentFilter(BROADCAST_ACTION)
-    private val deathRecipient = DeathRecipient {
-        synchronized(binderSync) {
-            clearBinder()
-            binderSync.notifyAll()
+    private val deathRecipient =
+        DeathRecipient {
+            synchronized(binderSync) {
+                clearBinder()
+                binderSync.notifyAll()
+            }
         }
-    }
 
     /**
      * Actual BroadcastReceiver that handles receiving the RootConnection interface, sets up
      * an on-death callback, and says hello to the other side.
      */
-    private val receiver: BroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == null || intent.action != BROADCAST_ACTION) {
-                log(tag, WARN) { "Received unexpected intent: $intent" }
-                return
-            }
-
-            val bundle = intent.getBundleExtra(BROADCAST_EXTRA)
-            if (bundle == null) {
-                log(tag, WARN) { "Intent is missing a bundle" }
-                return
-            }
-
-            val code = bundle.getString(BROADCAST_CODE)
-            if (code != this@RootConnectionReceiver.pairingCode) {
-                log(tag, ERROR) { "Received invalid code, $code instead of ${this@RootConnectionReceiver.pairingCode}" }
-                return
-            }
-
-            val received: IBinder = bundle.getBinder(BROADCAST_BINDER)
-                ?: throw IllegalArgumentException("Intent is missing IBinder")
-
-            try {
-                received.linkToDeath(deathRecipient, 0)
-            } catch (e: RemoteException) {
-                throw e
-            }
-
-            synchronized(binderSync) {
-                binder = received
-                internalIpc = RootConnection.Stub.asInterface(binder).also {
-                    log(tag) { "Saved internalIpc=$it" }
-                    try {
-                        log(tag) { "hello($self)" }
-                        // we send over our own Binder that the other end can linkToDeath with
-                        it.hello(self)
-
-                        // schedule a call to doOnConnectRunnable so we stop blocking the receiver
-                        handler.post {
-                            synchronized(binderSync) { doOnConnect() }
-                        }
-                    } catch (e: RemoteException) {
-                        log(tag, ERROR) { "hello() failed: $it <-> $self" }
-                    }
+    private val receiver: BroadcastReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) {
+                if (intent.action == null || intent.action != BROADCAST_ACTION) {
+                    log(tag, WARN) { "Received unexpected intent: $intent" }
+                    return
                 }
 
-                binderSync.notifyAll()
+                val bundle = intent.getBundleExtra(BROADCAST_EXTRA)
+                if (bundle == null) {
+                    log(tag, WARN) { "Intent is missing a bundle" }
+                    return
+                }
+
+                val code = bundle.getString(BROADCAST_CODE)
+                if (code != this@RootConnectionReceiver.pairingCode) {
+                    log(tag, ERROR) { "Received invalid code, $code instead of ${this@RootConnectionReceiver.pairingCode}" }
+                    return
+                }
+
+                val received: IBinder =
+                    bundle.getBinder(BROADCAST_BINDER)
+                        ?: throw IllegalArgumentException("Intent is missing IBinder")
+
+                try {
+                    received.linkToDeath(deathRecipient, 0)
+                } catch (e: RemoteException) {
+                    throw e
+                }
+
+                synchronized(binderSync) {
+                    binder = received
+                    internalIpc =
+                        RootConnection.Stub.asInterface(binder).also {
+                            log(tag) { "Saved internalIpc=$it" }
+                            try {
+                                log(tag) { "hello($self)" }
+                                // we send over our own Binder that the other end can linkToDeath with
+                                it.hello(self)
+
+                                // schedule a call to doOnConnectRunnable so we stop blocking the receiver
+                                handler.post {
+                                    synchronized(binderSync) { doOnConnect() }
+                                }
+                            } catch (e: RemoteException) {
+                                log(tag, ERROR) { "hello() failed: $it <-> $self" }
+                            }
+                        }
+
+                    binderSync.notifyAll()
+                }
             }
         }
-    }
 
     /**
      * Note that if this constructor is called in the class definition of a context (such as an
@@ -253,8 +265,9 @@ abstract class RootConnectionReceiver(private val pairingCode: String) {
         disconnect()
         contextRef?.get()?.unregisterReceiver(receiver)
         handlerThread.quitSafely()
-    }// otherwise this call would deadlock when called from onConnect()
+    } // otherwise this call would deadlock when called from onConnect()
     // we know internalIpc is valid in this case
+
     /**
      * Retrieve IPC interface immediately
      *

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.twotone.GridView
 import androidx.compose.material.icons.twotone.SelectAll
 import androidx.compose.material.icons.twotone.SwipeRight
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -50,7 +49,6 @@ import eu.darken.sdmse.analyzer.ui.ContentRoute
 import eu.darken.sdmse.analyzer.ui.storage.preview.previewContentItem
 import eu.darken.sdmse.analyzer.ui.storage.preview.previewDeviceStorage
 import eu.darken.sdmse.common.ByteFormatter
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.coil.AppIconExtraSlot
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
@@ -58,8 +56,9 @@ import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.ShieldAdd
 import eu.darken.sdmse.common.compose.layout.SdmListDefaults
-import eu.darken.sdmse.common.compose.layout.plusBottom
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
+import eu.darken.sdmse.common.compose.layout.plusBottom
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.progress.ProgressOverlay
@@ -76,6 +75,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.max
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun ContentScreenHost(
@@ -107,38 +107,44 @@ fun ContentScreenHost(
                         }
                     }
                 }
-                is ContentViewModel.Event.ExclusionsCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.items.size,
-                        event.items.size,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = context.getString(CommonR.string.general_view_action),
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        if (event.items.size == 1) {
-                            vm.onOpenExclusion(event.items.single())
-                        } else {
-                            vm.navTo(ExclusionsListRoute)
+                is ContentViewModel.Event.ExclusionsCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.items.size,
+                                event.items.size,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = context.getString(CommonR.string.general_view_action),
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            if (event.items.size == 1) {
+                                vm.onOpenExclusion(event.items.single())
+                            } else {
+                                vm.navTo(ExclusionsListRoute)
+                            }
                         }
                     }
-                }
-                is ContentViewModel.Event.ContentDeleted -> snackScope.launch {
-                    val itemText = context.resources.getQuantityString(
-                        CommonR.plurals.general_delete_success_deleted_x,
-                        event.count,
-                        event.count,
-                    )
-                    val (spaceFormatted, spaceQuantity) = ByteFormatter.formatSize(context, event.freedSpace)
-                    val spaceText = context.resources.getQuantityString(
-                        CommonR.plurals.general_result_x_space_freed,
-                        spaceQuantity,
-                        spaceFormatted,
-                    )
-                    snackbarHostState.showSnackbar(message = "$itemText $spaceText")
-                }
+                is ContentViewModel.Event.ContentDeleted ->
+                    snackScope.launch {
+                        val itemText =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.general_delete_success_deleted_x,
+                                event.count,
+                                event.count,
+                            )
+                        val (spaceFormatted, spaceQuantity) = ByteFormatter.formatSize(context, event.freedSpace)
+                        val spaceText =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.general_result_x_space_freed,
+                                spaceQuantity,
+                                spaceFormatted,
+                            )
+                        snackbarHostState.showSnackbar(message = "$itemText $spaceText")
+                    }
                 is ContentViewModel.Event.OpenContent -> {
                     runCatching { context.startActivity(event.intent) }
                         .onFailure {
@@ -149,25 +155,29 @@ fun ContentScreenHost(
                             }
                         }
                 }
-                is ContentViewModel.Event.NoExternalAppFound -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = context.getString(CommonR.string.general_error_no_compatible_app_found_msg),
-                    )
-                }
-                is ContentViewModel.Event.SwiperSessionCreated -> snackScope.launch {
-                    val msg = context.resources.getQuantityString(
-                        R.plurals.analyzer_content_swiper_session_created_x_items,
-                        event.itemCount,
-                        event.itemCount,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = msg,
-                        actionLabel = context.getString(CommonR.string.general_view_action),
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.navTo(SwiperSessionsRoute)
+                is ContentViewModel.Event.NoExternalAppFound ->
+                    snackScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = context.getString(CommonR.string.general_error_no_compatible_app_found_msg),
+                        )
                     }
-                }
+                is ContentViewModel.Event.SwiperSessionCreated ->
+                    snackScope.launch {
+                        val msg =
+                            context.resources.getQuantityString(
+                                R.plurals.analyzer_content_swiper_session_created_x_items,
+                                event.itemCount,
+                                event.itemCount,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = msg,
+                                actionLabel = context.getString(CommonR.string.general_view_action),
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.navTo(SwiperSessionsRoute)
+                        }
+                    }
             }
         }
     }
@@ -190,10 +200,11 @@ fun ContentScreenHost(
             title = stringResource(R.string.analyzer_storage_content_type_system_other_label),
             message = stringResource(R.string.analyzer_storage_content_type_system_other_desc),
             onDismissRequest = { showOtherDialog = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_dismiss_action),
-                onClick = { showOtherDialog = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_dismiss_action),
+                    onClick = { showOtherDialog = false },
+                ),
         )
     }
 }
@@ -262,37 +273,49 @@ internal fun ContentScreen(
             ) { paddingValues ->
                 ProgressOverlay(
                     data = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
                 ) { }
             }
         }
 
         is ContentViewModel.State.Ready -> {
             // Drop stale selection paths after upstream reshuffle.
-            val livePaths = remember(s.items) { s.items.orEmpty().map { it.content.path }.toSet() }
+            val livePaths =
+                remember(s.items) {
+                    s.items
+                        .orEmpty()
+                        .map { it.content.path }
+                        .toSet()
+                }
             LaunchedEffect(livePaths) {
                 selection.retainAll(livePaths)
             }
 
             val isSelectionMode = selection.isActive
 
-            val spanCount = if (s.layoutMode == LayoutMode.GRID) {
-                max(context.getSpanCount(widthDp = 144), 3)
-            } else 1
+            val spanCount =
+                if (s.layoutMode == LayoutMode.GRID) {
+                    max(context.getSpanCount(widthDp = 144), 3)
+                } else {
+                    1
+                }
 
             SdmScaffold(
                 topBar = {
                     if (isSelectionMode) {
                         // Scoped aggregate reads (Rule 3b): only the top bar recomposes on toggle.
                         val selectedPaths = selection.selected
-                        val selectedItems: Set<ContentItem> = remember(selectedPaths, s.items) {
-                            s.items.orEmpty()
-                                .filter { it.content.path in selectedPaths }
-                                .map { it.content }
-                                .toSet()
-                        }
+                        val selectedItems: Set<ContentItem> =
+                            remember(selectedPaths, s.items) {
+                                s.items
+                                    .orEmpty()
+                                    .filter { it.content.path in selectedPaths }
+                                    .map { it.content }
+                                    .toSet()
+                            }
                         val noneInaccessible = selectedItems.none { it.inaccessible }
                         TopAppBar(
                             title = {
@@ -312,9 +335,13 @@ internal fun ContentScreen(
                                 )
                             },
                             actions = {
-                                val all = remember(s.items) {
-                                    s.items.orEmpty().map { it.content.path }.toSet()
-                                }
+                                val all =
+                                    remember(s.items) {
+                                        s.items
+                                            .orEmpty()
+                                            .map { it.content.path }
+                                            .toSet()
+                                    }
                                 if (selection.count < all.size) {
                                     SdmTooltipIconButton(
                                         icon = Icons.TwoTone.SelectAll,
@@ -390,10 +417,11 @@ internal fun ContentScreen(
                                     )
                                 }
                                 SdmTooltipIconButton(
-                                    icon = when (s.layoutMode) {
-                                        LayoutMode.LINEAR -> Icons.TwoTone.GridView
-                                        LayoutMode.GRID -> Icons.AutoMirrored.TwoTone.ViewList
-                                    },
+                                    icon =
+                                        when (s.layoutMode) {
+                                            LayoutMode.LINEAR -> Icons.TwoTone.GridView
+                                            LayoutMode.GRID -> Icons.AutoMirrored.TwoTone.ViewList
+                                        },
                                     label = stringResource(CommonR.string.general_toggle_layout_mode),
                                     onClick = onLayoutModeToggle,
                                 )
@@ -405,47 +433,52 @@ internal fun ContentScreen(
             ) { paddingValues ->
                 ProgressOverlay(
                     data = s.progress,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
                     extraSlot = AppIconExtraSlot,
                 ) {
                     if (s.progress == null && s.items != null) {
                         when (s.layoutMode) {
-                            LayoutMode.LINEAR -> LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = SdmListDefaults.FullWidthContentPadding
-                                    .plusBottom(SdmListDefaults.ContentBottomSpacing),
-                            ) {
-                                s.infoBanner?.let { banner ->
-                                    item(key = "info-banner") {
-                                        ContentInfoBanner(
-                                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                                            text = banner,
-                                        )
+                            LayoutMode.LINEAR ->
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding =
+                                        SdmListDefaults.FullWidthContentPadding
+                                            .plusBottom(SdmListDefaults.ContentBottomSpacing),
+                                ) {
+                                    s.infoBanner?.let { banner ->
+                                        item(key = "info-banner") {
+                                            ContentInfoBanner(
+                                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                                                text = banner,
+                                            )
+                                        }
                                     }
+                                    contentRows(s.items, selection, isSelectionMode, onItemClick)
                                 }
-                                contentRows(s.items, selection, isSelectionMode, onItemClick)
-                            }
 
-                            LayoutMode.GRID -> LazyVerticalGrid(
-                                columns = GridCells.Fixed(spanCount),
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                                    .plusBottom(SdmListDefaults.ContentBottomSpacing),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                s.infoBanner?.let { banner ->
-                                    item(
-                                        key = "info-banner",
-                                        span = { GridItemSpan(maxLineSpan) },
-                                    ) {
-                                        ContentInfoBanner(text = banner)
+                            LayoutMode.GRID ->
+                                LazyVerticalGrid(
+                                    columns = GridCells.Fixed(spanCount),
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding =
+                                        PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                                            .plusBottom(SdmListDefaults.ContentBottomSpacing),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    s.infoBanner?.let { banner ->
+                                        item(
+                                            key = "info-banner",
+                                            span = { GridItemSpan(maxLineSpan) },
+                                        ) {
+                                            ContentInfoBanner(text = banner)
+                                        }
                                     }
+                                    contentTiles(s.items, selection, isSelectionMode, onItemClick)
                                 }
-                                contentTiles(s.items, selection, isSelectionMode, onItemClick)
-                            }
                         }
                     }
                 }
@@ -456,24 +489,27 @@ internal fun ContentScreen(
     pendingDelete?.let { items ->
         SdmConfirmDialog(
             title = stringResource(CommonR.string.general_delete_confirmation_title),
-            message = pluralStringResource(
-                CommonR.plurals.general_delete_confirmation_message_selected_x_items,
-                items.size,
-                items.size,
-            ),
+            message =
+                pluralStringResource(
+                    CommonR.plurals.general_delete_confirmation_message_selected_x_items,
+                    items.size,
+                    items.size,
+                ),
             onDismissRequest = { pendingDelete = null },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {
-                    onDeleteSelected(items)
-                    pendingDelete = null
-                    selection.clear()
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { pendingDelete = null },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {
+                        onDeleteSelected(items)
+                        pendingDelete = null
+                        selection.clear()
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { pendingDelete = null },
+                ),
         )
     }
 }
@@ -535,25 +571,27 @@ private fun ContentScreenLoadingPreview() {
 @Preview2
 @Composable
 private fun ContentScreenInfoBannerListPreview() {
-    val items = listOf(
-        previewContentItem(segments = arrayOf("data", "media", "10", "DCIM", "vacation.mp4"), size = 3L * 1024 * 1024 * 1024),
-        previewContentItem(segments = arrayOf("data", "media", "10", "Music", "playlist.mp3"), size = 8L * 1024 * 1024),
-    )
+    val items =
+        listOf(
+            previewContentItem(segments = arrayOf("data", "media", "10", "DCIM", "vacation.mp4"), size = 3L * 1024 * 1024 * 1024),
+            previewContentItem(segments = arrayOf("data", "media", "10", "Music", "playlist.mp3"), size = 8L * 1024 * 1024),
+        )
     PreviewWrapper {
         ContentScreen(
-            stateSource = MutableStateFlow(
-                ContentViewModel.State.Ready(
-                    title = "Second user".toCaString(),
-                    subtitle = "/data/media/10".toCaString(),
-                    storage = previewDeviceStorage(),
-                    items = items.map { ContentViewModel.Item(parent = null, content = it, sizeRatio = null) },
-                    layoutMode = LayoutMode.LINEAR,
-                    progress = null,
-                    isReadOnly = true,
-                    infoBanner = R.string.analyzer_storage_content_type_otherusers_info.toCaString(),
-                    externalFolder = null,
+            stateSource =
+                MutableStateFlow(
+                    ContentViewModel.State.Ready(
+                        title = "Second user".toCaString(),
+                        subtitle = "/data/media/10".toCaString(),
+                        storage = previewDeviceStorage(),
+                        items = items.map { ContentViewModel.Item(parent = null, content = it, sizeRatio = null) },
+                        layoutMode = LayoutMode.LINEAR,
+                        progress = null,
+                        isReadOnly = true,
+                        infoBanner = R.string.analyzer_storage_content_type_otherusers_info.toCaString(),
+                        externalFolder = null,
+                    ),
                 ),
-            ),
         )
     }
 }

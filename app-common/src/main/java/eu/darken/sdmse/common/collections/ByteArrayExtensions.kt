@@ -5,6 +5,7 @@ import java.nio.ByteBuffer
 import java.util.BitSet
 
 fun Byte.toHex(): String = String.format("%02X", this)
+
 fun Byte.isBitSet(pos: Int): Boolean = BitSet.valueOf(arrayOf(this).toByteArray()).get(pos)
 
 fun ByteArray.toHex(): String = this.joinToString(separator = "") { String.format("%02X", it) }

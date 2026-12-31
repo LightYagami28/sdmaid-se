@@ -44,7 +44,7 @@ class ACSNodeInfoExtensionsTest : BaseTest() {
     @Test
     fun `distanceTo calculates horizontal distance correctly`() {
         // Both nodes have same Y coordinates, different X
-        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 50, 50))    // center: (25, 25)
+        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 50, 50)) // center: (25, 25)
         val node2 = TestACSNodeInfo(bounds = Rect(100, 0, 150, 50)) // center: (125, 25)
 
         // Distance should be 125 - 25 = 100
@@ -56,7 +56,7 @@ class ACSNodeInfoExtensionsTest : BaseTest() {
     @Test
     fun `distanceTo calculates vertical distance correctly`() {
         // Both nodes have same X coordinates, different Y
-        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 50, 50))    // center: (25, 25)
+        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 50, 50)) // center: (25, 25)
         val node2 = TestACSNodeInfo(bounds = Rect(0, 100, 50, 150)) // center: (25, 125)
 
         // Distance should be 125 - 25 = 100
@@ -68,9 +68,9 @@ class ACSNodeInfoExtensionsTest : BaseTest() {
     @Test
     fun `distanceTo calculates diagonal distance correctly`() {
         // Node1 at origin
-        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 2, 2))      // center: (1, 1)
-        // Node2 at (3,3) -> (5,5) 
-        val node2 = TestACSNodeInfo(bounds = Rect(3, 3, 5, 5))      // center: (4, 4)
+        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 2, 2)) // center: (1, 1)
+        // Node2 at (3,3) -> (5,5)
+        val node2 = TestACSNodeInfo(bounds = Rect(3, 3, 5, 5)) // center: (4, 4)
 
         // Distance should be sqrt((4-1)² + (4-1)²) = sqrt(9 + 9) = sqrt(18) ≈ 4.24
         val expectedDistance = sqrt(9.0 + 9.0)
@@ -82,7 +82,7 @@ class ACSNodeInfoExtensionsTest : BaseTest() {
     @Test
     fun `distanceTo works with overlapping nodes`() {
         // Overlapping nodes but different centers
-        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 100, 100))   // center: (50, 50)
+        val node1 = TestACSNodeInfo(bounds = Rect(0, 0, 100, 100)) // center: (50, 50)
         val node2 = TestACSNodeInfo(bounds = Rect(25, 25, 125, 125)) // center: (75, 75)
 
         // Distance between centers: sqrt((75-50)² + (75-50)²) = sqrt(625 + 625) = sqrt(1250) ≈ 35.36
@@ -106,7 +106,7 @@ class ACSNodeInfoExtensionsTest : BaseTest() {
     @Test
     fun `distanceTo handles negative coordinates`() {
         val node1 = TestACSNodeInfo(bounds = Rect(-100, -100, -50, -50)) // center: (-75, -75)
-        val node2 = TestACSNodeInfo(bounds = Rect(50, 50, 100, 100))      // center: (75, 75)
+        val node2 = TestACSNodeInfo(bounds = Rect(50, 50, 100, 100)) // center: (75, 75)
 
         // Distance: sqrt((75-(-75))² + (75-(-75))²) = sqrt(150² + 150²) = sqrt(45000) ≈ 212.13
         val expectedDistance = sqrt(150.0 * 150.0 + 150.0 * 150.0)

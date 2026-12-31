@@ -6,11 +6,13 @@ import eu.darken.sdmse.common.debug.logging.log
 import io.mockk.unmockkAll
 import org.junit.jupiter.api.AfterAll
 
-
 open class BaseTest {
     init {
         Logging.clearAll()
-        Logging.install(eu.darken.sdmse.common.JUnitLogger())
+        Logging.install(
+            eu.darken.sdmse.common
+                .JUnitLogger(),
+        )
         testClassName = this.javaClass.simpleName
     }
 

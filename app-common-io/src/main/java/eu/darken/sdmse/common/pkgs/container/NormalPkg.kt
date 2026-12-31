@@ -22,11 +22,16 @@ data class NormalPkg(
     override val packageInfo: PackageInfo,
     override val installerInfo: InstallerInfo,
     override val userHandle: UserHandle2,
-) : Installed, InstallDetails, SourceAvailable, PermissionDetails, ApiDetails {
-    override val label: CaString = caString { context ->
-        context.packageManager.getLabel2(id)
-            ?: id.name
-    }.cache()
+) : Installed,
+    InstallDetails,
+    SourceAvailable,
+    PermissionDetails,
+    ApiDetails {
+    override val label: CaString =
+        caString { context ->
+            context.packageManager.getLabel2(id)
+                ?: id.name
+        }.cache()
 
     override val icon: ((Context) -> Drawable)? = { context ->
         context.packageManager.getIcon2(id)

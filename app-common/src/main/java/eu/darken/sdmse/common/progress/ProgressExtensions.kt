@@ -32,7 +32,10 @@ fun <T : Progress.Client> T.updateProgressPrimary(resolv: (Context) -> String) {
     updateProgress { (it ?: Progress.Data()).copy(primary = caString { resolv(this) }) }
 }
 
-fun <T : Progress.Client> T.updateProgressPrimary(@StringRes primary: Int, vararg args: Any) {
+fun <T : Progress.Client> T.updateProgressPrimary(
+    @StringRes primary: Int,
+    vararg args: Any,
+) {
     updateProgress { (it ?: Progress.Data()).copy(primary = (primary to args).toCaString()) }
 }
 
@@ -48,16 +51,25 @@ fun <T : Progress.Client> T.updateProgressSecondary(secondary: CaString = CaStri
     updateProgress { (it ?: Progress.Data()).copy(secondary = secondary, extra = null) }
 }
 
-fun <T : Progress.Client> T.updateProgressSecondary(@StringRes secondary: Int, vararg args: Any) {
+fun <T : Progress.Client> T.updateProgressSecondary(
+    @StringRes secondary: Int,
+    vararg args: Any,
+) {
     updateProgress { (it ?: Progress.Data()).copy(secondary = (secondary to args).toCaString(), extra = null) }
 }
 
 /** Sets the item label and its payload in one update, so the UI can never pair a new label with a stale payload. */
-fun <T : Progress.Client> T.updateProgressSecondary(secondary: CaString, extra: Any?) {
+fun <T : Progress.Client> T.updateProgressSecondary(
+    secondary: CaString,
+    extra: Any?,
+) {
     updateProgress { (it ?: Progress.Data()).copy(secondary = secondary, extra = extra) }
 }
 
-fun <T : Progress.Client> T.updateProgressSecondary(secondary: String, extra: Any?) {
+fun <T : Progress.Client> T.updateProgressSecondary(
+    secondary: String,
+    extra: Any?,
+) {
     updateProgress { (it ?: Progress.Data()).copy(secondary = secondary.toCaString(), extra = extra) }
 }
 
@@ -70,13 +82,14 @@ fun <T : Progress.Client> T.updateProgressSubCount(subCount: Progress.Count?) {
 }
 
 /** Fraction for a determinate ring, or null when the ring should spin. */
-fun Progress.Count?.determinateFraction(): Float? = when (this) {
-    is Progress.Count.Counter,
-    is Progress.Count.Percent,
-    -> if (max > 0L) (current.toFloat() / max.toFloat()).coerceIn(0f, 1f) else null
+fun Progress.Count?.determinateFraction(): Float? =
+    when (this) {
+        is Progress.Count.Counter,
+        is Progress.Count.Percent,
+        -> if (max > 0L) (current.toFloat() / max.toFloat()).coerceIn(0f, 1f) else null
 
-    else -> null
-}
+        else -> null
+    }
 
 fun <T : Progress.Client> T.increaseProgress(value: Int = 1) {
     updateProgress {
@@ -103,15 +116,16 @@ suspend fun <T : Progress.Host, R> T.withProgress(
     client: Progress.Client,
     onUpdate: (existing: Progress.Data?, new: Progress.Data?) -> Progress.Data? = { _, new -> new },
     onCompletion: (Progress.Data?) -> Progress.Data? = { Progress.Data() },
-    action: suspend T.() -> R
+    action: suspend T.() -> R,
 ): R {
     val scope = CoroutineScope(EmptyCoroutineContext)
 
-    val forwardingJob = forwardProgressTo(
-        client,
-        onUpdate,
-        onCompletion
-    ).launchIn(scope)
+    val forwardingJob =
+        forwardProgressTo(
+            client,
+            onUpdate,
+            onCompletion,
+        ).launchIn(scope)
 
     return try {
         action()
@@ -124,6 +138,5 @@ suspend fun <T : Progress.Host, R> T.withProgress(
         }
     }
 }
-
 
 private val TAG = logTag("Progress", "Extensions")

@@ -11,17 +11,19 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class RootSettings @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
-    private val Context.dataStore by preferencesDataStore(name = "settings_root")
+class RootSettings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val Context.dataStore by preferencesDataStore(name = "settings_root")
 
-    val dataStore: DataStore<Preferences>
-        get() = context.dataStore
+        val dataStore: DataStore<Preferences>
+            get() = context.dataStore
 
-    val useRoot = dataStore.createValue("core.root.enabled", null as Boolean?)
+        val useRoot = dataStore.createValue("core.root.enabled", null as Boolean?)
 
-    companion object {
-        internal val TAG = logTag("Root", "Settings")
+        companion object {
+            internal val TAG = logTag("Root", "Settings")
+        }
     }
-}

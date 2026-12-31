@@ -38,9 +38,10 @@ internal fun LoadedOffers(
     onSubscriptionTrial: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(UpgradeScreenTags.ACTIONS),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag(UpgradeScreenTags.ACTIONS),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         UpgradeSectionHeader(
@@ -48,14 +49,15 @@ internal fun LoadedOffers(
             icon = Icons.TwoTone.Stars,
         )
 
-        val subscriptionText = stringResource(
-            when (uiState.subscriptionAction) {
-                SubscriptionAction.TRIAL -> R.string.upgrade_screen_subscription_trial_action
-                SubscriptionAction.STANDARD,
-                SubscriptionAction.UNAVAILABLE,
+        val subscriptionText =
+            stringResource(
+                when (uiState.subscriptionAction) {
+                    SubscriptionAction.TRIAL -> R.string.upgrade_screen_subscription_trial_action
+                    SubscriptionAction.STANDARD,
+                    SubscriptionAction.UNAVAILABLE,
                     -> R.string.upgrade_screen_subscription_action
-            }
-        )
+                },
+            )
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -63,34 +65,38 @@ internal fun LoadedOffers(
             title = stringResource(R.string.upgrade_screen_subscription_offer_title),
             price = uiState.subscriptionPrice,
             // Only promise the trial when Play actually returned the trial offer.
-            hint = stringResource(
-                if (uiState.subscriptionAction == SubscriptionAction.TRIAL) {
-                    R.string.upgrade_screen_subscription_offer_body
-                } else {
-                    R.string.upgrade_screen_subscription_offer_body_no_trial
-                }
-            ),
+            hint =
+                stringResource(
+                    if (uiState.subscriptionAction == SubscriptionAction.TRIAL) {
+                        R.string.upgrade_screen_subscription_offer_body
+                    } else {
+                        R.string.upgrade_screen_subscription_offer_body_no_trial
+                    },
+                ),
         ) {
             Button(
-                onClick = when (uiState.subscriptionAction) {
-                    SubscriptionAction.TRIAL -> onSubscriptionTrial
-                    SubscriptionAction.STANDARD,
-                    SubscriptionAction.UNAVAILABLE,
+                onClick =
+                    when (uiState.subscriptionAction) {
+                        SubscriptionAction.TRIAL -> onSubscriptionTrial
+                        SubscriptionAction.STANDARD,
+                        SubscriptionAction.UNAVAILABLE,
                         -> onSubscription
-                },
+                    },
                 // Locked while ANY entitlement action runs: two concurrent billing launches (or a
                 // launch racing a restore) must not be startable from here.
                 enabled = uiState.subscriptionEnabled && uiState.busy == null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(UpgradeScreenTags.GPLAY_SUBSCRIPTION),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(UpgradeScreenTags.GPLAY_SUBSCRIPTION),
             ) {
                 // The spinner marks the action the user actually started, never a sibling one.
                 if (uiState.busy == BusyOp.SUBSCRIPTION) {
                     CircularProgressIndicator(
-                        modifier = Modifier
-                            .size(18.dp)
-                            .testTag(UpgradeScreenTags.GPLAY_SUBSCRIPTION_SPINNER),
+                        modifier =
+                            Modifier
+                                .size(18.dp)
+                                .testTag(UpgradeScreenTags.GPLAY_SUBSCRIPTION_SPINNER),
                         strokeWidth = 2.dp,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -123,15 +129,17 @@ internal fun LoadedOffers(
             OutlinedButton(
                 onClick = onIap,
                 enabled = uiState.iapEnabled && uiState.busy == null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(UpgradeScreenTags.GPLAY_IAP),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(UpgradeScreenTags.GPLAY_IAP),
             ) {
                 if (uiState.busy == BusyOp.IAP) {
                     CircularProgressIndicator(
-                        modifier = Modifier
-                            .size(18.dp)
-                            .testTag(UpgradeScreenTags.GPLAY_IAP_SPINNER),
+                        modifier =
+                            Modifier
+                                .size(18.dp)
+                                .testTag(UpgradeScreenTags.GPLAY_IAP_SPINNER),
                         strokeWidth = 2.dp,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -171,15 +179,14 @@ internal fun UpgradeOfferRow(
     }
 }
 
-private fun previewLoadedOffersState(
-    subscriptionAction: SubscriptionAction = SubscriptionAction.TRIAL,
-) = GplayUpgradeUiState.Loaded(
-    subscriptionAction = subscriptionAction,
-    subscriptionEnabled = true,
-    subscriptionPrice = "$12.99",
-    iapEnabled = true,
-    iapPrice = "$24.99",
-)
+private fun previewLoadedOffersState(subscriptionAction: SubscriptionAction = SubscriptionAction.TRIAL) =
+    GplayUpgradeUiState.Loaded(
+        subscriptionAction = subscriptionAction,
+        subscriptionEnabled = true,
+        subscriptionPrice = "$12.99",
+        iapEnabled = true,
+        iapPrice = "$24.99",
+    )
 
 @Preview2
 @Composable

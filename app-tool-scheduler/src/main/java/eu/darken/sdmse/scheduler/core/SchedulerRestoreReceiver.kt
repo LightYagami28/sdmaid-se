@@ -17,13 +17,17 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-
 @AndroidEntryPoint
 class SchedulerRestoreReceiver : BroadcastReceiver() {
-    @Inject @AppScope lateinit var appScope: CoroutineScope
+    @Inject @AppScope
+    lateinit var appScope: CoroutineScope
+
     @Inject lateinit var schedulerManager: SchedulerManager
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         log(TAG) { "onReceive($context,$intent)" }
         if (!ALLOWED_INTENTS.contains(intent.action)) {
             log(TAG, ERROR) { "Unknown intent: $intent" }
@@ -47,11 +51,12 @@ class SchedulerRestoreReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        private val ALLOWED_INTENTS = setOf(
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            Intent.ACTION_PACKAGE_FULLY_REMOVED,
-            Intent.ACTION_BOOT_COMPLETED
-        )
+        private val ALLOWED_INTENTS =
+            setOf(
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+                Intent.ACTION_PACKAGE_FULLY_REMOVED,
+                Intent.ACTION_BOOT_COMPLETED,
+            )
         internal val TAG = logTag("Scheduler", "Receiver", "Restore")
     }
 }

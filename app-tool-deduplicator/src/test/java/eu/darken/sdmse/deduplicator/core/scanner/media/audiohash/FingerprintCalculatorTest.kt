@@ -18,11 +18,10 @@ class FingerprintCalculatorTest : BaseTest() {
         sampleRate: Int = FingerprintCalculator.TARGET_SAMPLE_RATE,
         durationSamples: Int = sampleRate * 2,
         amplitude: Short = 16000,
-    ): ShortArray {
-        return ShortArray(durationSamples) { i ->
+    ): ShortArray =
+        ShortArray(durationSamples) { i ->
             (amplitude * sin(2.0 * PI * frequency * i / sampleRate)).toInt().toShort()
         }
-    }
 
     private fun generateWhiteNoise(
         sampleRate: Int = FingerprintCalculator.TARGET_SAMPLE_RATE,

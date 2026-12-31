@@ -10,7 +10,6 @@ import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -24,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -39,11 +38,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun DashboardCardConfigScreenHost(
-    vm: DashboardCardConfigViewModel = hiltViewModel(),
-) {
+fun DashboardCardConfigScreenHost(vm: DashboardCardConfigViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -81,19 +79,21 @@ internal fun DashboardCardConfigScreen(
     }
 
     val lazyListState = rememberLazyListState()
-    val reorderState = rememberReorderableLazyListState(
-        lazyListState = lazyListState,
-    ) { from, to ->
-        val fromKey = from.key as? DashboardCardType ?: return@rememberReorderableLazyListState
-        val toKey = to.key as? DashboardCardType ?: return@rememberReorderableLazyListState
-        val fromIndex = localOrder.indexOf(fromKey)
-        val toIndex = localOrder.indexOf(toKey)
-        if (fromIndex < 0 || toIndex < 0) return@rememberReorderableLazyListState
-        localOrder = localOrder.toMutableList().also {
-            val moved = it.removeAt(fromIndex)
-            it.add(toIndex, moved)
+    val reorderState =
+        rememberReorderableLazyListState(
+            lazyListState = lazyListState,
+        ) { from, to ->
+            val fromKey = from.key as? DashboardCardType ?: return@rememberReorderableLazyListState
+            val toKey = to.key as? DashboardCardType ?: return@rememberReorderableLazyListState
+            val fromIndex = localOrder.indexOf(fromKey)
+            val toIndex = localOrder.indexOf(toKey)
+            if (fromIndex < 0 || toIndex < 0) return@rememberReorderableLazyListState
+            localOrder =
+                localOrder.toMutableList().also {
+                    val moved = it.removeAt(fromIndex)
+                    it.add(toIndex, moved)
+                }
         }
-    }
 
     SdmScaffold(
         topBar = {
@@ -130,9 +130,10 @@ internal fun DashboardCardConfigScreen(
     ) { paddingValues ->
         LazyColumn(
             state = lazyListState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             item(key = "header") {
                 DashboardCardConfigHeader()
@@ -146,14 +147,15 @@ internal fun DashboardCardConfigScreen(
                         onToggleVisibility = { onToggleVisibility(type) },
                         dragHandle = {
                             DashboardCardConfigDragHandle(
-                                modifier = Modifier.draggableHandle(
-                                    onDragStarted = { isDragging = true },
-                                    onDragStopped = {
-                                        isDragging = false
-                                        pendingOrder = localOrder
-                                        onReorder(localOrder)
-                                    },
-                                ),
+                                modifier =
+                                    Modifier.draggableHandle(
+                                        onDragStarted = { isDragging = true },
+                                        onDragStopped = {
+                                            isDragging = false
+                                            pendingOrder = localOrder
+                                            onReorder(localOrder)
+                                        },
+                                    ),
                             )
                         },
                     )
@@ -168,11 +170,12 @@ internal fun DashboardCardConfigScreen(
 private fun DashboardCardConfigScreenPreview() {
     PreviewWrapper {
         DashboardCardConfigScreen(
-            stateSource = MutableStateFlow(
-                DashboardCardConfigViewModel.State(
-                    entries = DashboardCardType.entries.map { DashboardCardConfig.CardEntry(it) },
+            stateSource =
+                MutableStateFlow(
+                    DashboardCardConfigViewModel.State(
+                        entries = DashboardCardType.entries.map { DashboardCardConfig.CardEntry(it) },
+                    ),
                 ),
-            ),
         )
     }
 }

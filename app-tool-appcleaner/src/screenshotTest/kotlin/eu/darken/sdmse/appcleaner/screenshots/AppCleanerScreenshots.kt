@@ -24,14 +24,30 @@ private const val KB = 1024L
 private const val MB = 1024L * KB
 
 // Neutral generated app-icon glyphs (debug/res) — real launcher icons are third-party trademarks.
-internal val SAMPLE_APP_ICONS = listOf(
-    R.drawable.ss_appicon_00, R.drawable.ss_appicon_01, R.drawable.ss_appicon_02, R.drawable.ss_appicon_03,
-    R.drawable.ss_appicon_04, R.drawable.ss_appicon_05, R.drawable.ss_appicon_06, R.drawable.ss_appicon_07,
-    R.drawable.ss_appicon_08, R.drawable.ss_appicon_09, R.drawable.ss_appicon_10, R.drawable.ss_appicon_11,
-    R.drawable.ss_appicon_12, R.drawable.ss_appicon_13,
-)
+internal val SAMPLE_APP_ICONS =
+    listOf(
+        R.drawable.ss_appicon_00,
+        R.drawable.ss_appicon_01,
+        R.drawable.ss_appicon_02,
+        R.drawable.ss_appicon_03,
+        R.drawable.ss_appicon_04,
+        R.drawable.ss_appicon_05,
+        R.drawable.ss_appicon_06,
+        R.drawable.ss_appicon_07,
+        R.drawable.ss_appicon_08,
+        R.drawable.ss_appicon_09,
+        R.drawable.ss_appicon_10,
+        R.drawable.ss_appicon_11,
+        R.drawable.ss_appicon_12,
+        R.drawable.ss_appicon_13,
+    )
 
-private fun appRow(label: String, pkg: String, size: Long, items: Int) = previewAppCleanerRow(
+private fun appRow(
+    label: String,
+    pkg: String,
+    size: Long,
+    items: Int,
+) = previewAppCleanerRow(
     previewAppJunk(
         pkg = previewInstalled(label = label, pkgName = pkg),
         expendables = null,
@@ -39,22 +55,23 @@ private fun appRow(label: String, pkg: String, size: Long, items: Int) = preview
     ),
 )
 
-private val APP_ROWS = listOf(
-    appRow("Snapvault", "com.brightpixel.snapvault", 214 * MB, 47),
-    appRow("Beatstream", "com.audionest.beatstream", 156 * MB, 33),
-    appRow("Mosaic Gallery", "com.pixelforge.mosaic", 98 * MB, 21),
-    appRow("Voyage", "com.wanderlab.voyage", 72 * MB, 12),
-    appRow("Cloudsync Drive", "com.nimbusworks.clouddrive", 64 * MB, 18),
-    appRow("Lumen Reader", "com.paperleaf.lumen", 41 * MB, 9),
-    appRow("Retro Arcade", "com.pixelforge.retroarcade", 33 * MB, 6),
-    appRow("Chattr", "com.hollowpine.chattr", 22 * MB, 14),
-    appRow("Zephyr Weather", "com.skygaze.zephyr", 15 * MB, 5),
-    appRow("FitPulse", "com.vitalstep.fitpulse", 9 * MB, 7),
-    appRow("Trailmark Maps", "com.wanderlab.trailmark", 6 * MB, 4),
-    appRow("Pocket Ledger", "com.finlytic.ledger", 3 * MB, 3),
-    appRow("Nimbus Notes", "net.brightpixel.nimbus", 1 * MB, 2),
-    appRow("Tasklet", "com.brightpixel.tasklet", 512 * KB, 2),
-)
+private val APP_ROWS =
+    listOf(
+        appRow("Snapvault", "com.brightpixel.snapvault", 214 * MB, 47),
+        appRow("Beatstream", "com.audionest.beatstream", 156 * MB, 33),
+        appRow("Mosaic Gallery", "com.pixelforge.mosaic", 98 * MB, 21),
+        appRow("Voyage", "com.wanderlab.voyage", 72 * MB, 12),
+        appRow("Cloudsync Drive", "com.nimbusworks.clouddrive", 64 * MB, 18),
+        appRow("Lumen Reader", "com.paperleaf.lumen", 41 * MB, 9),
+        appRow("Retro Arcade", "com.pixelforge.retroarcade", 33 * MB, 6),
+        appRow("Chattr", "com.hollowpine.chattr", 22 * MB, 14),
+        appRow("Zephyr Weather", "com.skygaze.zephyr", 15 * MB, 5),
+        appRow("FitPulse", "com.vitalstep.fitpulse", 9 * MB, 7),
+        appRow("Trailmark Maps", "com.wanderlab.trailmark", 6 * MB, 4),
+        appRow("Pocket Ledger", "com.finlytic.ledger", 3 * MB, 3),
+        appRow("Nimbus Notes", "net.brightpixel.nimbus", 1 * MB, 2),
+        appRow("Tasklet", "com.brightpixel.tasklet", 512 * KB, 2),
+    )
 
 @PreviewTest
 @PlayStoreLocales
@@ -64,12 +81,13 @@ fun AppCleanerScreenshot() {
     PreviewWrapper {
         CompositionLocalProvider(LocalPreviewImageProvider provides provider) {
             AppCleanerListScreen(
-                stateSource = MutableStateFlow(
-                    AppCleanerListViewModel.State(
-                        rows = APP_ROWS,
-                        totalCount = APP_ROWS.sumOf { it.junk.inaccessibleCache?.itemCount ?: 0 },
+                stateSource =
+                    MutableStateFlow(
+                        AppCleanerListViewModel.State(
+                            rows = APP_ROWS,
+                            totalCount = APP_ROWS.sumOf { it.junk.inaccessibleCache?.itemCount ?: 0 },
+                        ),
                     ),
-                ),
             )
         }
     }

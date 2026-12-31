@@ -16,9 +16,10 @@ import eu.darken.sdmse.scheduler.R
 @Composable
 internal fun AlarmHintRow(modifier: Modifier = Modifier) {
     Text(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         text = stringResource(R.string.scheduler_inaccurate_execution_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

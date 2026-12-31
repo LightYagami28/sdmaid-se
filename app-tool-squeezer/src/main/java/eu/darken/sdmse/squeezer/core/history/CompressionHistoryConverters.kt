@@ -7,6 +7,5 @@ class CompressionHistoryConverters {
     fun fromOutcome(outcome: CompressionHistoryEntity.Outcome): String = outcome.name
 
     @TypeConverter
-    fun toOutcome(value: String): CompressionHistoryEntity.Outcome =
-        CompressionHistoryEntity.Outcome.valueOf(value)
+    fun toOutcome(value: String): CompressionHistoryEntity.Outcome = CompressionHistoryEntity.Outcome.valueOf(value)
 }

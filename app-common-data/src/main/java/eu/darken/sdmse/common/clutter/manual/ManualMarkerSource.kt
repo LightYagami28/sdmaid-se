@@ -17,45 +17,48 @@ import kotlinx.coroutines.sync.withLock
 
 open class ManualMarkerSource(
     private val pkgRepo: PkgRepo,
-    private val clutterEntriesProvider: () -> Collection<JsonMarkerGroup>
+    private val clutterEntriesProvider: () -> Collection<JsonMarkerGroup>,
 ) : MarkerSource {
     private val dataCacheLock = Mutex()
     private var dataCache: Map<Pkg.Id, Collection<ManualMarker>>? = null
-    private suspend fun getCachedMarkerMap(): Map<Pkg.Id, Collection<ManualMarker>> = dataCacheLock.withLock {
-        dataCache?.let { return@withLock it }
-        log(TAG) { "Generating marker map..." }
-        buildDatabase(clutterEntriesProvider()).also { dataCache = it }
-    }
+
+    private suspend fun getCachedMarkerMap(): Map<Pkg.Id, Collection<ManualMarker>> =
+        dataCacheLock.withLock {
+            dataCache?.let { return@withLock it }
+            log(TAG) { "Generating marker map..." }
+            buildDatabase(clutterEntriesProvider()).also { dataCache = it }
+        }
 
     private val locationCacheLock = Mutex()
     private val locationCache = mutableMapOf<DataArea.Type, Collection<Marker>>()
 
-    override suspend fun getMarkerForLocation(
-        areaType: DataArea.Type
-    ): Set<Marker> = locationCacheLock.withLock {
+    override suspend fun getMarkerForLocation(areaType: DataArea.Type): Set<Marker> =
+        locationCacheLock.withLock {
+            val markers = locationCache[areaType]
+            if (markers != null) return@withLock markers.toSet()
 
-        val markers = locationCache[areaType]
-        if (markers != null) return@withLock markers.toSet()
+            val start = System.currentTimeMillis()
 
-        val start = System.currentTimeMillis()
-
-        val results = mutableSetOf<Marker>()
-        val manualMarkers = getCachedMarkerMap().values
-        for (markersPerPkg in manualMarkers) {
-            for (marker in markersPerPkg) {
-                if (marker.areaType == areaType) {
-                    results.add(marker)
+            val results = mutableSetOf<Marker>()
+            val manualMarkers = getCachedMarkerMap().values
+            for (markersPerPkg in manualMarkers) {
+                for (marker in markersPerPkg) {
+                    if (marker.areaType == areaType) {
+                        results.add(marker)
+                    }
                 }
             }
+            locationCache[areaType] = results
+
+            val stop = System.currentTimeMillis()
+            log(TAG) { "Generated cached marker data for $areaType in ${stop - start}ms, size ${results.size}" }
+            results
         }
-        locationCache[areaType] = results
 
-        val stop = System.currentTimeMillis()
-        log(TAG) { "Generated cached marker data for $areaType in ${stop - start}ms, size ${results.size}" }
-        results
-    }
-
-    override suspend fun match(areaType: DataArea.Type, prefixFreeBasePath: List<String>): Set<Marker.Match> {
+    override suspend fun match(
+        areaType: DataArea.Type,
+        prefixFreeBasePath: List<String>,
+    ): Set<Marker.Match> {
         val result = mutableSetOf<Marker.Match>()
         for (marker in getMarkerForLocation(areaType)) {
             val match = marker.match(areaType, prefixFreeBasePath)
@@ -71,9 +74,7 @@ open class ManualMarkerSource(
         return result
     }
 
-    private suspend fun buildDatabase(
-        clutterEntries: Collection<JsonMarkerGroup>
-    ): Map<Pkg.Id, MutableCollection<ManualMarker>> {
+    private suspend fun buildDatabase(clutterEntries: Collection<JsonMarkerGroup>): Map<Pkg.Id, MutableCollection<ManualMarker>> {
         log(TAG, VERBOSE) { "buildDatabase(entries=${clutterEntries.size})..." }
 
         val startTimeMarkerGeneration = System.currentTimeMillis()
@@ -84,7 +85,9 @@ open class ManualMarkerSource(
         clutterEntries.forEach { entry ->
             counter++
 
-            require(!((entry.pkgs == null || entry.pkgs.isEmpty()) && (entry.regexPkgs == null || entry.regexPkgs.size < 0))) { "Invalid marker: No pkgs defined #$counter:$entry" }
+            require(!((entry.pkgs == null || entry.pkgs.isEmpty()) && (entry.regexPkgs == null || entry.regexPkgs.size < 0))) {
+                "Invalid marker: No pkgs defined #$counter:$entry"
+            }
             require(entry.mrks.isNotEmpty()) { "Invalid marker: No markers defined #$counter:$entry" }
 
             val rawPkgs = mutableSetOf<String>()
@@ -114,14 +117,15 @@ open class ManualMarkerSource(
             val markerPkgs = rawPkgs.map { it.toPkgId() }.toSet()
             val markerSet: MutableCollection<ManualMarker> = HashSet()
             for (raw in entry.mrks) {
-                val newMarker = ManualMarker(
-                    markerPkgs,
-                    raw.areaType,
-                    raw.path?.split("/"),
-                    raw.contains,
-                    raw.regex,
-                    raw.flags ?: emptySet()
-                )
+                val newMarker =
+                    ManualMarker(
+                        markerPkgs,
+                        raw.areaType,
+                        raw.path?.split("/"),
+                        raw.contains,
+                        raw.regex,
+                        raw.flags ?: emptySet(),
+                    )
 
                 if (markerSet.contains(newMarker)) {
                     log(TAG, WARN) { "Duplicate marker: $newMarker" }

@@ -21,8 +21,7 @@ class FocusHighlightInputTest : BaseTest() {
         val isTvLike: Boolean = false,
     )
 
-    private fun Device.supportsRing() =
-        supportsFocusHighlightInput(navigation, keyboard, uiMode, isTvLike)
+    private fun Device.supportsRing() = supportsFocusHighlightInput(navigation, keyboard, uiMode, isTvLike)
 
     @Test
     fun `a touch-only phone gets no ring`() {
@@ -53,17 +52,19 @@ class FocusHighlightInputTest : BaseTest() {
 
     @Test
     fun `uiMode is masked, so night mode does not look like a television`() {
-        val darkPhone = Device(
-            uiMode = Configuration.UI_MODE_TYPE_NORMAL or Configuration.UI_MODE_NIGHT_YES,
-        )
+        val darkPhone =
+            Device(
+                uiMode = Configuration.UI_MODE_TYPE_NORMAL or Configuration.UI_MODE_NIGHT_YES,
+            )
         darkPhone.supportsRing() shouldBe false
     }
 
     @Test
     fun `a television in night mode still counts`() {
-        val darkTv = Device(
-            uiMode = Configuration.UI_MODE_TYPE_TELEVISION or Configuration.UI_MODE_NIGHT_YES,
-        )
+        val darkTv =
+            Device(
+                uiMode = Configuration.UI_MODE_TYPE_TELEVISION or Configuration.UI_MODE_NIGHT_YES,
+            )
         darkTv.supportsRing() shouldBe true
     }
 

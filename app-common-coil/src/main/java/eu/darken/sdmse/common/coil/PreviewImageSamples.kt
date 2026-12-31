@@ -34,19 +34,23 @@ private class SampleImageProvider(
     private val iconPainters: List<Painter>,
 ) : PreviewImageProvider {
     @Composable
-    override fun fileImage(lookup: APathLookup<*>): Painter = when {
-        filePainters.isEmpty() -> GradientSamplePainter(lookup.path.hashCode())
-        else -> filePainters[Math.floorMod(lookup.path.hashCode(), filePainters.size)]
-    }
+    override fun fileImage(lookup: APathLookup<*>): Painter =
+        when {
+            filePainters.isEmpty() -> GradientSamplePainter(lookup.path.hashCode())
+            else -> filePainters[Math.floorMod(lookup.path.hashCode(), filePainters.size)]
+        }
 
     @Composable
-    override fun appIcon(pkg: Pkg): Painter = when {
-        iconPainters.isEmpty() -> GradientSamplePainter(pkg.packageName.hashCode())
-        else -> iconPainters[Math.floorMod(pkg.packageName.hashCode(), iconPainters.size)]
-    }
+    override fun appIcon(pkg: Pkg): Painter =
+        when {
+            iconPainters.isEmpty() -> GradientSamplePainter(pkg.packageName.hashCode())
+            else -> iconPainters[Math.floorMod(pkg.packageName.hashCode(), iconPainters.size)]
+        }
 }
 
-private class GradientSamplePainter(seed: Int) : Painter() {
+private class GradientSamplePainter(
+    seed: Int,
+) : Painter() {
     private val top = sampleColor(seed)
     private val bottom = sampleColor(seed * 31 + 17)
 
@@ -54,11 +58,12 @@ private class GradientSamplePainter(seed: Int) : Painter() {
 
     override fun DrawScope.onDraw() {
         drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(top, bottom),
-                start = Offset.Zero,
-                end = Offset(size.width, size.height),
-            ),
+            brush =
+                Brush.linearGradient(
+                    colors = listOf(top, bottom),
+                    start = Offset.Zero,
+                    end = Offset(size.width, size.height),
+                ),
         )
     }
 }

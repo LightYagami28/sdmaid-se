@@ -4,7 +4,9 @@ import java.io.File
 import java.time.Instant
 
 @JvmInline
-value class SessionId(val value: String) {
+value class SessionId(
+    val value: String,
+) {
     val baseName: String get() = value.substringAfter(":")
     val location: String get() = value.substringBefore(":")
 

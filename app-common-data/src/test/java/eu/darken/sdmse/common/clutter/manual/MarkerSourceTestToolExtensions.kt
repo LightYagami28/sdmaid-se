@@ -10,13 +10,14 @@ suspend fun MarkerSourceTestTool.check(
     packages: List<String>,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = matchType,
-        areaType = areaType,
-        flags = flags,
-        packages = packages,
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = matchType,
+            areaType = areaType,
+            flags = flags,
+            packages = packages,
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -28,13 +29,14 @@ suspend fun MarkerSourceTestTool.check(
     packageName: String,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = matchType,
-        areaType = areaType,
-        flags = flags,
-        packages = listOf(packageName),
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = matchType,
+            areaType = areaType,
+            flags = flags,
+            packages = listOf(packageName),
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -45,13 +47,14 @@ suspend fun MarkerSourceTestTool.pos(
     packages: Collection<String>,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.POS,
-        areaType = areaType,
-        flags = flags,
-        packages = packages,
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.POS,
+            areaType = areaType,
+            flags = flags,
+            packages = packages,
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -62,13 +65,14 @@ suspend fun MarkerSourceTestTool.pos(
     packageName: String,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.POS,
-        areaType = areaType,
-        flags = setOf(flag),
-        packages = listOf(packageName),
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.POS,
+            areaType = areaType,
+            flags = setOf(flag),
+            packages = listOf(packageName),
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -79,13 +83,14 @@ suspend fun MarkerSourceTestTool.pos(
     packageName: String,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.POS,
-        areaType = areaType,
-        flags = flags,
-        packages = listOf(packageName),
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.POS,
+            areaType = areaType,
+            flags = flags,
+            packages = listOf(packageName),
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -95,13 +100,14 @@ suspend fun MarkerSourceTestTool.pos(
     packageName: String,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.POS,
-        areaType = areaType,
-        flags = emptySet(),
-        packages = listOf(packageName),
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.POS,
+            areaType = areaType,
+            flags = emptySet(),
+            packages = listOf(packageName),
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -112,29 +118,30 @@ suspend fun MarkerSourceTestTool.neg(
     packages: Collection<String>,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
-        areaType = areaType,
-        flags = flags,
-        packages = packages,
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
+            areaType = areaType,
+            flags = flags,
+            packages = packages,
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
-
 
 suspend fun MarkerSourceTestTool.neg(
     areaType: DataArea.Type,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
-        areaType = areaType,
-        flags = emptySet(),
-        packages = emptySet(),
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
+            areaType = areaType,
+            flags = emptySet(),
+            packages = emptySet(),
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -145,13 +152,14 @@ suspend fun MarkerSourceTestTool.neg(
     packageName: String,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
-        areaType = areaType,
-        flags = flags,
-        packages = listOf(packageName),
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
+            areaType = areaType,
+            flags = flags,
+            packages = listOf(packageName),
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }
@@ -161,13 +169,14 @@ suspend fun MarkerSourceTestTool.neg(
     packageName: String,
     prefixFreePath: String,
 ) {
-    val candi = MarkerSourceTestTool.Candi(
-        matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
-        areaType = areaType,
-        flags = emptySet(),
-        packages = listOf(packageName),
-        prefixFreePath = prefixFreePath,
-    )
+    val candi =
+        MarkerSourceTestTool.Candi(
+            matchType = MarkerSourceTestTool.Candi.MatchType.NEG,
+            areaType = areaType,
+            flags = emptySet(),
+            packages = listOf(packageName),
+            prefixFreePath = prefixFreePath,
+        )
 
     checkCandidates(candi)
 }

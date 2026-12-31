@@ -86,16 +86,17 @@ internal fun DashboardHeroCard(
     // neutral when the cleanup ran but came up empty (nothing was lost, nothing was gained) — and
     // neutral too when everything is locked, where the main action deletes nothing and the
     // destructive red would be a lie.
-    val (containerColor, contentColor) = when (summary.mode) {
-        HeroSummary.Mode.FREEABLE ->
-            MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
+    val (containerColor, contentColor) =
+        when (summary.mode) {
+            HeroSummary.Mode.FREEABLE ->
+                MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
 
-        HeroSummary.Mode.FREED ->
-            MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+            HeroSummary.Mode.FREED ->
+                MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
 
-        HeroSummary.Mode.NOTHING_FREED, HeroSummary.Mode.LOCKED_ONLY ->
-            MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-    }
+            HeroSummary.Mode.NOTHING_FREED, HeroSummary.Mode.LOCKED_ONLY ->
+                MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+        }
     Surface(
         modifier = modifier,
         color = containerColor,
@@ -117,13 +118,14 @@ internal fun DashboardHeroCard(
                 dismissEntryRequester = entryFocusRequester.takeIf { onDiscard == null },
             )
             HeroFooter(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // Order matters: the gap wraps the height, so the node is lead-in + notch with
-                    // the content in the bottom DASHBOARD_CUTOUT_DEPTH — flush with the notch it
-                    // flanks. Reversed, the content would be squeezed into what the gap leaves.
-                    .padding(top = DASHBOARD_HERO_FOOTER_TOP_GAP)
-                    .height(DASHBOARD_CUTOUT_DEPTH),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        // Order matters: the gap wraps the height, so the node is lead-in + notch with
+                        // the content in the bottom DASHBOARD_CUTOUT_DEPTH — flush with the notch it
+                        // flanks. Reversed, the content would be squeezed into what the gap leaves.
+                        .padding(top = DASHBOARD_HERO_FOOTER_TOP_GAP)
+                        .height(DASHBOARD_CUTOUT_DEPTH),
                 summary = summary,
                 now = now,
                 onDiscard = onDiscard,
@@ -165,15 +167,17 @@ private fun HeroBody(
         // would come out of the text column's weight(1f) share, narrowing the headline and caption
         // on a small display at a large font scale.
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, top = 6.dp, end = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, top = 6.dp, end = 8.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 2.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(top = 2.dp),
             ) {
                 // One sentence with the size inline ("3.7 GB can be freed") — the smaller label
                 // text is spanned around the headline-sized number. Split on the placeholder so
@@ -182,32 +186,36 @@ private fun HeroBody(
                 // LOCKED_ONLY's amounts live in the locked slices; totalSize is 0 there by design.
                 val headlineSize = if (isLockedOnly) summary.lockedSize else summary.totalSize
                 val sizeText = ByteFormatter.formatSize(context, headlineSize).first
-                val labelSpan = MaterialTheme.typography.titleSmall.toSpanStyle()
-                    .copy(color = LocalContentColor.current.copy(alpha = MUTED_ALPHA))
+                val labelSpan =
+                    MaterialTheme.typography.titleSmall
+                        .toSpanStyle()
+                        .copy(color = LocalContentColor.current.copy(alpha = MUTED_ALPHA))
                 Text(
-                    text = buildAnnotatedString {
-                        val sizeAt = template.indexOf(SIZE_ARG)
-                        when {
-                            !hasAmounts -> withStyle(labelSpan) { append(template) }
-                            sizeAt == -1 -> append(sizeText)
-                            else -> {
-                                withStyle(labelSpan) { append(template.take(sizeAt)) }
-                                append(sizeText)
-                                withStyle(labelSpan) { append(template.substring(sizeAt + SIZE_ARG.length)) }
+                    text =
+                        buildAnnotatedString {
+                            val sizeAt = template.indexOf(SIZE_ARG)
+                            when {
+                                !hasAmounts -> withStyle(labelSpan) { append(template) }
+                                sizeAt == -1 -> append(sizeText)
+                                else -> {
+                                    withStyle(labelSpan) { append(template.take(sizeAt)) }
+                                    append(sizeText)
+                                    withStyle(labelSpan) { append(template.substring(sizeAt + SIZE_ARG.length)) }
+                                }
                             }
-                        }
-                    },
+                        },
                     style = MaterialTheme.typography.headlineSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 val captionCount = if (isLockedOnly) summary.lockedCount else summary.itemCount
-                val captionText = when (val caption = modeRes.caption) {
-                    is HeroCaption.Counted ->
-                        pluralStringResource(caption.id, captionCount, captionCount)
+                val captionText =
+                    when (val caption = modeRes.caption) {
+                        is HeroCaption.Counted ->
+                            pluralStringResource(caption.id, captionCount, captionCount)
 
-                    is HeroCaption.Plain -> stringResource(caption.id)
-                }
+                        is HeroCaption.Plain -> stringResource(caption.id)
+                    }
                 Text(
                     // Two lines so the item-count result reads fully at large font scales (the column
                     // is narrow next to the dismiss button); the card height grows to make room.
@@ -220,10 +228,11 @@ private fun HeroBody(
                 // qualifies the freed total rather than competing with it.
                 if (summary.residueSize > 0L) {
                     Text(
-                        text = stringResource(
-                            R.string.dashboard_hero_freed_residue,
-                            ByteFormatter.formatSize(context, summary.residueSize).first,
-                        ),
+                        text =
+                            stringResource(
+                                R.string.dashboard_hero_freed_residue,
+                                ByteFormatter.formatSize(context, summary.residueSize).first,
+                            ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = LocalContentColor.current.copy(alpha = MUTED_ALPHA),
                         maxLines = 1,
@@ -233,9 +242,10 @@ private fun HeroBody(
             }
             IconButton(
                 onClick = onDismiss,
-                modifier = Modifier
-                    .focusRequester(dismissFocusRequester)
-                    .then(dismissEntryRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
+                modifier =
+                    Modifier
+                        .focusRequester(dismissFocusRequester)
+                        .then(dismissEntryRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.Close,
@@ -247,9 +257,10 @@ private fun HeroBody(
         Spacer(modifier = Modifier.height(6.dp))
 
         FlowRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -291,8 +302,9 @@ private fun HeroBody(
 
         if (showsBlock) {
             UpgradeBlock(
-                modifier = Modifier
-                    .padding(top = 8.dp, start = 20.dp, end = 20.dp),
+                modifier =
+                    Modifier
+                        .padding(top = 8.dp, start = 20.dp, end = 20.dp),
                 lockedTools = summary.lockedTools,
                 dismissFocusRequester = dismissFocusRequester,
                 onLockedToolClick = onLockedToolClick,
@@ -306,14 +318,15 @@ private fun HeroBody(
         // true — which is why the two conditions above and here can't both fire.
         if (showUnlockLine) {
             Row(
-                modifier = Modifier
-                    .padding(top = 4.dp, start = 20.dp, end = 20.dp)
-                    // The whole line is the target, not just the glyph run.
-                    .fillMaxWidth()
-                    // Reachable on TV, so it has to join the card's explicit D-pad ladder — a
-                    // focusable row outside it is a dead end there.
-                    .focusProperties { up = dismissFocusRequester }
-                    .clickable(role = Role.Button, onClick = onUpgrade),
+                modifier =
+                    Modifier
+                        .padding(top = 4.dp, start = 20.dp, end = 20.dp)
+                        // The whole line is the target, not just the glyph run.
+                        .fillMaxWidth()
+                        // Reachable on TV, so it has to join the card's explicit D-pad ladder — a
+                        // focusable row outside it is a dead end there.
+                        .focusProperties { up = dismissFocusRequester }
+                        .clickable(role = Role.Button, onClick = onUpgrade),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -388,10 +401,11 @@ private fun UpgradeBlock(
 ) {
     val blockContentColor = LocalContentColor.current
     Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .focusProperties { up = dismissFocusRequester }
-            .clickable(role = Role.Button, onClick = onUpgrade),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .focusProperties { up = dismissFocusRequester }
+                .clickable(role = Role.Button, onClick = onUpgrade),
         color = blockContentColor.copy(alpha = BLOCK_CONTAINER_ALPHA),
         contentColor = blockContentColor,
         shape = RoundedCornerShape(12.dp),
@@ -444,8 +458,9 @@ private fun HeroFooter(
     discardEntryRequester: FocusRequester? = null,
 ) {
     Row(
-        modifier = modifier
-            .padding(start = 24.dp, bottom = 8.dp, end = 24.dp),
+        modifier =
+            modifier
+                .padding(start = 24.dp, bottom = 8.dp, end = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -454,13 +469,15 @@ private fun HeroFooter(
         ) {
             summary.timestamp?.let { timestamp ->
                 // Framework-localized ("5 min. ago") — short in every locale, no translatable string.
-                val relativeTime = remember(timestamp, now) {
-                    DateUtils.getRelativeTimeSpanString(
-                        timestamp.toEpochMilli(),
-                        now.toEpochMilli().coerceAtLeast(timestamp.toEpochMilli()),
-                        DateUtils.MINUTE_IN_MILLIS,
-                    ).toString()
-                }
+                val relativeTime =
+                    remember(timestamp, now) {
+                        DateUtils
+                            .getRelativeTimeSpanString(
+                                timestamp.toEpochMilli(),
+                                now.toEpochMilli().coerceAtLeast(timestamp.toEpochMilli()),
+                                DateUtils.MINUTE_IN_MILLIS,
+                            ).toString()
+                    }
                 val timestampDescription =
                     stringResource(summary.mode.resources.timestampDescription, relativeTime)
                 Text(
@@ -481,10 +498,11 @@ private fun HeroFooter(
         ) {
             if (onDiscard != null) {
                 TextButton(
-                    modifier = Modifier
-                        .height(DASHBOARD_CUTOUT_DEPTH)
-                        .focusProperties { up = dismissFocusRequester }
-                        .then(discardEntryRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
+                    modifier =
+                        Modifier
+                            .height(DASHBOARD_CUTOUT_DEPTH)
+                            .focusProperties { up = dismissFocusRequester }
+                            .then(discardEntryRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
                     onClick = onDiscard,
                     colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
                     contentPadding = PaddingValues(horizontal = 12.dp),
@@ -512,8 +530,13 @@ private const val BLOCK_CONTAINER_ALPHA = 0.14f
  */
 private sealed interface HeroCaption {
     /** Must be a `<plurals>`: languages with verb agreement need a different form per quantity. */
-    data class Counted(@PluralsRes val id: Int) : HeroCaption
-    data class Plain(@StringRes val id: Int) : HeroCaption
+    data class Counted(
+        @PluralsRes val id: Int,
+    ) : HeroCaption
+
+    data class Plain(
+        @StringRes val id: Int,
+    ) : HeroCaption
 }
 
 /** Per-mode string resources, kept together so each mode is defined in one place. */
@@ -525,44 +548,50 @@ private data class HeroModeResources(
 )
 
 private val HeroSummary.Mode.resources: HeroModeResources
-    get() = when (this) {
-        HeroSummary.Mode.FREEABLE -> HeroModeResources(
-            headline = R.string.dashboard_hero_freeable_headline,
-            caption = HeroCaption.Counted(R.plurals.dashboard_hero_freeable_x_items),
-            hint = R.string.dashboard_hero_freeable_hint,
-            timestampDescription = R.string.dashboard_hero_scanned_timestamp_description,
-        )
+    get() =
+        when (this) {
+            HeroSummary.Mode.FREEABLE ->
+                HeroModeResources(
+                    headline = R.string.dashboard_hero_freeable_headline,
+                    caption = HeroCaption.Counted(R.plurals.dashboard_hero_freeable_x_items),
+                    hint = R.string.dashboard_hero_freeable_hint,
+                    timestampDescription = R.string.dashboard_hero_scanned_timestamp_description,
+                )
 
-        HeroSummary.Mode.FREED -> HeroModeResources(
-            headline = R.string.dashboard_hero_freed_headline,
-            caption = HeroCaption.Counted(R.plurals.dashboard_hero_freed_x_items),
-            hint = R.string.dashboard_hero_freed_hint,
-            timestampDescription = R.string.dashboard_hero_freed_timestamp_description,
-        )
+            HeroSummary.Mode.FREED ->
+                HeroModeResources(
+                    headline = R.string.dashboard_hero_freed_headline,
+                    caption = HeroCaption.Counted(R.plurals.dashboard_hero_freed_x_items),
+                    hint = R.string.dashboard_hero_freed_hint,
+                    timestampDescription = R.string.dashboard_hero_freed_timestamp_description,
+                )
 
-        HeroSummary.Mode.NOTHING_FREED -> HeroModeResources(
-            headline = R.string.dashboard_hero_nothing_freed_headline,
-            caption = HeroCaption.Plain(R.string.dashboard_hero_nothing_freed_caption),
-            hint = R.string.dashboard_hero_nothing_freed_hint,
-            timestampDescription = R.string.dashboard_hero_nothing_freed_timestamp_description,
-        )
+            HeroSummary.Mode.NOTHING_FREED ->
+                HeroModeResources(
+                    headline = R.string.dashboard_hero_nothing_freed_headline,
+                    caption = HeroCaption.Plain(R.string.dashboard_hero_nothing_freed_caption),
+                    hint = R.string.dashboard_hero_nothing_freed_hint,
+                    timestampDescription = R.string.dashboard_hero_nothing_freed_timestamp_description,
+                )
 
-        HeroSummary.Mode.LOCKED_ONLY -> HeroModeResources(
-            headline = R.string.dashboard_hero_locked_headline,
-            caption = HeroCaption.Counted(R.plurals.dashboard_hero_locked_x_items),
-            hint = R.string.dashboard_hero_locked_hint,
-            // Scan data, same as FREEABLE — the timestamp means the same thing here.
-            timestampDescription = R.string.dashboard_hero_scanned_timestamp_description,
-        )
-    }
+            HeroSummary.Mode.LOCKED_ONLY ->
+                HeroModeResources(
+                    headline = R.string.dashboard_hero_locked_headline,
+                    caption = HeroCaption.Counted(R.plurals.dashboard_hero_locked_x_items),
+                    hint = R.string.dashboard_hero_locked_hint,
+                    // Scan data, same as FREEABLE — the timestamp means the same thing here.
+                    timestampDescription = R.string.dashboard_hero_scanned_timestamp_description,
+                )
+        }
 
 private fun previewSummary(
     mode: HeroSummary.Mode = HeroSummary.Mode.FREEABLE,
-    tools: List<HeroSummary.ToolSlice> = listOf(
-        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
-        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
-        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
-    ),
+    tools: List<HeroSummary.ToolSlice> =
+        listOf(
+            HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
+            HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
+            HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+        ),
 ) = HeroSummary(
     mode = mode,
     totalSize = tools.sumOf { it.size },
@@ -578,9 +607,10 @@ private fun HeroCardPreview(
 ) {
     PreviewWrapper {
         DashboardHeroCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = DASHBOARD_HERO_HORIZONTAL_MARGIN),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = DASHBOARD_HERO_HORIZONTAL_MARGIN),
             summary = summary,
             onDiscard = onDiscard,
         )
@@ -616,16 +646,18 @@ private fun DashboardHeroCardNothingFreedPreview() {
 @Composable
 private fun DashboardHeroCardNothingFreedWithLockedPreview() {
     HeroCardPreview(
-        summary = HeroSummary(
-            mode = HeroSummary.Mode.NOTHING_FREED,
-            totalSize = 0L,
-            itemCount = 0,
-            tools = emptyList(),
-            timestamp = Instant.now().minusSeconds(60),
-            lockedTools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+        summary =
+            HeroSummary(
+                mode = HeroSummary.Mode.NOTHING_FREED,
+                totalSize = 0L,
+                itemCount = 0,
+                tools = emptyList(),
+                timestamp = Instant.now().minusSeconds(60),
+                lockedTools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+                    ),
             ),
-        ),
     )
 }
 
@@ -633,17 +665,19 @@ private fun DashboardHeroCardNothingFreedWithLockedPreview() {
 @Composable
 private fun DashboardHeroCardLockedOnlyPreview() {
     HeroCardPreview(
-        summary = HeroSummary(
-            mode = HeroSummary.Mode.LOCKED_ONLY,
-            totalSize = 0L,
-            itemCount = 0,
-            tools = emptyList(),
-            timestamp = Instant.now().minusSeconds(5 * 60),
-            lockedTools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
-                HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+        summary =
+            HeroSummary(
+                mode = HeroSummary.Mode.LOCKED_ONLY,
+                totalSize = 0L,
+                itemCount = 0,
+                tools = emptyList(),
+                timestamp = Instant.now().minusSeconds(5 * 60),
+                lockedTools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+                        HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+                    ),
             ),
-        ),
     )
 }
 
@@ -654,16 +688,18 @@ private fun DashboardHeroCardLockedOnlyPreview() {
 @Composable
 private fun DashboardHeroCardLockedOnlySingleToolPreview() {
     HeroCardPreview(
-        summary = HeroSummary(
-            mode = HeroSummary.Mode.LOCKED_ONLY,
-            totalSize = 0L,
-            itemCount = 0,
-            tools = emptyList(),
-            timestamp = Instant.now().minusSeconds(5 * 60),
-            lockedTools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+        summary =
+            HeroSummary(
+                mode = HeroSummary.Mode.LOCKED_ONLY,
+                totalSize = 0L,
+                itemCount = 0,
+                tools = emptyList(),
+                timestamp = Instant.now().minusSeconds(5 * 60),
+                lockedTools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+                    ),
             ),
-        ),
     )
 }
 
@@ -673,22 +709,25 @@ private fun DashboardHeroCardLockedOnlySingleToolPreview() {
 @Composable
 private fun DashboardHeroCardFreedWithLockedPreview() {
     HeroCardPreview(
-        summary = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = 1_024L * 1_024L * 1_724L,
-            itemCount = 26,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
-                HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
+        summary =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = 1_024L * 1_024L * 1_724L,
+                itemCount = 26,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
+                        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
+                    ),
+                timestamp = Instant.now().minusSeconds(60),
+                residueSize = 1_024L * 1_024L * 5L,
+                residueCount = 2,
+                lockedTools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+                        HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+                    ),
             ),
-            timestamp = Instant.now().minusSeconds(60),
-            residueSize = 1_024L * 1_024L * 5L,
-            residueCount = 2,
-            lockedTools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
-                HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
-            ),
-        ),
     )
 }
 
@@ -710,20 +749,23 @@ private fun DashboardHeroCardFreedWithLockedPreview() {
 @Composable
 private fun DashboardHeroCardFreeableWithLockedPreview() {
     HeroCardPreview(
-        summary = HeroSummary(
-            mode = HeroSummary.Mode.FREEABLE,
-            totalSize = 1_024L * 1_024L * 1_724L,
-            itemCount = 26,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
-                HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
+        summary =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREEABLE,
+                totalSize = 1_024L * 1_024L * 1_724L,
+                itemCount = 26,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
+                        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
+                    ),
+                timestamp = Instant.now().minusSeconds(5 * 60),
+                lockedTools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+                        HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+                    ),
             ),
-            timestamp = Instant.now().minusSeconds(5 * 60),
-            lockedTools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
-                HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
-            ),
-        ),
         onDiscard = {},
     )
 }
@@ -747,24 +789,27 @@ private fun DashboardHeroCardFreeableWithLockedPreview() {
 @Preview2
 @Composable
 private fun DashboardHeroCardFreedWithThreeFreeAndLockedPreview() {
-    val tools = listOf(
-        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_023L, 12),
-        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
-        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 512L, 87),
-    )
+    val tools =
+        listOf(
+            HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_023L, 12),
+            HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
+            HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 512L, 87),
+        )
     HeroCardPreview(
-        summary = HeroSummary(
-            mode = HeroSummary.Mode.FREED,
-            totalSize = tools.sumOf { it.size },
-            itemCount = tools.sumOf { it.count },
-            tools = tools,
-            timestamp = Instant.now().minusSeconds(60),
-            residueSize = 1_024L * 1_024L * 5L,
-            residueCount = 2,
-            lockedTools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+        summary =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREED,
+                totalSize = tools.sumOf { it.size },
+                itemCount = tools.sumOf { it.count },
+                tools = tools,
+                timestamp = Instant.now().minusSeconds(60),
+                residueSize = 1_024L * 1_024L * 5L,
+                residueCount = 2,
+                lockedTools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+                    ),
             ),
-        ),
     )
 }
 
@@ -774,15 +819,17 @@ private fun DashboardHeroCardFreedWithThreeFreeAndLockedPreview() {
 @Composable
 private fun DashboardHeroCardFreeableAllToolsPreview() {
     HeroCardPreview(
-        summary = previewSummary(
-            mode = HeroSummary.Mode.FREEABLE,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
-                HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
-                HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
-                HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+        summary =
+            previewSummary(
+                mode = HeroSummary.Mode.FREEABLE,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
+                        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 700L, 14),
+                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 1_024L * 1_024L * 1_024L, 5),
+                        HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 1_024L * 1_024L * 512L, 3),
+                    ),
             ),
-        ),
         onDiscard = {},
     )
 }

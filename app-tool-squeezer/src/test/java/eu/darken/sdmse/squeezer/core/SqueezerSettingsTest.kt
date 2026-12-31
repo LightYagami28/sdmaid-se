@@ -34,7 +34,8 @@ class SqueezerSettingsTest : BaseTest() {
         val original = SqueezerSettings.ScanPaths(paths = emptySet())
         val jsonStr = json.encodeToString(SqueezerSettings.ScanPaths.serializer(), original)
 
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "paths": []
             }
@@ -45,15 +46,18 @@ class SqueezerSettingsTest : BaseTest() {
 
     @Test
     fun `ScanPaths with paths serialize matches golden JSON`() {
-        val original = SqueezerSettings.ScanPaths(
-            paths = setOf(
-                LocalPath.build("/storage/emulated/0/DCIM"),
-                LocalPath.build("/storage/emulated/0/Pictures"),
+        val original =
+            SqueezerSettings.ScanPaths(
+                paths =
+                    setOf(
+                        LocalPath.build("/storage/emulated/0/DCIM"),
+                        LocalPath.build("/storage/emulated/0/Pictures"),
+                    ),
             )
-        )
         val jsonStr = json.encodeToString(SqueezerSettings.ScanPaths.serializer(), original)
 
-        jsonStr.toComparableJson() shouldBe """
+        jsonStr.toComparableJson() shouldBe
+            """
             {
                 "paths": [
                     {

@@ -6,7 +6,6 @@ import eu.darken.sdmse.common.debug.logging.Logging.Priority.VERBOSE
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
-import eu.darken.sdmse.common.files.FileType
 import eu.darken.sdmse.common.files.asFile
 import eu.darken.sdmse.common.files.core.local.listFilesStreaming
 import eu.darken.sdmse.common.files.isDirectory
@@ -38,11 +37,12 @@ class DirectLocalWalker(
         val queue = LinkedList(mutableListOf(startLookUp))
         // Seed with the start dir's canonical path so a child symlink pointing back to start
         // doesn't re-walk the root subtree once before its descendants get deduped.
-        val visitedCanonical = if (followSymlinks) {
-            HashSet<String>().apply { runCatching { add(start.asFile().canonicalPath) } }
-        } else {
-            null
-        }
+        val visitedCanonical =
+            if (followSymlinks) {
+                HashSet<String>().apply { runCatching { add(start.asFile().canonicalPath) } }
+            } else {
+                null
+            }
 
         while (!queue.isEmpty()) {
             val lookUp = queue.removeFirst()
@@ -52,29 +52,32 @@ class DirectLocalWalker(
             // or emit error (incl. cancellation) propagates. Note: unlike the old eager listing — and
             // unlike IndirectLocalWalker, which stays eager/all-or-nothing per directory — an error
             // part-way through a directory keeps the entries already emitted before it.
-            lookUp.lookedUp.asFile().listFilesStreaming()
+            lookUp.lookedUp
+                .asFile()
+                .listFilesStreaming()
                 .map { it.toLocalPath().performLookup() }
                 .catch { e ->
                     if (e is CancellationException) throw e
                     val error = e as? Exception ?: throw e
                     log(TAG, ERROR) { "Failed to read $lookUp: $error" }
                     if (!onError(lookUp, error)) throw error
-                }
-                .collect { child ->
+                }.collect { child ->
                     val allowed = onFilter(child)
                     if (Bugs.isTrace && !allowed) log(tag, VERBOSE) { "Skipping (filter): $child" }
                     if (!allowed) return@collect
 
-                    val shouldDescend = child.isDirectory ||
-                        (followSymlinks && child.isSymlink && child.lookedUp.asFile().isDirectory)
+                    val shouldDescend =
+                        child.isDirectory ||
+                            (followSymlinks && child.isSymlink && child.lookedUp.asFile().isDirectory)
 
                     if (shouldDescend) {
                         if (visitedCanonical != null) {
-                            val canonical = try {
-                                child.lookedUp.asFile().canonicalPath
-                            } catch (e: Exception) {
-                                null
-                            }
+                            val canonical =
+                                try {
+                                    child.lookedUp.asFile().canonicalPath
+                                } catch (e: Exception) {
+                                    null
+                                }
                             if (canonical != null && !visitedCanonical.add(canonical)) {
                                 log(tag, WARN) { "Already visited, skipping: $child -> $canonical" }
                             } else {

@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PkgExclusion(
     @SerialName("pkgId") val pkgId: Pkg.Id,
-    @SerialName("tags") override val tags: Set<Exclusion.Tag> = setOf(Exclusion.Tag.GENERAL)
+    @SerialName("tags") override val tags: Set<Exclusion.Tag> = setOf(Exclusion.Tag.GENERAL),
 ) : Exclusion.Pkg {
     override val id: ExclusionId
         get() = createId(pkgId)
@@ -31,6 +31,7 @@ data class PkgExclusion(
 
     companion object {
         fun createId(pkgId: Pkg.Id): ExclusionId = "${PkgExclusion::class.simpleName}-${pkgId.name}"
+
         private val TAG = logTag("Exclusion", "Pkg")
     }
 }

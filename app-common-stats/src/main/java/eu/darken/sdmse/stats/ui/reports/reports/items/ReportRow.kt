@@ -43,41 +43,48 @@ fun ReportRow(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val relativeTime = remember(row.endAt, now) {
-        DateUtils.getRelativeTimeSpanString(
-            row.endAt.toEpochMilli(),
-            now.toEpochMilli().coerceAtLeast(row.endAt.toEpochMilli()),
-            DateUtils.MINUTE_IN_MILLIS,
-        ).toString()
-    }
+    val relativeTime =
+        remember(row.endAt, now) {
+            DateUtils
+                .getRelativeTimeSpanString(
+                    row.endAt.toEpochMilli(),
+                    now.toEpochMilli().coerceAtLeast(row.endAt.toEpochMilli()),
+                    DateUtils.MINUTE_IN_MILLIS,
+                ).toString()
+        }
 
-    val statusTint = when (row.status) {
-        Report.Status.SUCCESS -> MaterialTheme.colorScheme.primary
-        Report.Status.PARTIAL_SUCCESS -> MaterialTheme.colorScheme.secondary
-        Report.Status.FAILURE -> MaterialTheme.colorScheme.error
-    }
+    val statusTint =
+        when (row.status) {
+            Report.Status.SUCCESS -> MaterialTheme.colorScheme.primary
+            Report.Status.PARTIAL_SUCCESS -> MaterialTheme.colorScheme.secondary
+            Report.Status.FAILURE -> MaterialTheme.colorScheme.error
+        }
 
-    val primaryText: String = when (row.status) {
-        Report.Status.SUCCESS -> row.primaryMessage.orEmpty()
-        Report.Status.PARTIAL_SUCCESS -> stringResource(R.string.stats_report_status_partial_success)
-        Report.Status.FAILURE -> stringResource(R.string.stats_report_status_partial_failure)
-    }
-    val secondaryText: String = when (row.status) {
-        Report.Status.SUCCESS -> row.secondaryMessage.orEmpty()
-        Report.Status.PARTIAL_SUCCESS -> row.primaryMessage.orEmpty()
-        Report.Status.FAILURE -> row.errorMessage.orEmpty()
-    }
+    val primaryText: String =
+        when (row.status) {
+            Report.Status.SUCCESS -> row.primaryMessage.orEmpty()
+            Report.Status.PARTIAL_SUCCESS -> stringResource(R.string.stats_report_status_partial_success)
+            Report.Status.FAILURE -> stringResource(R.string.stats_report_status_partial_failure)
+        }
+    val secondaryText: String =
+        when (row.status) {
+            Report.Status.SUCCESS -> row.secondaryMessage.orEmpty()
+            Report.Status.PARTIAL_SUCCESS -> row.primaryMessage.orEmpty()
+            Report.Status.FAILURE -> row.errorMessage.orEmpty()
+        }
     // A partial success has something to show AND something that went wrong, so it needs both.
-    val tertiaryText: String = when (row.status) {
-        Report.Status.PARTIAL_SUCCESS -> row.errorMessage.orEmpty()
-        else -> ""
-    }
+    val tertiaryText: String =
+        when (row.status) {
+            Report.Status.PARTIAL_SUCCESS -> row.errorMessage.orEmpty()
+            else -> ""
+        }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -99,24 +106,27 @@ fun ReportRow(
             )
             Spacer(Modifier.width(8.dp))
             when (row.status) {
-                Report.Status.SUCCESS -> Icon(
-                    imageVector = Icons.TwoTone.CheckCircle,
-                    contentDescription = null,
-                    tint = statusTint,
-                    modifier = Modifier.size(16.dp),
-                )
-                Report.Status.PARTIAL_SUCCESS -> Icon(
-                    imageVector = Icons.TwoTone.RadioButtonUnchecked,
-                    contentDescription = null,
-                    tint = statusTint,
-                    modifier = Modifier.size(16.dp),
-                )
-                Report.Status.FAILURE -> Icon(
-                    imageVector = Icons.TwoTone.WarningAmber,
-                    contentDescription = null,
-                    tint = statusTint,
-                    modifier = Modifier.size(16.dp),
-                )
+                Report.Status.SUCCESS ->
+                    Icon(
+                        imageVector = Icons.TwoTone.CheckCircle,
+                        contentDescription = null,
+                        tint = statusTint,
+                        modifier = Modifier.size(16.dp),
+                    )
+                Report.Status.PARTIAL_SUCCESS ->
+                    Icon(
+                        imageVector = Icons.TwoTone.RadioButtonUnchecked,
+                        contentDescription = null,
+                        tint = statusTint,
+                        modifier = Modifier.size(16.dp),
+                    )
+                Report.Status.FAILURE ->
+                    Icon(
+                        imageVector = Icons.TwoTone.WarningAmber,
+                        contentDescription = null,
+                        tint = statusTint,
+                        modifier = Modifier.size(16.dp),
+                    )
             }
         }
         if (primaryText.isNotEmpty()) {
@@ -150,15 +160,16 @@ fun ReportRow(
 private fun ReportRowSuccessPreview() {
     PreviewWrapper {
         ReportRow(
-            row = ReportsViewModel.Row(
-                reportId = UUID.randomUUID(),
-                tool = SDMTool.Type.CORPSEFINDER,
-                status = Report.Status.SUCCESS,
-                endAt = Instant.now().minusSeconds(120),
-                primaryMessage = "Freed 12 MB",
-                secondaryMessage = "Removed 42 items",
-                errorMessage = null,
-            ),
+            row =
+                ReportsViewModel.Row(
+                    reportId = UUID.randomUUID(),
+                    tool = SDMTool.Type.CORPSEFINDER,
+                    status = Report.Status.SUCCESS,
+                    endAt = Instant.now().minusSeconds(120),
+                    primaryMessage = "Freed 12 MB",
+                    secondaryMessage = "Removed 42 items",
+                    errorMessage = null,
+                ),
             now = Instant.now(),
             onClick = {},
         )
@@ -170,15 +181,16 @@ private fun ReportRowSuccessPreview() {
 private fun ReportRowPartialPreview() {
     PreviewWrapper {
         ReportRow(
-            row = ReportsViewModel.Row(
-                reportId = UUID.randomUUID(),
-                tool = SDMTool.Type.APPCLEANER,
-                status = Report.Status.PARTIAL_SUCCESS,
-                endAt = Instant.now().minusSeconds(3600),
-                primaryMessage = "Freed 4 MB, 2 items could not be removed",
-                secondaryMessage = null,
-                errorMessage = "The screen was turned off or locked",
-            ),
+            row =
+                ReportsViewModel.Row(
+                    reportId = UUID.randomUUID(),
+                    tool = SDMTool.Type.APPCLEANER,
+                    status = Report.Status.PARTIAL_SUCCESS,
+                    endAt = Instant.now().minusSeconds(3600),
+                    primaryMessage = "Freed 4 MB, 2 items could not be removed",
+                    secondaryMessage = null,
+                    errorMessage = "The screen was turned off or locked",
+                ),
             now = Instant.now(),
             onClick = {},
         )
@@ -190,15 +202,16 @@ private fun ReportRowPartialPreview() {
 private fun ReportRowFailurePreview() {
     PreviewWrapper {
         ReportRow(
-            row = ReportsViewModel.Row(
-                reportId = UUID.randomUUID(),
-                tool = SDMTool.Type.DEDUPLICATOR,
-                status = Report.Status.FAILURE,
-                endAt = Instant.now().minusSeconds(86400),
-                primaryMessage = null,
-                secondaryMessage = null,
-                errorMessage = "Storage access revoked mid-operation",
-            ),
+            row =
+                ReportsViewModel.Row(
+                    reportId = UUID.randomUUID(),
+                    tool = SDMTool.Type.DEDUPLICATOR,
+                    status = Report.Status.FAILURE,
+                    endAt = Instant.now().minusSeconds(86400),
+                    primaryMessage = null,
+                    secondaryMessage = null,
+                    errorMessage = "Storage access revoked mid-operation",
+                ),
             now = Instant.now(),
             onClick = {},
         )

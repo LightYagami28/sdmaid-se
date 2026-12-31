@@ -67,10 +67,11 @@ fun SdmTooltipIconButton(
     anchor: SdmTooltipAnchor = SdmTooltipAnchor.BELOW,
     content: @Composable () -> Unit,
 ) {
-    val positioning = when (anchor) {
-        SdmTooltipAnchor.BELOW -> TooltipAnchorPosition.Below
-        SdmTooltipAnchor.ABOVE -> TooltipAnchorPosition.Above
-    }
+    val positioning =
+        when (anchor) {
+            SdmTooltipAnchor.BELOW -> TooltipAnchorPosition.Below
+            SdmTooltipAnchor.ABOVE -> TooltipAnchorPosition.Above
+        }
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(positioning),
         tooltip = { PlainTooltip { Text(label) } },

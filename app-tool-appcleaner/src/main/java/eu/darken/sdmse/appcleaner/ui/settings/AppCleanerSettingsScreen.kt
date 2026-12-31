@@ -23,7 +23,6 @@ import androidx.compose.material.icons.twotone.PhotoLibrary
 import androidx.compose.material.icons.twotone.PlayCircleOutline
 import androidx.compose.material.icons.twotone.SignalCellularOff
 import androidx.compose.material.icons.twotone.VisibilityOff
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -40,13 +39,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.appcleaner.R
+import eu.darken.sdmse.common.access.AccessState
 import eu.darken.sdmse.common.compose.icons.Chrome
 import eu.darken.sdmse.common.compose.icons.Qq
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.WeChat
 import eu.darken.sdmse.common.compose.icons.WhatsApp
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
-import eu.darken.sdmse.common.access.AccessState
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.settings.FeatureGateState
@@ -67,9 +67,7 @@ import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.ui.R as UiR
 
 @Composable
-fun AppCleanerSettingsScreenHost(
-    vm: AppCleanerSettingsViewModel = hiltViewModel(),
-) {
+fun AppCleanerSettingsScreenHost(vm: AppCleanerSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -163,13 +161,14 @@ internal fun AppCleanerSettingsScreen(
     val context = LocalContext.current
 
     val gateClick = rememberGateClickHandler(snackbarHostState)
-    val otherUsersBlockedMessage = stringResource(
-        if (state.otherUsersAccess == AccessState.Declined) {
-            CommonR.string.access_blocked_root_declined
-        } else {
-            CommonR.string.access_blocked_root_unavailable
-        }
-    )
+    val otherUsersBlockedMessage =
+        stringResource(
+            if (state.otherUsersAccess == AccessState.Declined) {
+                CommonR.string.access_blocked_root_declined
+            } else {
+                CommonR.string.access_blocked_root_unavailable
+            },
+        )
 
     if (showSizeDialog) {
         SizeInputDialog(
@@ -507,13 +506,14 @@ internal fun AppCleanerSettingsScreen(
 private fun AppCleanerSettingsScreenPreviewAcsRequired() {
     PreviewWrapper {
         AppCleanerSettingsScreen(
-            state = AppCleanerSettingsViewModel.State(
-                isAcsRequired = true,
-                isOtherUsersAvailable = true,
-                otherUsersGate = FeatureGateState.AVAILABLE,
-                isRunningAppsDetectionAvailable = true,
-                isInaccessibleCacheAvailable = false,
-            ),
+            state =
+                AppCleanerSettingsViewModel.State(
+                    isAcsRequired = true,
+                    isOtherUsersAvailable = true,
+                    otherUsersGate = FeatureGateState.AVAILABLE,
+                    isRunningAppsDetectionAvailable = true,
+                    isInaccessibleCacheAvailable = false,
+                ),
         )
     }
 }
@@ -523,13 +523,14 @@ private fun AppCleanerSettingsScreenPreviewAcsRequired() {
 private fun AppCleanerSettingsScreenPreviewAcsNotRequired() {
     PreviewWrapper {
         AppCleanerSettingsScreen(
-            state = AppCleanerSettingsViewModel.State(
-                isAcsRequired = false,
-                isOtherUsersAvailable = true,
-                otherUsersGate = FeatureGateState.AVAILABLE,
-                isRunningAppsDetectionAvailable = true,
-                isInaccessibleCacheAvailable = true,
-            ),
+            state =
+                AppCleanerSettingsViewModel.State(
+                    isAcsRequired = false,
+                    isOtherUsersAvailable = true,
+                    otherUsersGate = FeatureGateState.AVAILABLE,
+                    isRunningAppsDetectionAvailable = true,
+                    isInaccessibleCacheAvailable = true,
+                ),
         )
     }
 }

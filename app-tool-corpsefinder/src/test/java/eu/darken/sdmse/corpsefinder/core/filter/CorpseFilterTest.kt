@@ -55,9 +55,13 @@ import kotlin.reflect.KClass
 @Suppress("MemberVisibilityCanBePrivate")
 abstract class CorpseFilterTest : BaseTest() {
     @MockK lateinit var areaManager: DataAreaManager
+
     @MockK lateinit var gatewaySwitch: GatewaySwitch
+
     @MockK lateinit var fileForensics: FileForensics
+
     @MockK lateinit var corpseFinderSettings: CorpseFinderSettings
+
     @MockK lateinit var exclusionManager: ExclusionManager
 
     lateinit var localGateway: LocalGateway
@@ -92,17 +96,19 @@ abstract class CorpseFilterTest : BaseTest() {
     val dalvikDex1 = dataArea(DataArea.Type.DALVIK_DEX, dataRoot1.child("dalvik-cache", "arm64"), primary = true)
     val dalvikDex2 = dataArea(DataArea.Type.DALVIK_DEX, dataRoot2.child("dalvik-cache", "arm64"))
 
-    val privateData1 = dataArea(
-        DataArea.Type.PRIVATE_DATA,
-        LocalPath.build("/data_mirror", "data_de", "null", "0"),
-        primary = true,
-        userHandle = UserHandle2(0),
-    )
-    val privateData2 = dataArea(
-        DataArea.Type.PRIVATE_DATA,
-        LocalPath.build("/data_mirror", "data_ce", "null", "0"),
-        userHandle = UserHandle2(0),
-    )
+    val privateData1 =
+        dataArea(
+            DataArea.Type.PRIVATE_DATA,
+            LocalPath.build("/data_mirror", "data_de", "null", "0"),
+            primary = true,
+            userHandle = UserHandle2(0),
+        )
+    val privateData2 =
+        dataArea(
+            DataArea.Type.PRIVATE_DATA,
+            LocalPath.build("/data_mirror", "data_ce", "null", "0"),
+            userHandle = UserHandle2(0),
+        )
 
     val sdcard1 by lazy { dataArea(DataArea.Type.SDCARD, sdcardRoot, primary = true, userHandle = UserHandle2(0)) }
     val sdcard2 by lazy {
@@ -120,18 +126,30 @@ abstract class CorpseFilterTest : BaseTest() {
 
     val dataAreas: Set<DataArea> by lazy {
         setOf(
-            appSource1, appSource2,
-            appSourcePrivate1, appSourcePrivate2,
-            appLib1, appLib2,
-            appAsec1, appAsec2,
-            artProfile1, artProfile2,
-            dalvikProfile1, dalvikProfile2,
-            dalvikDex1, dalvikDex2,
-            privateData1, privateData2,
-            sdcard1, sdcard2,
-            publicData1, publicData2,
-            publicObb1, publicObb2,
-            publicMedia1, publicMedia2,
+            appSource1,
+            appSource2,
+            appSourcePrivate1,
+            appSourcePrivate2,
+            appLib1,
+            appLib2,
+            appAsec1,
+            appAsec2,
+            artProfile1,
+            artProfile2,
+            dalvikProfile1,
+            dalvikProfile2,
+            dalvikDex1,
+            dalvikDex2,
+            privateData1,
+            privateData2,
+            sdcard1,
+            sdcard2,
+            publicData1,
+            publicData2,
+            publicObb1,
+            publicObb2,
+            publicMedia1,
+            publicMedia2,
         )
     }
 
@@ -147,7 +165,11 @@ abstract class CorpseFilterTest : BaseTest() {
         userHandle = userHandle,
     )
 
-    private fun childArea(parent: DataArea, type: DataArea.Type, vararg segments: String) = parent.copy(
+    private fun childArea(
+        parent: DataArea,
+        type: DataArea.Type,
+        vararg segments: String,
+    ) = parent.copy(
         type = type,
         path = parent.path.child(*segments),
     )
@@ -229,7 +251,10 @@ abstract class CorpseFilterTest : BaseTest() {
         coEvery { localGateway.hasAdb() } returns hasAdb
     }
 
-    fun riskFlags(keeper: Boolean = false, common: Boolean = false) {
+    fun riskFlags(
+        keeper: Boolean = false,
+        common: Boolean = false,
+    ) {
         keeperSetting = mockDataStoreValue(keeper)
         commonSetting = mockDataStoreValue(common)
         every { corpseFinderSettings.includeRiskKeeper } returns keeperSetting
@@ -258,19 +283,27 @@ abstract class CorpseFilterTest : BaseTest() {
         data object BlacklistOrphan : Preset
 
         /** A known but uninstalled owner -> corpse. */
-        data class StaleOwner(val pkg: String = "com.stale.owner") : Preset
+        data class StaleOwner(
+            val pkg: String = "com.stale.owner",
+        ) : Preset
 
         /** CSI knows someone owns it but can't name them -> not a corpse. */
         data object UnknownOwner : Preset
 
         /** Owner is currently installed -> not a corpse. */
-        data class InstalledOwner(val pkg: String = "com.installed.owner") : Preset
+        data class InstalledOwner(
+            val pkg: String = "com.installed.owner",
+        ) : Preset
 
         /** Corpse, but flagged as a keeper by the clutter DB. */
-        data class Keeper(val pkg: String = "com.keeper.owner") : Preset
+        data class Keeper(
+            val pkg: String = "com.keeper.owner",
+        ) : Preset
 
         /** Corpse, but flagged as commonly shared by the clutter DB. */
-        data class Common(val pkg: String = "com.common.owner") : Preset
+        data class Common(
+            val pkg: String = "com.common.owner",
+        ) : Preset
     }
 
     data class Candidate(
@@ -315,7 +348,10 @@ abstract class CorpseFilterTest : BaseTest() {
     }
 
     /** Registers content whose forensics come back `null` (CSI couldn't identify the area). */
-    fun unidentifiedCandidate(area: DataArea, name: String): LocalPath {
+    fun unidentifiedCandidate(
+        area: DataArea,
+        name: String,
+    ): LocalPath {
         val path = area.path.child(name) as LocalPath
         registerContent(area, path)
         coEvery { fileForensics.findOwners(path) } answers {
@@ -325,11 +361,17 @@ abstract class CorpseFilterTest : BaseTest() {
         return path
     }
 
-    private fun registerContent(area: DataArea, path: APath) {
+    private fun registerContent(
+        area: DataArea,
+        path: APath,
+    ) {
         areaContents.getOrPut(area.path) { mutableListOf() }.add(path)
     }
 
-    fun pathLookup(path: LocalPath, fileType: FileType) = LocalPathLookup(
+    fun pathLookup(
+        path: LocalPath,
+        fileType: FileType,
+    ) = LocalPathLookup(
         lookedUp = path,
         fileType = fileType,
         size = if (fileType == FileType.DIRECTORY) 512L else 1024L,
@@ -343,59 +385,70 @@ abstract class CorpseFilterTest : BaseTest() {
         area: DataArea,
         blacklistArea: Boolean = area.type.isBlackListLocation,
     ): OwnerInfo {
-        val areaInfo = AreaInfo(
-            file = path,
-            prefix = area.path,
-            dataArea = area,
-            isBlackListLocation = blacklistArea,
-        )
-        fun owner(pkg: String, vararg flags: Marker.Flag) = Owner(
+        val areaInfo =
+            AreaInfo(
+                file = path,
+                prefix = area.path,
+                dataArea = area,
+                isBlackListLocation = blacklistArea,
+            )
+
+        fun owner(
+            pkg: String,
+            vararg flags: Marker.Flag,
+        ) = Owner(
             pkgId = Pkg.Id(name = pkg),
             userHandle = area.userHandle,
             flags = flags.toSet(),
         )
         return when (preset) {
-            is Preset.BlacklistOrphan -> OwnerInfo(
-                areaInfo = areaInfo,
-                owners = emptySet(),
-                installedOwners = emptySet(),
-                hasUnknownOwner = false,
-            )
+            is Preset.BlacklistOrphan ->
+                OwnerInfo(
+                    areaInfo = areaInfo,
+                    owners = emptySet(),
+                    installedOwners = emptySet(),
+                    hasUnknownOwner = false,
+                )
 
-            is Preset.StaleOwner -> OwnerInfo(
-                areaInfo = areaInfo,
-                owners = setOf(owner(preset.pkg)),
-                installedOwners = emptySet(),
-                hasUnknownOwner = false,
-            )
+            is Preset.StaleOwner ->
+                OwnerInfo(
+                    areaInfo = areaInfo,
+                    owners = setOf(owner(preset.pkg)),
+                    installedOwners = emptySet(),
+                    hasUnknownOwner = false,
+                )
 
-            is Preset.UnknownOwner -> OwnerInfo(
-                areaInfo = areaInfo,
-                owners = emptySet(),
-                installedOwners = emptySet(),
-                hasUnknownOwner = true,
-            )
+            is Preset.UnknownOwner ->
+                OwnerInfo(
+                    areaInfo = areaInfo,
+                    owners = emptySet(),
+                    installedOwners = emptySet(),
+                    hasUnknownOwner = true,
+                )
 
-            is Preset.InstalledOwner -> OwnerInfo(
-                areaInfo = areaInfo,
-                owners = setOf(owner(preset.pkg)),
-                installedOwners = setOf(owner(preset.pkg)),
-                hasUnknownOwner = false,
-            )
+            is Preset.InstalledOwner ->
+                OwnerInfo(
+                    areaInfo = areaInfo,
+                    owners = setOf(owner(preset.pkg)),
+                    installedOwners = setOf(owner(preset.pkg)),
+                    hasUnknownOwner = false,
+                )
 
-            is Preset.Keeper -> OwnerInfo(
-                areaInfo = areaInfo,
-                owners = setOf(owner(preset.pkg, Marker.Flag.KEEPER)),
-                installedOwners = emptySet(),
-                hasUnknownOwner = false,
-            )
+            is Preset.Keeper ->
+                OwnerInfo(
+                    areaInfo = areaInfo,
+                    owners = setOf(owner(preset.pkg, Marker.Flag.KEEPER)),
+                    installedOwners = emptySet(),
+                    hasUnknownOwner = false,
+                )
 
-            is Preset.Common -> OwnerInfo(
-                areaInfo = areaInfo,
-                owners = setOf(owner(preset.pkg, Marker.Flag.COMMON)),
-                installedOwners = emptySet(),
-                hasUnknownOwner = false,
-            )
+            is Preset.Common ->
+                OwnerInfo(
+                    areaInfo = areaInfo,
+                    owners = setOf(owner(preset.pkg, Marker.Flag.COMMON)),
+                    installedOwners = emptySet(),
+                    hasUnknownOwner = false,
+                )
         }
     }
 

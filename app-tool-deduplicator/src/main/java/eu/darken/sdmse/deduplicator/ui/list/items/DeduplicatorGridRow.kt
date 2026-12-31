@@ -36,18 +36,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.FilePreviewImage
 import eu.darken.sdmse.common.compose.icons.ApproximatelyEqualBox
 import eu.darken.sdmse.common.compose.icons.CodeEqualBox
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
-import eu.darken.sdmse.deduplicator.R as DeduplicatorR
 import eu.darken.sdmse.deduplicator.core.Duplicate
 import eu.darken.sdmse.deduplicator.ui.list.DeduplicatorListViewModel.DeduplicatorListRow
 import eu.darken.sdmse.deduplicator.ui.preview.previewDeduplicatorListRow
 import eu.darken.sdmse.deduplicator.ui.preview.previewDeduplicatorListRowAllTypes
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.deduplicator.R as DeduplicatorR
 
 @Composable
 internal fun DeduplicatorGridRow(
@@ -62,11 +62,12 @@ internal fun DeduplicatorGridRow(
     val context = LocalContext.current
     val cluster = row.cluster
 
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val containerColor =
+        if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        }
 
     val deleteLabel = stringResource(DeduplicatorR.string.deduplicator_action_delete_set)
     val detailsLabel = stringResource(CommonR.string.general_show_details_action)
@@ -79,23 +80,25 @@ internal fun DeduplicatorGridRow(
         // Square tile: the preview fills the card and the caption is overlaid on a scrim at the bottom,
         // mirroring the Analyzer's content grid so every grid tile shares the same square footprint.
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
         ) {
             // Tapping the thumbnail deletes the cluster's duplicates (confirm dialog); long-press selects.
             FilePreviewImage(
                 lookup = cluster.previewFile,
                 contentDescription = stringResource(DeduplicatorR.string.deduplicator_cluster_preview_image),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .combinedClickable(
-                        role = Role.Button,
-                        onClickLabel = deleteLabel,
-                        onClick = onThumbnailClick,
-                        onLongClick = onLongClick,
-                    ),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClickLabel = deleteLabel,
+                            onClick = onThumbnailClick,
+                            onLongClick = onLongClick,
+                        ),
             )
             // Small corner-cutout button (top-start): open the full-screen preview. Long-press still selects.
             PreviewOverlayButton(
@@ -105,23 +108,24 @@ internal fun DeduplicatorGridRow(
             )
             // Caption overlaid at the bottom: tap = open details; long-press selects.
             Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .combinedClickable(
-                        role = Role.Button,
-                        onClickLabel = detailsLabel,
-                        onClick = onCaptionClick,
-                        onLongClick = onLongClick,
-                    )
-                    .background(Color.Black.copy(alpha = 0.6f))
-                    .padding(vertical = 4.dp, horizontal = 8.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClickLabel = detailsLabel,
+                            onClick = onCaptionClick,
+                            onLongClick = onLongClick,
+                        ).background(Color.Black.copy(alpha = 0.6f))
+                        .padding(vertical = 4.dp, horizontal = 8.dp),
             ) {
                 Text(
-                    text = stringResource(
-                        DeduplicatorR.string.deduplicator_list_grid_freeable_x,
-                        Formatter.formatShortFileSize(context, row.freeableSize),
-                    ),
+                    text =
+                        stringResource(
+                            DeduplicatorR.string.deduplicator_list_grid_freeable_x,
+                            Formatter.formatShortFileSize(context, row.freeableSize),
+                        ),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White,
                     maxLines = 1,
@@ -132,11 +136,12 @@ internal fun DeduplicatorGridRow(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = pluralStringResource(
-                            CommonR.plurals.result_x_items,
-                            cluster.count,
-                            cluster.count,
-                        ),
+                        text =
+                            pluralStringResource(
+                                CommonR.plurals.result_x_items,
+                                cluster.count,
+                                cluster.count,
+                            ),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.85f),
                         maxLines = 1,
@@ -164,21 +169,23 @@ private fun PreviewOverlayButton(
     // notched into the corner. The Card's Surface clips the outer top-start corner to the card radius,
     // so only the inner (bottom-end) corner needs rounding to read as a cutout.
     Box(
-        modifier = modifier
-            .size(48.dp)
-            .combinedClickable(
-                role = Role.Button,
-                onClickLabel = label,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            ),
+        modifier =
+            modifier
+                .size(48.dp)
+                .combinedClickable(
+                    role = Role.Button,
+                    onClickLabel = label,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ),
         contentAlignment = Alignment.TopStart,
     ) {
         Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(bottomEnd = 12.dp))
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)),
+            modifier =
+                Modifier
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(bottomEnd = 12.dp))
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

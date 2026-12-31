@@ -7,6 +7,8 @@ import eu.darken.sdmse.common.navigation.ResultKey
  * `consumeResults`. Each [PickerRequest.requestKey] gets its own channel so multiple
  * picker launches from independent settings rows don't collide.
  */
-data class PickerResultKey(val requestKey: String) : ResultKey<PickerResult> {
+data class PickerResultKey(
+    val requestKey: String,
+) : ResultKey<PickerResult> {
     override val name: String = "picker.result.$requestKey"
 }

@@ -20,13 +20,14 @@ class CompressibleImageFilteringTest : BaseTest() {
         modifiedAt: Instant = Instant.now(),
         priorCompression: PriorCompression? = null,
     ) = CompressibleImage(
-        lookup = LocalPathLookup(
-            lookedUp = LocalPath(File(path)),
-            fileType = FileType.FILE,
-            size = size,
-            modifiedAt = modifiedAt,
-            target = null,
-        ),
+        lookup =
+            LocalPathLookup(
+                lookedUp = LocalPath(File(path)),
+                fileType = FileType.FILE,
+                size = size,
+                modifiedAt = modifiedAt,
+                target = null,
+            ),
         mimeType = mimeType,
         priorCompression = priorCompression,
     )
@@ -35,10 +36,11 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `filter by JPEG mime type`() {
-        val images = listOf(
-            createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
-            createImage("/img3.webp", mimeType = CompressibleImage.MIME_TYPE_WEBP),
-        )
+        val images =
+            listOf(
+                createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
+                createImage("/img3.webp", mimeType = CompressibleImage.MIME_TYPE_WEBP),
+            )
 
         val jpegOnly = images.filter { it.isJpeg }
 
@@ -48,10 +50,11 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `filter by WebP mime type`() {
-        val images = listOf(
-            createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
-            createImage("/img3.webp", mimeType = CompressibleImage.MIME_TYPE_WEBP),
-        )
+        val images =
+            listOf(
+                createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
+                createImage("/img3.webp", mimeType = CompressibleImage.MIME_TYPE_WEBP),
+            )
 
         val webpOnly = images.filter { it.isWebp }
 
@@ -61,11 +64,12 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `filter by enabled mime types set`() {
-        val images = listOf(
-            createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
-            createImage("/img3.webp", mimeType = CompressibleImage.MIME_TYPE_WEBP),
-            createImage("/img4.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
-        )
+        val images =
+            listOf(
+                createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
+                createImage("/img3.webp", mimeType = CompressibleImage.MIME_TYPE_WEBP),
+                createImage("/img4.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
+            )
 
         val enabledTypes = setOf(CompressibleImage.MIME_TYPE_JPEG, CompressibleImage.MIME_TYPE_WEBP)
         val filtered = images.filter { it.mimeType in enabledTypes }
@@ -79,11 +83,12 @@ class CompressibleImageFilteringTest : BaseTest() {
     fun `filter by minimum size - excludes small files`() {
         val minSize = 512 * 1024L // 512KB
 
-        val images = listOf(
-            createImage("/small.jpg", size = 100 * 1024L),  // 100KB - excluded
-            createImage("/medium.jpg", size = 512 * 1024L), // 512KB - included
-            createImage("/large.jpg", size = 1024 * 1024L), // 1MB - included
-        )
+        val images =
+            listOf(
+                createImage("/small.jpg", size = 100 * 1024L), // 100KB - excluded
+                createImage("/medium.jpg", size = 512 * 1024L), // 512KB - included
+                createImage("/large.jpg", size = 1024 * 1024L), // 1MB - included
+            )
 
         val filtered = images.filter { it.size >= minSize }
 
@@ -95,10 +100,11 @@ class CompressibleImageFilteringTest : BaseTest() {
     fun `filter at exact minimum size boundary`() {
         val minSize = 512 * 1024L
 
-        val images = listOf(
-            createImage("/at_boundary.jpg", size = 512 * 1024L),
-            createImage("/below_boundary.jpg", size = 512 * 1024L - 1),
-        )
+        val images =
+            listOf(
+                createImage("/at_boundary.jpg", size = 512 * 1024L),
+                createImage("/below_boundary.jpg", size = 512 * 1024L - 1),
+            )
 
         val filtered = images.filter { it.size >= minSize }
 
@@ -113,11 +119,12 @@ class CompressibleImageFilteringTest : BaseTest() {
         val minAgeDays = 7
         val cutoff = Instant.now().minus(Duration.ofDays(minAgeDays.toLong()))
 
-        val images = listOf(
-            createImage("/recent.jpg", modifiedAt = Instant.now()),
-            createImage("/within_range.jpg", modifiedAt = Instant.now().minus(Duration.ofDays(5))),
-            createImage("/old.jpg", modifiedAt = Instant.now().minus(Duration.ofDays(10))),
-        )
+        val images =
+            listOf(
+                createImage("/recent.jpg", modifiedAt = Instant.now()),
+                createImage("/within_range.jpg", modifiedAt = Instant.now().minus(Duration.ofDays(5))),
+                createImage("/old.jpg", modifiedAt = Instant.now().minus(Duration.ofDays(10))),
+            )
 
         // Min age filter: only include files OLDER than cutoff (modified BEFORE cutoff)
         val filtered = images.filter { !it.modifiedAt.isAfter(cutoff) }
@@ -129,18 +136,20 @@ class CompressibleImageFilteringTest : BaseTest() {
     fun `filter with null min age - includes all ages`() {
         val minAgeDays: Int? = null
 
-        val images = listOf(
-            createImage("/recent.jpg", modifiedAt = Instant.now()),
-            createImage("/very_old.jpg", modifiedAt = Instant.EPOCH),
-        )
+        val images =
+            listOf(
+                createImage("/recent.jpg", modifiedAt = Instant.now()),
+                createImage("/very_old.jpg", modifiedAt = Instant.EPOCH),
+            )
 
         // When minAgeDays is null, no age filtering should be applied
-        val filtered = if (minAgeDays != null) {
-            val cutoff = Instant.now().minus(Duration.ofDays(minAgeDays.toLong()))
-            images.filter { !it.modifiedAt.isAfter(cutoff) }
-        } else {
-            images
-        }
+        val filtered =
+            if (minAgeDays != null) {
+                val cutoff = Instant.now().minus(Duration.ofDays(minAgeDays.toLong()))
+                images.filter { !it.modifiedAt.isAfter(cutoff) }
+            } else {
+                images
+            }
 
         filtered shouldHaveSize 2
     }
@@ -149,11 +158,12 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `filter excludes previously compressed images`() {
-        val images = listOf(
-            createImage("/new.jpg", priorCompression = null),
-            createImage("/already_done.jpg", priorCompression = PriorCompression.COMPRESSED),
-            createImage("/another_new.jpg", priorCompression = null),
-        )
+        val images =
+            listOf(
+                createImage("/new.jpg", priorCompression = null),
+                createImage("/already_done.jpg", priorCompression = PriorCompression.COMPRESSED),
+                createImage("/another_new.jpg", priorCompression = null),
+            )
 
         val filtered = images.filter { it.priorCompression == null }
 
@@ -165,16 +175,18 @@ class CompressibleImageFilteringTest : BaseTest() {
     fun `filter includes previously compressed when skip is disabled`() {
         val skipPreviouslyCompressed = false
 
-        val images = listOf(
-            createImage("/new.jpg", priorCompression = null),
-            createImage("/already_done.jpg", priorCompression = PriorCompression.COMPRESSED),
-        )
+        val images =
+            listOf(
+                createImage("/new.jpg", priorCompression = null),
+                createImage("/already_done.jpg", priorCompression = PriorCompression.COMPRESSED),
+            )
 
-        val filtered = if (skipPreviouslyCompressed) {
-            images.filter { it.priorCompression == null }
-        } else {
-            images
-        }
+        val filtered =
+            if (skipPreviouslyCompressed) {
+                images.filter { it.priorCompression == null }
+            } else {
+                images
+            }
 
         filtered shouldHaveSize 2
     }
@@ -185,17 +197,24 @@ class CompressibleImageFilteringTest : BaseTest() {
     fun `combined filtering - JPEG, minimum size, not compressed before`() {
         val minSize = 512 * 1024L
 
-        val images = listOf(
-            createImage("/good.jpg", size = 1024 * 1024L, mimeType = CompressibleImage.MIME_TYPE_JPEG, priorCompression = null),
-            createImage("/too_small.jpg", size = 100 * 1024L, mimeType = CompressibleImage.MIME_TYPE_JPEG, priorCompression = null),
-            createImage("/webp_type.webp", size = 1024 * 1024L, mimeType = CompressibleImage.MIME_TYPE_WEBP, priorCompression = null),
-            createImage("/already_compressed.jpg", size = 1024 * 1024L, mimeType = CompressibleImage.MIME_TYPE_JPEG, priorCompression = PriorCompression.COMPRESSED),
-        )
+        val images =
+            listOf(
+                createImage("/good.jpg", size = 1024 * 1024L, mimeType = CompressibleImage.MIME_TYPE_JPEG, priorCompression = null),
+                createImage("/too_small.jpg", size = 100 * 1024L, mimeType = CompressibleImage.MIME_TYPE_JPEG, priorCompression = null),
+                createImage("/webp_type.webp", size = 1024 * 1024L, mimeType = CompressibleImage.MIME_TYPE_WEBP, priorCompression = null),
+                createImage(
+                    "/already_compressed.jpg",
+                    size = 1024 * 1024L,
+                    mimeType = CompressibleImage.MIME_TYPE_JPEG,
+                    priorCompression = PriorCompression.COMPRESSED,
+                ),
+            )
 
-        val filtered = images
-            .filter { it.isJpeg }
-            .filter { it.size >= minSize }
-            .filter { it.priorCompression == null }
+        val filtered =
+            images
+                .filter { it.isJpeg }
+                .filter { it.size >= minSize }
+                .filter { it.priorCompression == null }
 
         filtered shouldHaveSize 1
         filtered.first().path.path shouldBe "/good.jpg"
@@ -205,30 +224,33 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `SUPPORTED_MIME_TYPES contains all expected types`() {
-        CompressibleImage.SUPPORTED_MIME_TYPES shouldContainAll listOf(
-            CompressibleImage.MIME_TYPE_JPEG,
-            CompressibleImage.MIME_TYPE_WEBP,
-        )
+        CompressibleImage.SUPPORTED_MIME_TYPES shouldContainAll
+            listOf(
+                CompressibleImage.MIME_TYPE_JPEG,
+                CompressibleImage.MIME_TYPE_WEBP,
+            )
     }
 
     @Test
     fun `SUPPORTED_MIME_TYPES covers JPEG WebP HEIC HEIF`() {
         CompressibleImage.SUPPORTED_MIME_TYPES shouldHaveSize 4
-        CompressibleImage.SUPPORTED_MIME_TYPES shouldContainAll setOf(
-            CompressibleImage.MIME_TYPE_JPEG,
-            CompressibleImage.MIME_TYPE_WEBP,
-            CompressibleImage.MIME_TYPE_HEIC,
-            CompressibleImage.MIME_TYPE_HEIF,
-        )
+        CompressibleImage.SUPPORTED_MIME_TYPES shouldContainAll
+            setOf(
+                CompressibleImage.MIME_TYPE_JPEG,
+                CompressibleImage.MIME_TYPE_WEBP,
+                CompressibleImage.MIME_TYPE_HEIC,
+                CompressibleImage.MIME_TYPE_HEIF,
+            )
     }
 
     @Test
     fun `filtering by SUPPORTED_MIME_TYPES excludes unsupported types`() {
-        val images = listOf(
-            createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
-            createImage("/img2.gif", mimeType = "image/gif"),  // Not supported
-            createImage("/img3.bmp", mimeType = "image/bmp"),  // Not supported
-        )
+        val images =
+            listOf(
+                createImage("/img1.jpg", mimeType = CompressibleImage.MIME_TYPE_JPEG),
+                createImage("/img2.gif", mimeType = "image/gif"), // Not supported
+                createImage("/img3.bmp", mimeType = "image/bmp"), // Not supported
+            )
 
         val filtered = images.filter { it.mimeType in CompressibleImage.SUPPORTED_MIME_TYPES }
 
@@ -239,9 +261,10 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `hasData returns true when images exist`() {
-        val data = Squeezer.Data(
-            media = setOf(createImage("/test.jpg"))
-        )
+        val data =
+            Squeezer.Data(
+                media = setOf(createImage("/test.jpg")),
+            )
 
         data.hasData shouldBe true
     }
@@ -264,10 +287,11 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `filter images with estimated savings`() {
-        val images = listOf(
-            createImage("/has_savings.jpg").copy(estimatedCompressedSize = 500_000L),
-            createImage("/no_estimate.jpg"),  // null estimatedCompressedSize
-        )
+        val images =
+            listOf(
+                createImage("/has_savings.jpg").copy(estimatedCompressedSize = 500_000L),
+                createImage("/no_estimate.jpg"), // null estimatedCompressedSize
+            )
 
         val withSavings = images.filter { it.estimatedSavings != null }
 
@@ -276,29 +300,33 @@ class CompressibleImageFilteringTest : BaseTest() {
 
     @Test
     fun `filter images with positive estimated savings`() {
-        val img1 = CompressibleImage(
-            lookup = LocalPathLookup(
-                lookedUp = LocalPath(File("/good_savings.jpg")),
-                fileType = FileType.FILE,
-                size = 1_000_000L,
-                modifiedAt = Instant.now(),
-                target = null,
-            ),
-            mimeType = CompressibleImage.MIME_TYPE_JPEG,
-            estimatedCompressedSize = 650_000L, // 35% savings
-        )
+        val img1 =
+            CompressibleImage(
+                lookup =
+                    LocalPathLookup(
+                        lookedUp = LocalPath(File("/good_savings.jpg")),
+                        fileType = FileType.FILE,
+                        size = 1_000_000L,
+                        modifiedAt = Instant.now(),
+                        target = null,
+                    ),
+                mimeType = CompressibleImage.MIME_TYPE_JPEG,
+                estimatedCompressedSize = 650_000L, // 35% savings
+            )
 
-        val img2 = CompressibleImage(
-            lookup = LocalPathLookup(
-                lookedUp = LocalPath(File("/no_savings.jpg")),
-                fileType = FileType.FILE,
-                size = 100_000L,
-                modifiedAt = Instant.now(),
-                target = null,
-            ),
-            mimeType = CompressibleImage.MIME_TYPE_JPEG,
-            estimatedCompressedSize = 100_000L, // 0% savings
-        )
+        val img2 =
+            CompressibleImage(
+                lookup =
+                    LocalPathLookup(
+                        lookedUp = LocalPath(File("/no_savings.jpg")),
+                        fileType = FileType.FILE,
+                        size = 100_000L,
+                        modifiedAt = Instant.now(),
+                        target = null,
+                    ),
+                mimeType = CompressibleImage.MIME_TYPE_JPEG,
+                estimatedCompressedSize = 100_000L, // 0% savings
+            )
 
         val images = listOf(img1, img2)
         val withPositiveSavings = images.filter { (it.estimatedSavings ?: 0L) > 0 }

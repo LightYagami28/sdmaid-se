@@ -8,16 +8,18 @@ import testhelpers.BaseTest
 
 class NoOpGuidedTourAccessTest : BaseTest() {
     @Test
-    fun `shouldStart is always false`() = runTest {
-        NoOpGuidedTourAccess.shouldStart(mockk(relaxed = true)) shouldBe false
-    }
+    fun `shouldStart is always false`() =
+        runTest {
+            NoOpGuidedTourAccess.shouldStart(mockk(relaxed = true)) shouldBe false
+        }
 
     @Test
-    fun `session stays null across start and skip`() = runTest {
-        val definition = mockk<TourDefinition>(relaxed = true)
-        NoOpGuidedTourAccess.session.value shouldBe null
-        NoOpGuidedTourAccess.start(definition)
-        NoOpGuidedTourAccess.skipForNow()
-        NoOpGuidedTourAccess.session.value shouldBe null
-    }
+    fun `session stays null across start and skip`() =
+        runTest {
+            val definition = mockk<TourDefinition>(relaxed = true)
+            NoOpGuidedTourAccess.session.value shouldBe null
+            NoOpGuidedTourAccess.start(definition)
+            NoOpGuidedTourAccess.skipForNow()
+            NoOpGuidedTourAccess.session.value shouldBe null
+        }
 }

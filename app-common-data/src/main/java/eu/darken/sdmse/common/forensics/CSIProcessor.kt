@@ -14,5 +14,4 @@ interface CSIProcessor {
         val owners: Set<Owner> = emptySet(),
         val hasKnownUnknownOwner: Boolean = false,
     )
-
 }

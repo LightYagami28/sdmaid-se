@@ -6,13 +6,17 @@ import eu.darken.sdmse.common.toOctal
 import kotlinx.parcelize.IgnoredOnParcel
 
 data class Permissions(
-    val mode: Int
+    val mode: Int,
 ) : Parcelable {
-    @IgnoredOnParcel @Transient val octal: String = mode.toOctal()
+    @IgnoredOnParcel @Transient
+    val octal: String = mode.toOctal()
 
     constructor(parcel: Parcel) : this(parcel.readInt())
 
-    override fun writeToParcel(parcel: Parcel, flags: Int) {
+    override fun writeToParcel(
+        parcel: Parcel,
+        flags: Int,
+    ) {
         parcel.writeInt(mode)
     }
 
@@ -21,12 +25,8 @@ data class Permissions(
     override fun toString(): String = "Permission($mode)"
 
     companion object CREATOR : Parcelable.Creator<Permissions> {
-        override fun createFromParcel(parcel: Parcel): Permissions {
-            return Permissions(parcel)
-        }
+        override fun createFromParcel(parcel: Parcel): Permissions = Permissions(parcel)
 
-        override fun newArray(size: Int): Array<Permissions?> {
-            return arrayOfNulls(size)
-        }
+        override fun newArray(size: Int): Array<Permissions?> = arrayOfNulls(size)
     }
 }

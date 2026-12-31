@@ -44,39 +44,47 @@ fun DashboardScreenshot() {
     val context = LocalContext.current
     PreviewWrapper {
         DashboardScreen(
-            listState = DashboardViewModel.ListState(
-                items = listOf(
-                    TitleDashboardCardItem(
-                        upgradeInfo = null,
-                        isWorking = false,
-                        onRibbonClicked = {},
-                        webpageTool = WebpageTool(context),
-                        onMascotTriggered = {},
-                    ),
-                    toolCard(SDMTool.Type.CORPSEFINDER, CorpseFinderScanTask.Success(itemCount = 12, recoverableSpace = 129 * KB)),
-                    toolCard(SDMTool.Type.SYSTEMCLEANER, SystemCleanerScanTask.Success(itemCount = 51, recoverableSpace = 852 * MB)),
-                    toolCard(SDMTool.Type.APPCLEANER, AppCleanerScanTask.Success(itemCount = 498, recoverableSpace = 87 * MB)),
-                    toolCard(SDMTool.Type.DEDUPLICATOR, DeduplicatorScanTask.Success(itemCount = 60, recoverableSpace = 32 * MB)),
+            listState =
+                DashboardViewModel.ListState(
+                    items =
+                        listOf(
+                            TitleDashboardCardItem(
+                                upgradeInfo = null,
+                                isWorking = false,
+                                onRibbonClicked = {},
+                                webpageTool = WebpageTool(context),
+                                onMascotTriggered = {},
+                            ),
+                            toolCard(SDMTool.Type.CORPSEFINDER, CorpseFinderScanTask.Success(itemCount = 12, recoverableSpace = 129 * KB)),
+                            toolCard(
+                                SDMTool.Type.SYSTEMCLEANER,
+                                SystemCleanerScanTask.Success(itemCount = 51, recoverableSpace = 852 * MB),
+                            ),
+                            toolCard(SDMTool.Type.APPCLEANER, AppCleanerScanTask.Success(itemCount = 498, recoverableSpace = 87 * MB)),
+                            toolCard(SDMTool.Type.DEDUPLICATOR, DeduplicatorScanTask.Success(itemCount = 60, recoverableSpace = 32 * MB)),
+                        ),
                 ),
-            ),
-            bottomBarState = BottomBarState(
-                isReady = true,
-                actionState = BottomBarState.Action.DELETE,
-                activeTasks = 0,
-                queuedTasks = 0,
-                heroSummary = HeroSummary(
-                    mode = HeroSummary.Mode.FREEABLE,
-                    totalSize = 971 * MB,
-                    itemCount = 621,
-                    tools = listOf(
-                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129 * KB, 12),
-                        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852 * MB, 51),
-                        HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 87 * MB, 498),
-                        HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32 * MB, 60),
-                    ),
+            bottomBarState =
+                BottomBarState(
+                    isReady = true,
+                    actionState = BottomBarState.Action.DELETE,
+                    activeTasks = 0,
+                    queuedTasks = 0,
+                    heroSummary =
+                        HeroSummary(
+                            mode = HeroSummary.Mode.FREEABLE,
+                            totalSize = 971 * MB,
+                            itemCount = 621,
+                            tools =
+                                listOf(
+                                    HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 129 * KB, 12),
+                                    HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 852 * MB, 51),
+                                    HeroSummary.ToolSlice(SDMTool.Type.APPCLEANER, 87 * MB, 498),
+                                    HeroSummary.ToolSlice(SDMTool.Type.DEDUPLICATOR, 32 * MB, 60),
+                                ),
+                        ),
+                    upgradeInfo = null,
                 ),
-                upgradeInfo = null,
-            ),
             // The hero starts collapsed unless a one-tap action expanded it; without this the card
             // would silently vanish from the store screenshot.
             isHeroExpanded = true,

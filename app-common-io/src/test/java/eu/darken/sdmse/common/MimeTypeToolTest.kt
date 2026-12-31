@@ -17,9 +17,10 @@ import testhelpers.TestApplication
 class MimeTypeToolTest : BaseTest() {
     private val subject = MimeTypeTool()
 
-    private fun lookupWithName(name: String): APathLookup<*> = mockk(relaxed = true) {
-        every { this@mockk.name } returns name
-    }
+    private fun lookupWithName(name: String): APathLookup<*> =
+        mockk(relaxed = true) {
+            every { this@mockk.name } returns name
+        }
 
     @Test
     fun `jpg resolves to image jpeg`() {

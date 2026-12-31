@@ -47,7 +47,12 @@ class LocalPathIPCFlowTest : BaseTest() {
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = items.asFlow().toRemoteInputStream(scope).toLocalPathFlow().toList()
+                val collected =
+                    items
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toLocalPathFlow()
+                        .toList()
                 collected shouldContainExactly items
             }
         } finally {
@@ -60,8 +65,12 @@ class LocalPathIPCFlowTest : BaseTest() {
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = emptyList<LocalPath>().asFlow()
-                    .toRemoteInputStream(scope).toLocalPathFlow().toList()
+                val collected =
+                    emptyList<LocalPath>()
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toLocalPathFlow()
+                        .toList()
                 collected shouldBe emptyList()
             }
         } finally {
@@ -72,9 +81,10 @@ class LocalPathIPCFlowTest : BaseTest() {
     @Test
     fun `large directory streams across multiple chunks`() {
         val itemCount = 5000
-        val source: Flow<LocalPath> = flow {
-            repeat(itemCount) { emit(path("file$it")) }
-        }
+        val source: Flow<LocalPath> =
+            flow {
+                repeat(itemCount) { emit(path("file$it")) }
+            }
         val scope = makeScope()
         try {
             runBlocking {
@@ -90,19 +100,21 @@ class LocalPathIPCFlowTest : BaseTest() {
 
     @Test
     fun `truncated stream without terminal marker fails`() {
-        val parcel = Parcel.obtain().apply {
-            LocalPathResultsIPCWrapper(
-                listOf(LocalPathResult.Success(path("file1"))),
-            ).writeToParcel(this, 0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                LocalPathResultsIPCWrapper(
+                    listOf(LocalPathResult.Success(path("file1"))),
+                ).writeToParcel(this, 0)
+            }
         val encoded = parcel.marshall().toByteString().base64()
         parcel.recycle()
         val bytes = (encoded + "\n").toByteArray()
 
         runBlocking {
-            val thrown = runCatching {
-                ByteArrayInputStream(bytes).remoteInputStream().toLocalPathFlow().toList()
-            }.exceptionOrNull()
+            val thrown =
+                runCatching {
+                    ByteArrayInputStream(bytes).remoteInputStream().toLocalPathFlow().toList()
+                }.exceptionOrNull()
             thrown.shouldBeInstanceOf<IOException>()
             (thrown.message ?: "") shouldBe "LocalPath stream ended without terminal event"
         }
@@ -110,16 +122,18 @@ class LocalPathIPCFlowTest : BaseTest() {
 
     @Test
     fun `source flow error propagates with class and message`() {
-        val source: Flow<LocalPath> = flow {
-            emit(path("file1"))
-            throw IllegalStateException("listFiles blew up")
-        }
+        val source: Flow<LocalPath> =
+            flow {
+                emit(path("file1"))
+                throw IllegalStateException("listFiles blew up")
+            }
         val scope = makeScope()
         try {
             runBlocking {
-                val thrown = runCatching {
-                    source.toRemoteInputStream(scope).toLocalPathFlow().toList()
-                }.exceptionOrNull()
+                val thrown =
+                    runCatching {
+                        source.toRemoteInputStream(scope).toLocalPathFlow().toList()
+                    }.exceptionOrNull()
                 thrown.shouldBeInstanceOf<IllegalStateException>()
                 thrown.message shouldBe "listFiles blew up"
             }
@@ -130,16 +144,18 @@ class LocalPathIPCFlowTest : BaseTest() {
 
     @Test
     fun `source cancellation is not fabricated into an Error frame`() {
-        val source: Flow<LocalPath> = flow {
-            emit(path("file1"))
-            throw kotlinx.coroutines.CancellationException("cancelled")
-        }
+        val source: Flow<LocalPath> =
+            flow {
+                emit(path("file1"))
+                throw kotlinx.coroutines.CancellationException("cancelled")
+            }
         val scope = makeScope()
         try {
             runBlocking {
-                val thrown = runCatching {
-                    source.toRemoteInputStream(scope).toLocalPathFlow().toList()
-                }.exceptionOrNull()
+                val thrown =
+                    runCatching {
+                        source.toRemoteInputStream(scope).toLocalPathFlow().toList()
+                    }.exceptionOrNull()
                 thrown.shouldBeInstanceOf<IOException>()
             }
         } finally {
@@ -156,15 +172,22 @@ class LocalPathIPCFlowTest : BaseTest() {
         // process (surfacing as ServiceConnectionLost on the next IPC call).
         val uncaught = CopyOnWriteArrayList<Throwable>()
         val supervisor = SupervisorJob()
-        val scope = CoroutineScope(
-            supervisor + Dispatchers.IO + CoroutineExceptionHandler { _, e -> uncaught += e },
-        )
+        val scope =
+            CoroutineScope(
+                supervisor + Dispatchers.IO + CoroutineExceptionHandler { _, e -> uncaught += e },
+            )
         try {
             runBlocking {
-                val source: Flow<LocalPath> = flow {
-                    repeat(100_000) { emit(path("file$it")) }
-                }
-                val collected = source.toRemoteInputStream(scope).toLocalPathFlow().take(3).toList()
+                val source: Flow<LocalPath> =
+                    flow {
+                        repeat(100_000) { emit(path("file$it")) }
+                    }
+                val collected =
+                    source
+                        .toRemoteInputStream(scope)
+                        .toLocalPathFlow()
+                        .take(3)
+                        .toList()
                 collected.size shouldBe 3
                 // The writer must unwind on the broken pipe instead of hanging or throwing.
                 withTimeout(10_000) { supervisor.children.toList().joinAll() }
@@ -179,24 +202,26 @@ class LocalPathIPCFlowTest : BaseTest() {
     fun `invalid base64 frame fails`() {
         val bytes = "***not-valid-base64***\n".toByteArray()
         runBlocking {
-            val thrown = runCatching {
-                ByteArrayInputStream(bytes).remoteInputStream().toLocalPathFlow().toList()
-            }.exceptionOrNull()
+            val thrown =
+                runCatching {
+                    ByteArrayInputStream(bytes).remoteInputStream().toLocalPathFlow().toList()
+                }.exceptionOrNull()
             thrown.shouldBeInstanceOf<IOException>()
         }
     }
 
     @Test
     fun `data after Complete in the same chunk is ignored`() {
-        val parcel = Parcel.obtain().apply {
-            LocalPathResultsIPCWrapper(
-                listOf(
-                    LocalPathResult.Success(path("before")),
-                    LocalPathResult.Complete,
-                    LocalPathResult.Success(path("after")),
-                ),
-            ).writeToParcel(this, 0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                LocalPathResultsIPCWrapper(
+                    listOf(
+                        LocalPathResult.Success(path("before")),
+                        LocalPathResult.Complete,
+                        LocalPathResult.Success(path("after")),
+                    ),
+                ).writeToParcel(this, 0)
+            }
         val encoded = parcel.marshall().toByteString().base64()
         parcel.recycle()
         val bytes = (encoded + "\n").toByteArray()
@@ -210,15 +235,17 @@ class LocalPathIPCFlowTest : BaseTest() {
     @Test
     fun `data after Complete is ignored across chunks`() {
         fun frame(vararg results: LocalPathResult): ByteArray {
-            val parcel = Parcel.obtain().apply {
-                LocalPathResultsIPCWrapper(results.toList()).writeToParcel(this, 0)
-            }
+            val parcel =
+                Parcel.obtain().apply {
+                    LocalPathResultsIPCWrapper(results.toList()).writeToParcel(this, 0)
+                }
             val encoded = parcel.marshall().toByteString().base64()
             parcel.recycle()
             return (encoded + "\n").toByteArray()
         }
-        val bytes = frame(LocalPathResult.Success(path("before")), LocalPathResult.Complete) +
-            frame(LocalPathResult.Success(path("after")))
+        val bytes =
+            frame(LocalPathResult.Success(path("before")), LocalPathResult.Complete) +
+                frame(LocalPathResult.Success(path("after")))
 
         runBlocking {
             val collected = ByteArrayInputStream(bytes).remoteInputStream().toLocalPathFlow().toList()

@@ -36,75 +36,106 @@ import javax.inject.Inject
  */
 interface FileOps {
     suspend fun exists(file: File): Boolean
+
     suspend fun canRead(file: File): Boolean
+
     suspend fun length(file: File): Long
+
     suspend fun delete(file: File): Boolean
-    suspend fun renameTo(from: File, to: File): Boolean
+
+    suspend fun renameTo(
+        from: File,
+        to: File,
+    ): Boolean
+
     suspend fun mkdirs(dir: File): Boolean
+
     suspend fun createFile(file: File): Boolean
+
     suspend fun listFiles(dir: File): List<File>
-    suspend fun copyFile(from: File, to: File)
+
+    suspend fun copyFile(
+        from: File,
+        to: File,
+    )
+
     suspend fun getLastModified(file: File): Long
-    suspend fun setLastModified(file: File, time: Long): Boolean
+
+    suspend fun setLastModified(
+        file: File,
+        time: Long,
+    ): Boolean
 }
 
 @Reusable
-class GatewayFileOps @Inject constructor(
-    private val gatewaySwitch: GatewaySwitch,
-) : FileOps {
-    override suspend fun exists(file: File): Boolean = file.exists()
+class GatewayFileOps
+    @Inject
+    constructor(
+        private val gatewaySwitch: GatewaySwitch,
+    ) : FileOps {
+        override suspend fun exists(file: File): Boolean = file.exists()
 
-    override suspend fun canRead(file: File): Boolean = file.canRead()
+        override suspend fun canRead(file: File): Boolean = file.canRead()
 
-    override suspend fun length(file: File): Long = file.length()
+        override suspend fun length(file: File): Long = file.length()
 
-    override suspend fun delete(file: File): Boolean {
-        // Route deletes through GatewaySwitch so restricted paths (e.g. under /data/media/)
-        // automatically escalate to ROOT/ADB via LocalGateway instead of returning a silent
-        // false. If the gateway itself fails, fall back to a direct File.delete().
-        if (!file.exists()) return true
-        return try {
-            gatewaySwitch.delete(LocalPath.build(file), recursive = false)
-            true
-        } catch (e: Throwable) {
-            log(TAG, WARN) { "Gateway delete failed for ${file.path}, falling back: ${e.asLog()}" }
-            file.delete()
+        override suspend fun delete(file: File): Boolean {
+            // Route deletes through GatewaySwitch so restricted paths (e.g. under /data/media/)
+            // automatically escalate to ROOT/ADB via LocalGateway instead of returning a silent
+            // false. If the gateway itself fails, fall back to a direct File.delete().
+            if (!file.exists()) return true
+            return try {
+                gatewaySwitch.delete(LocalPath.build(file), recursive = false)
+                true
+            } catch (e: Throwable) {
+                log(TAG, WARN) { "Gateway delete failed for ${file.path}, falling back: ${e.asLog()}" }
+                file.delete()
+            }
+        }
+
+        override suspend fun renameTo(
+            from: File,
+            to: File,
+        ): Boolean = from.renameTo(to)
+
+        override suspend fun mkdirs(dir: File): Boolean = if (dir.exists()) true else dir.mkdirs()
+
+        override suspend fun createFile(file: File): Boolean =
+            try {
+                file.createNewFile()
+            } catch (e: Exception) {
+                log(TAG, WARN) { "createFile failed for ${file.path}: ${e.message}" }
+                false
+            }
+
+        override suspend fun listFiles(dir: File): List<File> = dir.listFiles()?.toList() ?: emptyList()
+
+        override suspend fun copyFile(
+            from: File,
+            to: File,
+        ) {
+            from.inputStream().use { input ->
+                to.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+
+        override suspend fun getLastModified(file: File): Long = file.lastModified()
+
+        override suspend fun setLastModified(
+            file: File,
+            time: Long,
+        ): Boolean =
+            try {
+                file.setLastModified(time)
+            } catch (e: Exception) {
+                log(TAG, WARN) { "setLastModified failed for ${file.path}: ${e.message}" }
+                false
+            }
+
+        companion object {
+            private val TAG = logTag("Squeezer", "FileOps")
         }
     }
-
-    override suspend fun renameTo(from: File, to: File): Boolean = from.renameTo(to)
-
-    override suspend fun mkdirs(dir: File): Boolean = if (dir.exists()) true else dir.mkdirs()
-
-    override suspend fun createFile(file: File): Boolean = try {
-        file.createNewFile()
-    } catch (e: Exception) {
-        log(TAG, WARN) { "createFile failed for ${file.path}: ${e.message}" }
-        false
-    }
-
-    override suspend fun listFiles(dir: File): List<File> =
-        dir.listFiles()?.toList() ?: emptyList()
-
-    override suspend fun copyFile(from: File, to: File) {
-        from.inputStream().use { input ->
-            to.outputStream().use { output -> input.copyTo(output) }
-        }
-    }
-
-    override suspend fun getLastModified(file: File): Long = file.lastModified()
-
-    override suspend fun setLastModified(file: File, time: Long): Boolean = try {
-        file.setLastModified(time)
-    } catch (e: Exception) {
-        log(TAG, WARN) { "setLastModified failed for ${file.path}: ${e.message}" }
-        false
-    }
-
-    companion object {
-        private val TAG = logTag("Squeezer", "FileOps")
-    }
-}
 
 @InstallIn(SingletonComponent::class)
 @Module

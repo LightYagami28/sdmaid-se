@@ -11,8 +11,10 @@ import kotlin.concurrent.thread
 class LogHistoryRecorderTest : BaseTest() {
     private fun create() = LogHistoryRecorder()
 
-    private fun LogHistoryRecorder.emit(message: String, priority: Logging.Priority = Logging.Priority.DEBUG) =
-        log(priority, "TestTag", message, null)
+    private fun LogHistoryRecorder.emit(
+        message: String,
+        priority: Logging.Priority = Logging.Priority.DEBUG,
+    ) = log(priority, "TestTag", message, null)
 
     @Test
     fun `ring buffer caps at BUFFER_CAP and drops oldest`() {
@@ -104,12 +106,13 @@ class LogHistoryRecorderTest : BaseTest() {
         val perThread = 1000
         val latch = CountDownLatch(1)
 
-        val workers = (0 until threads).map {
-            thread(start = false) {
-                latch.await()
-                repeat(perThread) { recorder.emit("msg") }
+        val workers =
+            (0 until threads).map {
+                thread(start = false) {
+                    latch.await()
+                    repeat(perThread) { recorder.emit("msg") }
+                }
             }
-        }
         workers.forEach { it.start() }
         latch.countDown()
         workers.forEach { it.join() }

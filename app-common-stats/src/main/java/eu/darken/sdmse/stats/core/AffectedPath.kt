@@ -6,7 +6,8 @@ import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.ui.graphics.vector.ImageVector
 
 val AffectedPath.Action.icon: ImageVector
-    get() = when (this) {
-        AffectedPath.Action.DELETED -> Icons.TwoTone.Delete
-        AffectedPath.Action.COMPRESSED -> Icons.TwoTone.Compress
-    }
+    get() =
+        when (this) {
+            AffectedPath.Action.DELETED -> Icons.TwoTone.Delete
+            AffectedPath.Action.COMPRESSED -> Icons.TwoTone.Compress
+        }

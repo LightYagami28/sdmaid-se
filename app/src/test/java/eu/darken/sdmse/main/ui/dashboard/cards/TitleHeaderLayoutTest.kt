@@ -45,30 +45,34 @@ class TitleHeaderLayoutTest : BaseComposeRobolectricTest() {
                             modifier = Modifier.fillMaxWidth(),
                             mascot = {
                                 Box(
-                                    modifier = Modifier
-                                        .testTag(TAG_MASCOT)
-                                        .size(width = MASCOT_WIDTH, height = MASCOT_HEIGHT),
+                                    modifier =
+                                        Modifier
+                                            .testTag(TAG_MASCOT)
+                                            .size(width = MASCOT_WIDTH, height = MASCOT_HEIGHT),
                                 )
                             },
                             title = {
                                 Box(
-                                    modifier = Modifier
-                                        .testTag(TAG_TITLE)
-                                        .width(OVERSIZED_TITLE_WIDTH)
-                                        .height(TITLE_HEIGHT),
+                                    modifier =
+                                        Modifier
+                                            .testTag(TAG_TITLE)
+                                            .width(OVERSIZED_TITLE_WIDTH)
+                                            .height(TITLE_HEIGHT),
                                 )
                             },
-                            ribbon = if (withBadge) {
-                                {
-                                    Box(
-                                        modifier = Modifier
-                                            .testTag(TAG_BADGE)
-                                            .size(width = badgeWidth, height = BADGE_HEIGHT),
-                                    )
-                                }
-                            } else {
-                                null
-                            },
+                            ribbon =
+                                if (withBadge) {
+                                    {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .testTag(TAG_BADGE)
+                                                    .size(width = badgeWidth, height = BADGE_HEIGHT),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
                         )
                     }
                 }
@@ -178,15 +182,22 @@ class TitleHeaderLayoutTest : BaseComposeRobolectricTest() {
         assertNoOverlap(bounds(TAG_MASCOT), bounds(TAG_TITLE))
     }
 
-    private fun bounds(tag: String): DpRect = composeRule
-        .onNodeWithTag(tag, useUnmergedTree = true)
-        .getUnclippedBoundsInRoot()
+    private fun bounds(tag: String): DpRect =
+        composeRule
+            .onNodeWithTag(tag, useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
 
-    private fun assertNoOverlap(a: DpRect, b: DpRect) = withClue("$a must not overlap $b") {
+    private fun assertNoOverlap(
+        a: DpRect,
+        b: DpRect,
+    ) = withClue("$a must not overlap $b") {
         (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) shouldBe false
     }
 
-    private fun horizontalGap(left: DpRect, right: DpRect): Dp = right.left - left.right
+    private fun horizontalGap(
+        left: DpRect,
+        right: DpRect,
+    ): Dp = right.left - left.right
 
     companion object {
         private const val TAG_MASCOT = "mascot"

@@ -18,5 +18,4 @@ abstract class UpgradeModule {
     @Binds
     @Singleton
     abstract fun diagnostics(foss: UpgradeDiagnosticsFoss): UpgradeDiagnostics
-
 }

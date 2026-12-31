@@ -20,12 +20,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import eu.darken.sdmse.common.compose.preview.Preview2
-import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,15 +39,16 @@ import eu.darken.sdmse.common.areas.DataArea
 import eu.darken.sdmse.common.areas.label
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
+import eu.darken.sdmse.common.compose.preview.Preview2
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun DataAreasScreenHost(
-    vm: DataAreasViewModel = hiltViewModel(),
-) {
+fun DataAreasScreenHost(vm: DataAreasViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -76,17 +74,19 @@ internal fun DataAreasScreen(
         SdmConfirmDialog(
             message = stringResource(R.string.data_areas_description),
             onDismissRequest = { showInfo = false },
-            positive = SdmDialogAction(
-                label = stringResource(android.R.string.ok),
-                onClick = { showInfo = false },
-            ),
-            neutral = SdmDialogAction(
-                label = stringResource(CommonR.string.general_more_info_action),
-                onClick = {
-                    onOpenDocumentation()
-                    showInfo = false
-                },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(android.R.string.ok),
+                    onClick = { showInfo = false },
+                ),
+            neutral =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_more_info_action),
+                    onClick = {
+                        onOpenDocumentation()
+                        showInfo = false
+                    },
+                ),
         )
     }
 
@@ -143,23 +143,26 @@ internal fun DataAreasScreen(
                 text = stringResource(CommonR.string.general_data_areas_unavailable_message),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(16.dp),
             )
         } else if (areas == null) {
             CircularProgressIndicator(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(16.dp),
             )
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
             ) {
                 items(areas.toList(), key = { it.path.path }) { area ->
                     DataAreaRow(area = area)
@@ -174,9 +177,10 @@ internal fun DataAreasScreen(
 private fun DataAreaRow(area: DataArea) {
     val context = LocalContext.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

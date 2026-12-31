@@ -6,15 +6,17 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class SetupManagerStateTest : BaseTest() {
-    private fun loading(at: Instant = Instant.EPOCH) = object : SetupModule.State.Loading {
-        override val startAt: Instant = at
-        override val type: SetupModule.Type = SetupModule.Type.ROOT
-    }
+    private fun loading(at: Instant = Instant.EPOCH) =
+        object : SetupModule.State.Loading {
+            override val startAt: Instant = at
+            override val type: SetupModule.Type = SetupModule.Type.ROOT
+        }
 
-    private fun current(complete: Boolean) = object : SetupModule.State.Current {
-        override val isComplete: Boolean = complete
-        override val type: SetupModule.Type = SetupModule.Type.ROOT
-    }
+    private fun current(complete: Boolean) =
+        object : SetupModule.State.Current {
+            override val isComplete: Boolean = complete
+            override val type: SetupModule.Type = SetupModule.Type.ROOT
+        }
 
     private fun state(
         moduleStates: List<SetupModule.State>,
@@ -30,13 +32,15 @@ class SetupManagerStateTest : BaseTest() {
         // Reproduces the dashboard flash: the root module reports a settled incomplete Result during
         // the cold-start handshake while other modules are still probing. isIncomplete is true, but
         // the card must NOT be shown immediately - so isIncompleteSettled must be false.
-        val state = state(
-            moduleStates = listOf(
-                loading(),
-                current(complete = false),
-                current(complete = true),
-            ),
-        )
+        val state =
+            state(
+                moduleStates =
+                    listOf(
+                        loading(),
+                        current(complete = false),
+                        current(complete = true),
+                    ),
+            )
 
         state.isIncomplete shouldBe true
         state.isLoading shouldBe true
@@ -45,13 +49,15 @@ class SetupManagerStateTest : BaseTest() {
     }
 
     @Test fun `incomplete module once all modules have settled is settled-incomplete`() {
-        val state = state(
-            moduleStates = listOf(
-                current(complete = true),
-                current(complete = false),
-                current(complete = true),
-            ),
-        )
+        val state =
+            state(
+                moduleStates =
+                    listOf(
+                        current(complete = true),
+                        current(complete = false),
+                        current(complete = true),
+                    ),
+            )
 
         state.isIncomplete shouldBe true
         state.isLoading shouldBe false
@@ -60,12 +66,14 @@ class SetupManagerStateTest : BaseTest() {
     }
 
     @Test fun `all modules complete is done and not settled-incomplete`() {
-        val state = state(
-            moduleStates = listOf(
-                current(complete = true),
-                current(complete = true),
-            ),
-        )
+        val state =
+            state(
+                moduleStates =
+                    listOf(
+                        current(complete = true),
+                        current(complete = true),
+                    ),
+            )
 
         state.isIncomplete shouldBe false
         state.isLoading shouldBe false
@@ -76,13 +84,15 @@ class SetupManagerStateTest : BaseTest() {
     @Test fun `healer working keeps an incomplete card visible even though setup has settled`() {
         // The healer running is a deliberately visible card state, so isIncompleteSettled stays true
         // when a settled module is incomplete and the healer is still working.
-        val state = state(
-            moduleStates = listOf(
-                current(complete = true),
-                current(complete = false),
-            ),
-            isHealerWorking = true,
-        )
+        val state =
+            state(
+                moduleStates =
+                    listOf(
+                        current(complete = true),
+                        current(complete = false),
+                    ),
+                isHealerWorking = true,
+            )
 
         state.isWorking shouldBe true
         state.isLoading shouldBe false

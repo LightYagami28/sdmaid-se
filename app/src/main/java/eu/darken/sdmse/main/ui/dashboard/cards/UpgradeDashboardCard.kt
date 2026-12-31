@@ -22,7 +22,6 @@ import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 
-
 data class UpgradeDashboardCardItem(
     val onUpgrade: () -> Unit,
 ) : DashboardItem {
@@ -76,9 +75,10 @@ internal fun UpgradeDashboardCard(item: UpgradeDashboardCardItem) {
 private fun UpgradeDashboardCardPreview() {
     PreviewWrapper {
         UpgradeDashboardCard(
-            item = UpgradeDashboardCardItem(
-                onUpgrade = {},
-            ),
+            item =
+                UpgradeDashboardCardItem(
+                    onUpgrade = {},
+                ),
         )
     }
 }

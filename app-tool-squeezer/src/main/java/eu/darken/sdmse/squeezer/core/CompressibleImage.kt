@@ -40,7 +40,9 @@ sealed interface CompressibleMedia {
         get() = estimatedCompressedSize?.let { size - it }?.coerceAtLeast(0)
 
     @Parcelize
-    data class Id(val value: String) : Parcelable
+    data class Id(
+        val value: String,
+    ) : Parcelable
 }
 
 data class CompressibleImage(
@@ -89,11 +91,12 @@ data class CompressibleImage(
          * because there is no `HeifWriter`. Used by the scanner and the onboarding sample picker so
          * users never see a HEIC entry they can't process.
          */
-        fun deviceSupportedMimeTypes(): Set<String> = if (isHeicEncodingSupported()) {
-            SUPPORTED_MIME_TYPES
-        } else {
-            SUPPORTED_MIME_TYPES - HEIC_MIME_TYPES
-        }
+        fun deviceSupportedMimeTypes(): Set<String> =
+            if (isHeicEncodingSupported()) {
+                SUPPORTED_MIME_TYPES
+            } else {
+                SUPPORTED_MIME_TYPES - HEIC_MIME_TYPES
+            }
 
         /**
          * Returns the [Bitmap.CompressFormat] for JPEG/WebP. HEIC has no `CompressFormat` entry —

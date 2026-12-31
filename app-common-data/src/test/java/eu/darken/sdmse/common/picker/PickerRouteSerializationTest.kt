@@ -14,19 +14,23 @@ class PickerRouteSerializationTest : BaseTest() {
 
     @Test
     fun `PickerRoute serialization round-trip`() {
-        val original = PickerRoute(
-            request = PickerRequest(
-                requestKey = "test-key",
-                mode = PickerRequest.PickMode.DIR,
-                allowedAreas = setOf(DataArea.Type.SDCARD, DataArea.Type.PUBLIC_DATA),
-                selectedPaths = listOf(
-                    LocalPath.build("/storage/emulated/0/DCIM"),
-                ),
-            ),
-        )
+        val original =
+            PickerRoute(
+                request =
+                    PickerRequest(
+                        requestKey = "test-key",
+                        mode = PickerRequest.PickMode.DIR,
+                        allowedAreas = setOf(DataArea.Type.SDCARD, DataArea.Type.PUBLIC_DATA),
+                        selectedPaths =
+                            listOf(
+                                LocalPath.build("/storage/emulated/0/DCIM"),
+                            ),
+                    ),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "request": {
                     "requestKey": "test-key",
@@ -47,15 +51,18 @@ class PickerRouteSerializationTest : BaseTest() {
 
     @Test
     fun `FILES_AND_DIRS mode serializes to its stable name`() {
-        val original = PickerRoute(
-            request = PickerRequest(
-                requestKey = "swiper_sessions_picker",
-                mode = PickerRequest.PickMode.FILES_AND_DIRS,
-            ),
-        )
+        val original =
+            PickerRoute(
+                request =
+                    PickerRequest(
+                        requestKey = "swiper_sessions_picker",
+                        mode = PickerRequest.PickMode.FILES_AND_DIRS,
+                    ),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "request": {
                     "requestKey": "swiper_sessions_picker",

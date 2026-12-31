@@ -50,10 +50,11 @@ class WebpageToolTest : BaseTest() {
         shadowOf(application.packageManager).addResolveInfoForIntent(
             intent,
             ResolveInfo().apply {
-                activityInfo = ActivityInfo().apply {
-                    packageName = "com.android.tv.frameworkpackagestubs"
-                    name = "StubActivity"
-                }
+                activityInfo =
+                    ActivityInfo().apply {
+                        packageName = "com.android.tv.frameworkpackagestubs"
+                        name = "StubActivity"
+                    }
                 isDefault = true
             },
         )
@@ -65,18 +66,20 @@ class WebpageToolTest : BaseTest() {
 
     @Test
     fun `a missing browser reports failure`() {
-        val context = object : ContextWrapper(application) {
-            override fun startActivity(intent: Intent) = throw ActivityNotFoundException("No browser")
-        }
+        val context =
+            object : ContextWrapper(application) {
+                override fun startActivity(intent: Intent) = throw ActivityNotFoundException("No browser")
+            }
 
         WebpageTool(context).open(URL) shouldBe false
     }
 
     @Test
     fun `a denied launch reports failure`() {
-        val context = object : ContextWrapper(application) {
-            override fun startActivity(intent: Intent) = throw SecurityException("Permission Denial")
-        }
+        val context =
+            object : ContextWrapper(application) {
+                override fun startActivity(intent: Intent) = throw SecurityException("Permission Denial")
+            }
 
         WebpageTool(context).open(URL) shouldBe false
     }

@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AdbSettingsBackupContributor @Inject constructor(
-    settings: AdbSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "adb"
-}
+class AdbSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: AdbSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "adb"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

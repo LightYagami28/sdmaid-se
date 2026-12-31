@@ -20,16 +20,18 @@ class AppJunkTest : BaseTest() {
     private fun match(
         identifier: ExpendablesFilterIdentifier,
         path: String,
-    ): ExpendablesFilter.Match = ExpendablesFilter.Match.Deletion(
-        identifier = identifier,
-        lookup = LocalPathLookup(
-            lookedUp = LocalPath.build(path),
-            fileType = FileType.FILE,
-            size = 1024L,
-            modifiedAt = Instant.EPOCH,
-            target = null,
-        ),
-    )
+    ): ExpendablesFilter.Match =
+        ExpendablesFilter.Match.Deletion(
+            identifier = identifier,
+            lookup =
+                LocalPathLookup(
+                    lookedUp = LocalPath.build(path),
+                    fileType = FileType.FILE,
+                    size = 1024L,
+                    modifiedAt = Instant.EPOCH,
+                    target = null,
+                ),
+        )
 
     @Test
     fun `limitToTrimBlastRadius keeps only the default cache filters`() {
@@ -37,28 +39,32 @@ class AppJunkTest : BaseTest() {
         val privateMatch = match(DefaultCachesPrivateFilter::class, "/private")
         val thumbnailMatch = match(ThumbnailsFilter::class, "/thumbnail")
 
-        val narrowed = previewAppJunk(
-            expendables = mapOf(
-                DefaultCachesPublicFilter::class to listOf(publicMatch),
-                DefaultCachesPrivateFilter::class to listOf(privateMatch),
-                ThumbnailsFilter::class to listOf(thumbnailMatch),
-            ),
-        ).limitToTrimBlastRadius()!!
+        val narrowed =
+            previewAppJunk(
+                expendables =
+                    mapOf(
+                        DefaultCachesPublicFilter::class to listOf(publicMatch),
+                        DefaultCachesPrivateFilter::class to listOf(privateMatch),
+                        ThumbnailsFilter::class to listOf(thumbnailMatch),
+                    ),
+            ).limitToTrimBlastRadius()!!
 
-        narrowed.expendables!!.keys.toList() shouldContainExactlyInAnyOrder listOf(
-            DefaultCachesPublicFilter::class,
-            DefaultCachesPrivateFilter::class,
-        )
+        narrowed.expendables!!.keys.toList() shouldContainExactlyInAnyOrder
+            listOf(
+                DefaultCachesPublicFilter::class,
+                DefaultCachesPrivateFilter::class,
+            )
         narrowed.expendables!!.values.flatten() shouldContainExactlyInAnyOrder listOf(publicMatch, privateMatch)
     }
 
     @Test
     fun `limitToTrimBlastRadius flags the junk and keeps the inaccessible cache`() {
         val cache = previewInaccessibleCache()
-        val junk = previewAppJunk(
-            expendables = mapOf(DefaultCachesPublicFilter::class to listOf(match(DefaultCachesPublicFilter::class, "/public"))),
-            inaccessibleCache = cache,
-        )
+        val junk =
+            previewAppJunk(
+                expendables = mapOf(DefaultCachesPublicFilter::class to listOf(match(DefaultCachesPublicFilter::class, "/public"))),
+                inaccessibleCache = cache,
+            )
 
         val narrowed = junk.limitToTrimBlastRadius()!!
 
@@ -69,10 +75,11 @@ class AppJunkTest : BaseTest() {
 
     @Test
     fun `limitToTrimBlastRadius keeps an inaccessible-only junk`() {
-        val narrowed = previewAppJunk(
-            expendables = mapOf(ThumbnailsFilter::class to listOf(match(ThumbnailsFilter::class, "/thumbnail"))),
-            inaccessibleCache = previewInaccessibleCache(),
-        ).limitToTrimBlastRadius()!!
+        val narrowed =
+            previewAppJunk(
+                expendables = mapOf(ThumbnailsFilter::class to listOf(match(ThumbnailsFilter::class, "/thumbnail"))),
+                inaccessibleCache = previewInaccessibleCache(),
+            ).limitToTrimBlastRadius()!!
 
         narrowed.expendables shouldBe null
         narrowed.isExclusionLimited shouldBe true

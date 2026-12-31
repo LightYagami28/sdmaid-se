@@ -19,30 +19,38 @@ import javax.inject.Inject
  * /data/app/somepkg-123.apk
  */
 @Reusable
-class FileToPkgCheck @Inject constructor(
-    private val pkgRepo: PkgRepo,
-) : AppSourceCheck {
-    override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
-        val pkgId = CODESOURCE_FILE.matchEntire(areaInfo.file.name)
-            ?.groupValues?.get(1)
-            ?.toPkgId()
-            ?: return AppSourceCheck.Result()
+class FileToPkgCheck
+    @Inject
+    constructor(
+        private val pkgRepo: PkgRepo,
+    ) : AppSourceCheck {
+        override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
+            val pkgId =
+                CODESOURCE_FILE
+                    .matchEntire(areaInfo.file.name)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toPkgId()
+                    ?: return AppSourceCheck.Result()
 
-        val userHandle = areaInfo.userHandle
-        val owners = if (pkgRepo.isInstalled(pkgId, userHandle)) {
-            setOf(Owner(pkgId, userHandle))
-        } else {
-            emptySet()
+            val userHandle = areaInfo.userHandle
+            val owners =
+                if (pkgRepo.isInstalled(pkgId, userHandle)) {
+                    setOf(Owner(pkgId, userHandle))
+                } else {
+                    emptySet()
+                }
+            return AppSourceCheck.Result(owners)
         }
-        return AppSourceCheck.Result(owners)
-    }
 
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: FileToPkgCheck): AppSourceCheck
-    }
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: FileToPkgCheck): AppSourceCheck
+        }
 
-    companion object {
-        private val CODESOURCE_FILE by lazy { Regex("^([\\w.\\-]+)-[0-9]{1,4}.apk$") }
+        companion object {
+            private val CODESOURCE_FILE by lazy { Regex("^([\\w.\\-]+)-[0-9]{1,4}.apk$") }
+        }
     }
-}

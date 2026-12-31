@@ -25,33 +25,37 @@ import testhelpers.compose.BaseComposeRobolectricTest
 class AppInfoTagsRowTest : BaseComposeRobolectricTest() {
     private val userHandle = UserHandle2(0)
 
-    private fun appInfo(pkg: Installed) = AppInfo(
-        pkg = pkg,
-        isActive = null,
-        sizes = null,
-        usage = null,
-        userProfile = null,
-        canBeToggled = false,
-        canBeStopped = false,
-        canBeExported = false,
-        canBeDeleted = false,
-        canBeArchived = false,
-        canBeRestored = false,
-    )
+    private fun appInfo(pkg: Installed) =
+        AppInfo(
+            pkg = pkg,
+            isActive = null,
+            sizes = null,
+            usage = null,
+            userProfile = null,
+            canBeToggled = false,
+            canBeStopped = false,
+            canBeExported = false,
+            canBeDeleted = false,
+            canBeArchived = false,
+            canBeRestored = false,
+        )
 
     private fun libraryPkg(): LibraryPkg {
-        val sharedLibraryInfo = mockk<SharedLibraryInfo>().apply {
-            every { name } returns "android.ext.shared"
-            every { longVersion } returns -1L
-            every { type } returns SharedLibraryInfo.TYPE_DYNAMIC
-        }
-        val packageInfo = PackageInfo().apply {
-            packageName = "com.google.android.ext.shared"
-            applicationInfo = ApplicationInfo().apply {
-                packageName = "com.google.android.ext.shared"
-                enabled = true
+        val sharedLibraryInfo =
+            mockk<SharedLibraryInfo>().apply {
+                every { name } returns "android.ext.shared"
+                every { longVersion } returns -1L
+                every { type } returns SharedLibraryInfo.TYPE_DYNAMIC
             }
-        }
+        val packageInfo =
+            PackageInfo().apply {
+                packageName = "com.google.android.ext.shared"
+                applicationInfo =
+                    ApplicationInfo().apply {
+                        packageName = "com.google.android.ext.shared"
+                        enabled = true
+                    }
+            }
         return LibraryPkg(
             sharedLibraryInfo = sharedLibraryInfo,
             apkPath = mockk<APath>(relaxed = true),
@@ -73,19 +77,22 @@ class AppInfoTagsRowTest : BaseComposeRobolectricTest() {
         }
     }
 
-    private fun hiddenPkg(installedForUser: Boolean = false): HiddenPkg = HiddenPkg(
-        packageInfo = PackageInfo().apply {
-            packageName = "com.hidden.app"
-            applicationInfo = ApplicationInfo().apply {
-                packageName = "com.hidden.app"
-                // `pm uninstall -k --user N` clears FLAG_INSTALLED, it does not disable the package
-                enabled = true
-                flags = ApplicationInfo.FLAG_SYSTEM or
-                        (if (installedForUser) ApplicationInfo.FLAG_INSTALLED else 0)
-            }
-        },
-        userHandle = userHandle,
-    )
+    private fun hiddenPkg(installedForUser: Boolean = false): HiddenPkg =
+        HiddenPkg(
+            packageInfo =
+                PackageInfo().apply {
+                    packageName = "com.hidden.app"
+                    applicationInfo =
+                        ApplicationInfo().apply {
+                            packageName = "com.hidden.app"
+                            // `pm uninstall -k --user N` clears FLAG_INSTALLED, it does not disable the package
+                            enabled = true
+                            flags = ApplicationInfo.FLAG_SYSTEM or
+                                (if (installedForUser) ApplicationInfo.FLAG_INSTALLED else 0)
+                        }
+                },
+            userHandle = userHandle,
+        )
 
     private fun normalPkg(): Installed {
         val pkgId = Pkg.Id("com.user.app")

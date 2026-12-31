@@ -10,21 +10,22 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FossReviewTool @Inject constructor() : ReviewTool {
+class FossReviewTool
+    @Inject
+    constructor() : ReviewTool {
+        override val state: Flow<ReviewTool.State> = flowOf(ReviewTool.State())
 
-    override val state: Flow<ReviewTool.State> = flowOf(ReviewTool.State())
+        override suspend fun dismiss() {
+            log(TAG, INFO) { "dismiss()" }
+            // NOOP
+        }
 
-    override suspend fun dismiss() {
-        log(TAG, INFO) { "dismiss()" }
-        // NOOP
+        override suspend fun reviewNow(activity: Activity) {
+            log(TAG, INFO) { "reviewNow($activity)" }
+            // NOOP
+        }
+
+        companion object {
+            private val TAG = logTag("Review", "Tool", "FOSS")
+        }
     }
-
-    override suspend fun reviewNow(activity: Activity) {
-        log(TAG, INFO) { "reviewNow($activity)" }
-        // NOOP
-    }
-
-    companion object {
-        private val TAG = logTag("Review", "Tool", "FOSS")
-    }
-}

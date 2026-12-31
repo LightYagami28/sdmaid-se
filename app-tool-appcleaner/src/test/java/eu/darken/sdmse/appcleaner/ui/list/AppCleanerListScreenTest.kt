@@ -19,7 +19,10 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AppCleanerListScreenTest : BaseComposeRobolectricTest() {
-    private fun row(pkgName: String, label: String = pkgName): AppCleanerListViewModel.Row =
+    private fun row(
+        pkgName: String,
+        label: String = pkgName,
+    ): AppCleanerListViewModel.Row =
         previewAppCleanerRow(
             junk = previewAppJunk(pkg = previewInstalled(pkgName = pkgName, label = label)),
         )
@@ -71,10 +74,11 @@ class AppCleanerListScreenTest : BaseComposeRobolectricTest() {
     fun `populated state renders each row by its app label`() {
         composeRule.setListScreen(
             AppCleanerListViewModel.State(
-                rows = listOf(
-                    row(pkgName = "com.example.alpha", label = "Alpha"),
-                    row(pkgName = "com.example.beta", label = "Beta"),
-                ),
+                rows =
+                    listOf(
+                        row(pkgName = "com.example.alpha", label = "Alpha"),
+                        row(pkgName = "com.example.beta", label = "Beta"),
+                    ),
             ),
         )
 

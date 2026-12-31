@@ -24,14 +24,16 @@ class FilterContentElementBuilderTest : BaseTest() {
         size: Long,
         modifiedAt: Instant = Instant.EPOCH,
     ): SystemCleanerFilter.Match {
-        val mockPath = mockk<APath> {
-            every { this@mockk.path } returns path
-        }
-        val mockLookup = mockk<APathLookup<*>> {
-            every { lookedUp } returns mockPath
-            every { this@mockk.size } returns size
-            every { this@mockk.modifiedAt } returns modifiedAt
-        }
+        val mockPath =
+            mockk<APath> {
+                every { this@mockk.path } returns path
+            }
+        val mockLookup =
+            mockk<APathLookup<*>> {
+                every { lookedUp } returns mockPath
+                every { this@mockk.size } returns size
+                every { this@mockk.modifiedAt } returns modifiedAt
+            }
         return mockk {
             every { lookup } returns mockLookup
             every { this@mockk.path } returns mockPath
@@ -42,13 +44,14 @@ class FilterContentElementBuilderTest : BaseTest() {
     private fun makeContent(
         identifier: FilterIdentifier,
         items: List<SystemCleanerFilter.Match>,
-    ): FilterContent = FilterContent(
-        identifier = identifier,
-        icon = mockk<ImageVector>(relaxed = true),
-        label = mockk<CaString>(relaxed = true),
-        description = mockk<CaString>(relaxed = true),
-        items = items,
-    )
+    ): FilterContent =
+        FilterContent(
+            identifier = identifier,
+            icon = mockk<ImageVector>(relaxed = true),
+            label = mockk<CaString>(relaxed = true),
+            description = mockk<CaString>(relaxed = true),
+            items = items,
+        )
 
     @Test
     fun `EmptyDirectoryFilter sorts by path ascending`() {
@@ -56,9 +59,10 @@ class FilterContentElementBuilderTest : BaseTest() {
         val b = mockMatch(path = "/b", size = 0)
         val z = mockMatch(path = "/z", size = 0)
 
-        val rows = buildFilterContentElements(
-            makeContent(EmptyDirectoryFilter::class.filterIdentifier, listOf(z, a, b)),
-        )
+        val rows =
+            buildFilterContentElements(
+                makeContent(EmptyDirectoryFilter::class.filterIdentifier, listOf(z, a, b)),
+            )
 
         rows.map { it.match.path.path } shouldBe listOf("/a", "/b", "/z")
         rows.all { !it.showDate && !it.showThumbnailPreview } shouldBe true
@@ -69,9 +73,10 @@ class FilterContentElementBuilderTest : BaseTest() {
         val old = mockMatch(path = "/old", size = 100, modifiedAt = Instant.EPOCH.plusSeconds(100))
         val newer = mockMatch(path = "/new", size = 100, modifiedAt = Instant.EPOCH.plusSeconds(200))
 
-        val rows = buildFilterContentElements(
-            makeContent(TrashedFilter::class.filterIdentifier, listOf(old, newer)),
-        )
+        val rows =
+            buildFilterContentElements(
+                makeContent(TrashedFilter::class.filterIdentifier, listOf(old, newer)),
+            )
 
         rows.map { it.match.path.path } shouldBe listOf("/new", "/old")
         rows.all { it.showDate && it.showThumbnailPreview } shouldBe true
@@ -82,9 +87,10 @@ class FilterContentElementBuilderTest : BaseTest() {
         val old = mockMatch(path = "/old", size = 100, modifiedAt = Instant.EPOCH.plusSeconds(100))
         val newer = mockMatch(path = "/new", size = 100, modifiedAt = Instant.EPOCH.plusSeconds(200))
 
-        val rows = buildFilterContentElements(
-            makeContent(ScreenshotsFilter::class.filterIdentifier, listOf(newer, old)),
-        )
+        val rows =
+            buildFilterContentElements(
+                makeContent(ScreenshotsFilter::class.filterIdentifier, listOf(newer, old)),
+            )
 
         rows.map { it.match.path.path } shouldBe listOf("/old", "/new")
         rows.all { it.showDate && it.showThumbnailPreview } shouldBe true
@@ -96,9 +102,10 @@ class FilterContentElementBuilderTest : BaseTest() {
         val big = mockMatch(path = "/big", size = 1000)
         val medium = mockMatch(path = "/medium", size = 100)
 
-        val rows = buildFilterContentElements(
-            makeContent("eu.darken.something.else.Filter", listOf(small, big, medium)),
-        )
+        val rows =
+            buildFilterContentElements(
+                makeContent("eu.darken.something.else.Filter", listOf(small, big, medium)),
+            )
 
         rows.map { it.match.path.path } shouldBe listOf("/big", "/medium", "/small")
         rows.all { !it.showDate && !it.showThumbnailPreview } shouldBe true
@@ -106,9 +113,10 @@ class FilterContentElementBuilderTest : BaseTest() {
 
     @Test
     fun `Empty content yields empty list`() {
-        val rows = buildFilterContentElements(
-            makeContent(TrashedFilter::class.filterIdentifier, emptyList()),
-        )
+        val rows =
+            buildFilterContentElements(
+                makeContent(TrashedFilter::class.filterIdentifier, emptyList()),
+            )
         rows shouldBe emptyList()
     }
 }

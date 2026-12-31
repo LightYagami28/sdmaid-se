@@ -19,15 +19,17 @@ class TitleTemplateSpliceTest : BaseTest() {
 
     private val name = AnnotatedString("SD Maid SE")
 
-    private val qualifier: AnnotatedString = buildAnnotatedString {
-        pushStyle(SpanStyle(color = qualifierColor))
-        append("Pro")
-        pop()
-    }
+    private val qualifier: AnnotatedString =
+        buildAnnotatedString {
+            pushStyle(SpanStyle(color = qualifierColor))
+            append("Pro")
+            pop()
+        }
 
-    private fun template(pattern: String) = pattern
-        .replace("%1\$s", BRAND_TITLE_MARKER)
-        .replace("%2\$s", BRAND_QUALIFIER_MARKER)
+    private fun template(pattern: String) =
+        pattern
+            .replace("%1\$s", BRAND_TITLE_MARKER)
+            .replace("%2\$s", BRAND_QUALIFIER_MARKER)
 
     @Test
     fun `the default order highlights the trailing qualifier`() {
@@ -35,7 +37,9 @@ class TitleTemplateSpliceTest : BaseTest() {
 
         result.text shouldBe "SD Maid SE Pro"
         result.spanStyles.size shouldBe 1
-        result.spanStyles.single().item.color shouldBe qualifierColor
+        result.spanStyles
+            .single()
+            .item.color shouldBe qualifierColor
         result.spanStyles.single().start shouldBe 11
         result.spanStyles.single().end shouldBe 14
         result.text.substring(11, 14) shouldBe "Pro"
@@ -65,11 +69,12 @@ class TitleTemplateSpliceTest : BaseTest() {
 
     @Test
     fun `a multi-word qualifier is highlighted whole`() {
-        val multiWord = buildAnnotatedString {
-            pushStyle(SpanStyle(color = qualifierColor))
-            append("النسخة الاحترافية")
-            pop()
-        }
+        val multiWord =
+            buildAnnotatedString {
+                pushStyle(SpanStyle(color = qualifierColor))
+                append("النسخة الاحترافية")
+                pop()
+            }
 
         val result = spliceTitleTemplate(template("%1\$s – %2\$s"), AnnotatedString("كابود"), multiWord)
 
@@ -95,11 +100,12 @@ class TitleTemplateSpliceTest : BaseTest() {
 
     @Test
     fun `a duplicated name marker falls back to the complete default title`() {
-        val result = spliceTitleTemplate(
-            "$BRAND_TITLE_MARKER $BRAND_TITLE_MARKER $BRAND_QUALIFIER_MARKER",
-            name,
-            qualifier,
-        )
+        val result =
+            spliceTitleTemplate(
+                "$BRAND_TITLE_MARKER $BRAND_TITLE_MARKER $BRAND_QUALIFIER_MARKER",
+                name,
+                qualifier,
+            )
 
         result.text shouldBe "SD Maid SE Pro"
         result.spanStyles.size shouldBe 1
@@ -109,11 +115,12 @@ class TitleTemplateSpliceTest : BaseTest() {
 
     @Test
     fun `a duplicated qualifier marker falls back to the complete default title`() {
-        val result = spliceTitleTemplate(
-            "$BRAND_TITLE_MARKER $BRAND_QUALIFIER_MARKER $BRAND_QUALIFIER_MARKER",
-            name,
-            qualifier,
-        )
+        val result =
+            spliceTitleTemplate(
+                "$BRAND_TITLE_MARKER $BRAND_QUALIFIER_MARKER $BRAND_QUALIFIER_MARKER",
+                name,
+                qualifier,
+            )
 
         result.text shouldBe "SD Maid SE Pro"
         result.spanStyles.size shouldBe 1
@@ -147,7 +154,9 @@ class TitleTemplateSpliceTest : BaseTest() {
 
         result.text shouldBe "SD Maid SE Pro"
         result.spanStyles.size shouldBe 1
-        result.spanStyles.single().item.color shouldBe qualifierColor
+        result.spanStyles
+            .single()
+            .item.color shouldBe qualifierColor
         result.spanStyles.single().start shouldBe 11
         result.spanStyles.single().end shouldBe 14
     }

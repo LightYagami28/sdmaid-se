@@ -20,7 +20,8 @@ class ExclusionRoutesSerializationTest : BaseTest() {
         val original = PathExclusionEditorRoute(exclusionId = "exc-123")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "exclusionId": "exc-123"
             }
@@ -32,15 +33,18 @@ class ExclusionRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `PathExclusionEditorRoute with options serialization round-trip`() {
-        val original = PathExclusionEditorRoute(
-            exclusionId = "exc-123",
-            initial = PathExclusionEditorOptions(
-                targetPath = LocalPath.build("/storage/emulated/0/DCIM"),
-            ),
-        )
+        val original =
+            PathExclusionEditorRoute(
+                exclusionId = "exc-123",
+                initial =
+                    PathExclusionEditorOptions(
+                        targetPath = LocalPath.build("/storage/emulated/0/DCIM"),
+                    ),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "exclusionId": "exc-123",
                 "initial": {
@@ -60,7 +64,8 @@ class ExclusionRoutesSerializationTest : BaseTest() {
         val original = PkgExclusionEditorRoute(exclusionId = "exc-456")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "exclusionId": "exc-456"
             }
@@ -72,15 +77,18 @@ class ExclusionRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `PkgExclusionEditorRoute with options serialization round-trip`() {
-        val original = PkgExclusionEditorRoute(
-            exclusionId = "exc-456",
-            initial = PkgExclusionEditorOptions(
-                targetPkgId = Pkg.Id("com.example.excluded"),
-            ),
-        )
+        val original =
+            PkgExclusionEditorRoute(
+                exclusionId = "exc-456",
+                initial =
+                    PkgExclusionEditorOptions(
+                        targetPkgId = Pkg.Id("com.example.excluded"),
+                    ),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "exclusionId": "exc-456",
                 "initial": {
@@ -100,7 +108,8 @@ class ExclusionRoutesSerializationTest : BaseTest() {
         val original = SegmentExclusionEditorRoute(exclusionId = "exc-789")
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "exclusionId": "exc-789"
             }
@@ -112,15 +121,18 @@ class ExclusionRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `SegmentExclusionEditorRoute with options serialization round-trip`() {
-        val original = SegmentExclusionEditorRoute(
-            exclusionId = "exc-789",
-            initial = SegmentExclusionEditorOptions(
-                targetSegments = listOf("Android", "data", "com.example"),
-            ),
-        )
+        val original =
+            SegmentExclusionEditorRoute(
+                exclusionId = "exc-789",
+                initial =
+                    SegmentExclusionEditorOptions(
+                        targetSegments = listOf("Android", "data", "com.example"),
+                    ),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "exclusionId": "exc-789",
                 "initial": {

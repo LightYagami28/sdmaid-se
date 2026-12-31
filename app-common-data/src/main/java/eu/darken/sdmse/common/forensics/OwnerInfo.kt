@@ -23,18 +23,18 @@ data class OwnerInfo constructor(
         get() = hasUnknownOwner || installedOwners.isNotEmpty()
 
     val isCorpse: Boolean
-        get() = when {
-            areaInfo.isBlackListLocation -> {
-                // For blacklist locations anything without current owner is a corpse
-                installedOwners.isEmpty() && !hasUnknownOwner
+        get() =
+            when {
+                areaInfo.isBlackListLocation -> {
+                    // For blacklist locations anything without current owner is a corpse
+                    installedOwners.isEmpty() && !hasUnknownOwner
+                }
+                owners.isNotEmpty() -> {
+                    // For whitelist locations, we need an owner to check against
+                    installedOwners.isEmpty() && !hasUnknownOwner
+                }
+                else -> false
             }
-            owners.isNotEmpty() -> {
-                // For whitelist locations, we need an owner to check against
-                installedOwners.isEmpty() && !hasUnknownOwner
-            }
-            else -> false
-        }
 
     fun getOwner(pkgId: Pkg.Id): Owner? = owners.singleOrNull { it.pkgId == pkgId }
-
 }

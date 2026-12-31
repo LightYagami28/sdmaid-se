@@ -30,7 +30,6 @@ import eu.darken.sdmse.common.debug.recorder.ui.RecorderConsentDialog
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledTonalActionButton
-
 import java.io.File
 
 data class DebugRecorderDashboardCardItem(
@@ -63,9 +62,10 @@ internal fun DebugRecorderDashboardCard(item: DebugRecorderDashboardCardItem) {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(
-                    if (item.isRecording) R.string.debug_debuglog_recording_progress else R.string.support_debuglog_label,
-                ),
+                text =
+                    stringResource(
+                        if (item.isRecording) R.string.debug_debuglog_recording_progress else R.string.support_debuglog_label,
+                    ),
                 style = MaterialTheme.typography.titleMedium,
             )
         }
@@ -73,11 +73,12 @@ internal fun DebugRecorderDashboardCard(item: DebugRecorderDashboardCardItem) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = if (item.isRecording) {
-                item.currentLogDir?.let { "${it.path}/" }.orEmpty()
-            } else {
-                stringResource(R.string.support_debuglog_desc)
-            },
+            text =
+                if (item.isRecording) {
+                    item.currentLogDir?.let { "${it.path}/" }.orEmpty()
+                } else {
+                    stringResource(R.string.support_debuglog_desc)
+                },
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -99,9 +100,10 @@ internal fun DebugRecorderDashboardCard(item: DebugRecorderDashboardCardItem) {
             )
             Spacer(modifier = Modifier.width(DashboardActionIconSpacing))
             Text(
-                text = stringResource(
-                    if (item.isRecording) R.string.debug_debuglog_stop_action else R.string.debug_debuglog_record_action,
-                ),
+                text =
+                    stringResource(
+                        if (item.isRecording) R.string.debug_debuglog_stop_action else R.string.debug_debuglog_record_action,
+                    ),
             )
         }
     }
@@ -113,12 +115,13 @@ private fun DebugRecorderDashboardCardPreview() {
     val context = LocalContext.current
     PreviewWrapper {
         DebugRecorderDashboardCard(
-            item = DebugRecorderDashboardCardItem(
-                webpageTool = WebpageTool(context),
-                isRecording = false,
-                currentLogDir = null,
-                onToggleRecording = {},
-            ),
+            item =
+                DebugRecorderDashboardCardItem(
+                    webpageTool = WebpageTool(context),
+                    isRecording = false,
+                    currentLogDir = null,
+                    onToggleRecording = {},
+                ),
         )
     }
 }

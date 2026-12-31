@@ -1,7 +1,6 @@
 package eu.darken.sdmse.systemcleaner.ui.customfilter.editor
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -44,7 +43,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
@@ -53,14 +51,16 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.filter.CustomFilterEditorRoute
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
-import eu.darken.sdmse.systemcleaner.R as SystemCleanerR
 import eu.darken.sdmse.systemcleaner.core.filter.custom.CustomFilterConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.systemcleaner.R as SystemCleanerR
 
 internal sealed interface EditorPendingDialog {
     data object Remove : EditorPendingDialog
+
     data object UnsavedChanges : EditorPendingDialog
 }
 
@@ -101,10 +101,11 @@ fun CustomFilterEditorScreenHost(
 
     LaunchedEffect(vm) {
         vm.events.collect { event ->
-            pendingDialog = when (event) {
-                is CustomFilterEditorViewModel.Event.RemoveConfirmation -> EditorPendingDialog.Remove
-                is CustomFilterEditorViewModel.Event.UnsavedChangesConfirmation -> EditorPendingDialog.UnsavedChanges
-            }
+            pendingDialog =
+                when (event) {
+                    is CustomFilterEditorViewModel.Event.RemoveConfirmation -> EditorPendingDialog.Remove
+                    is CustomFilterEditorViewModel.Event.UnsavedChangesConfirmation -> EditorPendingDialog.UnsavedChanges
+                }
         }
     }
 
@@ -133,36 +134,41 @@ fun CustomFilterEditorScreenHost(
     )
 
     pendingDialog?.let { active ->
-        val cancelAction = SdmDialogAction(
-            label = stringResource(CommonR.string.general_cancel_action),
-            onClick = { pendingDialog = null },
-        )
+        val cancelAction =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_cancel_action),
+                onClick = { pendingDialog = null },
+            )
         when (active) {
-            EditorPendingDialog.Remove -> SdmConfirmDialog(
-                message = stringResource(SystemCleanerR.string.systemcleaner_editor_remove_confirmation_message),
-                onDismissRequest = { pendingDialog = null },
-                positive = SdmDialogAction(
-                    label = stringResource(CommonR.string.general_remove_action),
-                    onClick = {
-                        pendingDialog = null
-                        vm.remove(confirmed = true)
-                    },
-                ),
-                negative = cancelAction,
-            )
+            EditorPendingDialog.Remove ->
+                SdmConfirmDialog(
+                    message = stringResource(SystemCleanerR.string.systemcleaner_editor_remove_confirmation_message),
+                    onDismissRequest = { pendingDialog = null },
+                    positive =
+                        SdmDialogAction(
+                            label = stringResource(CommonR.string.general_remove_action),
+                            onClick = {
+                                pendingDialog = null
+                                vm.remove(confirmed = true)
+                            },
+                        ),
+                    negative = cancelAction,
+                )
 
-            EditorPendingDialog.UnsavedChanges -> SdmConfirmDialog(
-                message = stringResource(CommonR.string.general_unsaved_confirmation_message),
-                onDismissRequest = { pendingDialog = null },
-                positive = SdmDialogAction(
-                    label = stringResource(CommonR.string.general_discard_action),
-                    onClick = {
-                        pendingDialog = null
-                        vm.cancel(confirmed = true)
-                    },
-                ),
-                negative = cancelAction,
-            )
+            EditorPendingDialog.UnsavedChanges ->
+                SdmConfirmDialog(
+                    message = stringResource(CommonR.string.general_unsaved_confirmation_message),
+                    onDismissRequest = { pendingDialog = null },
+                    positive =
+                        SdmDialogAction(
+                            label = stringResource(CommonR.string.general_discard_action),
+                            onClick = {
+                                pendingDialog = null
+                                vm.cancel(confirmed = true)
+                            },
+                        ),
+                    negative = cancelAction,
+                )
         }
     }
 }
@@ -196,11 +202,12 @@ internal fun CustomFilterEditorScreen(
     val liveSearch by liveSearchSource.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
-    val sheetState = rememberStandardBottomSheetState(
-        initialValue = SheetValue.PartiallyExpanded,
-        skipHiddenState = true,
-        confirmValueChange = { true },
-    )
+    val sheetState =
+        rememberStandardBottomSheetState(
+            initialValue = SheetValue.PartiallyExpanded,
+            skipHiddenState = true,
+            confirmValueChange = { true },
+        )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
 
     val density = LocalDensity.current
@@ -210,12 +217,13 @@ internal fun CustomFilterEditorScreen(
         mutableStateOf(LIVESEARCH_SUMMARY_FALLBACK * density.fontScale)
     }
 
-    val peekHeight: Dp = liveSearchPeekHeight(
-        dragHandleHeight = dragHandleHeight,
-        summaryHeight = summaryHeight,
-        hasMatches = liveSearch.matches.isNotEmpty(),
-        navigationBarBottom = navigationBarBottom,
-    )
+    val peekHeight: Dp =
+        liveSearchPeekHeight(
+            dragHandleHeight = dragHandleHeight,
+            summaryHeight = summaryHeight,
+            hasMatches = liveSearch.matches.isNotEmpty(),
+            navigationBarBottom = navigationBarBottom,
+        )
 
     val isExpanded by remember { derivedStateOf { sheetState.currentValue == SheetValue.Expanded } }
 
@@ -232,10 +240,11 @@ internal fun CustomFilterEditorScreen(
         sheetSwipeEnabled = !liveSearch.firstInit,
         sheetDragHandle = {
             Box(
-                modifier = Modifier.onSizeChanged { size ->
-                    val measured = with(density) { size.height.toDp() }
-                    if (measured != dragHandleHeight) dragHandleHeight = measured
-                },
+                modifier =
+                    Modifier.onSizeChanged { size ->
+                        val measured = with(density) { size.height.toDp() }
+                        if (measured != dragHandleHeight) dragHandleHeight = measured
+                    },
             ) {
                 BottomSheetDefaults.DragHandle()
             }
@@ -288,11 +297,12 @@ internal fun CustomFilterEditorScreen(
         },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .consumeWindowInsets(paddingValues)
-                .imePadding(),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .consumeWindowInsets(paddingValues)
+                    .imePadding(),
         ) {
             val current = state?.current
             if (current == null) {
@@ -342,12 +352,13 @@ private fun CustomFilterEditorScreenLoadingPreview() {
 private fun CustomFilterEditorScreenPopulatedPreview() {
     PreviewWrapper {
         CustomFilterEditorScreen(
-            stateSource = MutableStateFlow(
-                CustomFilterEditorViewModel.State(
-                    original = null,
-                    current = CustomFilterConfig(identifier = "abc", label = "Test"),
+            stateSource =
+                MutableStateFlow(
+                    CustomFilterEditorViewModel.State(
+                        original = null,
+                        current = CustomFilterConfig(identifier = "abc", label = "Test"),
+                    ),
                 ),
-            ),
         )
     }
 }
@@ -357,16 +368,18 @@ private fun CustomFilterEditorScreenPopulatedPreview() {
 private fun CustomFilterEditorScreenAreasUnavailablePreview() {
     PreviewWrapper {
         CustomFilterEditorScreen(
-            stateSource = MutableStateFlow(
-                CustomFilterEditorViewModel.State(
-                    original = null,
-                    current = CustomFilterConfig(identifier = "abc", label = "Test"),
-                    areasUnavailable = true,
+            stateSource =
+                MutableStateFlow(
+                    CustomFilterEditorViewModel.State(
+                        original = null,
+                        current = CustomFilterConfig(identifier = "abc", label = "Test"),
+                        areasUnavailable = true,
+                    ),
                 ),
-            ),
-            liveSearchSource = MutableStateFlow(
-                CustomFilterEditorViewModel.LiveSearchState(firstInit = true, areasUnavailable = true),
-            ),
+            liveSearchSource =
+                MutableStateFlow(
+                    CustomFilterEditorViewModel.LiveSearchState(firstInit = true, areasUnavailable = true),
+                ),
         )
     }
 }

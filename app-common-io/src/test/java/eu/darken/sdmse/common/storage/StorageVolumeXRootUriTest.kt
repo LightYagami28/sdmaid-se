@@ -18,7 +18,11 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = TestApplication::class)
 class StorageVolumeXRootUriTest : BaseTest() {
-    private fun volume(isEmulated: Boolean, uuid: String?, platformRootUri: String? = null) = StorageVolumeX(
+    private fun volume(
+        isEmulated: Boolean,
+        uuid: String?,
+        platformRootUri: String? = null,
+    ) = StorageVolumeX(
         mockk<StorageVolume> {
             every { this@mockk.isEmulated } returns isEmulated
             every { this@mockk.uuid } returns uuid
@@ -26,7 +30,7 @@ class StorageVolumeXRootUriTest : BaseTest() {
                 every { createOpenDocumentTreeIntent() } returns
                     Intent().putExtra(DocumentsContract.EXTRA_INITIAL_URI, platformRootUri.toUri())
             }
-        }
+        },
     )
 
     @Test fun `the emulated volume addresses the primary root`() {
@@ -54,7 +58,8 @@ class StorageVolumeXRootUriTest : BaseTest() {
     }
 
     @Config(sdk = [33])
-    @Test fun `the platform supplies the root from API 29`() {
+    @Test
+    fun `the platform supplies the root from API 29`() {
         volume(
             isEmulated = false,
             uuid = "1234-5678",
@@ -67,7 +72,8 @@ class StorageVolumeXRootUriTest : BaseTest() {
 
     /** The platform would build "root/null" here, a root its own provider never publishes. */
     @Config(sdk = [33])
-    @Test fun `a public volume without a uuid has no root from API 29`() {
+    @Test
+    fun `a public volume without a uuid has no root from API 29`() {
         volume(isEmulated = false, uuid = null).apply {
             rootUri shouldBe null
             documentUri shouldBe null

@@ -15,7 +15,10 @@ import testhelpers.BaseTest
 class MediaComparisonTest : BaseTest() {
     private val comparator = MediaComparator()
 
-    private fun audioResult(vararg fingerprint: Long, durationMs: Long = 10000L) = AudioFingerprinter.Result(
+    private fun audioResult(
+        vararg fingerprint: Long,
+        durationMs: Long = 10000L,
+    ) = AudioFingerprinter.Result(
         fingerprints = listOf(FingerprintCalculator.Result(fingerprint = longArrayOf(*fingerprint))),
         durationMs = durationMs,
     )
@@ -29,6 +32,7 @@ class MediaComparisonTest : BaseTest() {
     )
 
     private fun frameHash(hash: Long) = PHasher.Result(hash = PHashBits(hash))
+
     private fun frameHashes(vararg hashes: Long) = hashes.map { PHasher.Result(hash = PHashBits(it)) }
 
     // Identical audio fingerprint
@@ -211,9 +215,10 @@ class MediaComparisonTest : BaseTest() {
     @Test
     fun `multi-position audio - empty fingerprints returns 0_0`() {
         val empty = AudioFingerprinter.Result(fingerprints = emptyList(), durationMs = 10000L)
-        val nonEmpty = multiAudioResult(
-            listOf(longArrayOf(0x1111111111111111L, 0x2222222222222222L, 0x3333333333333333L, 0x4444444444444444L)),
-        )
+        val nonEmpty =
+            multiAudioResult(
+                listOf(longArrayOf(0x1111111111111111L, 0x2222222222222222L, 0x3333333333333333L, 0x4444444444444444L)),
+            )
 
         empty.similarityTo(nonEmpty) shouldBe 0.0
         nonEmpty.similarityTo(empty) shouldBe 0.0

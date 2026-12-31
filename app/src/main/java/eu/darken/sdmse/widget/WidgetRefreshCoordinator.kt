@@ -27,31 +27,33 @@ import javax.inject.Singleton
  * [eu.darken.sdmse.stats.core.SpaceMonitorWorker] backstop.
  */
 @Singleton
-class WidgetRefreshCoordinator @Inject constructor(
-    @AppScope private val appScope: CoroutineScope,
-    private val widgetDataProvider: WidgetDataProvider,
-    private val widgetUpdater: WidgetUpdater,
-) {
-    private val started = AtomicBoolean(false)
+class WidgetRefreshCoordinator
+    @Inject
+    constructor(
+        @AppScope private val appScope: CoroutineScope,
+        private val widgetDataProvider: WidgetDataProvider,
+        private val widgetUpdater: WidgetUpdater,
+    ) {
+        private val started = AtomicBoolean(false)
 
-    fun start() {
-        if (!started.compareAndSet(false, true)) return
-        log(TAG, VERBOSE) { "start()" }
+        fun start() {
+            if (!started.compareAndSet(false, true)) return
+            log(TAG, VERBOSE) { "start()" }
 
-        // Once per process: refresh the A15+ generated picker preview (rate-limited system API).
-        appScope.launch { widgetUpdater.publishPreviews() }
+            // Once per process: refresh the A15+ generated picker preview (rate-limited system API).
+            appScope.launch { widgetUpdater.publishPreviews() }
 
-        // No drop(1): the initial replay produces exactly one refresh at app start, which re-bakes a
-        // placed widget's RemoteViews + PendingIntents after an app update (the system alone doesn't
-        // reliably do that — device-observed with install -r).
-        widgetDataProvider.renderState
-            .distinctUntilChanged()
-            .conflate() // coalesce bursts (e.g. parallel one-tap tasks each writing freed bytes)
-            .onEach { widgetUpdater.updateAll() }
-            .launchIn(appScope)
+            // No drop(1): the initial replay produces exactly one refresh at app start, which re-bakes a
+            // placed widget's RemoteViews + PendingIntents after an app update (the system alone doesn't
+            // reliably do that — device-observed with install -r).
+            widgetDataProvider.renderState
+                .distinctUntilChanged()
+                .conflate() // coalesce bursts (e.g. parallel one-tap tasks each writing freed bytes)
+                .onEach { widgetUpdater.updateAll() }
+                .launchIn(appScope)
+        }
+
+        companion object {
+            private val TAG = logTag("Widget", "RefreshCoordinator")
+        }
     }
-
-    companion object {
-        private val TAG = logTag("Widget", "RefreshCoordinator")
-    }
-}

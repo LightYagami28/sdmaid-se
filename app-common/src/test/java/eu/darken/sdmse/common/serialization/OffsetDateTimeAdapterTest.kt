@@ -18,13 +18,15 @@ class OffsetDateTimeAdapterTest : BaseTest() {
 
     @Test
     fun `serialize matches golden JSON`() {
-        val obj = TestContainer(
-            value = OffsetDateTime.of(2024, 1, 15, 10, 30, 0, 0, ZoneOffset.ofHours(1)),
-        )
+        val obj =
+            TestContainer(
+                value = OffsetDateTime.of(2024, 1, 15, 10, 30, 0, 0, ZoneOffset.ofHours(1)),
+            )
 
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "2024-01-15T10:30:00+01:00"
             }
@@ -40,11 +42,13 @@ class OffsetDateTimeAdapterTest : BaseTest() {
 
     @Test
     fun `serialize UTC offset`() {
-        val obj = TestContainer(
-            value = OffsetDateTime.of(2024, 6, 1, 0, 0, 0, 0, ZoneOffset.UTC),
-        )
+        val obj =
+            TestContainer(
+                value = OffsetDateTime.of(2024, 6, 1, 0, 0, 0, 0, ZoneOffset.UTC),
+            )
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "2024-06-01T00:00:00Z"
             }
@@ -53,9 +57,10 @@ class OffsetDateTimeAdapterTest : BaseTest() {
 
     @Test
     fun `round trip preserves value`() {
-        val original = TestContainer(
-            value = OffsetDateTime.of(2023, 12, 31, 23, 59, 59, 0, ZoneOffset.ofHours(-5)),
-        )
+        val original =
+            TestContainer(
+                value = OffsetDateTime.of(2023, 12, 31, 23, 59, 59, 0, ZoneOffset.ofHours(-5)),
+            )
         val jsonStr = json.encodeToString(TestContainer.serializer(), original)
         val restored = json.decodeFromString(TestContainer.serializer(), jsonStr)
         restored shouldBe original

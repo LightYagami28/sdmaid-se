@@ -17,15 +17,17 @@ import java.util.UUID
 class AnalyzerRoutesSerializationTest : BaseTest() {
     private val json = Json
 
-    private val testStorageId = StorageId(
-        internalId = "primary",
-        externalId = UUID.fromString("550e8400-e29b-41d4-a716-446655440000"),
-    )
+    private val testStorageId =
+        StorageId(
+            internalId = "primary",
+            externalId = UUID.fromString("550e8400-e29b-41d4-a716-446655440000"),
+        )
 
-    private val testInstallId = InstallId(
-        pkgId = Pkg.Id("com.example.app"),
-        userHandle = UserHandle2(0),
-    )
+    private val testInstallId =
+        InstallId(
+            pkgId = Pkg.Id("com.example.app"),
+            userHandle = UserHandle2(0),
+        )
 
     @Test
     fun `DeviceStorageRoute serialization round-trip`() {
@@ -50,7 +52,8 @@ class AnalyzerRoutesSerializationTest : BaseTest() {
         val original = StorageContentRoute(storageId = testStorageId)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "storageId": {
                     "internalId": "primary",
@@ -68,7 +71,8 @@ class AnalyzerRoutesSerializationTest : BaseTest() {
         val original = AppsRoute(storageId = testStorageId)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "storageId": {
                     "internalId": "primary",
@@ -83,13 +87,15 @@ class AnalyzerRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `AppDetailsRoute serialization round-trip`() {
-        val original = AppDetailsRoute(
-            storageId = testStorageId,
-            installId = testInstallId,
-        )
+        val original =
+            AppDetailsRoute(
+                storageId = testStorageId,
+                installId = testInstallId,
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "storageId": {
                     "internalId": "primary",
@@ -110,14 +116,16 @@ class AnalyzerRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `ContentRoute serialization round-trip`() {
-        val original = ContentRoute(
-            storageId = testStorageId,
-            groupId = ContentGroup.Id(value = "test-group-id"),
-            installId = testInstallId,
-        )
+        val original =
+            ContentRoute(
+                storageId = testStorageId,
+                groupId = ContentGroup.Id(value = "test-group-id"),
+                installId = testInstallId,
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "storageId": {
                     "internalId": "primary",
@@ -141,13 +149,15 @@ class AnalyzerRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `ContentRoute with null installId serialization round-trip`() {
-        val original = ContentRoute(
-            storageId = testStorageId,
-            groupId = ContentGroup.Id(value = "test-group-id"),
-        )
+        val original =
+            ContentRoute(
+                storageId = testStorageId,
+                groupId = ContentGroup.Id(value = "test-group-id"),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "storageId": {
                     "internalId": "primary",

@@ -77,9 +77,10 @@ class TaggedInputHelpersTest : BaseTest() {
         nameModes[2].first.shouldBeInstanceOf<NameCriterium.Mode.End>()
         nameModes[3].first.shouldBeInstanceOf<NameCriterium.Mode.Equal>()
 
-        val segModes = availableModesFor(
-            SegmentCriterium(listOf("x"), SegmentCriterium.Mode.Contain(allowPartial = true)),
-        )
+        val segModes =
+            availableModesFor(
+                SegmentCriterium(listOf("x"), SegmentCriterium.Mode.Contain(allowPartial = true)),
+            )
         segModes.size shouldBe 4
         segModes[0].first.shouldBeInstanceOf<SegmentCriterium.Mode.Start>()
         segModes[1].first.shouldBeInstanceOf<SegmentCriterium.Mode.Contain>()
@@ -142,8 +143,10 @@ class TaggedInputHelpersTest : BaseTest() {
         result.composition shouldBe null
     }
 
-    private fun n(text: String, mode: NameCriterium.Mode = NameCriterium.Mode.Contain()): SieveCriterium =
-        NameCriterium(text, mode)
+    private fun n(
+        text: String,
+        mode: NameCriterium.Mode = NameCriterium.Mode.Contain(),
+    ): SieveCriterium = NameCriterium(text, mode)
 
     @Test
     fun `swapPreservingOrder swaps in place at the start middle and end of the set`() {

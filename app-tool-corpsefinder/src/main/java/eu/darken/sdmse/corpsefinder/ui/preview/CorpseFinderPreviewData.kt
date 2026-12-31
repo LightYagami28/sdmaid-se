@@ -22,64 +22,69 @@ internal fun previewLocalPathLookup(
     pathSegments: Array<String> = arrayOf("storage", "emulated", "0", "Android", "data", "com.example.app"),
     fileType: FileType = FileType.DIRECTORY,
     size: Long = 12L * 1024 * 1024,
-): LocalPathLookup = LocalPathLookup(
-    lookedUp = LocalPath.build(*pathSegments),
-    fileType = fileType,
-    size = size,
-    modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
-    target = null,
-)
+): LocalPathLookup =
+    LocalPathLookup(
+        lookedUp = LocalPath.build(*pathSegments),
+        fileType = fileType,
+        size = size,
+        modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
+        target = null,
+    )
 
 private fun previewAreaInfo(): AreaInfo {
     val root = LocalPath.build("storage", "emulated", "0", "Android", "data")
     return AreaInfo(
         file = root,
         prefix = root,
-        dataArea = DataArea(
-            path = root,
-            type = DataArea.Type.PRIVATE_DATA,
-            label = "Private data".toCaString(),
-            userHandle = UserHandle2(handleId = 0),
-        ),
+        dataArea =
+            DataArea(
+                path = root,
+                type = DataArea.Type.PRIVATE_DATA,
+                label = "Private data".toCaString(),
+                userHandle = UserHandle2(handleId = 0),
+            ),
         isBlackListLocation = false,
     )
 }
 
 private fun previewOwnerInfo(
-    owners: Set<Owner> = setOf(
-        Owner(pkgId = Pkg.Id(name = "com.example.app"), userHandle = UserHandle2(handleId = 0)),
-    ),
-): OwnerInfo = OwnerInfo(
-    areaInfo = previewAreaInfo(),
-    owners = owners,
-    installedOwners = emptySet(),
-    hasUnknownOwner = false,
-)
+    owners: Set<Owner> =
+        setOf(
+            Owner(pkgId = Pkg.Id(name = "com.example.app"), userHandle = UserHandle2(handleId = 0)),
+        ),
+): OwnerInfo =
+    OwnerInfo(
+        areaInfo = previewAreaInfo(),
+        owners = owners,
+        installedOwners = emptySet(),
+        hasUnknownOwner = false,
+    )
 
 internal fun previewCorpse(
     filterType: KClass<out eu.darken.sdmse.corpsefinder.core.filter.CorpseFilter> = PrivateDataCorpseFilter::class,
     lookup: LocalPathLookup = previewLocalPathLookup(),
-    content: Collection<APathLookup<*>> = listOf(
-        previewLocalPathLookup(
-            pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "com.example.app", "cache.bin"),
-            fileType = FileType.FILE,
-            size = 8L * 1024 * 1024,
+    content: Collection<APathLookup<*>> =
+        listOf(
+            previewLocalPathLookup(
+                pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "com.example.app", "cache.bin"),
+                fileType = FileType.FILE,
+                size = 8L * 1024 * 1024,
+            ),
+            previewLocalPathLookup(
+                pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "com.example.app", "old.log"),
+                fileType = FileType.FILE,
+                size = 4L * 1024 * 1024,
+            ),
         ),
-        previewLocalPathLookup(
-            pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", "com.example.app", "old.log"),
-            fileType = FileType.FILE,
-            size = 4L * 1024 * 1024,
-        ),
-    ),
     riskLevel: RiskLevel = RiskLevel.NORMAL,
-): Corpse = Corpse(
-    filterType = filterType,
-    ownerInfo = previewOwnerInfo(),
-    lookup = lookup,
-    content = content,
-    riskLevel = riskLevel,
-)
+): Corpse =
+    Corpse(
+        filterType = filterType,
+        ownerInfo = previewOwnerInfo(),
+        lookup = lookup,
+        content = content,
+        riskLevel = riskLevel,
+    )
 
-internal fun previewCorpseRow(
-    corpse: Corpse = previewCorpse(),
-): CorpseFinderListViewModel.Row = CorpseFinderListViewModel.Row(corpse = corpse)
+internal fun previewCorpseRow(corpse: Corpse = previewCorpse()): CorpseFinderListViewModel.Row =
+    CorpseFinderListViewModel.Row(corpse = corpse)

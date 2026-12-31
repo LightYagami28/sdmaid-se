@@ -9,11 +9,13 @@ import eu.darken.sdmse.exclusion.ui.editor.segment.SegmentExclusionEditorScreenH
 import eu.darken.sdmse.exclusion.ui.list.ExclusionListScreenHost
 import javax.inject.Inject
 
-class ExclusionNavigation @Inject constructor() : NavigationEntry {
-    override fun EntryProviderScope<NavKey>.setup() {
-        entry<ExclusionsListRoute> { ExclusionListScreenHost() }
-        entry<PathExclusionEditorRoute> { route -> PathExclusionEditorScreenHost(route = route) }
-        entry<PkgExclusionEditorRoute> { route -> PkgExclusionEditorScreenHost(route = route) }
-        entry<SegmentExclusionEditorRoute> { route -> SegmentExclusionEditorScreenHost(route = route) }
+class ExclusionNavigation
+    @Inject
+    constructor() : NavigationEntry {
+        override fun EntryProviderScope<NavKey>.setup() {
+            entry<ExclusionsListRoute> { ExclusionListScreenHost() }
+            entry<PathExclusionEditorRoute> { route -> PathExclusionEditorScreenHost(route = route) }
+            entry<PkgExclusionEditorRoute> { route -> PkgExclusionEditorScreenHost(route = route) }
+            entry<SegmentExclusionEditorRoute> { route -> SegmentExclusionEditorScreenHost(route = route) }
+        }
     }
-}

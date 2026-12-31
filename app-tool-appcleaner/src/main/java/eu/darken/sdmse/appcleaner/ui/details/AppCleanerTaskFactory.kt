@@ -61,74 +61,84 @@ sealed interface DeleteSpec {
  * inaccessible cache. The default for that param on [AppCleanerProcessingTask] is `true`,
  * which would silently destroy data here.
  */
-fun buildAppCleanerTask(spec: DeleteSpec, junk: AppJunk): AppCleanerProcessingTask? = when (spec) {
-    is DeleteSpec.WholeJunk -> AppCleanerProcessingTask(
-        targetPkgs = setOf(spec.installId),
-    )
-
-    is DeleteSpec.Inaccessible -> {
-        if (junk.inaccessibleCache == null) {
-            null
-        } else {
+fun buildAppCleanerTask(
+    spec: DeleteSpec,
+    junk: AppJunk,
+): AppCleanerProcessingTask? =
+    when (spec) {
+        is DeleteSpec.WholeJunk ->
             AppCleanerProcessingTask(
                 targetPkgs = setOf(spec.installId),
-                includeInaccessible = true,
-                onlyInaccessible = true,
             )
-        }
-    }
 
-    is DeleteSpec.Category -> {
-        val livePaths = junk.expendables?.get(spec.category)?.map { it.path }?.toSet().orEmpty()
-        if (livePaths.isEmpty()) {
-            null
-        } else {
-            AppCleanerProcessingTask(
-                targetPkgs = setOf(spec.installId),
-                targetFilters = setOf(spec.category),
-                // Intentionally null (NOT the per-path list): AppCleaner.performProcessing resolves a
-                // non-null targetContents via `allMatches.single { tc.matches(it.path) }`, which throws
-                // when a category path matches 0 or >1 entries. Category deletes scope by filter only.
-                targetContents = null,
-                includeInaccessible = false,
-            )
-        }
-    }
-
-    is DeleteSpec.SingleFile -> {
-        val match = junk.expendables?.get(spec.category)?.firstOrNull { it.path == spec.path }
-        if (match == null) {
-            null
-        } else {
-            AppCleanerProcessingTask(
-                targetPkgs = setOf(spec.installId),
-                targetFilters = setOf(spec.category),
-                targetContents = setOf(spec.path),
-                includeInaccessible = false,
-            )
-        }
-    }
-
-    is DeleteSpec.SelectedFiles -> {
-        val byCategory = mutableMapOf<ExpendablesFilterIdentifier, MutableSet<APath>>()
-        junk.expendables?.forEach { (category, matches) ->
-            matches.forEach { match: ExpendablesFilter.Match ->
-                if (match.path in spec.paths) {
-                    byCategory.getOrPut(category) { mutableSetOf() }.add(match.path)
-                }
+        is DeleteSpec.Inaccessible -> {
+            if (junk.inaccessibleCache == null) {
+                null
+            } else {
+                AppCleanerProcessingTask(
+                    targetPkgs = setOf(spec.installId),
+                    includeInaccessible = true,
+                    onlyInaccessible = true,
+                )
             }
         }
-        val validFilters = byCategory.keys.toSet()
-        val validPaths = byCategory.values.flatten().toSet()
-        if (validFilters.isEmpty() || validPaths.isEmpty()) {
-            null
-        } else {
-            AppCleanerProcessingTask(
-                targetPkgs = setOf(spec.installId),
-                targetFilters = validFilters,
-                targetContents = validPaths,
-                includeInaccessible = false,
-            )
+
+        is DeleteSpec.Category -> {
+            val livePaths =
+                junk.expendables
+                    ?.get(spec.category)
+                    ?.map { it.path }
+                    ?.toSet()
+                    .orEmpty()
+            if (livePaths.isEmpty()) {
+                null
+            } else {
+                AppCleanerProcessingTask(
+                    targetPkgs = setOf(spec.installId),
+                    targetFilters = setOf(spec.category),
+                    // Intentionally null (NOT the per-path list): AppCleaner.performProcessing resolves a
+                    // non-null targetContents via `allMatches.single { tc.matches(it.path) }`, which throws
+                    // when a category path matches 0 or >1 entries. Category deletes scope by filter only.
+                    targetContents = null,
+                    includeInaccessible = false,
+                )
+            }
+        }
+
+        is DeleteSpec.SingleFile -> {
+            val match = junk.expendables?.get(spec.category)?.firstOrNull { it.path == spec.path }
+            if (match == null) {
+                null
+            } else {
+                AppCleanerProcessingTask(
+                    targetPkgs = setOf(spec.installId),
+                    targetFilters = setOf(spec.category),
+                    targetContents = setOf(spec.path),
+                    includeInaccessible = false,
+                )
+            }
+        }
+
+        is DeleteSpec.SelectedFiles -> {
+            val byCategory = mutableMapOf<ExpendablesFilterIdentifier, MutableSet<APath>>()
+            junk.expendables?.forEach { (category, matches) ->
+                matches.forEach { match: ExpendablesFilter.Match ->
+                    if (match.path in spec.paths) {
+                        byCategory.getOrPut(category) { mutableSetOf() }.add(match.path)
+                    }
+                }
+            }
+            val validFilters = byCategory.keys.toSet()
+            val validPaths = byCategory.values.flatten().toSet()
+            if (validFilters.isEmpty() || validPaths.isEmpty()) {
+                null
+            } else {
+                AppCleanerProcessingTask(
+                    targetPkgs = setOf(spec.installId),
+                    targetFilters = validFilters,
+                    targetContents = validPaths,
+                    includeInaccessible = false,
+                )
+            }
         }
     }
-}

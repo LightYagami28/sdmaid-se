@@ -29,7 +29,10 @@ data class LibraryPkg(
     override val packageInfo: PackageInfo,
     override val userHandle: UserHandle2,
     override val installerInfo: InstallerInfo = InstallerInfo(),
-) : Installed, InstallDetails, SourceAvailable, PermissionDetails {
+) : Installed,
+    InstallDetails,
+    SourceAvailable,
+    PermissionDetails {
     // Libraries that show up here are system-level by construction.
     // getPackageArchiveInfo() does not populate FLAG_SYSTEM, so the default
     // InstallDetails.isSystemApp reading applicationInfo.flags would be wrong
@@ -43,26 +46,28 @@ data class LibraryPkg(
     @Suppress("DEPRECATION")
     @get:SuppressLint("NewApi")
     override val versionCode: Long
-        get() = if (hasApiLevel(28)) {
-            sharedLibraryInfo.longVersion
-        } else {
-            sharedLibraryInfo.version.toLong()
-        }
+        get() =
+            if (hasApiLevel(28)) {
+                sharedLibraryInfo.longVersion
+            } else {
+                sharedLibraryInfo.version.toLong()
+            }
 
     override val sourceDir: APath
         get() = apkPath
 
-    override val label: CaString = caString { context ->
-        context.packageManager.getLabel2(id)
-            ?: sharedLibraryInfo.name
-            ?: id.name
-    }.cache()
-
+    override val label: CaString =
+        caString { context ->
+            context.packageManager.getLabel2(id)
+                ?: sharedLibraryInfo.name
+                ?: id.name
+        }.cache()
 
     override fun <T> tryField(fieldName: String): T? {
-        val field = SharedLibraryInfo::class.java.getDeclaredField(fieldName).apply {
-            isAccessible = true
-        }
+        val field =
+            SharedLibraryInfo::class.java.getDeclaredField(fieldName).apply {
+                isAccessible = true
+            }
         @Suppress("UNCHECKED_CAST")
         return field.get(sharedLibraryInfo) as? T
     }
@@ -71,7 +76,6 @@ data class LibraryPkg(
         packageInfo.loadIconFromArchive(context.packageManager)
             ?: AppCompatResources.getDrawable(context, R.drawable.ic_baseline_local_library_24)!!
     }
-
 
     override fun toString(): String = "LibraryPkg(packageName=$packageName, path=$apkPath)"
 }

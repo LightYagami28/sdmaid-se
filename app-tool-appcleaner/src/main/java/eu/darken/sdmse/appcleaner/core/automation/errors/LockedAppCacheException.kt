@@ -8,10 +8,12 @@ import eu.darken.sdmse.common.error.LocalizedError
 
 class LockedAppCacheException(
     message: String,
-) : PlanAbortException(message), HasLocalizedError {
-    override fun getLocalizedError() = LocalizedError(
-        throwable = this,
-        label = R.string.appcleaner_automation_error_locked_appcache_title.toCaString(),
-        description = R.string.appcleaner_automation_error_locked_appcache_body.toCaString()
-    )
+) : PlanAbortException(message),
+    HasLocalizedError {
+    override fun getLocalizedError() =
+        LocalizedError(
+            throwable = this,
+            label = R.string.appcleaner_automation_error_locked_appcache_title.toCaString(),
+            description = R.string.appcleaner_automation_error_locked_appcache_body.toCaString(),
+        )
 }

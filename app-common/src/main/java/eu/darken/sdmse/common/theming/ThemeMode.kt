@@ -5,7 +5,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ThemeMode {
-    @SerialName("SYSTEM") SYSTEM,
-    @SerialName("DARK") DARK,
-    @SerialName("LIGHT") LIGHT,
+    @SerialName("SYSTEM")
+    SYSTEM,
+
+    @SerialName("DARK")
+    DARK,
+
+    @SerialName("LIGHT")
+    LIGHT,
 }

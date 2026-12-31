@@ -21,7 +21,6 @@ import androidx.compose.material.icons.twotone.StackedBarChart
 import androidx.compose.material.icons.twotone.TaskAlt
 import androidx.compose.material.icons.twotone.ThumbUp
 import androidx.compose.material.icons.twotone.Usb
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -36,15 +35,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.compose.icons.ApproximatelyEqual
+import eu.darken.sdmse.common.access.AccessState
 import eu.darken.sdmse.common.compose.icons.AndroidStudio
+import eu.darken.sdmse.common.compose.icons.ApproximatelyEqual
 import eu.darken.sdmse.common.compose.icons.OsMac
 import eu.darken.sdmse.common.compose.icons.OsWindows
 import eu.darken.sdmse.common.compose.icons.Penguin
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.Tombstone
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
-import eu.darken.sdmse.common.access.AccessState
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.settings.FeatureGateState
@@ -62,9 +62,7 @@ import eu.darken.sdmse.systemcleaner.R
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SystemCleanerSettingsScreenHost(
-    vm: SystemCleanerSettingsViewModel = hiltViewModel(),
-) {
+fun SystemCleanerSettingsScreenHost(vm: SystemCleanerSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -160,13 +158,14 @@ internal fun SystemCleanerSettingsScreen(
 
     val gateClick = rememberGateClickHandler(snackbarHostState)
     val rootGate = state.systemFilterGate.toSettingGate()
-    val rootBlockedMessage = stringResource(
-        if (state.rootAccess == AccessState.Declined) {
-            CommonR.string.access_blocked_root_declined
-        } else {
-            CommonR.string.access_blocked_root_unavailable
-        }
-    )
+    val rootBlockedMessage =
+        stringResource(
+            if (state.rootAccess == AccessState.Declined) {
+                CommonR.string.access_blocked_root_declined
+            } else {
+                CommonR.string.access_blocked_root_unavailable
+            },
+        )
     val onRootGateClick: () -> Unit = {
         gateClick(state.systemFilterGate, rootBlockedMessage, onRootFilterBadgeClick)
     }
@@ -268,10 +267,11 @@ internal fun SystemCleanerSettingsScreen(
                 SettingsSwitchItem(
                     icon = Icons.TwoTone.PhoneIphone,
                     title = stringResource(R.string.systemcleaner_filter_screenshots_label),
-                    subtitle = stringResource(
-                        R.string.systemcleaner_filter_screenshots_summary,
-                        formatAge(context, state.screenshotsAge),
-                    ),
+                    subtitle =
+                        stringResource(
+                            R.string.systemcleaner_filter_screenshots_summary,
+                            formatAge(context, state.screenshotsAge),
+                        ),
                     checked = state.filterScreenshots,
                     onCheckedChange = onScreenshotsChanged,
                 )
@@ -460,13 +460,14 @@ internal fun SystemCleanerSettingsScreen(
 private fun SystemCleanerSettingsScreenPreview() {
     PreviewWrapper {
         SystemCleanerSettingsScreen(
-            state = SystemCleanerSettingsViewModel.State(
-                isPro = true,
-                areSystemFilterAvailable = true,
-                systemFilterGate = FeatureGateState.AVAILABLE,
-                filterScreenshots = true,
-                filterSuperfluosApks = true,
-            ),
+            state =
+                SystemCleanerSettingsViewModel.State(
+                    isPro = true,
+                    areSystemFilterAvailable = true,
+                    systemFilterGate = FeatureGateState.AVAILABLE,
+                    filterScreenshots = true,
+                    filterSuperfluosApks = true,
+                ),
         )
     }
 }

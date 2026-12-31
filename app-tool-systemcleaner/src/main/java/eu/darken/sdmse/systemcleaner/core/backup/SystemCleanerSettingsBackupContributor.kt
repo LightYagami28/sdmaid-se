@@ -17,11 +17,13 @@ import javax.inject.Singleton
  * enabled ids would reference filters that don't exist yet and get pruned.
  */
 @Singleton
-class SystemCleanerSettingsBackupContributor @Inject constructor(
-    settings: SystemCleanerSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "systemcleaner.settings"
-}
+class SystemCleanerSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: SystemCleanerSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "systemcleaner.settings"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

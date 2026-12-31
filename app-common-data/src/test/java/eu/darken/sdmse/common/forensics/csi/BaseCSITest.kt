@@ -27,20 +27,28 @@ import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 abstract class BaseCSITest : BaseTest() {
     @MockK lateinit var pkgRepo: PkgRepo
+
     @MockK lateinit var areaManager: DataAreaManager
+
     @MockK lateinit var clutterRepo: ClutterRepo
+
     @MockK lateinit var storageManager: StorageManager
+
     @MockK lateinit var gatewaySwitch: GatewaySwitch
+
     @MockK lateinit var userManager2: UserManager2
+
     @MockK lateinit var storageEnvironment: StorageEnvironment
+
     @MockK lateinit var pkgOps: PkgOps
+
     @MockK lateinit var shellOps: ShellOps
 
     private val pkgs = mutableSetOf<Installed>()
@@ -82,12 +90,13 @@ abstract class BaseCSITest : BaseTest() {
         source: LocalPath? = null,
         userHandle: UserHandle2 = UserHandle2(0),
     ): Installed {
-        val mockPkg = mockk<SourceAvailable>().apply {
-            every { id } returns pkgId
-            every { sourceDir } returns source
-            every { packageInfo } returns mockk()
-            every { this@apply.userHandle } returns userHandle
-        }
+        val mockPkg =
+            mockk<SourceAvailable>().apply {
+                every { id } returns pkgId
+                every { sourceDir } returns source
+                every { packageInfo } returns mockk()
+                every { this@apply.userHandle } returns userHandle
+            }
         coEvery { pkgRepo.query(pkgId, UserHandle2(-1)) } returns setOf(mockPkg)
         coEvery { pkgRepo.query(pkgId, userHandle) } returns setOf(mockPkg)
 
@@ -96,18 +105,23 @@ abstract class BaseCSITest : BaseTest() {
         }
     }
 
-    open fun mockMarker(pkgId: Pkg.Id, location: DataArea.Type, prefixFree: String) {
+    open fun mockMarker(
+        pkgId: Pkg.Id,
+        location: DataArea.Type,
+        prefixFree: String,
+    ) {
+        val marker =
+            mockk<Marker>().apply {
+                every { areaType } returns location
+                every { segments } returns prefixFree.split("/")
+                every { flags } returns emptySet()
+            }
 
-        val marker = mockk<Marker>().apply {
-            every { areaType } returns location
-            every { segments } returns prefixFree.split("/")
-            every { flags } returns emptySet()
-        }
-
-        val match = mockk<Marker.Match>().apply {
-            every { packageNames } returns setOf(pkgId)
-            every { flags } returns emptySet()
-        }
+        val match =
+            mockk<Marker.Match>().apply {
+                every { packageNames } returns setOf(pkgId)
+                every { flags } returns emptySet()
+            }
         every { marker.match(location, prefixFree.split("/")) } returns match
 
         clutterRepo.apply {
@@ -122,5 +136,4 @@ abstract class BaseCSITest : BaseTest() {
     @Test abstract fun `determine area successfully`()
 
     @Test abstract fun `fail to determine area`()
-
 }

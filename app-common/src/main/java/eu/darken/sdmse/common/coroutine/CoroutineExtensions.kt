@@ -7,7 +7,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 
-
 /**
  * Runs [block] detached on this scope and waits at most [timeoutMs] for its result, `null` on timeout.
  *
@@ -39,15 +38,17 @@ suspend fun <T : Any> CoroutineScope.runDetachedWithTimeout(
     }
 }
 
-suspend fun <T> Job.cancelAfterRun(action: suspend () -> T): T = try {
-    action()
-} finally {
-    cancel()
-}
+suspend fun <T> Job.cancelAfterRun(action: suspend () -> T): T =
+    try {
+        action()
+    } finally {
+        cancel()
+    }
 
-suspend fun <T : Closeable, R> T.use(block: suspend T.() -> R): R = try {
-    block(this)
-} finally {
-    // TODO ?
-    close()
-}
+suspend fun <T : Closeable, R> T.use(block: suspend T.() -> R): R =
+    try {
+        block(this)
+    } finally {
+        // TODO ?
+        close()
+    }

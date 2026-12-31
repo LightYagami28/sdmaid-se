@@ -26,5 +26,6 @@ import eu.darken.sdmse.common.room.InstantConverter
 )
 abstract class SwiperRoomDb : RoomDatabase() {
     abstract fun sessions(): SwipeSessionDao
+
     abstract fun items(): SwipeItemDao
 }

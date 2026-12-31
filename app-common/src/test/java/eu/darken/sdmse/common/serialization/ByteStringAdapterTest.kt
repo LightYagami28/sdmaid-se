@@ -17,13 +17,15 @@ class ByteStringAdapterTest : BaseTest() {
 
     @Test
     fun `serialize matches golden JSON`() {
-        val obj = TestContainer(
-            value = "hello world".encodeUtf8(),
-        )
+        val obj =
+            TestContainer(
+                value = "hello world".encodeUtf8(),
+            )
 
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "aGVsbG8gd29ybGQ="
             }
@@ -39,9 +41,10 @@ class ByteStringAdapterTest : BaseTest() {
 
     @Test
     fun `round trip preserves value`() {
-        val original = TestContainer(
-            value = "test data 123".encodeUtf8(),
-        )
+        val original =
+            TestContainer(
+                value = "test data 123".encodeUtf8(),
+            )
         val jsonStr = json.encodeToString(TestContainer.serializer(), original)
         val restored = json.decodeFromString(TestContainer.serializer(), jsonStr)
         restored shouldBe original

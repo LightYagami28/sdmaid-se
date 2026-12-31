@@ -11,10 +11,11 @@ class AffectedFileActionConverterTest : BaseTest() {
 
     // Changing any string below is a breaking DB schema change.
     // See "Intentional rename workflow" before editing.
-    private val golden = mapOf(
-        AffectedPath.Action.DELETED to "DELETED",
-        AffectedPath.Action.COMPRESSED to "COMPRESSED",
-    )
+    private val golden =
+        mapOf(
+            AffectedPath.Action.DELETED to "DELETED",
+            AffectedPath.Action.COMPRESSED to "COMPRESSED",
+        )
 
     @Test
     fun `golden mappings cover every enum value`() {

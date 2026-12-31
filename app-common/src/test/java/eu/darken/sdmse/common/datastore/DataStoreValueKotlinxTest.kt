@@ -18,10 +18,12 @@ import java.io.File
 
 class DataStoreValueKotlinxTest : BaseTest() {
     private val testFile = File(IO_TEST_BASEDIR, DataStoreValueTest::class.java.simpleName + ".preferences_pb")
-    private fun createDataStore(scope: TestScope) = PreferenceDataStoreFactory.create(
-        scope = scope,
-        produceFile = { testFile },
-    )
+
+    private fun createDataStore(scope: TestScope) =
+        PreferenceDataStoreFactory.create(
+            scope = scope,
+            produceFile = { testFile },
+        )
 
     @AfterEach
     fun tearDown() {
@@ -35,33 +37,35 @@ class DataStoreValueKotlinxTest : BaseTest() {
         val boolean: Boolean = true,
         val float: Float = 1.0f,
         val int: Int = 1,
-        val long: Long = 1L
+        val long: Long = 1L,
     )
 
     @Test
-    fun `reading and writing using manual reader and writer`() = runTest {
-        val testStore = createDataStore(this)
+    fun `reading and writing using manual reader and writer`() =
+        runTest {
+            val testStore = createDataStore(this)
 
-        val testData1 = TestGson(string = "teststring")
-        val testData2 = TestGson(string = "update")
-        val json = SerializationCommonModule().json()
+            val testData1 = TestGson(string = "teststring")
+            val testData2 = TestGson(string = "update")
+            val json = SerializationCommonModule().json()
 
-        testStore.createValue<TestGson?>(
-            key = stringPreferencesKey("testKey"),
-            reader = kotlinxReader(json, testData1),
-            writer = kotlinxWriter(json)
-        ).apply {
+            testStore
+                .createValue<TestGson?>(
+                    key = stringPreferencesKey("testKey"),
+                    reader = kotlinxReader(json, testData1),
+                    writer = kotlinxWriter(json),
+                ).apply {
+                    flow.first() shouldBe testData1
+                    testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
 
-            flow.first() shouldBe testData1
-            testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
+                    update {
+                        it shouldBe testData1
+                        it!!.copy(string = "update")
+                    }
 
-            update {
-                it shouldBe testData1
-                it!!.copy(string = "update")
-            }
-
-            flow.first() shouldBe testData2
-            testStore.data.first()[stringPreferencesKey(keyName)]!!.toComparableJson() shouldBe """
+                    flow.first() shouldBe testData2
+                    testStore.data.first()[stringPreferencesKey(keyName)]!!.toComparableJson() shouldBe
+                        """
                 {
                     "list": [
                         "1",
@@ -75,40 +79,42 @@ class DataStoreValueKotlinxTest : BaseTest() {
                 }
             """.toComparableJson()
 
-            update {
-                it shouldBe testData2
-                null
-            }
+                    update {
+                        it shouldBe testData2
+                        null
+                    }
 
-            flow.first() shouldBe testData1
-            testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
+                    flow.first() shouldBe testData1
+                    testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
+                }
         }
-    }
 
     @Test
-    fun `reading and writing using autocreated reader and writer`() = runTest {
-        val testStore = createDataStore(this)
+    fun `reading and writing using autocreated reader and writer`() =
+        runTest {
+            val testStore = createDataStore(this)
 
-        val testData1 = TestGson(string = "teststring")
-        val testData2 = TestGson(string = "update")
-        val json = SerializationCommonModule().json()
+            val testData1 = TestGson(string = "teststring")
+            val testData2 = TestGson(string = "update")
+            val json = SerializationCommonModule().json()
 
-        testStore.createValue<TestGson?>(
-            key = "testKey",
-            defaultValue = testData1,
-            json = json
-        ).apply {
+            testStore
+                .createValue<TestGson?>(
+                    key = "testKey",
+                    defaultValue = testData1,
+                    json = json,
+                ).apply {
+                    flow.first() shouldBe testData1
+                    testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
 
-            flow.first() shouldBe testData1
-            testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
+                    update {
+                        it shouldBe testData1
+                        it!!.copy(string = "update")
+                    }
 
-            update {
-                it shouldBe testData1
-                it!!.copy(string = "update")
-            }
-
-            flow.first() shouldBe testData2
-            testStore.data.first()[stringPreferencesKey(keyName)]!!.toComparableJson() shouldBe """
+                    flow.first() shouldBe testData2
+                    testStore.data.first()[stringPreferencesKey(keyName)]!!.toComparableJson() shouldBe
+                        """
                 {
                     "list": [
                         "1",
@@ -122,36 +128,41 @@ class DataStoreValueKotlinxTest : BaseTest() {
                 }
             """.toComparableJson()
 
-            update {
-                it shouldBe testData2
-                null
-            }
+                    update {
+                        it shouldBe testData2
+                        null
+                    }
 
-            flow.first() shouldBe testData1
-            testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
+                    flow.first() shouldBe testData1
+                    testStore.data.first()[stringPreferencesKey(keyName)] shouldBe null
+                }
         }
-    }
 
     enum class Anum {
-        @SerialName("a") A,
-        @SerialName("b") B
+        @SerialName("a")
+        A,
+
+        @SerialName("b")
+        B,
     }
 
     @Test
-    fun `enum serialization`() = runTest {
-        val testStore = createDataStore(this)
+    fun `enum serialization`() =
+        runTest {
+            val testStore = createDataStore(this)
 
-        val json = SerializationCommonModule().json()
-        val monitorMode = testStore.createValue(
-            "test.enum",
-            Anum.A,
-            json
-        )
+            val json = SerializationCommonModule().json()
+            val monitorMode =
+                testStore.createValue(
+                    "test.enum",
+                    Anum.A,
+                    json,
+                )
 
-        monitorMode.flow.first() shouldBe Anum.A
-        monitorMode.update { Anum.B }
-        monitorMode.flow.first() shouldBe Anum.B
-    }
+            monitorMode.flow.first() shouldBe Anum.A
+            monitorMode.update { Anum.B }
+            monitorMode.flow.first() shouldBe Anum.B
+        }
 
     @Test
     fun `fallbackToDefault false throws on invalid JSON`() {
@@ -211,20 +222,22 @@ class DataStoreValueKotlinxTest : BaseTest() {
     }
 
     @Test
-    fun `special characters in string values round-trip correctly`() = runTest {
-        val testStore = createDataStore(this)
-        val json = SerializationCommonModule().json()
+    fun `special characters in string values round-trip correctly`() =
+        runTest {
+            val testStore = createDataStore(this)
+            val json = SerializationCommonModule().json()
 
-        val unicodeValue = TestGson(string = "Hello \uD83D\uDE00 World \n\t \"quoted\" \\backslash")
-        testStore.createValue<TestGson?>(
-            key = "testKey",
-            defaultValue = TestGson(string = "default"),
-            json = json,
-        ).apply {
-            update { unicodeValue }
-            flow.first() shouldBe unicodeValue
+            val unicodeValue = TestGson(string = "Hello \uD83D\uDE00 World \n\t \"quoted\" \\backslash")
+            testStore
+                .createValue<TestGson?>(
+                    key = "testKey",
+                    defaultValue = TestGson(string = "default"),
+                    json = json,
+                ).apply {
+                    update { unicodeValue }
+                    flow.first() shouldBe unicodeValue
+                }
         }
-    }
 
     @Test
     fun `null raw value returns default`() {

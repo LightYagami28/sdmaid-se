@@ -12,38 +12,44 @@ class PublicMediaCorpseFilterTest : StandardCorpseFilterTest() {
     // unknown one. Ownerless public media cannot happen.
     override val defaultPreset = Preset.StaleOwner()
 
-    override fun create() = PublicMediaCorpseFilter(
-        areaManager = areaManager,
-        gatewaySwitch = gatewaySwitch,
-        fileForensics = fileForensics,
-        corpseFinderSettings = corpseFinderSettings,
-        exclusionManager = exclusionManager,
-    )
+    override fun create() =
+        PublicMediaCorpseFilter(
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        )
 
-    @Test fun `keeper risk gating`() = runTest2 {
-        assertKeeperGating()
-    }
+    @Test fun `keeper risk gating`() =
+        runTest2 {
+            assertKeeperGating()
+        }
 
-    @Test fun `common risk gating`() = runTest2 {
-        assertCommonGating()
-    }
+    @Test fun `common risk gating`() =
+        runTest2 {
+            assertCommonGating()
+        }
 
-    @Test fun `scans without root or adb`() = runTest2 {
-        hasRoot(false)
-        hasAdb(false)
+    @Test fun `scans without root or adb`() =
+        runTest2 {
+            hasRoot(false)
+            hasAdb(false)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `still scans on untested API levels`() = runTest2 {
-        fakeSdk(37)
-        hasRoot(false)
-        hasAdb(false)
+    @Test fun `still scans on untested API levels`() =
+        runTest2 {
+            fakeSdk(37)
+            hasRoot(false)
+            hasAdb(false)
 
-        assertScans()
-    }
+            assertScans()
+        }
 
-    @Test fun `nomedia is excluded by name`() = runTest2 {
-        assertNameExcluded(".nomedia")
-    }
+    @Test fun `nomedia is excluded by name`() =
+        runTest2 {
+            assertNameExcluded(".nomedia")
+        }
 }

@@ -66,44 +66,49 @@ class SwipeItemDaoWindowRefillTest : BaseTest() {
     private lateinit var seeded: List<SwipeItemEntity>
 
     @Before
-    fun setup() = runBlocking<Unit> {
-        db = Room.databaseBuilder(context, SwiperRoomDb::class.java, dbName)
-            .addTypeConverter(APathTypeConverter(json))
-            .addTypeConverter(APathListTypeConverter(json))
-            .addTypeConverter(FileTypeFilterConverter(json))
-            .openHelperFactory(RefillHookOpenHelperFactory())
-            .build()
-        dao = db.items()
+    fun setup() =
+        runBlocking<Unit> {
+            db =
+                Room
+                    .databaseBuilder(context, SwiperRoomDb::class.java, dbName)
+                    .addTypeConverter(APathTypeConverter(json))
+                    .addTypeConverter(APathListTypeConverter(json))
+                    .addTypeConverter(FileTypeFilterConverter(json))
+                    .openHelperFactory(RefillHookOpenHelperFactory())
+                    .build()
+            dao = db.items()
 
-        db.sessions().insert(
-            SwipeSessionEntity(
-                sessionId = sessionId,
-                sourcePaths = listOf(LocalPath.build("/storage/emulated/0/DCIM")),
-                totalItems = ITEM_COUNT,
+            db.sessions().insert(
+                SwipeSessionEntity(
+                    sessionId = sessionId,
+                    sourcePaths = listOf(LocalPath.build("/storage/emulated/0/DCIM")),
+                    totalItems = ITEM_COUNT,
+                ),
             )
-        )
 
-        // E.g. 968 rows per window: the refill for row 968 re-runs the SELECT from row 646 (968 - 968 / 3).
-        // 800 survivors leave that window with rows 646..799, so reading row 968 fails as window row 322.
-        // Fewer than 647 fail with SQLiteBlobTooBigException instead, more than 968 return a mixed list.
-        val padding = "p".repeat(PATH_PADDING)
-        seeded = (0 until ITEM_COUNT).map { index ->
-            val decision = when {
-                index % SURVIVOR_CYCLE < SURVIVORS_PER_CYCLE / 2 -> SwipeDecision.UNDECIDED
-                index % SURVIVOR_CYCLE < SURVIVORS_PER_CYCLE -> SwipeDecision.DELETE_FAILED
-                index % 2 == 0 -> SwipeDecision.KEEP
-                else -> SwipeDecision.DELETED
-            }
-            SwipeItemEntity(
-                id = index + 1L,
-                sessionId = sessionId,
-                itemIndex = index,
-                path = LocalPath.build("/storage/emulated/0/DCIM", padding, "item-$index.jpg"),
-                decision = decision,
-            )
+            // E.g. 968 rows per window: the refill for row 968 re-runs the SELECT from row 646 (968 - 968 / 3).
+            // 800 survivors leave that window with rows 646..799, so reading row 968 fails as window row 322.
+            // Fewer than 647 fail with SQLiteBlobTooBigException instead, more than 968 return a mixed list.
+            val padding = "p".repeat(PATH_PADDING)
+            seeded =
+                (0 until ITEM_COUNT).map { index ->
+                    val decision =
+                        when {
+                            index % SURVIVOR_CYCLE < SURVIVORS_PER_CYCLE / 2 -> SwipeDecision.UNDECIDED
+                            index % SURVIVOR_CYCLE < SURVIVORS_PER_CYCLE -> SwipeDecision.DELETE_FAILED
+                            index % 2 == 0 -> SwipeDecision.KEEP
+                            else -> SwipeDecision.DELETED
+                        }
+                    SwipeItemEntity(
+                        id = index + 1L,
+                        sessionId = sessionId,
+                        itemIndex = index,
+                        path = LocalPath.build("/storage/emulated/0/DCIM", padding, "item-$index.jpg"),
+                        decision = decision,
+                    )
+                }
+            dao.insertAll(seeded)
         }
-        dao.insertAll(seeded)
-    }
 
     @After
     fun teardown() {
@@ -117,14 +122,16 @@ class SwipeItemDaoWindowRefillTest : BaseTest() {
     }
 
     @Test
-    fun `flow read survives a bulk delete committed before the window refill`() = runBlocking<Unit> {
-        verifyReadSurvivesConcurrentDelete { dao.getItemsForSession(sessionId).first() }
-    }
+    fun `flow read survives a bulk delete committed before the window refill`() =
+        runBlocking<Unit> {
+            verifyReadSurvivesConcurrentDelete { dao.getItemsForSession(sessionId).first() }
+        }
 
     @Test
-    fun `sync read survives a bulk delete committed before the window refill`() = runBlocking<Unit> {
-        verifyReadSurvivesConcurrentDelete { dao.getItemsForSessionSync(sessionId) }
-    }
+    fun `sync read survives a bulk delete committed before the window refill`() =
+        runBlocking<Unit> {
+            verifyReadSurvivesConcurrentDelete { dao.getItemsForSessionSync(sessionId) }
+        }
 
     private suspend fun verifyReadSurvivesConcurrentDelete(read: suspend () -> List<SwipeItemEntity>) {
         armed.set(true)
@@ -132,9 +139,10 @@ class SwipeItemDaoWindowRefillTest : BaseTest() {
         armed.set(false)
 
         hookFires.get() shouldBe 1
-        val survivors = seeded.filter {
-            it.decision != SwipeDecision.DELETED && it.decision != SwipeDecision.KEEP
-        }
+        val survivors =
+            seeded.filter {
+                it.decision != SwipeDecision.DELETED && it.decision != SwipeDecision.KEEP
+            }
         survivors.size shouldBeInRange (refillStartRow.get() + 1)..refillRequiredRow.get()
         log(TAG) {
             "Interleave: writerStartedBeforeRefill=${writerStartedBeforeRefill.get()}, " +
@@ -168,7 +176,7 @@ class SwipeItemDaoWindowRefillTest : BaseTest() {
                     dao.deleteByDecisions(sessionId, listOf(SwipeDecision.DELETED, SwipeDecision.KEEP))
                 }
                 deleteCompleted.countDown()
-            }
+            },
         )
         writerStartedBeforeRefill.set(writerStarted.await(HOOK_WAIT_SECONDS, TimeUnit.SECONDS))
         deleteCompletedBeforeRefill.set(deleteCompleted.await(HOOK_WAIT_SECONDS, TimeUnit.SECONDS))
@@ -177,7 +185,9 @@ class SwipeItemDaoWindowRefillTest : BaseTest() {
     private fun SupportSQLiteQuery.isSwipeItemsSelect(): Boolean =
         sql.trimStart().startsWith("SELECT", ignoreCase = true) && sql.contains("FROM swipe_items")
 
-    private inner class RefillHookCursor(private val delegate: Cursor) : CursorWrapper(delegate) {
+    private inner class RefillHookCursor(
+        private val delegate: Cursor,
+    ) : CursorWrapper(delegate) {
         override fun moveToNext(): Boolean {
             onBeforeMoveToNext(delegate)
             return super.moveToNext()
@@ -189,11 +199,12 @@ class SwipeItemDaoWindowRefillTest : BaseTest() {
     ) : SupportSQLiteDatabase by delegate {
         override fun query(query: SupportSQLiteQuery): Cursor = delegate.query(query).hooked(query)
 
-        override fun query(query: SupportSQLiteQuery, cancellationSignal: CancellationSignal?): Cursor =
-            delegate.query(query, cancellationSignal).hooked(query)
+        override fun query(
+            query: SupportSQLiteQuery,
+            cancellationSignal: CancellationSignal?,
+        ): Cursor = delegate.query(query, cancellationSignal).hooked(query)
 
-        private fun Cursor.hooked(query: SupportSQLiteQuery): Cursor =
-            if (query.isSwipeItemsSelect()) RefillHookCursor(this) else this
+        private fun Cursor.hooked(query: SupportSQLiteQuery): Cursor = if (query.isSwipeItemsSelect()) RefillHookCursor(this) else this
     }
 
     private inner class RefillHookOpenHelper(

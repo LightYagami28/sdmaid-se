@@ -79,13 +79,14 @@ class MediaScannerChipStateTest : BaseTest() {
         testDir.deleteRecursively()
     }
 
-    private fun lookupFor(file: File): LocalPathLookup = LocalPathLookup(
-        lookedUp = LocalPath.build(file),
-        fileType = FileType.FILE,
-        size = if (file.isFile) file.length() else 0L,
-        modifiedAt = Instant.ofEpochMilli(file.lastModified().takeIf { it > 0 } ?: 0),
-        target = null,
-    )
+    private fun lookupFor(file: File): LocalPathLookup =
+        LocalPathLookup(
+            lookedUp = LocalPath.build(file),
+            fileType = FileType.FILE,
+            size = if (file.isFile) file.length() else 0L,
+            modifiedAt = Instant.ofEpochMilli(file.lastModified().takeIf { it > 0 } ?: 0),
+            target = null,
+        )
 
     private fun stubWalk(vararg lookups: LocalPathLookup) {
         val flow: Flow<LocalPathLookup> = flowOf(*lookups)
@@ -98,29 +99,31 @@ class MediaScannerChipStateTest : BaseTest() {
         } returns flow
     }
 
-    private fun scanner() = MediaScanner(
-        exclusionManager = exclusionManager,
-        dispatcherProvider = dispatcherProvider,
-        localGateway = localGateway,
-        mimeTypeTool = mimeTypeTool,
-        historyDatabase = historyDatabase,
-        imageContentHasher = imageContentHasher,
-        videoContentHasher = videoContentHasher,
-        compressionEstimator = compressionEstimator,
-        exifPreserver = exifPreserver,
-        lossyAuxDetector = lossyAuxDetector,
-        dimensionProbe = dimensionProbe,
-        settings = settings,
-    )
+    private fun scanner() =
+        MediaScanner(
+            exclusionManager = exclusionManager,
+            dispatcherProvider = dispatcherProvider,
+            localGateway = localGateway,
+            mimeTypeTool = mimeTypeTool,
+            historyDatabase = historyDatabase,
+            imageContentHasher = imageContentHasher,
+            videoContentHasher = videoContentHasher,
+            compressionEstimator = compressionEstimator,
+            exifPreserver = exifPreserver,
+            lossyAuxDetector = lossyAuxDetector,
+            dimensionProbe = dimensionProbe,
+            settings = settings,
+        )
 
-    private fun options(): MediaScanner.Options = MediaScanner.Options(
-        paths = setOf(LocalPath.build(testDir)),
-        minimumSize = 0L,
-        minAge = null,
-        enabledMimeTypes = setOf(CompressibleImage.MIME_TYPE_JPEG),
-        skipPreviouslyCompressed = false,
-        compressionQuality = 80,
-    )
+    private fun options(): MediaScanner.Options =
+        MediaScanner.Options(
+            paths = setOf(LocalPath.build(testDir)),
+            minimumSize = 0L,
+            minAge = null,
+            enabledMimeTypes = setOf(CompressibleImage.MIME_TYPE_JPEG),
+            skipPreviouslyCompressed = false,
+            compressionQuality = 80,
+        )
 
     private fun photo(name: String): LocalPathLookup {
         val file = File(testDir, name).apply { writeBytes(ByteArray(256)) }
@@ -128,171 +131,186 @@ class MediaScannerChipStateTest : BaseTest() {
     }
 
     @Test
-    fun `skip off - COMPRESSED history entry surfaces as COMPRESSED`() = runTest {
-        stubWalk(photo("done.jpg"))
-        coEvery { historyDatabase.getOutcome(any()) } returns CompressionHistoryEntity.Outcome.COMPRESSED
+    fun `skip off - COMPRESSED history entry surfaces as COMPRESSED`() =
+        runTest {
+            stubWalk(photo("done.jpg"))
+            coEvery { historyDatabase.getOutcome(any()) } returns CompressionHistoryEntity.Outcome.COMPRESSED
 
-        val result = scanner().scan(options())
+            val result = scanner().scan(options())
 
-        result.items.size shouldBe 1
-        result.items.first().priorCompression shouldBe PriorCompression.COMPRESSED
-    }
-
-    @Test
-    fun `skip off - TRIED_NO_SAVINGS history entry surfaces as NO_SAVINGS`() = runTest {
-        stubWalk(photo("nosavings.jpg"))
-        coEvery { historyDatabase.getOutcome(any()) } returns CompressionHistoryEntity.Outcome.TRIED_NO_SAVINGS
-
-        val result = scanner().scan(options())
-
-        result.items.size shouldBe 1
-        result.items.first().priorCompression shouldBe PriorCompression.NO_SAVINGS
-    }
+            result.items.size shouldBe 1
+            result.items.first().priorCompression shouldBe PriorCompression.COMPRESSED
+        }
 
     @Test
-    fun `skip off - no history entry leaves priorCompression null`() = runTest {
-        stubWalk(photo("fresh.jpg"))
+    fun `skip off - TRIED_NO_SAVINGS history entry surfaces as NO_SAVINGS`() =
+        runTest {
+            stubWalk(photo("nosavings.jpg"))
+            coEvery { historyDatabase.getOutcome(any()) } returns CompressionHistoryEntity.Outcome.TRIED_NO_SAVINGS
 
-        val result = scanner().scan(options())
+            val result = scanner().scan(options())
 
-        result.items.size shouldBe 1
-        result.items.first().priorCompression shouldBe null
-    }
-
-    @Test
-    fun `skip on - previously compressed item is still dropped`() = runTest {
-        stubWalk(photo("done.jpg"))
-        coEvery { historyDatabase.getOutcome(any()) } returns CompressionHistoryEntity.Outcome.COMPRESSED
-
-        val result = scanner().scan(options().copy(skipPreviouslyCompressed = true))
-
-        result.items.size shouldBe 0
-    }
+            result.items.size shouldBe 1
+            result.items.first().priorCompression shouldBe PriorCompression.NO_SAVINGS
+        }
 
     @Test
-    fun `skip off - EXIF marker without a history entry surfaces as COMPRESSED`() = runTest {
-        // The marker is what remains after the history was cleared, so it has to be read even when
-        // the skip setting is off.
-        stubWalk(photo("marked.jpg"))
-        every { settings.writeExifMarker } returns mockDataStoreValue(true)
-        every { exifPreserver.hasCompressionMarker(any()) } returns true
-        coEvery { historyDatabase.getOutcome(any()) } returns null
+    fun `skip off - no history entry leaves priorCompression null`() =
+        runTest {
+            stubWalk(photo("fresh.jpg"))
 
-        val result = scanner().scan(options())
+            val result = scanner().scan(options())
 
-        result.items.size shouldBe 1
-        result.items.first().priorCompression shouldBe PriorCompression.COMPRESSED
-    }
+            result.items.size shouldBe 1
+            result.items.first().priorCompression shouldBe null
+        }
 
     @Test
-    fun `HDR-depth opt-in on - item is kept and flagged`() = runTest {
-        stubWalk(photo("hdr.jpg"))
-        every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
+    fun `skip on - previously compressed item is still dropped`() =
+        runTest {
+            stubWalk(photo("done.jpg"))
+            coEvery { historyDatabase.getOutcome(any()) } returns CompressionHistoryEntity.Outcome.COMPRESSED
 
-        val result = scanner().scan(options().copy(includeLossyAuxImages = true))
+            val result = scanner().scan(options().copy(skipPreviouslyCompressed = true))
 
-        result.items.size shouldBe 1
-        (result.items.first() as CompressibleImage).hasLossyAux shouldBe true
-        result.skippedLossyAuxCount shouldBe 0
-    }
-
-    @Test
-    fun `HDR-depth opt-in off - item is excluded`() = runTest {
-        stubWalk(photo("hdr.jpg"))
-        every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
-
-        val result = scanner().scan(options())
-
-        result.items.size shouldBe 0
-        result.skippedLossyAuxCount shouldBe 1
-    }
+            result.items.size shouldBe 0
+        }
 
     @Test
-    fun `ordinary image carries neither marker`() = runTest {
-        stubWalk(photo("plain.jpg"))
+    fun `skip off - EXIF marker without a history entry surfaces as COMPRESSED`() =
+        runTest {
+            // The marker is what remains after the history was cleared, so it has to be read even when
+            // the skip setting is off.
+            stubWalk(photo("marked.jpg"))
+            every { settings.writeExifMarker } returns mockDataStoreValue(true)
+            every { exifPreserver.hasCompressionMarker(any()) } returns true
+            coEvery { historyDatabase.getOutcome(any()) } returns null
 
-        val result = scanner().scan(options())
+            val result = scanner().scan(options())
 
-        result.items.size shouldBe 1
-        val image = result.items.first() as CompressibleImage
-        image.priorCompression shouldBe null
-        image.hasLossyAux shouldBe false
-    }
-
-    @Test
-    fun `motion photo opt-in on - item is kept and flagged`() = runTest {
-        stubWalk(photo("motion.jpg"))
-        every { lossyAuxDetector.hasMotionVideo(any(), any()) } returns true
-
-        val result = scanner().scan(options().copy(includeMotionPhotos = true))
-
-        result.items.size shouldBe 1
-        (result.items.first() as CompressibleImage).hasMotionVideo shouldBe true
-    }
+            result.items.size shouldBe 1
+            result.items.first().priorCompression shouldBe PriorCompression.COMPRESSED
+        }
 
     @Test
-    fun `oversized opt-in on - item is kept and flagged as downscaled`() = runTest {
-        stubWalk(photo("huge.jpg"))
-        every { dimensionProbe.read(any()) } returns ImageDimensionProbe.Dimensions(9000, 6000)
+    fun `HDR-depth opt-in on - item is kept and flagged`() =
+        runTest {
+            stubWalk(photo("hdr.jpg"))
+            every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
 
-        val result = scanner().scan(options().copy(includeOversizedImages = true))
+            val result = scanner().scan(options().copy(includeLossyAuxImages = true))
 
-        (result.items.first() as CompressibleImage).willDownscale shouldBe true
-    }
-
-    @Test
-    fun `ordinary image - not flagged as downscaled`() = runTest {
-        stubWalk(photo("normal.jpg"))
-        every { dimensionProbe.read(any()) } returns ImageDimensionProbe.Dimensions(4080, 3072)
-
-        val result = scanner().scan(options())
-
-        (result.items.first() as CompressibleImage).willDownscale shouldBe false
-    }
+            result.items.size shouldBe 1
+            (result.items.first() as CompressibleImage).hasLossyAux shouldBe true
+            result.skippedLossyAuxCount shouldBe 0
+        }
 
     @Test
-    fun `unreadable dimensions - not flagged as downscaled`() = runTest {
-        stubWalk(photo("odd.jpg"))
-        every { dimensionProbe.read(any()) } returns null
+    fun `HDR-depth opt-in off - item is excluded`() =
+        runTest {
+            stubWalk(photo("hdr.jpg"))
+            every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
 
-        val result = scanner().scan(options())
+            val result = scanner().scan(options())
 
-        (result.items.first() as CompressibleImage).willDownscale shouldBe false
-    }
-
-    @Test
-    fun `motion photo opt-in off - item is excluded and counted`() = runTest {
-        stubWalk(photo("motion.jpg"))
-        every { lossyAuxDetector.hasMotionVideo(any(), any()) } returns true
-
-        val result = scanner().scan(options())
-
-        result.items.size shouldBe 0
-        result.skippedMotionPhotoCount shouldBe 1
-        result.skippedLossyAuxCount shouldBe 0
-    }
+            result.items.size shouldBe 0
+            result.skippedLossyAuxCount shouldBe 1
+        }
 
     @Test
-    fun `oversized opt-in off - item is excluded and counted`() = runTest {
-        stubWalk(photo("huge.jpg"))
-        every { dimensionProbe.read(any()) } returns ImageDimensionProbe.Dimensions(9000, 6000)
+    fun `ordinary image carries neither marker`() =
+        runTest {
+            stubWalk(photo("plain.jpg"))
 
-        val result = scanner().scan(options())
+            val result = scanner().scan(options())
 
-        result.items.size shouldBe 0
-        result.skippedOversizedCount shouldBe 1
-    }
+            result.items.size shouldBe 1
+            val image = result.items.first() as CompressibleImage
+            image.priorCompression shouldBe null
+            image.hasLossyAux shouldBe false
+        }
 
     @Test
-    fun `motion photo does not trip the HDR-depth skip`() = runTest {
-        // A wrongly routed Motion Photo would land in the HDR count and mislead the result line.
-        stubWalk(photo("motion.jpg"))
-        every { lossyAuxDetector.hasMotionVideo(any(), any()) } returns true
+    fun `motion photo opt-in on - item is kept and flagged`() =
+        runTest {
+            stubWalk(photo("motion.jpg"))
+            every { lossyAuxDetector.hasMotionVideo(any(), any()) } returns true
 
-        val result = scanner().scan(options().copy(includeLossyAuxImages = true))
+            val result = scanner().scan(options().copy(includeMotionPhotos = true))
 
-        result.items.size shouldBe 0
-        result.skippedMotionPhotoCount shouldBe 1
-        result.skippedLossyAuxCount shouldBe 0
-    }
+            result.items.size shouldBe 1
+            (result.items.first() as CompressibleImage).hasMotionVideo shouldBe true
+        }
+
+    @Test
+    fun `oversized opt-in on - item is kept and flagged as downscaled`() =
+        runTest {
+            stubWalk(photo("huge.jpg"))
+            every { dimensionProbe.read(any()) } returns ImageDimensionProbe.Dimensions(9000, 6000)
+
+            val result = scanner().scan(options().copy(includeOversizedImages = true))
+
+            (result.items.first() as CompressibleImage).willDownscale shouldBe true
+        }
+
+    @Test
+    fun `ordinary image - not flagged as downscaled`() =
+        runTest {
+            stubWalk(photo("normal.jpg"))
+            every { dimensionProbe.read(any()) } returns ImageDimensionProbe.Dimensions(4080, 3072)
+
+            val result = scanner().scan(options())
+
+            (result.items.first() as CompressibleImage).willDownscale shouldBe false
+        }
+
+    @Test
+    fun `unreadable dimensions - not flagged as downscaled`() =
+        runTest {
+            stubWalk(photo("odd.jpg"))
+            every { dimensionProbe.read(any()) } returns null
+
+            val result = scanner().scan(options())
+
+            (result.items.first() as CompressibleImage).willDownscale shouldBe false
+        }
+
+    @Test
+    fun `motion photo opt-in off - item is excluded and counted`() =
+        runTest {
+            stubWalk(photo("motion.jpg"))
+            every { lossyAuxDetector.hasMotionVideo(any(), any()) } returns true
+
+            val result = scanner().scan(options())
+
+            result.items.size shouldBe 0
+            result.skippedMotionPhotoCount shouldBe 1
+            result.skippedLossyAuxCount shouldBe 0
+        }
+
+    @Test
+    fun `oversized opt-in off - item is excluded and counted`() =
+        runTest {
+            stubWalk(photo("huge.jpg"))
+            every { dimensionProbe.read(any()) } returns ImageDimensionProbe.Dimensions(9000, 6000)
+
+            val result = scanner().scan(options())
+
+            result.items.size shouldBe 0
+            result.skippedOversizedCount shouldBe 1
+        }
+
+    @Test
+    fun `motion photo does not trip the HDR-depth skip`() =
+        runTest {
+            // A wrongly routed Motion Photo would land in the HDR count and mislead the result line.
+            stubWalk(photo("motion.jpg"))
+            every { lossyAuxDetector.hasMotionVideo(any(), any()) } returns true
+
+            val result = scanner().scan(options().copy(includeLossyAuxImages = true))
+
+            result.items.size shouldBe 0
+            result.skippedMotionPhotoCount shouldBe 1
+            result.skippedLossyAuxCount shouldBe 0
+        }
 }

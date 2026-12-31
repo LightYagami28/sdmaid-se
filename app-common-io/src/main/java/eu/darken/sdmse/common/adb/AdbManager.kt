@@ -8,15 +8,17 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AdbManager @Inject constructor(
-    private val shizukuManager: ShizukuManager,
-    val serviceClient: AdbServiceClient,
-) {
-    suspend fun managerIds(): Set<Pkg.Id> = shizukuManager.managerIds()
+class AdbManager
+    @Inject
+    constructor(
+        private val shizukuManager: ShizukuManager,
+        val serviceClient: AdbServiceClient,
+    ) {
+        suspend fun managerIds(): Set<Pkg.Id> = shizukuManager.managerIds()
 
-    val useAdb = shizukuManager.useShizuku
+        val useAdb = shizukuManager.useShizuku
 
-    companion object {
-        private val TAG = logTag("ADB", "Manager")
+        companion object {
+            private val TAG = logTag("ADB", "Manager")
+        }
     }
-}

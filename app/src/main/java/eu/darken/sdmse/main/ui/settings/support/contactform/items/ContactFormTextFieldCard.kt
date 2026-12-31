@@ -38,18 +38,21 @@ internal fun ContactFormTextFieldCard(
     onValueChange: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val counterColor = when {
-        wordCount == 0 -> colors.onSurfaceVariant
-        wordCount >= minWords -> colors.primary
-        else -> colors.error
-    }
+    val counterColor =
+        when {
+            wordCount == 0 -> colors.onSurfaceVariant
+            wordCount >= minWords -> colors.primary
+            else -> colors.error
+        }
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        ),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             OutlinedTextField(
@@ -60,18 +63,20 @@ internal fun ContactFormTextFieldCard(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(labelRes)) },
                 minLines = minLines,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    keyboardType = KeyboardType.Text,
-                ),
+                keyboardOptions =
+                    KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        keyboardType = KeyboardType.Text,
+                    ),
                 supportingText = {
                     Text(
-                        text = pluralStringResource(
-                            R.plurals.support_contact_word_count,
-                            wordCount,
-                            wordCount,
-                            minWords,
-                        ),
+                        text =
+                            pluralStringResource(
+                                R.plurals.support_contact_word_count,
+                                wordCount,
+                                wordCount,
+                                minWords,
+                            ),
                         color = counterColor,
                     )
                 },

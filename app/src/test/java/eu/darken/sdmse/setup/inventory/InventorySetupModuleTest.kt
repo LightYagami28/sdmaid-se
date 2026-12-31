@@ -62,72 +62,79 @@ class InventorySetupModuleTest : BaseTest() {
     }
 
     @Test
-    fun `missing permissions leave the list unchecked and skip the query`() = runTest {
-        // Only a permission that exists can be missing: the module's own check treats an unknown
-        // permission id as granted.
-        Shadows.shadowOf(context.packageManager).addPermissionInfo(
-            PermissionInfo().apply {
-                name = Permission.GET_INSTALLED_APPS.permissionId
-                packageName = context.packageName
-            }
-        )
-        Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
-            .denyPermissions(Permission.GET_INSTALLED_APPS.permissionId)
+    fun `missing permissions leave the list unchecked and skip the query`() =
+        runTest {
+            // Only a permission that exists can be missing: the module's own check treats an unknown
+            // permission id as granted.
+            Shadows.shadowOf(context.packageManager).addPermissionInfo(
+                PermissionInfo().apply {
+                    name = Permission.GET_INSTALLED_APPS.permissionId
+                    packageName = context.packageName
+                },
+            )
+            Shadows
+                .shadowOf(ApplicationProvider.getApplicationContext<Application>())
+                .denyPermissions(Permission.GET_INSTALLED_APPS.permissionId)
 
-        val result = newModule(backgroundScope).awaitResult()
+            val result = newModule(backgroundScope).awaitResult()
 
-        result.access shouldBe InventoryAccess.NotChecked
-        result.isComplete shouldBe false
-        coVerify(exactly = 0) { pkgOps.queryPkgs(any(), any(), any()) }
-    }
-
-    @Test
-    fun `a credible list is valid and completes setup`() = runTest {
-        coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs(context.packageName, "android")
-
-        val result = newModule(backgroundScope).awaitResult()
-
-        result.access shouldBe InventoryAccess.Valid
-        result.isComplete shouldBe true
-    }
+            result.access shouldBe InventoryAccess.NotChecked
+            result.isComplete shouldBe false
+            coVerify(exactly = 0) { pkgOps.queryPkgs(any(), any(), any()) }
+        }
 
     @Test
-    fun `an empty list is incomplete`() = runTest {
-        coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs()
+    fun `a credible list is valid and completes setup`() =
+        runTest {
+            coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs(context.packageName, "android")
 
-        val result = newModule(backgroundScope).awaitResult()
+            val result = newModule(backgroundScope).awaitResult()
 
-        result.access shouldBe InventoryAccess.Incomplete
-        result.isComplete shouldBe false
-    }
-
-    @Test
-    fun `a list without our own package is incomplete`() = runTest {
-        coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs("android", "com.example.other")
-
-        val result = newModule(backgroundScope).awaitResult()
-
-        result.access shouldBe InventoryAccess.Incomplete
-    }
+            result.access shouldBe InventoryAccess.Valid
+            result.isComplete shouldBe true
+        }
 
     @Test
-    fun `a list without any core package is incomplete`() = runTest {
-        coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs(context.packageName, "com.example.other")
+    fun `an empty list is incomplete`() =
+        runTest {
+            coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs()
 
-        val result = newModule(backgroundScope).awaitResult()
+            val result = newModule(backgroundScope).awaitResult()
 
-        result.access shouldBe InventoryAccess.Incomplete
-    }
+            result.access shouldBe InventoryAccess.Incomplete
+            result.isComplete shouldBe false
+        }
 
     @Test
-    fun `a failing query is a probe failure and does not complete setup`() = runTest {
-        coEvery { pkgOps.queryPkgs(any(), any(), any()) } throws SecurityException("Nope")
+    fun `a list without our own package is incomplete`() =
+        runTest {
+            coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs("android", "com.example.other")
 
-        val result = newModule(backgroundScope).awaitResult()
+            val result = newModule(backgroundScope).awaitResult()
 
-        result.access shouldBe InventoryAccess.ProbeFailed
-        result.isComplete shouldBe false
-    }
+            result.access shouldBe InventoryAccess.Incomplete
+        }
+
+    @Test
+    fun `a list without any core package is incomplete`() =
+        runTest {
+            coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs(context.packageName, "com.example.other")
+
+            val result = newModule(backgroundScope).awaitResult()
+
+            result.access shouldBe InventoryAccess.Incomplete
+        }
+
+    @Test
+    fun `a failing query is a probe failure and does not complete setup`() =
+        runTest {
+            coEvery { pkgOps.queryPkgs(any(), any(), any()) } throws SecurityException("Nope")
+
+            val result = newModule(backgroundScope).awaitResult()
+
+            result.access shouldBe InventoryAccess.ProbeFailed
+            result.isComplete shouldBe false
+        }
 
     @Test
     fun `a refresh after a failed probe recovers`() {
@@ -137,7 +144,10 @@ class InventorySetupModuleTest : BaseTest() {
         val collector = module.state.test(tag = "recovery", scope = scope)
         collector.await { values, _ -> values.results().isNotEmpty() }
 
-        collector.latestValues.results().last().access shouldBe InventoryAccess.ProbeFailed
+        collector.latestValues
+            .results()
+            .last()
+            .access shouldBe InventoryAccess.ProbeFailed
 
         coEvery { pkgOps.queryPkgs(any(), any(), any()) } returns pkgs(context.packageName, "android")
         runBlocking { module.refresh() }
@@ -161,12 +171,13 @@ class InventorySetupModuleTest : BaseTest() {
         runBlocking { module.refresh() }
         collector.await { values, _ -> values.results().size >= 2 }
 
-        collector.latestValues.map { it::class } shouldBe listOf(
-            InventorySetupModule.Loading::class,
-            InventorySetupModule.Result::class,
-            InventorySetupModule.Loading::class,
-            InventorySetupModule.Result::class,
-        )
+        collector.latestValues.map { it::class } shouldBe
+            listOf(
+                InventorySetupModule.Loading::class,
+                InventorySetupModule.Result::class,
+                InventorySetupModule.Loading::class,
+                InventorySetupModule.Result::class,
+            )
 
         runBlocking { collector.cancelAndJoin() }
     }
@@ -185,24 +196,28 @@ class InventorySetupModuleTest : BaseTest() {
         collector.await { values, _ -> values.results().isNotEmpty() }
 
         collector.latestValues.results().none { it.access is InventoryAccess.ProbeFailed } shouldBe true
-        collector.latestValues.results().last().access shouldBe InventoryAccess.Valid
+        collector.latestValues
+            .results()
+            .last()
+            .access shouldBe InventoryAccess.Valid
 
         runBlocking { collector.cancelAndJoin() }
     }
 
-    private fun newModule(appScope: CoroutineScope) = InventorySetupModule(
-        appScope = appScope,
-        context = context,
-        pkgOps = pkgOps,
-    )
+    private fun newModule(appScope: CoroutineScope) =
+        InventorySetupModule(
+            appScope = appScope,
+            context = context,
+            pkgOps = pkgOps,
+        )
 
     private suspend fun InventorySetupModule.awaitResult(): InventorySetupModule.Result =
         state.filterIsInstance<InventorySetupModule.Result>().first()
 
-    private fun List<SetupModule.State>.results(): List<InventorySetupModule.Result> =
-        filterIsInstance<InventorySetupModule.Result>()
+    private fun List<SetupModule.State>.results(): List<InventorySetupModule.Result> = filterIsInstance<InventorySetupModule.Result>()
 
-    private fun pkgs(vararg names: String): Collection<PackageInfo> = names.map { name ->
-        PackageInfo().apply { packageName = name }
-    }
+    private fun pkgs(vararg names: String): Collection<PackageInfo> =
+        names.map { name ->
+            PackageInfo().apply { packageName = name }
+        }
 }

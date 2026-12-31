@@ -89,149 +89,219 @@ class ManageSpaceDetourTest : BaseTest() {
         var validatedBaseline: StorageSnapshot? = null
         private var snapshotIdx = 0
 
-        val ops = ManageSpaceDetourOps(
-            back = { calls += BACK; back },
-            awaitAnchor = { calls += ANCHOR; anchor },
-            takeSnapshot = {
-                calls += SNAPSHOT
-                snapshots[minOf(snapshotIdx++, snapshots.lastIndex)]
-            },
-            bootstrapAnchor = { calls += BOOTSTRAP; bootstrap },
-            dpadDown = { calls += DOWN; down },
-            dpadRight = { calls += RIGHT; right },
-            dpadLeft = { calls += LEFT; left },
-            focusVetoesCenter = { calls += GUARD; veto },
-            dpadCenter = { calls += CENTER; center },
-            validate = { baseline ->
-                calls += VALIDATE
-                validatedBaseline = baseline
-                validate
-            },
+        val ops =
+            ManageSpaceDetourOps(
+                back = {
+                    calls += BACK
+                    back
+                },
+                awaitAnchor = {
+                    calls += ANCHOR
+                    anchor
+                },
+                takeSnapshot = {
+                    calls += SNAPSHOT
+                    snapshots[minOf(snapshotIdx++, snapshots.lastIndex)]
+                },
+                bootstrapAnchor = {
+                    calls += BOOTSTRAP
+                    bootstrap
+                },
+                dpadDown = {
+                    calls += DOWN
+                    down
+                },
+                dpadRight = {
+                    calls += RIGHT
+                    right
+                },
+                dpadLeft = {
+                    calls += LEFT
+                    left
+                },
+                focusVetoesCenter = {
+                    calls += GUARD
+                    veto
+                },
+                dpadCenter = {
+                    calls += CENTER
+                    center
+                },
+                validate = { baseline ->
+                    calls += VALIDATE
+                    validatedBaseline = baseline
+                    validate
+                },
+            )
+    }
+
+    private suspend fun Fake.recover(): Boolean =
+        recoverFromManageSpaceDetour(
+            tag = "test",
+            ops = ops,
+            originalSnapshot = original,
+            stepDelayMs = 120,
         )
-    }
-
-    private suspend fun Fake.recover(): Boolean = recoverFromManageSpaceDetour(
-        tag = "test",
-        ops = ops,
-        originalSnapshot = original,
-        stepDelayMs = 120,
-    )
 
     @Test
-    fun `success path runs every step once in order and validates against the settled baseline`() = runTest {
-        val fake = Fake(snapshots = listOf(settled))
+    fun `success path runs every step once in order and validates against the settled baseline`() =
+        runTest {
+            val fake = Fake(snapshots = listOf(settled))
 
-        fake.recover() shouldBe true
+            fake.recover() shouldBe true
 
-        fake.calls shouldContainExactly listOf(
-            BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT, GUARD, CENTER, VALIDATE,
-        )
-        fake.validatedBaseline shouldBeSameInstanceAs settled
-    }
-
-    @Test
-    fun `snapshot settling on a later poll is the baseline`() = runTest {
-        val fake = Fake(snapshots = listOf(calculating, snapshot(12_000_000L to "12 MB"), settled))
-
-        fake.recover() shouldBe true
-
-        fake.calls shouldContainExactly listOf(
-            BACK, ANCHOR, SNAPSHOT, SNAPSHOT, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT, GUARD, CENTER, VALIDATE,
-        )
-        fake.validatedBaseline shouldBeSameInstanceAs settled
-    }
-
-    @Test
-    fun `failed BACK stops before anything else`() = runTest {
-        val fake = Fake(back = false, snapshots = listOf(settled))
-
-        fake.recover() shouldBe false
-
-        fake.calls shouldContainExactly listOf(BACK)
-    }
+            fake.calls shouldContainExactly
+                listOf(
+                    BACK,
+                    ANCHOR,
+                    SNAPSHOT,
+                    BOOTSTRAP,
+                    DOWN,
+                    RIGHT,
+                    LEFT,
+                    GUARD,
+                    CENTER,
+                    VALIDATE,
+                )
+            fake.validatedBaseline shouldBeSameInstanceAs settled
+        }
 
     @Test
-    fun `anchor not restored stops before any key`() = runTest {
-        val fake = Fake(anchor = false, snapshots = listOf(settled))
+    fun `snapshot settling on a later poll is the baseline`() =
+        runTest {
+            val fake = Fake(snapshots = listOf(calculating, snapshot(12_000_000L to "12 MB"), settled))
 
-        fake.recover() shouldBe false
+            fake.recover() shouldBe true
 
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR)
-    }
-
-    @Test
-    fun `snapshot that never settles stops before any key`() = runTest {
-        val fake = Fake(snapshots = listOf(calculating))
-
-        fake.recover() shouldBe false
-
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR) + List(10) { SNAPSHOT }
-    }
-
-    @Test
-    fun `failed bootstrap stops before any key`() = runTest {
-        val fake = Fake(bootstrap = false, snapshots = listOf(settled))
-
-        fake.recover() shouldBe false
-
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP)
-    }
+            fake.calls shouldContainExactly
+                listOf(
+                    BACK,
+                    ANCHOR,
+                    SNAPSHOT,
+                    SNAPSHOT,
+                    SNAPSHOT,
+                    BOOTSTRAP,
+                    DOWN,
+                    RIGHT,
+                    LEFT,
+                    GUARD,
+                    CENTER,
+                    VALIDATE,
+                )
+            fake.validatedBaseline shouldBeSameInstanceAs settled
+        }
 
     @Test
-    fun `failed DOWN sends no CENTER`() = runTest {
-        val fake = Fake(down = false, snapshots = listOf(settled))
+    fun `failed BACK stops before anything else`() =
+        runTest {
+            val fake = Fake(back = false, snapshots = listOf(settled))
 
-        fake.recover() shouldBe false
+            fake.recover() shouldBe false
 
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN)
-    }
-
-    @Test
-    fun `failed RIGHT sends no CENTER`() = runTest {
-        val fake = Fake(right = false, snapshots = listOf(settled))
-
-        fake.recover() shouldBe false
-
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT)
-    }
+            fake.calls shouldContainExactly listOf(BACK)
+        }
 
     @Test
-    fun `failed LEFT sends no CENTER`() = runTest {
-        val fake = Fake(left = false, snapshots = listOf(settled))
+    fun `anchor not restored stops before any key`() =
+        runTest {
+            val fake = Fake(anchor = false, snapshots = listOf(settled))
 
-        fake.recover() shouldBe false
+            fake.recover() shouldBe false
 
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT)
-    }
-
-    @Test
-    fun `guard veto sends no CENTER`() = runTest {
-        val fake = Fake(veto = true, snapshots = listOf(settled))
-
-        fake.recover() shouldBe false
-
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT, GUARD)
-    }
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR)
+        }
 
     @Test
-    fun `failed CENTER skips validation`() = runTest {
-        val fake = Fake(center = false, snapshots = listOf(settled))
+    fun `snapshot that never settles stops before any key`() =
+        runTest {
+            val fake = Fake(snapshots = listOf(calculating))
 
-        fake.recover() shouldBe false
+            fake.recover() shouldBe false
 
-        fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT, GUARD, CENTER)
-    }
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR) + List(10) { SNAPSHOT }
+        }
 
     @Test
-    fun `failed validation is the result and nothing follows`() = runTest {
-        val fake = Fake(validate = false, snapshots = listOf(settled))
+    fun `failed bootstrap stops before any key`() =
+        runTest {
+            val fake = Fake(bootstrap = false, snapshots = listOf(settled))
 
-        fake.recover() shouldBe false
+            fake.recover() shouldBe false
 
-        fake.calls shouldContainExactly listOf(
-            BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT, GUARD, CENTER, VALIDATE,
-        )
-    }
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP)
+        }
+
+    @Test
+    fun `failed DOWN sends no CENTER`() =
+        runTest {
+            val fake = Fake(down = false, snapshots = listOf(settled))
+
+            fake.recover() shouldBe false
+
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN)
+        }
+
+    @Test
+    fun `failed RIGHT sends no CENTER`() =
+        runTest {
+            val fake = Fake(right = false, snapshots = listOf(settled))
+
+            fake.recover() shouldBe false
+
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT)
+        }
+
+    @Test
+    fun `failed LEFT sends no CENTER`() =
+        runTest {
+            val fake = Fake(left = false, snapshots = listOf(settled))
+
+            fake.recover() shouldBe false
+
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT)
+        }
+
+    @Test
+    fun `guard veto sends no CENTER`() =
+        runTest {
+            val fake = Fake(veto = true, snapshots = listOf(settled))
+
+            fake.recover() shouldBe false
+
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT, GUARD)
+        }
+
+    @Test
+    fun `failed CENTER skips validation`() =
+        runTest {
+            val fake = Fake(center = false, snapshots = listOf(settled))
+
+            fake.recover() shouldBe false
+
+            fake.calls shouldContainExactly listOf(BACK, ANCHOR, SNAPSHOT, BOOTSTRAP, DOWN, RIGHT, LEFT, GUARD, CENTER)
+        }
+
+    @Test
+    fun `failed validation is the result and nothing follows`() =
+        runTest {
+            val fake = Fake(validate = false, snapshots = listOf(settled))
+
+            fake.recover() shouldBe false
+
+            fake.calls shouldContainExactly
+                listOf(
+                    BACK,
+                    ANCHOR,
+                    SNAPSHOT,
+                    BOOTSTRAP,
+                    DOWN,
+                    RIGHT,
+                    LEFT,
+                    GUARD,
+                    CENTER,
+                    VALIDATE,
+                )
+        }
 
     @Test
     fun `row that was unparseable before may stay unparseable`() {
@@ -266,8 +336,9 @@ class ManageSpaceDetourTest : BaseTest() {
         private const val CENTER = "CENTER"
         private const val VALIDATE = "VALIDATE"
 
-        private fun snapshot(vararg values: Pair<Long?, String>) = StorageSnapshot(
-            values.map { (bytes, raw) -> StorageSnapshot.ParsedSize(bytes, raw) }
-        )
+        private fun snapshot(vararg values: Pair<Long?, String>) =
+            StorageSnapshot(
+                values.map { (bytes, raw) -> StorageSnapshot.ParsedSize(bytes, raw) },
+            )
     }
 }

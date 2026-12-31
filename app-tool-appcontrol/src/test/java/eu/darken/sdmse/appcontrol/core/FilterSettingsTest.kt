@@ -16,7 +16,8 @@ class FilterSettingsTest : BaseTest() {
 
         val rawJson = json.encodeToString(FilterSettings.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "tags": [
                     "USER",
@@ -28,18 +29,21 @@ class FilterSettingsTest : BaseTest() {
 
     @Test
     fun `serialize all tags matches golden JSON`() {
-        val obj = FilterSettings(
-            tags = setOf(
-                FilterSettings.Tag.USER,
-                FilterSettings.Tag.SYSTEM,
-                FilterSettings.Tag.ENABLED,
-                FilterSettings.Tag.DISABLED,
-            ),
-        )
+        val obj =
+            FilterSettings(
+                tags =
+                    setOf(
+                        FilterSettings.Tag.USER,
+                        FilterSettings.Tag.SYSTEM,
+                        FilterSettings.Tag.ENABLED,
+                        FilterSettings.Tag.DISABLED,
+                    ),
+            )
 
         val rawJson = json.encodeToString(FilterSettings.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "tags": [
                     "USER",
@@ -55,12 +59,14 @@ class FilterSettingsTest : BaseTest() {
     fun `deserialize from golden JSON`() {
         val jsonStr = """{ "tags": ["SYSTEM", "DISABLED"] }"""
         val obj = json.decodeFromString(FilterSettings.serializer(), jsonStr)
-        obj shouldBe FilterSettings(
-            tags = setOf(
-                FilterSettings.Tag.SYSTEM,
-                FilterSettings.Tag.DISABLED,
-            ),
-        )
+        obj shouldBe
+            FilterSettings(
+                tags =
+                    setOf(
+                        FilterSettings.Tag.SYSTEM,
+                        FilterSettings.Tag.DISABLED,
+                    ),
+            )
     }
 
     @Test
@@ -72,13 +78,15 @@ class FilterSettingsTest : BaseTest() {
 
     @Test
     fun `round trip preserves value`() {
-        val original = FilterSettings(
-            tags = setOf(
-                FilterSettings.Tag.ACTIVE,
-                FilterSettings.Tag.NOT_INSTALLED,
-                FilterSettings.Tag.HIDDEN,
-            ),
-        )
+        val original =
+            FilterSettings(
+                tags =
+                    setOf(
+                        FilterSettings.Tag.ACTIVE,
+                        FilterSettings.Tag.NOT_INSTALLED,
+                        FilterSettings.Tag.HIDDEN,
+                    ),
+            )
         val jsonStr = json.encodeToString(FilterSettings.serializer(), original)
         val restored = json.decodeFromString(FilterSettings.serializer(), jsonStr)
         restored shouldBe original

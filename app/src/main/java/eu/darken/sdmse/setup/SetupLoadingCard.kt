@@ -45,9 +45,10 @@ internal fun SetupLoadingCard(
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -64,25 +65,27 @@ internal fun SetupLoadingCard(
     }
 }
 
-private fun loadingTypeDetails(type: SetupModule.Type): Pair<ImageVector, Int> = when (type) {
-    SetupModule.Type.USAGE_STATS -> Icons.TwoTone.BarChart to R.string.setup_usagestats_title
-    SetupModule.Type.AUTOMATION -> Icons.TwoTone.AccessibilityNew to R.string.setup_acs_card_title
-    SetupModule.Type.SHIZUKU -> SdmIcons.Shizuku to R.string.setup_shizuku_card_title
-    SetupModule.Type.ROOT -> Icons.TwoTone.AdminPanelSettings to R.string.setup_root_card_title
-    SetupModule.Type.NOTIFICATION -> Icons.TwoTone.Notifications to R.string.setup_notification_title
-    SetupModule.Type.SAF -> Icons.TwoTone.FolderOpen to R.string.setup_saf_card_title
-    SetupModule.Type.STORAGE -> Icons.TwoTone.SdStorage to R.string.setup_manage_storage_card_title
-    SetupModule.Type.INVENTORY -> Icons.TwoTone.Apps to R.string.setup_inventory_card_title
-}
+private fun loadingTypeDetails(type: SetupModule.Type): Pair<ImageVector, Int> =
+    when (type) {
+        SetupModule.Type.USAGE_STATS -> Icons.TwoTone.BarChart to R.string.setup_usagestats_title
+        SetupModule.Type.AUTOMATION -> Icons.TwoTone.AccessibilityNew to R.string.setup_acs_card_title
+        SetupModule.Type.SHIZUKU -> SdmIcons.Shizuku to R.string.setup_shizuku_card_title
+        SetupModule.Type.ROOT -> Icons.TwoTone.AdminPanelSettings to R.string.setup_root_card_title
+        SetupModule.Type.NOTIFICATION -> Icons.TwoTone.Notifications to R.string.setup_notification_title
+        SetupModule.Type.SAF -> Icons.TwoTone.FolderOpen to R.string.setup_saf_card_title
+        SetupModule.Type.STORAGE -> Icons.TwoTone.SdStorage to R.string.setup_manage_storage_card_title
+        SetupModule.Type.INVENTORY -> Icons.TwoTone.Apps to R.string.setup_inventory_card_title
+    }
 
 @Preview2
 @Composable
 private fun SetupLoadingCardPreview() {
     PreviewWrapper {
         SetupLoadingCard(
-            item = SetupLoadingCardItem(
-                state = PreviewLoadingState(SetupModule.Type.SAF),
-            ),
+            item =
+                SetupLoadingCardItem(
+                    state = PreviewLoadingState(SetupModule.Type.SAF),
+                ),
         )
     }
 }

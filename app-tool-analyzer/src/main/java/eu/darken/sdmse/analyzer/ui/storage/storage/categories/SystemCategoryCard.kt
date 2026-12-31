@@ -43,9 +43,12 @@ internal fun SystemCategoryCard(
     val context = LocalContext.current
     val storage = row.storage
     val content = row.category
-    val percentUsed: Int = if (storage.spaceUsed > 0L) {
-        ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
-    } else 0
+    val percentUsed: Int =
+        if (storage.spaceUsed > 0L) {
+            ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
+        } else {
+            0
+        }
     val usedText = Formatter.formatShortFileSize(context, content.spaceUsed)
 
     val cardContent: @Composable ColumnScope.() -> Unit = {
@@ -77,9 +80,10 @@ internal fun SystemCategoryCard(
                 )
             }
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -121,14 +125,16 @@ private fun SystemCategoryCardPreview() {
     val storage = previewDeviceStorage()
     PreviewWrapper {
         SystemCategoryCard(
-            row = StorageContentViewModel.Row.System(
-                storage = storage,
-                category = SystemCategory(
-                    storageId = storage.id,
-                    groups = listOf(previewContentGroup(label = "System")),
-                    isBrowsable = true,
+            row =
+                StorageContentViewModel.Row.System(
+                    storage = storage,
+                    category =
+                        SystemCategory(
+                            storageId = storage.id,
+                            groups = listOf(previewContentGroup(label = "System")),
+                            isBrowsable = true,
+                        ),
                 ),
-            ),
             onClick = {},
         )
     }
@@ -140,15 +146,17 @@ private fun SystemCategoryCardHidesOtherUsersPreview() {
     val storage = previewDeviceStorage()
     PreviewWrapper {
         SystemCategoryCard(
-            row = StorageContentViewModel.Row.System(
-                storage = storage,
-                category = SystemCategory(
-                    storageId = storage.id,
-                    groups = listOf(previewContentGroup(label = "System")),
-                    isBrowsable = true,
+            row =
+                StorageContentViewModel.Row.System(
+                    storage = storage,
+                    category =
+                        SystemCategory(
+                            storageId = storage.id,
+                            groups = listOf(previewContentGroup(label = "System")),
+                            isBrowsable = true,
+                        ),
+                    hidesOtherUsers = true,
                 ),
-                hidesOtherUsers = true,
-            ),
             onClick = {},
         )
     }

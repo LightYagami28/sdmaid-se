@@ -34,7 +34,10 @@ class PathMapperTest : BaseTest() {
     private val primaryTreeUri = "content://com.android.externalstorage.documents/tree/primary%3A".toUri()
     private val sdcardTreeUri = "content://com.android.externalstorage.documents/tree/1234-5678%3A".toUri()
 
-    private fun volume(directory: String?, treeUri: Uri?) = mockk<StorageVolumeX> {
+    private fun volume(
+        directory: String?,
+        treeUri: Uri?,
+    ) = mockk<StorageVolumeX> {
         every { this@mockk.directory } returns directory?.let { File(it) }
         every { this@mockk.treeUri } returns treeUri
     }
@@ -44,207 +47,243 @@ class PathMapperTest : BaseTest() {
         return PathMapper(contentResolver, storageManager2)
     }
 
-    private fun permission(uri: Uri, read: Boolean = true, write: Boolean = true) = mockk<UriPermission> {
+    private fun permission(
+        uri: Uri,
+        read: Boolean = true,
+        write: Boolean = true,
+    ) = mockk<UriPermission> {
         every { this@mockk.uri } returns uri
         every { isReadPermission } returns read
         every { isWritePermission } returns write
     }
 
-    @Test fun `a path inside a volume maps to a SAF path with the prefix stripped`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a path inside a volume maps to a SAF path with the prefix stripped`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Android/data/some.pkg")) shouldBe
-            SAFPath.build(primaryTreeUri, "Android", "data", "some.pkg")
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Android/data/some.pkg")) shouldBe
+                SAFPath.build(primaryTreeUri, "Android", "data", "some.pkg")
+        }
 
-    @Test fun `a path equal to the volume root maps to the bare tree uri`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a path equal to the volume root maps to the bare tree uri`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0")) shouldBe SAFPath.build(primaryTreeUri)
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0")) shouldBe SAFPath.build(primaryTreeUri)
+        }
 
-    @Test fun `the matching volume decides the tree uri`() = runTest2 {
-        val mapper = mapper(
-            volume("/storage/emulated/0", primaryTreeUri),
-            volume("/storage/1234-5678", sdcardTreeUri),
-        )
+    @Test fun `the matching volume decides the tree uri`() =
+        runTest2 {
+            val mapper =
+                mapper(
+                    volume("/storage/emulated/0", primaryTreeUri),
+                    volume("/storage/1234-5678", sdcardTreeUri),
+                )
 
-        mapper.toSAFPath(LocalPath.build("/storage/1234-5678/Music")) shouldBe
-            SAFPath.build(sdcardTreeUri, "Music")
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/1234-5678/Music")) shouldBe
+                SAFPath.build(sdcardTreeUri, "Music")
+        }
 
-    @Test fun `volumes without a directory are skipped`() = runTest2 {
-        val mapper = mapper(
-            volume(null, sdcardTreeUri),
-            volume("/storage/emulated/0", primaryTreeUri),
-        )
+    @Test fun `volumes without a directory are skipped`() =
+        runTest2 {
+            val mapper =
+                mapper(
+                    volume(null, sdcardTreeUri),
+                    volume("/storage/emulated/0", primaryTreeUri),
+                )
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe
-            SAFPath.build(primaryTreeUri, "Music")
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe
+                SAFPath.build(primaryTreeUri, "Music")
+        }
 
-    @Test fun `a path outside every volume does not map`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a path outside every volume does not map`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/data/data/some.pkg")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/data/data/some.pkg")) shouldBe null
+        }
 
-    @Test fun `a failing volume listing does not map`() = runTest2 {
-        every { storageManager2.storageVolumes } throws IllegalStateException("no volumes for you")
-        val mapper = PathMapper(contentResolver, storageManager2)
+    @Test fun `a failing volume listing does not map`() =
+        runTest2 {
+            every { storageManager2.storageVolumes } throws IllegalStateException("no volumes for you")
+            val mapper = PathMapper(contentResolver, storageManager2)
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe null
+        }
 
-    @Test fun `a sibling volume name is not matched as a prefix`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a sibling volume name is not matched as a prefix`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/01/file")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/01/file")) shouldBe null
+        }
 
-    @Test fun `a sibling user volume is not matched as a prefix`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/1", primaryTreeUri))
+    @Test fun `a sibling user volume is not matched as a prefix`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/1", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/10/x")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/10/x")) shouldBe null
+        }
 
-    @Test fun `the volume prefix is only stripped from the front`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `the volume prefix is only stripped from the front`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/backup/storage/emulated/0/f")) shouldBe
-            SAFPath.build(primaryTreeUri, "backup", "storage", "emulated", "0", "f")
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/backup/storage/emulated/0/f")) shouldBe
+                SAFPath.build(primaryTreeUri, "backup", "storage", "emulated", "0", "f")
+        }
 
-    @Test fun `a path with traversal segments does not map`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a path with traversal segments does not map`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Android/../../../etc/hosts")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Android/../../../etc/hosts")) shouldBe null
+        }
 
-    @Test fun `a path with a compound traversal segment does not map`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a path with a compound traversal segment does not map`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0", "safe/../../etc")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0", "safe/../../etc")) shouldBe null
+        }
 
-    @Test fun `a path with a current directory segment does not map`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a path with a current directory segment does not map`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/./Music")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/./Music")) shouldBe null
+        }
 
-    @Test fun `names that only look like traversal still map`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `names that only look like traversal still map`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/foo..bar/.../.nomedia")) shouldBe
-            SAFPath.build(primaryTreeUri, "foo..bar", "...", ".nomedia")
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/foo..bar/.../.nomedia")) shouldBe
+                SAFPath.build(primaryTreeUri, "foo..bar", "...", ".nomedia")
+        }
 
-    @Test fun `overlapping volume roots are resolved by specificity`() = runTest2 {
-        val mapper = mapper(
-            volume("/storage/emulated", sdcardTreeUri),
-            volume("/storage/emulated/0", primaryTreeUri),
-        )
+    @Test fun `overlapping volume roots are resolved by specificity`() =
+        runTest2 {
+            val mapper =
+                mapper(
+                    volume("/storage/emulated", sdcardTreeUri),
+                    volume("/storage/emulated/0", primaryTreeUri),
+                )
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe
-            SAFPath.build(primaryTreeUri, "Music")
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe
+                SAFPath.build(primaryTreeUri, "Music")
+        }
 
-    @Test fun `a volume without a SAF root does not map`() = runTest2 {
-        val mapper = mapper(volume("/storage/1234-5678", null))
+    @Test fun `a volume without a SAF root does not map`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/1234-5678", null))
 
-        mapper.toSAFPath(LocalPath.build("/storage/1234-5678/Music")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/1234-5678/Music")) shouldBe null
+        }
 
-    @Test fun `a volume without a SAF root is not covered by its parent volume`() = runTest2 {
-        val mapper = mapper(
-            volume("/storage/emulated", sdcardTreeUri),
-            volume("/storage/emulated/0", null),
-        )
+    @Test fun `a volume without a SAF root is not covered by its parent volume`() =
+        runTest2 {
+            val mapper =
+                mapper(
+                    volume("/storage/emulated", sdcardTreeUri),
+                    volume("/storage/emulated/0", null),
+                )
 
-        mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe null
-    }
+            mapper.toSAFPath(LocalPath.build("/storage/emulated/0/Music")) shouldBe null
+        }
 
-    @Test fun `a SAF path maps back to the volume directory plus its segments`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a SAF path maps back to the volume directory plus its segments`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Android", "data")) shouldBe
-            LocalPath.build("/storage/emulated/0/Android/data")
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Android", "data")) shouldBe
+                LocalPath.build("/storage/emulated/0/Android/data")
+        }
 
-    @Test fun `a SAF path without segments maps to the volume directory`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a SAF path without segments maps to the volume directory`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri)) shouldBe LocalPath.build("/storage/emulated/0")
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri)) shouldBe LocalPath.build("/storage/emulated/0")
+        }
 
-    @Test fun `an unknown tree uri does not map`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `an unknown tree uri does not map`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toLocalPath(SAFPath.build(sdcardTreeUri, "Music")) shouldBe null
-    }
+            mapper.toLocalPath(SAFPath.build(sdcardTreeUri, "Music")) shouldBe null
+        }
 
-    @Test fun `a volume without a SAF root does not stop mapping back`() = runTest2 {
-        val mapper = mapper(
-            volume("/storage/1234-5678", null),
-            volume("/storage/emulated/0", primaryTreeUri),
-        )
+    @Test fun `a volume without a SAF root does not stop mapping back`() =
+        runTest2 {
+            val mapper =
+                mapper(
+                    volume("/storage/1234-5678", null),
+                    volume("/storage/emulated/0", primaryTreeUri),
+                )
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Music")) shouldBe LocalPath.build("/storage/emulated/0/Music")
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Music")) shouldBe LocalPath.build("/storage/emulated/0/Music")
+        }
 
-    @Test fun `a failing volume listing does not map back`() = runTest2 {
-        every { storageManager2.storageVolumes } throws IllegalStateException("no volumes for you")
-        val mapper = PathMapper(contentResolver, storageManager2)
+    @Test fun `a failing volume listing does not map back`() =
+        runTest2 {
+            every { storageManager2.storageVolumes } throws IllegalStateException("no volumes for you")
+            val mapper = PathMapper(contentResolver, storageManager2)
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Music")) shouldBe null
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Music")) shouldBe null
+        }
 
-    @Test fun `a SAF path with traversal segments does not map back`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a SAF path with traversal segments does not map back`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, "..", "..", "etc", "hosts")) shouldBe null
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, "..", "..", "etc", "hosts")) shouldBe null
+        }
 
-    @Test fun `a SAF path with a compound traversal segment does not map back`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a SAF path with a compound traversal segment does not map back`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, "safe/../../etc")) shouldBe null
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Android", "../etc")) shouldBe null
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, "safe/../../etc")) shouldBe null
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, "Android", "../etc")) shouldBe null
+        }
 
-    @Test fun `a SAF path with a current directory segment does not map back`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a SAF path with a current directory segment does not map back`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, ".", "Music")) shouldBe null
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, ".", "Music")) shouldBe null
+        }
 
-    @Test fun `SAF names that only look like traversal still map back`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `SAF names that only look like traversal still map back`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        mapper.toLocalPath(SAFPath.build(primaryTreeUri, "foo..bar", "...", ".nomedia")) shouldBe
-            LocalPath.build("/storage/emulated/0/foo..bar/.../.nomedia")
-    }
+            mapper.toLocalPath(SAFPath.build(primaryTreeUri, "foo..bar", "...", ".nomedia")) shouldBe
+                LocalPath.build("/storage/emulated/0/foo..bar/.../.nomedia")
+        }
 
-    @Test fun `a local path round-trips through the SAF mapping`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a local path round-trips through the SAF mapping`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        val nested = LocalPath.build("/storage/emulated/0/Android/data/some.pkg")
-        mapper.toLocalPath(mapper.toSAFPath(nested)!!) shouldBe nested
+            val nested = LocalPath.build("/storage/emulated/0/Android/data/some.pkg")
+            mapper.toLocalPath(mapper.toSAFPath(nested)!!) shouldBe nested
 
-        val volumeRoot = LocalPath.build("/storage/emulated/0")
-        mapper.toLocalPath(mapper.toSAFPath(volumeRoot)!!) shouldBe volumeRoot
-    }
+            val volumeRoot = LocalPath.build("/storage/emulated/0")
+            mapper.toLocalPath(mapper.toSAFPath(volumeRoot)!!) shouldBe volumeRoot
+        }
 
-    @Test fun `a SAF path round-trips through the local mapping`() = runTest2 {
-        val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
+    @Test fun `a SAF path round-trips through the local mapping`() =
+        runTest2 {
+            val mapper = mapper(volume("/storage/emulated/0", primaryTreeUri))
 
-        val nested = SAFPath.build(primaryTreeUri, "Android", "data", "some.pkg")
-        mapper.toSAFPath(mapper.toLocalPath(nested)!!) shouldBe nested
+            val nested = SAFPath.build(primaryTreeUri, "Android", "data", "some.pkg")
+            mapper.toSAFPath(mapper.toLocalPath(nested)!!) shouldBe nested
 
-        val volumeRoot = SAFPath.build(primaryTreeUri)
-        mapper.toSAFPath(mapper.toLocalPath(volumeRoot)!!) shouldBe volumeRoot
-    }
+            val volumeRoot = SAFPath.build(primaryTreeUri)
+            mapper.toSAFPath(mapper.toLocalPath(volumeRoot)!!) shouldBe volumeRoot
+        }
 
     @Test fun `takePermission persists a read-write grant`() {
         every { contentResolver.persistedUriPermissions } returns emptyList()
@@ -312,16 +351,18 @@ class PathMapperTest : BaseTest() {
     }
 
     @Test fun `getPermissions maps every persisted grant to a SAF path`() {
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri),
-            permission(sdcardTreeUri),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri),
+                permission(sdcardTreeUri),
+            )
         val mapper = PathMapper(contentResolver, storageManager2)
 
-        mapper.getPermissions() shouldContainExactly listOf(
-            SAFPath.build(primaryTreeUri),
-            SAFPath.build(sdcardTreeUri),
-        )
+        mapper.getPermissions() shouldContainExactly
+            listOf(
+                SAFPath.build(primaryTreeUri),
+                SAFPath.build(sdcardTreeUri),
+            )
     }
 
     @Test fun `hasPermission only knows the persisted uris`() {
@@ -335,26 +376,30 @@ class PathMapperTest : BaseTest() {
     @Test fun `hasPermission requires a read-write grant`() {
         val mapper = PathMapper(contentResolver, storageManager2)
 
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri, read = true, write = false),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri, read = true, write = false),
+            )
         mapper.hasPermission(primaryTreeUri) shouldBe false
 
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri, read = false, write = true),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri, read = false, write = true),
+            )
         mapper.hasPermission(primaryTreeUri) shouldBe false
 
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri, read = true, write = true),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri, read = true, write = true),
+            )
         mapper.hasPermission(primaryTreeUri) shouldBe true
     }
 
     @Test fun `takePermission upgrades a read-only grant`() {
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri, read = true, write = false),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri, read = true, write = false),
+            )
         every { contentResolver.takePersistableUriPermission(any(), any()) } just runs
         val mapper = PathMapper(contentResolver, storageManager2)
 
@@ -369,9 +414,10 @@ class PathMapperTest : BaseTest() {
     }
 
     @Test fun `takePermission upgrades a write-only grant`() {
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri, read = false, write = true),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri, read = false, write = true),
+            )
         every { contentResolver.takePersistableUriPermission(any(), any()) } just runs
         val mapper = PathMapper(contentResolver, storageManager2)
 
@@ -386,9 +432,10 @@ class PathMapperTest : BaseTest() {
     }
 
     @Test fun `a failed upgrade keeps the grant we already had`() {
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri, read = true, write = false),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri, read = true, write = false),
+            )
         every { contentResolver.takePersistableUriPermission(any(), any()) } throws SecurityException("nope")
         every { contentResolver.releasePersistableUriPermission(any(), any()) } just runs
         val mapper = PathMapper(contentResolver, storageManager2)
@@ -411,9 +458,10 @@ class PathMapperTest : BaseTest() {
     }
 
     @Test fun `a failed upgrade of a write-only grant only releases the read mode`() {
-        every { contentResolver.persistedUriPermissions } returns listOf(
-            permission(primaryTreeUri, read = false, write = true),
-        )
+        every { contentResolver.persistedUriPermissions } returns
+            listOf(
+                permission(primaryTreeUri, read = false, write = true),
+            )
         every { contentResolver.takePersistableUriPermission(any(), any()) } throws SecurityException("nope")
         every { contentResolver.releasePersistableUriPermission(any(), any()) } just runs
         val mapper = PathMapper(contentResolver, storageManager2)

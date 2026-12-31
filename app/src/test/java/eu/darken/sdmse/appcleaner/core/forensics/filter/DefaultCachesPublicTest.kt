@@ -20,24 +20,26 @@ class DefaultCachesPublicTest : BaseFilterTest() {
         super.teardown()
     }
 
-    private fun create() = DefaultCachesPublicFilter(
-        environment = storageEnvironment,
-        gatewaySwitch = gatewaySwitch,
-    )
-
-    @Test fun `test default filter`() = runTest {
-        neg("com.tumblr", Type.PUBLIC_DATA, "com.tumblr", "files", "test")
-        neg("com.tumblr", Type.PUBLIC_DATA, "com.tumblr", "cache", ".nomedia")
-        pos(
-            "com.tumblr",
-            Type.PUBLIC_DATA,
-            "com.tumblr",
-            "cache",
-            "image_manager_disk_cache",
-            "f4efdb840bd81c4762c027e24537"
+    private fun create() =
+        DefaultCachesPublicFilter(
+            environment = storageEnvironment,
+            gatewaySwitch = gatewaySwitch,
         )
-        pos("com.tumblr", Type.PUBLIC_DATA, "com.tumblr", "cache", "image_manager_disk_cache")
 
-        confirm(create())
-    }
+    @Test fun `test default filter`() =
+        runTest {
+            neg("com.tumblr", Type.PUBLIC_DATA, "com.tumblr", "files", "test")
+            neg("com.tumblr", Type.PUBLIC_DATA, "com.tumblr", "cache", ".nomedia")
+            pos(
+                "com.tumblr",
+                Type.PUBLIC_DATA,
+                "com.tumblr",
+                "cache",
+                "image_manager_disk_cache",
+                "f4efdb840bd81c4762c027e24537",
+            )
+            pos("com.tumblr", Type.PUBLIC_DATA, "com.tumblr", "cache", "image_manager_disk_cache")
+
+            confirm(create())
+        }
 }

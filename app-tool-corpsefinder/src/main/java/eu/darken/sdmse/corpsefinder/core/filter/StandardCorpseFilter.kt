@@ -64,9 +64,13 @@ abstract class StandardCorpseFilter(
 
         data object AlwaysRoot : CapabilityPolicy
 
-        data class RootFromApi(val api: Int) : CapabilityPolicy
+        data class RootFromApi(
+            val api: Int,
+        ) : CapabilityPolicy
 
-        data class RootOrAdbFromApi(val api: Int) : CapabilityPolicy
+        data class RootOrAdbFromApi(
+            val api: Int,
+        ) : CapabilityPolicy
     }
 
     final override suspend fun doScan(): Collection<Corpse> {
@@ -83,7 +87,8 @@ abstract class StandardCorpseFilter(
 
         val exclusionIndex = PathExclusionIndex(exclusionManager.pathExclusions(SDMTool.Type.CORPSEFINDER))
 
-        return areaManager.currentAreas()
+        return areaManager
+            .currentAreas()
             .filter { it.type == areaType }
             .map { area ->
                 updateProgressSecondary {
@@ -92,72 +97,75 @@ abstract class StandardCorpseFilter(
                 if (indeterminateWhileListing) updateProgressCount(Progress.Count.Indeterminate())
 
                 log(filterTag) { "Reading $area" }
-                val listing = try {
-                    area.path.listFiles(gatewaySwitch)
-                } catch (e: ReadException) {
-                    log(filterTag, WARN) { "Skipping unreadable area $area: ${e.asLog()}" }
-                    emptyList()
-                }
-                val topLevelContents = listing
-                    .filter { path ->
-                        val isExcluded = exclusionIndex.matches(path)
-                        if (isExcluded) log(filterTag, INFO) { "Excluded due to path exclusion: $path" }
-                        !isExcluded
+                val listing =
+                    try {
+                        area.path.listFiles(gatewaySwitch)
+                    } catch (e: ReadException) {
+                        log(filterTag, WARN) { "Skipping unreadable area $area: ${e.asLog()}" }
+                        emptyList()
                     }
+                val topLevelContents =
+                    listing
+                        .filter { path ->
+                            val isExcluded = exclusionIndex.matches(path)
+                            if (isExcluded) log(filterTag, INFO) { "Excluded due to path exclusion: $path" }
+                            !isExcluded
+                        }
 
                 log(filterTag) { "Filtering $area" }
                 doFilter(topLevelContents)
-            }
-            .flatten()
+            }.flatten()
     }
 
-    private suspend fun hasRequiredCapabilities(): Boolean = when (val policy = capabilityPolicy) {
-        is CapabilityPolicy.None -> true
+    private suspend fun hasRequiredCapabilities(): Boolean =
+        when (val policy = capabilityPolicy) {
+            is CapabilityPolicy.None -> true
 
-        is CapabilityPolicy.AlwaysRoot -> {
-            val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
-            if (gateway.hasRoot()) {
-                true
-            } else {
-                log(filterTag) { "LocalGateway has no root, skipping." }
-                false
+            is CapabilityPolicy.AlwaysRoot -> {
+                val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
+                if (gateway.hasRoot()) {
+                    true
+                } else {
+                    log(filterTag) { "LocalGateway has no root, skipping." }
+                    false
+                }
+            }
+
+            is CapabilityPolicy.RootFromApi -> {
+                val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
+                if (hasApiLevel(policy.api) && !gateway.hasRoot()) {
+                    log(filterTag) { "LocalGateway has no root, skipping public data on Android 13" }
+                    false
+                } else {
+                    true
+                }
+            }
+
+            is CapabilityPolicy.RootOrAdbFromApi -> {
+                val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
+                if (hasApiLevel(policy.api) && !gateway.hasRoot() && !gateway.hasAdb()) {
+                    log(filterTag) { "LocalGateway has no root/adb, skipping public data on Android 13+" }
+                    false
+                } else {
+                    true
+                }
             }
         }
 
-        is CapabilityPolicy.RootFromApi -> {
-            val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
-            if (hasApiLevel(policy.api) && !gateway.hasRoot()) {
-                log(filterTag) { "LocalGateway has no root, skipping public data on Android 13" }
-                false
-            } else {
-                true
-            }
-        }
-
-        is CapabilityPolicy.RootOrAdbFromApi -> {
-            val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway
-            if (hasApiLevel(policy.api) && !gateway.hasRoot() && !gateway.hasAdb()) {
-                log(filterTag) { "LocalGateway has no root/adb, skipping public data on Android 13+" }
-                false
-            } else {
-                true
-            }
-        }
-    }
-
-    private suspend fun doFilter(candidates: Collection<APath>): Collection<Corpse> = filterCandidates(
-        candidates = candidates,
-        areaType = areaType,
-        filterType = this::class,
-        includeRiskKeeper = corpseFinderSettings.includeRiskKeeper.value(),
-        includeRiskCommon = corpseFinderSettings.includeRiskCommon.value(),
-        tag = filterTag,
-        progress = this,
-        gatewaySwitch = gatewaySwitch,
-        fileForensics = fileForensics,
-        shouldExcludeCandidate = { shouldExcludeCandidate(it) },
-        onOwnerFound = onOwnerFound,
-    )
+    private suspend fun doFilter(candidates: Collection<APath>): Collection<Corpse> =
+        filterCandidates(
+            candidates = candidates,
+            areaType = areaType,
+            filterType = this::class,
+            includeRiskKeeper = corpseFinderSettings.includeRiskKeeper.value(),
+            includeRiskCommon = corpseFinderSettings.includeRiskCommon.value(),
+            tag = filterTag,
+            progress = this,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            shouldExcludeCandidate = { shouldExcludeCandidate(it) },
+            onOwnerFound = onOwnerFound,
+        )
 
     private fun shouldExcludeCandidate(path: APath): Boolean = excludedNames.contains(path.name)
 }

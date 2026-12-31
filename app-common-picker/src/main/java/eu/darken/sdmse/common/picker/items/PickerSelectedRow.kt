@@ -31,9 +31,10 @@ fun PickerSelectedRow(
 ) {
     val context = LocalContext.current
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -72,9 +73,10 @@ private fun PickerSelectedRowPreview() {
                 onRemove = {},
             )
             PickerSelectedRow(
-                row = previewSelectedRow(
-                    pathSegments = arrayOf("storage", "emulated", "0", "DCIM", "Camera"),
-                ),
+                row =
+                    previewSelectedRow(
+                        pathSegments = arrayOf("storage", "emulated", "0", "DCIM", "Camera"),
+                    ),
                 onRemove = {},
             )
         }

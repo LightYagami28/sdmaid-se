@@ -10,32 +10,34 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SDMId @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
-    private val installIDFile = File(context.filesDir, INSTALL_ID_FILENAME)
-    val id: String by lazy {
-        val existing = if (installIDFile.exists()) {
-            installIDFile.readText().also {
-                if (!UUID_PATTERN.matches(it)) throw IllegalStateException("Invalid InstallID: $it")
+class SDMId
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val installIDFile = File(context.filesDir, INSTALL_ID_FILENAME)
+        val id: String by lazy {
+            val existing =
+                if (installIDFile.exists()) {
+                    installIDFile.readText().also {
+                        if (!UUID_PATTERN.matches(it)) throw IllegalStateException("Invalid InstallID: $it")
+                    }
+                } else {
+                    null
+                }
+
+            return@lazy existing ?: UUID.randomUUID().toString().also {
+                log(TAG) { "New install ID created: $it" }
+                installIDFile.writeText(it)
             }
-        } else {
-            null
         }
 
-        return@lazy existing ?: UUID.randomUUID().toString().also {
-            log(TAG) { "New install ID created: $it" }
-            installIDFile.writeText(it)
+        companion object {
+            private val TAG: String = logTag("InstallID")
+            private val UUID_PATTERN by lazy {
+                Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+            }
+
+            private const val INSTALL_ID_FILENAME = "installid"
         }
     }
-
-    companion object {
-        private val TAG: String = logTag("InstallID")
-        private val UUID_PATTERN by lazy {
-            Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
-        }
-
-        private const val INSTALL_ID_FILENAME = "installid"
-    }
-}
-

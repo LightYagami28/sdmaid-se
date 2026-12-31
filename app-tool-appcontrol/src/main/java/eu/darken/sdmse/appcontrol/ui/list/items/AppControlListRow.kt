@@ -24,7 +24,6 @@ import eu.darken.sdmse.appcontrol.core.SortSettings
 import eu.darken.sdmse.appcontrol.ui.list.AppControlListViewModel
 import eu.darken.sdmse.appcontrol.ui.list.AppInfoTagsRow
 import eu.darken.sdmse.appcontrol.ui.preview.previewAppControlRow
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.AppIconImage
 import eu.darken.sdmse.common.compose.SdmFastScrollerLaneWidth
 import eu.darken.sdmse.common.compose.SelectableListRow
@@ -34,6 +33,7 @@ import eu.darken.sdmse.common.formatDuration
 import eu.darken.sdmse.common.toSystemTimezone
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AppControlListRow(
@@ -82,10 +82,11 @@ fun AppControlListRow(
                 )
             }
             val secondary = secondaryInfoFor(appInfo, sortMode, context)
-            val size = appInfo.sizes?.let { sizes ->
-                // Cheap single call; left un-remembered so the label tracks locale/config changes.
-                Formatter.formatShortFileSize(context, sizes.total)
-            }
+            val size =
+                appInfo.sizes?.let { sizes ->
+                    // Cheap single call; left un-remembered so the label tracks locale/config changes.
+                    Formatter.formatShortFileSize(context, sizes.total)
+                }
             if (secondary != null || size != null) {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     if (secondary != null) {
@@ -95,9 +96,10 @@ fun AppControlListRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f)
-                                .alignByBaseline(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .alignByBaseline(),
                         )
                     } else {
                         Spacer(Modifier.weight(1f))
@@ -110,17 +112,19 @@ fun AppControlListRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             // Keep the size clear of the always-on fast-scroll thumb that floats over
                             // the list's right edge (rows stay full-width; only this value is inset).
-                            modifier = Modifier
-                                .padding(end = SdmFastScrollerLaneWidth)
-                                .alignByBaseline(),
+                            modifier =
+                                Modifier
+                                    .padding(end = SdmFastScrollerLaneWidth)
+                                    .alignByBaseline(),
                         )
                     }
                 }
             }
             AppInfoTagsRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
                 appInfo = appInfo,
             )
         }
@@ -141,15 +145,17 @@ private fun secondaryInfoFor(
     val naLabel = stringResource(CommonR.string.general_na_label)
 
     return when (sortMode) {
-        SortSettings.Mode.INSTALLED_AT -> stringResource(
-            R.string.appcontrol_item_installedat_x_label,
-            appInfo.installedAt?.toSystemTimezone()?.format(installFormatter) ?: naLabel,
-        )
+        SortSettings.Mode.INSTALLED_AT ->
+            stringResource(
+                R.string.appcontrol_item_installedat_x_label,
+                appInfo.installedAt?.toSystemTimezone()?.format(installFormatter) ?: naLabel,
+            )
 
-        SortSettings.Mode.LAST_UPDATE -> stringResource(
-            R.string.appcontrol_item_lastupdate_x_label,
-            appInfo.updatedAt?.toSystemTimezone()?.format(installFormatter) ?: naLabel,
-        )
+        SortSettings.Mode.LAST_UPDATE ->
+            stringResource(
+                R.string.appcontrol_item_lastupdate_x_label,
+                appInfo.updatedAt?.toSystemTimezone()?.format(installFormatter) ?: naLabel,
+            )
 
         SortSettings.Mode.SCREEN_TIME -> {
             val usage = appInfo.usage

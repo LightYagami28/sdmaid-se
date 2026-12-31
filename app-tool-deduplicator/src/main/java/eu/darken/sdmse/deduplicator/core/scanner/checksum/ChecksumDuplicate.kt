@@ -16,7 +16,6 @@ data class ChecksumDuplicate(
         override val identifier: Duplicate.Group.Id,
         override val keeperIdentifier: Duplicate.Id? = null,
     ) : Duplicate.Group {
-
         override val type: Duplicate.Type
             get() = Duplicate.Type.CHECKSUM
 

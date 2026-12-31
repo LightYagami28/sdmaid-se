@@ -23,9 +23,9 @@ data class AreaInfo(
 
     val prefixFreeSegments: Segments
         //        get() = file.segments.drop(prefix.segments.size)
-        get() = prefixCache
-            ?: run {
-                file.segments.subList(prefix.segments.size, file.segments.size)
-            }.also { prefixCache = it }
-
+        get() =
+            prefixCache
+                ?: run {
+                    file.segments.subList(prefix.segments.size, file.segments.size)
+                }.also { prefixCache = it }
 }

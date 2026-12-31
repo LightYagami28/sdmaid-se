@@ -29,12 +29,13 @@ class ShellOpsIPCFlowTest : BaseTest() {
 
     @Test
     fun `round trip preserves all event types`() {
-        val events = listOf<ShellOpsStreamEvent>(
-            ShellOpsStreamEvent.Stdout("hello"),
-            ShellOpsStreamEvent.Stdout("world"),
-            ShellOpsStreamEvent.Stderr("warning"),
-            ShellOpsStreamEvent.Exit(0),
-        )
+        val events =
+            listOf<ShellOpsStreamEvent>(
+                ShellOpsStreamEvent.Stdout("hello"),
+                ShellOpsStreamEvent.Stdout("world"),
+                ShellOpsStreamEvent.Stderr("warning"),
+                ShellOpsStreamEvent.Exit(0),
+            )
         val scope = makeScope()
         try {
             runBlocking {
@@ -49,14 +50,20 @@ class ShellOpsIPCFlowTest : BaseTest() {
 
     @Test
     fun `non-zero exit code preserved`() {
-        val events = listOf<ShellOpsStreamEvent>(
-            ShellOpsStreamEvent.Stdout("oops"),
-            ShellOpsStreamEvent.Exit(127),
-        )
+        val events =
+            listOf<ShellOpsStreamEvent>(
+                ShellOpsStreamEvent.Stdout("oops"),
+                ShellOpsStreamEvent.Exit(127),
+            )
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = events.asFlow().toRemoteInputStream(scope).toShellOpsEventFlow().toList()
+                val collected =
+                    events
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toShellOpsEventFlow()
+                        .toList()
                 collected shouldContainExactly events
                 (collected.last() as ShellOpsStreamEvent.Exit).exitCode shouldBe 127
             }
@@ -67,14 +74,20 @@ class ShellOpsIPCFlowTest : BaseTest() {
 
     @Test
     fun `error event with message round-trips`() {
-        val events = listOf<ShellOpsStreamEvent>(
-            ShellOpsStreamEvent.Stdout("partial"),
-            ShellOpsStreamEvent.Error("java.io.IOException: pipe closed"),
-        )
+        val events =
+            listOf<ShellOpsStreamEvent>(
+                ShellOpsStreamEvent.Stdout("partial"),
+                ShellOpsStreamEvent.Error("java.io.IOException: pipe closed"),
+            )
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = events.asFlow().toRemoteInputStream(scope).toShellOpsEventFlow().toList()
+                val collected =
+                    events
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toShellOpsEventFlow()
+                        .toList()
                 collected shouldContainExactly events
             }
         } finally {
@@ -88,10 +101,11 @@ class ShellOpsIPCFlowTest : BaseTest() {
         // — comfortably above one binder transaction. With chunking it streams cleanly.
         val lineCount = 4500
         val line = "package:/data/app/~~hashabcdefghijk==/com.example.app${"x".repeat(70)}=com.example.app"
-        val source: Flow<ShellOpsStreamEvent> = flow {
-            repeat(lineCount) { emit(ShellOpsStreamEvent.Stdout(line)) }
-            emit(ShellOpsStreamEvent.Exit(0))
-        }
+        val source: Flow<ShellOpsStreamEvent> =
+            flow {
+                repeat(lineCount) { emit(ShellOpsStreamEvent.Stdout(line)) }
+                emit(ShellOpsStreamEvent.Exit(0))
+            }
         val scope = makeScope()
         try {
             runBlocking {
@@ -110,14 +124,20 @@ class ShellOpsIPCFlowTest : BaseTest() {
     fun `single event larger than chunk limit still fits in its own chunk`() {
         // A single Stdout line of ~128 KB (way above the 64 KB chunk target) must still be deliverable.
         val hugeLine = "x".repeat(128 * 1024)
-        val events = listOf<ShellOpsStreamEvent>(
-            ShellOpsStreamEvent.Stdout(hugeLine),
-            ShellOpsStreamEvent.Exit(0),
-        )
+        val events =
+            listOf<ShellOpsStreamEvent>(
+                ShellOpsStreamEvent.Stdout(hugeLine),
+                ShellOpsStreamEvent.Exit(0),
+            )
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = events.asFlow().toRemoteInputStream(scope).toShellOpsEventFlow().toList()
+                val collected =
+                    events
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toShellOpsEventFlow()
+                        .toList()
                 collected.size shouldBe 2
                 (collected[0] as ShellOpsStreamEvent.Stdout).line.length shouldBe hugeLine.length
                 collected[1] shouldBe ShellOpsStreamEvent.Exit(0)
@@ -129,10 +149,11 @@ class ShellOpsIPCFlowTest : BaseTest() {
 
     @Test
     fun `EOF before terminal event is a protocol failure`() {
-        val events = listOf<ShellOpsStreamEvent>(
-            ShellOpsStreamEvent.Stdout("interrupted"),
-            // No Exit or Error — host died mid-stream.
-        )
+        val events =
+            listOf<ShellOpsStreamEvent>(
+                ShellOpsStreamEvent.Stdout("interrupted"),
+                // No Exit or Error — host died mid-stream.
+            )
         val scope = makeScope()
         try {
             runBlocking {
@@ -148,10 +169,11 @@ class ShellOpsIPCFlowTest : BaseTest() {
 
     @Test
     fun `source flow error is converted to terminal Error event`() {
-        val source: Flow<ShellOpsStreamEvent> = flow {
-            emit(ShellOpsStreamEvent.Stdout("before failure"))
-            throw IllegalStateException("host crashed")
-        }
+        val source: Flow<ShellOpsStreamEvent> =
+            flow {
+                emit(ShellOpsStreamEvent.Stdout("before failure"))
+                throw IllegalStateException("host crashed")
+            }
         val scope = makeScope()
         try {
             runBlocking {
@@ -168,17 +190,23 @@ class ShellOpsIPCFlowTest : BaseTest() {
 
     @Test
     fun `mixed stdout and stderr preserve order`() {
-        val events = listOf<ShellOpsStreamEvent>(
-            ShellOpsStreamEvent.Stdout("out1"),
-            ShellOpsStreamEvent.Stderr("err1"),
-            ShellOpsStreamEvent.Stdout("out2"),
-            ShellOpsStreamEvent.Stderr("err2"),
-            ShellOpsStreamEvent.Exit(0),
-        )
+        val events =
+            listOf<ShellOpsStreamEvent>(
+                ShellOpsStreamEvent.Stdout("out1"),
+                ShellOpsStreamEvent.Stderr("err1"),
+                ShellOpsStreamEvent.Stdout("out2"),
+                ShellOpsStreamEvent.Stderr("err2"),
+                ShellOpsStreamEvent.Exit(0),
+            )
         val scope = makeScope()
         try {
             runBlocking {
-                val collected = events.asFlow().toRemoteInputStream(scope).toShellOpsEventFlow().toList()
+                val collected =
+                    events
+                        .asFlow()
+                        .toRemoteInputStream(scope)
+                        .toShellOpsEventFlow()
+                        .toList()
                 collected shouldContainExactly events
             }
         } finally {
@@ -195,12 +223,13 @@ class ShellOpsIPCFlowTest : BaseTest() {
         // chunk flush — otherwise the byte-bounded chunker would buffer the small first
         // event and the collector would see nothing before the cancellation timeout.
         val firstLine = "x".repeat(40_000)
-        val source: Flow<ShellOpsStreamEvent> = flow {
-            emit(ShellOpsStreamEvent.Stdout(firstLine))
-            delay(2_000)
-            emit(ShellOpsStreamEvent.Stdout("should-not-arrive"))
-            emit(ShellOpsStreamEvent.Exit(0))
-        }
+        val source: Flow<ShellOpsStreamEvent> =
+            flow {
+                emit(ShellOpsStreamEvent.Stdout(firstLine))
+                delay(2_000)
+                emit(ShellOpsStreamEvent.Stdout("should-not-arrive"))
+                emit(ShellOpsStreamEvent.Exit(0))
+            }
         val scope = makeScope()
         try {
             runBlocking {

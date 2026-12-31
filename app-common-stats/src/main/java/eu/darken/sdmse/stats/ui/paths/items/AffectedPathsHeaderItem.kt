@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.icons.icon
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -34,6 +33,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun AffectedPathsHeaderItem(
@@ -41,24 +41,28 @@ fun AffectedPathsHeaderItem(
     report: Report,
 ) {
     val context = LocalContext.current
-    val formattedDate = remember(report.startAt) {
-        report.startAt.toSystemTimezone().format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
-    }
-    val formattedDuration = remember(report.duration) {
-        DateUtils.formatElapsedTime(report.duration.toSeconds())
-    }
+    val formattedDate =
+        remember(report.startAt) {
+            report.startAt.toSystemTimezone().format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+        }
+    val formattedDuration =
+        remember(report.duration) {
+            DateUtils.formatElapsedTime(report.duration.toSeconds())
+        }
     val subtitleText = "$formattedDate ~ ($formattedDuration)"
 
-    val countText = report.affectedCount?.let {
-        pluralStringResource(CommonR.plurals.result_x_items, it, it)
-    } ?: "?"
+    val countText =
+        report.affectedCount?.let {
+            pluralStringResource(CommonR.plurals.result_x_items, it, it)
+        } ?: "?"
 
     val sizeText = report.affectedSpace?.let { Formatter.formatShortFileSize(context, it) } ?: "?"
 
     ElevatedCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -112,13 +116,14 @@ fun AffectedPathsHeaderItem(
 private fun AffectedPathsHeaderItemPreview() {
     PreviewWrapper {
         AffectedPathsHeaderItem(
-            report = PreviewReport(
-                tool = SDMTool.Type.CORPSEFINDER,
-                startAt = Instant.now().minusSeconds(120),
-                duration = Duration.ofSeconds(90),
-                affectedCount = 42,
-                affectedSpace = 12_345_678L,
-            ),
+            report =
+                PreviewReport(
+                    tool = SDMTool.Type.CORPSEFINDER,
+                    startAt = Instant.now().minusSeconds(120),
+                    duration = Duration.ofSeconds(90),
+                    affectedCount = 42,
+                    affectedSpace = 12_345_678L,
+                ),
         )
     }
 }
@@ -129,16 +134,17 @@ private fun PreviewReport(
     duration: Duration,
     affectedCount: Int?,
     affectedSpace: Long?,
-): Report = object : Report {
-    override val reportId = java.util.UUID.randomUUID()
-    override val startAt = startAt
-    override val endAt = startAt.plus(duration)
-    override val tool = tool
-    override val status = Report.Status.SUCCESS
-    override val primaryMessage = null
-    override val secondaryMessage = null
-    override val errorMessage = null
-    override val affectedCount = affectedCount
-    override val affectedSpace = affectedSpace
-    override val extra = null
-}
+): Report =
+    object : Report {
+        override val reportId = java.util.UUID.randomUUID()
+        override val startAt = startAt
+        override val endAt = startAt.plus(duration)
+        override val tool = tool
+        override val status = Report.Status.SUCCESS
+        override val primaryMessage = null
+        override val secondaryMessage = null
+        override val errorMessage = null
+        override val affectedCount = affectedCount
+        override val affectedSpace = affectedSpace
+        override val extra = null
+    }

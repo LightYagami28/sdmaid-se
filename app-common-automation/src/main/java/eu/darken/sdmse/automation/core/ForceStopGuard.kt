@@ -18,49 +18,56 @@ import javax.inject.Inject
  * that is force-stopped, and resets the default keyboard when its package is force-stopped.
  */
 @Reusable
-class ForceStopGuard @Inject constructor(
-    private val settingsProvider: SystemSettingsProvider,
-) {
-    /**
-     * Packages that must not be force-stopped in bulk, or `null` if they could not be determined.
-     */
-    suspend fun protectedPkgs(): Set<Pkg.Id>? = resolveProtectedPkgs { key ->
-        settingsProvider.get<String>(SystemSettingsProvider.Type.SECURE, key)
-    }
-
-    companion object {
-        private val TAG = logTag("Automation", "ForceStopGuard")
-
-        internal const val KEY_SHORTCUT_TARGET = "accessibility_shortcut_target_service"
-        internal const val KEY_BUTTON_TARGETS = "accessibility_button_targets"
-
-        internal suspend fun resolveProtectedPkgs(read: suspend (String) -> String?): Set<Pkg.Id>? {
-            suspend fun readCatching(key: String): Result<String?> = try {
-                Result.success(read(key))
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                log(TAG, WARN) { "Failed to read $key: ${e.asLog()}" }
-                Result.failure(e)
+class ForceStopGuard
+    @Inject
+    constructor(
+        private val settingsProvider: SystemSettingsProvider,
+    ) {
+        /**
+         * Packages that must not be force-stopped in bulk, or `null` if they could not be determined.
+         */
+        suspend fun protectedPkgs(): Set<Pkg.Id>? =
+            resolveProtectedPkgs { key ->
+                settingsProvider.get<String>(SystemSettingsProvider.Type.SECURE, key)
             }
 
-            val enabledServices = readCatching(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-                .getOrElse { return null }
-            val defaultIme = readCatching(Settings.Secure.DEFAULT_INPUT_METHOD)
-                .getOrElse { return null }
-            val shortcutTarget = readCatching(KEY_SHORTCUT_TARGET).getOrNull()
-            val buttonTargets = readCatching(KEY_BUTTON_TARGETS).getOrNull()
+        companion object {
+            private val TAG = logTag("Automation", "ForceStopGuard")
 
-            val components = AutomationManager.parseAccessibilityTargets(
-                enabledServices,
-                shortcutTarget,
-                buttonTargets,
-            )
-            val imeComponent = defaultIme?.takeIf { it.isNotBlank() }?.let { ComponentName.unflattenFromString(it) }
+            internal const val KEY_SHORTCUT_TARGET = "accessibility_shortcut_target_service"
+            internal const val KEY_BUTTON_TARGETS = "accessibility_button_targets"
 
-            return (components + listOfNotNull(imeComponent))
-                .map { it.packageName.toPkgId() }
-                .toSet()
-                .also { log(TAG) { "Protected packages: $it" } }
+            internal suspend fun resolveProtectedPkgs(read: suspend (String) -> String?): Set<Pkg.Id>? {
+                suspend fun readCatching(key: String): Result<String?> =
+                    try {
+                        Result.success(read(key))
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        log(TAG, WARN) { "Failed to read $key: ${e.asLog()}" }
+                        Result.failure(e)
+                    }
+
+                val enabledServices =
+                    readCatching(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+                        .getOrElse { return null }
+                val defaultIme =
+                    readCatching(Settings.Secure.DEFAULT_INPUT_METHOD)
+                        .getOrElse { return null }
+                val shortcutTarget = readCatching(KEY_SHORTCUT_TARGET).getOrNull()
+                val buttonTargets = readCatching(KEY_BUTTON_TARGETS).getOrNull()
+
+                val components =
+                    AutomationManager.parseAccessibilityTargets(
+                        enabledServices,
+                        shortcutTarget,
+                        buttonTargets,
+                    )
+                val imeComponent = defaultIme?.takeIf { it.isNotBlank() }?.let { ComponentName.unflattenFromString(it) }
+
+                return (components + listOfNotNull(imeComponent))
+                    .map { it.packageName.toPkgId() }
+                    .toSet()
+                    .also { log(TAG) { "Protected packages: $it" } }
+            }
         }
     }
-}

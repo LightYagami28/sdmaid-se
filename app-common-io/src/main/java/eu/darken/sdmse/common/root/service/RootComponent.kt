@@ -13,8 +13,8 @@ import javax.inject.Singleton
 @Component(
     modules = [
         RootModule::class,
-        CoroutineModule::class
-    ]
+        CoroutineModule::class,
+    ],
 )
 interface RootComponent {
     fun inject(main: RootHost)
@@ -25,5 +25,4 @@ interface RootComponent {
 
         @BindsInstance fun application(context: Context): Builder
     }
-
 }

@@ -36,7 +36,9 @@ interface Duplicate {
     }
 
     @Parcelize
-    data class Id(val value: String) : Parcelable
+    data class Id(
+        val value: String,
+    ) : Parcelable
 
     interface Group {
         val identifier: Id
@@ -58,17 +60,20 @@ interface Duplicate {
             get() = duplicates.map { it.size }.average()
         val redundantSize: Long
             get() {
-                val keeperSize = keeperIdentifier
-                    ?.let { kid -> duplicates.firstOrNull { it.identifier == kid }?.size }
-                    ?: duplicates.firstOrNull()?.size
-                    ?: 0L
+                val keeperSize =
+                    keeperIdentifier
+                        ?.let { kid -> duplicates.firstOrNull { it.identifier == kid }?.size }
+                        ?: duplicates.firstOrNull()?.size
+                        ?: 0L
                 return totalSize - keeperSize
             }
         val count: Int
             get() = duplicates.size
 
         @Parcelize
-        data class Id(val value: String) : Parcelable
+        data class Id(
+            val value: String,
+        ) : Parcelable
     }
 
     data class Cluster(
@@ -101,14 +106,16 @@ interface Duplicate {
         val redundantCount: Int
             get() {
                 val favId = favoriteGroupIdentifier
-                return groups.flatMap { group ->
-                    if (group.identifier == favId) {
-                        val keeperId = group.keeperIdentifier ?: group.duplicates.firstOrNull()?.identifier
-                        group.duplicates.filterNot { it.identifier == keeperId }.map { it.identifier }
-                    } else {
-                        group.duplicates.map { it.identifier }
-                    }
-                }.toSet().size
+                return groups
+                    .flatMap { group ->
+                        if (group.identifier == favId) {
+                            val keeperId = group.keeperIdentifier ?: group.duplicates.firstOrNull()?.identifier
+                            group.duplicates.filterNot { it.identifier == keeperId }.map { it.identifier }
+                        } else {
+                            group.duplicates.map { it.identifier }
+                        }
+                    }.toSet()
+                    .size
             }
 
         /**
@@ -125,18 +132,19 @@ interface Duplicate {
         val deleteTargetIds: Set<Duplicate.Id>
             get() {
                 val favId = favoriteGroupIdentifier
-                return groups.flatMap { group ->
-                    if (group.identifier == favId) {
-                        val keeper = group.keeperIdentifier
-                        if (keeper != null) {
-                            group.duplicates.filter { it.identifier != keeper }.map { it.identifier }
+                return groups
+                    .flatMap { group ->
+                        if (group.identifier == favId) {
+                            val keeper = group.keeperIdentifier
+                            if (keeper != null) {
+                                group.duplicates.filter { it.identifier != keeper }.map { it.identifier }
+                            } else {
+                                emptyList()
+                            }
                         } else {
-                            emptyList()
+                            group.duplicates.map { it.identifier }
                         }
-                    } else {
-                        group.duplicates.map { it.identifier }
-                    }
-                }.toSet()
+                    }.toSet()
             }
 
         /**
@@ -170,6 +178,8 @@ interface Duplicate {
 
         @Serializable
         @Parcelize
-        data class Id(val value: String) : Parcelable
+        data class Id(
+            val value: String,
+        ) : Parcelable
     }
 }

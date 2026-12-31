@@ -5,8 +5,11 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class VolumeInfoXTest : BaseTest() {
-    class EmulatedVolume(private val id: String?) {
+    class EmulatedVolume(
+        private val id: String?,
+    ) {
         fun getType(): Int = 2
+
         fun getId(): String? = id
     }
 

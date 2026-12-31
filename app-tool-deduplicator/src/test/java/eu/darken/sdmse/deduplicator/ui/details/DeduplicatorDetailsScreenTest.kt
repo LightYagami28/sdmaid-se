@@ -31,18 +31,24 @@ import testhelpers.compose.BaseComposeRobolectricTest
 // assertions. Tests here intentionally stay on single-cluster / empty state and avoid pager-swipe
 // interactions or tab-switching.
 class DeduplicatorDetailsScreenTest : BaseComposeRobolectricTest() {
-    private fun cluster(id: String, dupeNames: List<String> = listOf("a", "b")): Duplicate.Cluster {
-        val duplicates = dupeNames.map { name ->
-            previewChecksumDuplicate(
-                pathSegments = arrayOf("storage", "emulated", "0", "Pictures", "$id-$name.jpg"),
-                size = 1024L,
-                hashSeed = "$id-$name",
+    private fun cluster(
+        id: String,
+        dupeNames: List<String> = listOf("a", "b"),
+    ): Duplicate.Cluster {
+        val duplicates =
+            dupeNames
+                .map { name ->
+                    previewChecksumDuplicate(
+                        pathSegments = arrayOf("storage", "emulated", "0", "Pictures", "$id-$name.jpg"),
+                        size = 1024L,
+                        hashSeed = "$id-$name",
+                    )
+                }.toSet()
+        val group =
+            ChecksumDuplicate.Group(
+                duplicates = duplicates,
+                identifier = Duplicate.Group.Id("$id-group"),
             )
-        }.toSet()
-        val group = ChecksumDuplicate.Group(
-            duplicates = duplicates,
-            identifier = Duplicate.Group.Id("$id-group"),
-        )
         return previewCluster(
             identifier = Duplicate.Cluster.Id(id),
             groups = setOf(group),
@@ -51,10 +57,11 @@ class DeduplicatorDetailsScreenTest : BaseComposeRobolectricTest() {
 
     // The screen reads `LocalGuidedTourController.current`; the CompositionLocal has no default
     // (errors if unprovided). Provide a relaxed mock that opts out of starting any tour.
-    private fun mockTourController(): GuidedTourController = mockk<GuidedTourController>(relaxed = true).apply {
-        coEvery { shouldStart(any()) } returns false
-        every { session } returns MutableStateFlow(null)
-    }
+    private fun mockTourController(): GuidedTourController =
+        mockk<GuidedTourController>(relaxed = true).apply {
+            coEvery { shouldStart(any()) } returns false
+            every { session } returns MutableStateFlow(null)
+        }
 
     private fun ComposeContentTestRule.setDetailsScreen(state: DeduplicatorDetailsViewModel.State?) {
         setContent {

@@ -12,20 +12,22 @@ import java.io.ObjectInputStream
 import kotlin.io.encoding.Base64
 
 interface IpcClientModule {
-    fun String.decodeStacktrace(): Array<StackTraceElement>? = try {
-        val decodedBytes = Base64.decode(this)
-        ObjectInputStream(ByteArrayInputStream(decodedBytes)).use {
-            @Suppress("UNCHECKED_CAST")
-            it.readObject() as Array<StackTraceElement>
+    fun String.decodeStacktrace(): Array<StackTraceElement>? =
+        try {
+            val decodedBytes = Base64.decode(this)
+            ObjectInputStream(ByteArrayInputStream(decodedBytes)).use {
+                @Suppress("UNCHECKED_CAST")
+                it.readObject() as Array<StackTraceElement>
+            }
+        } catch (_: Exception) {
+            null
         }
-    } catch (_: Exception) {
-        null
-    }
 
-    fun Throwable.refineException(): Throwable = when (this) {
-        is DeadObjectException -> ServiceConnectionLostException(this)
-        else -> unwrapPropagation()
-    }
+    fun Throwable.refineException(): Throwable =
+        when (this) {
+            is DeadObjectException -> ServiceConnectionLostException(this)
+            else -> unwrapPropagation()
+        }
 
     fun Throwable.unwrapPropagation(): Throwable {
         val matchResult = Regex("^([a-zA-Z0-9$.]+Exception): ").find((message ?: ""))
@@ -34,32 +36,37 @@ interface IpcClientModule {
             log(TAG, WARN) { "Couldn't unwrap exception, it didn't match: $this" }
             return this
         }
-        val messageParts = message!!
-            .removePrefix(matchResult.groupValues.first())
-            .split(IpcHostModule.STACK_MARKER)
-            .map { it.trim() }
+        val messageParts =
+            message!!
+                .removePrefix(matchResult.groupValues.first())
+                .split(IpcHostModule.STACK_MARKER)
+                .map { it.trim() }
 
-        val unwrappedException = try {
-            Class.forName(exceptionName)
-                .asSubclass(Throwable::class.java)
-                .getConstructor(String::class.java)
-                .newInstance(messageParts.first())
-                .also { newException ->
-                    //  TODO: Couldn't find a way to keep the trace through parceling
-                    if (Bugs.isDebug && messageParts.size > 1) {
-                        log(TAG, VERBOSE) { "Decoding stacktrace..." }
-                        messageParts[1].decodeStacktrace()?.let { remoteTrace ->
-                            // Stacktrace on this side of the binder + the stacktrace on the other side of it
-                            newException.stackTrace = (remoteTrace + stackTrace).filter {
-                                !it.className.startsWith("android.os.Binder") && !it.className.startsWith("android.os.Parcel")
-                            }.toTypedArray()
+        val unwrappedException =
+            try {
+                Class
+                    .forName(exceptionName)
+                    .asSubclass(Throwable::class.java)
+                    .getConstructor(String::class.java)
+                    .newInstance(messageParts.first())
+                    .also { newException ->
+                        //  TODO: Couldn't find a way to keep the trace through parceling
+                        if (Bugs.isDebug && messageParts.size > 1) {
+                            log(TAG, VERBOSE) { "Decoding stacktrace..." }
+                            messageParts[1].decodeStacktrace()?.let { remoteTrace ->
+                                // Stacktrace on this side of the binder + the stacktrace on the other side of it
+                                newException.stackTrace =
+                                    (remoteTrace + stackTrace)
+                                        .filter {
+                                            !it.className.startsWith("android.os.Binder") && !it.className.startsWith("android.os.Parcel")
+                                        }.toTypedArray()
+                            }
                         }
                     }
-                }
-        } catch (e: Exception) {
-            log(TAG, WARN) { "Failed to unwrap exception:\n---\n$this\n---\n${e.asLog()}" }
-            UnwrappedIPCException(this.toString())
-        }
+            } catch (e: Exception) {
+                log(TAG, WARN) { "Failed to unwrap exception:\n---\n$this\n---\n${e.asLog()}" }
+                UnwrappedIPCException(this.toString())
+            }
 
         log(TAG, VERBOSE) { "Propagating unwrapped exception: $unwrappedException" }
         return unwrappedException
@@ -68,5 +75,4 @@ interface IpcClientModule {
     companion object {
         private val TAG = logTag("IPC", "Module")
     }
-
 }

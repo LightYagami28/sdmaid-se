@@ -11,16 +11,17 @@ class SDMToolTypeConverterTest : BaseTest() {
 
     // Changing any string below is a breaking DB schema change.
     // See "Intentional rename workflow" before editing.
-    private val golden = mapOf(
-        SDMTool.Type.CORPSEFINDER to "CORPSEFINDER",
-        SDMTool.Type.SYSTEMCLEANER to "SYSTEMCLEANER",
-        SDMTool.Type.APPCLEANER to "APPCLEANER",
-        SDMTool.Type.APPCONTROL to "APPCONTROL",
-        SDMTool.Type.ANALYZER to "ANALYZER",
-        SDMTool.Type.DEDUPLICATOR to "DEDUPLICATOR",
-        SDMTool.Type.SQUEEZER to "SQUEEZER",
-        SDMTool.Type.SWIPER to "SWIPER",
-    )
+    private val golden =
+        mapOf(
+            SDMTool.Type.CORPSEFINDER to "CORPSEFINDER",
+            SDMTool.Type.SYSTEMCLEANER to "SYSTEMCLEANER",
+            SDMTool.Type.APPCLEANER to "APPCLEANER",
+            SDMTool.Type.APPCONTROL to "APPCONTROL",
+            SDMTool.Type.ANALYZER to "ANALYZER",
+            SDMTool.Type.DEDUPLICATOR to "DEDUPLICATOR",
+            SDMTool.Type.SQUEEZER to "SQUEEZER",
+            SDMTool.Type.SWIPER to "SWIPER",
+        )
 
     @Test
     fun `golden mappings cover every enum value`() {

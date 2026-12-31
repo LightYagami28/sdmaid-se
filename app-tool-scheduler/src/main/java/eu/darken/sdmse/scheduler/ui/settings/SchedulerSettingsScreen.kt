@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.AccessibilityNew
 import androidx.compose.material.icons.twotone.BatteryAlert
 import androidx.compose.material.icons.twotone.PowerOff
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -17,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -25,11 +24,10 @@ import eu.darken.sdmse.common.compose.settings.SettingsSwitchItem
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.scheduler.R
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SchedulerSettingsScreenHost(
-    vm: SchedulerSettingsViewModel = hiltViewModel(),
-) {
+fun SchedulerSettingsScreenHost(vm: SchedulerSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -114,11 +112,12 @@ internal fun SchedulerSettingsScreen(
 private fun SchedulerSettingsScreenPreview() {
     PreviewWrapper {
         SchedulerSettingsScreen(
-            state = SchedulerSettingsViewModel.State(
-                skipWhenPowerSaving = true,
-                skipWhenNotCharging = false,
-                useAutomation = false,
-            ),
+            state =
+                SchedulerSettingsViewModel.State(
+                    skipWhenPowerSaving = true,
+                    skipWhenNotCharging = false,
+                    useAutomation = false,
+                ),
         )
     }
 }

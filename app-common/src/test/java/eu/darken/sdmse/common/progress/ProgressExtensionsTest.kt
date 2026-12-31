@@ -29,7 +29,10 @@ class ProgressExtensionsTest : BaseTest() {
         client.updateProgressSecondary("Some app".toCaString(), extra = payload)
 
         client.emissions.size shouldBe 1
-        client.emissions.single()!!.secondary.get(context) shouldBe "Some app"
+        client.emissions
+            .single()!!
+            .secondary
+            .get(context) shouldBe "Some app"
         client.emissions.single()!!.extra shouldBe payload
     }
 
@@ -41,7 +44,10 @@ class ProgressExtensionsTest : BaseTest() {
         client.updateProgressSecondary("Some app", extra = payload)
 
         client.emissions.size shouldBe 1
-        client.emissions.single()!!.secondary.get(context) shouldBe "Some app"
+        client.emissions
+            .single()!!
+            .secondary
+            .get(context) shouldBe "Some app"
         client.emissions.single()!!.extra shouldBe payload
     }
 
@@ -62,7 +68,10 @@ class ProgressExtensionsTest : BaseTest() {
         client.updateProgressSecondary("Some app".toCaString(), extra = Any())
         client.updateProgressSecondary("Scanning media files")
 
-        client.emissions.last()!!.secondary.get(context) shouldBe "Scanning media files"
+        client.emissions
+            .last()!!
+            .secondary
+            .get(context) shouldBe "Scanning media files"
         client.emissions.last()!!.extra shouldBe null
     }
 
@@ -73,7 +82,10 @@ class ProgressExtensionsTest : BaseTest() {
         client.updateProgressSecondary("Some app".toCaString(), extra = Any())
         client.updateProgressSecondary { "Scanning media files" }
 
-        client.emissions.last()!!.secondary.get(context) shouldBe "Scanning media files"
+        client.emissions
+            .last()!!
+            .secondary
+            .get(context) shouldBe "Scanning media files"
         client.emissions.last()!!.extra shouldBe null
     }
 
@@ -84,7 +96,10 @@ class ProgressExtensionsTest : BaseTest() {
         client.updateProgressSecondary("Some app".toCaString(), extra = Any())
         client.updateProgressSecondary("Scanning media files".toCaString())
 
-        client.emissions.last()!!.secondary.get(context) shouldBe "Scanning media files"
+        client.emissions
+            .last()!!
+            .secondary
+            .get(context) shouldBe "Scanning media files"
         client.emissions.last()!!.extra shouldBe null
     }
 
@@ -106,7 +121,10 @@ class ProgressExtensionsTest : BaseTest() {
         client.updateProgressSecondary("Some app".toCaString(), extra = payload)
         client.updateProgressPrimary("Scanning apps")
 
-        client.emissions.last()!!.primary.get(context) shouldBe "Scanning apps"
+        client.emissions
+            .last()!!
+            .primary
+            .get(context) shouldBe "Scanning apps"
         client.emissions.last()!!.extra shouldBe payload
     }
 }

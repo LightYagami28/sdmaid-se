@@ -13,15 +13,16 @@ import testhelpers.BaseTest
  * See "Intentional rename workflow" before editing.
  */
 class AffectedPkgActionContractTest : BaseTest() {
-    private val persisted = mapOf(
-        AffectedPkg.Action.EXPORTED to "EXPORTED",
-        AffectedPkg.Action.STOPPED to "STOPPED",
-        AffectedPkg.Action.ENABLED to "ENABLED",
-        AffectedPkg.Action.DISABLED to "DISABLED",
-        AffectedPkg.Action.DELETED to "DELETED",
-        AffectedPkg.Action.ARCHIVED to "ARCHIVED",
-        AffectedPkg.Action.RESTORED to "RESTORED",
-    )
+    private val persisted =
+        mapOf(
+            AffectedPkg.Action.EXPORTED to "EXPORTED",
+            AffectedPkg.Action.STOPPED to "STOPPED",
+            AffectedPkg.Action.ENABLED to "ENABLED",
+            AffectedPkg.Action.DISABLED to "DISABLED",
+            AffectedPkg.Action.DELETED to "DELETED",
+            AffectedPkg.Action.ARCHIVED to "ARCHIVED",
+            AffectedPkg.Action.RESTORED to "RESTORED",
+        )
 
     @Test
     fun `golden mappings cover every enum value`() {

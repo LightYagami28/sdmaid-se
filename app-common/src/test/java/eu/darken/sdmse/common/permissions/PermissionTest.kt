@@ -22,10 +22,12 @@ class PermissionTest : BaseTest() {
     fun `values list contains all Permission subclasses`() {
         // Guard against forgetting to add new subclasses to the manual list.
         // If you add a new Permission subclass, also add it to Permission.values.
-        val reflectedPermissions = Permission::class.nestedClasses
-            .filter { it.isSealed || it.objectInstance is Permission }
-            .mapNotNull { it.objectInstance }
-            .filterIsInstance<Permission>()
+        val reflectedPermissions =
+            Permission::class
+                .nestedClasses
+                .filter { it.isSealed || it.objectInstance is Permission }
+                .mapNotNull { it.objectInstance }
+                .filterIsInstance<Permission>()
 
         Permission.values.size shouldBe reflectedPermissions.size
     }

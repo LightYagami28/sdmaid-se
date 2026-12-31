@@ -84,13 +84,14 @@ class MediaScannerAccessibilityTest : BaseTest() {
         testDir.deleteRecursively()
     }
 
-    private fun lookupFor(file: File): LocalPathLookup = LocalPathLookup(
-        lookedUp = LocalPath.build(file),
-        fileType = FileType.FILE,
-        size = if (file.isFile) file.length() else 0L,
-        modifiedAt = Instant.ofEpochMilli(file.lastModified().takeIf { it > 0 } ?: 0),
-        target = null,
-    )
+    private fun lookupFor(file: File): LocalPathLookup =
+        LocalPathLookup(
+            lookedUp = LocalPath.build(file),
+            fileType = FileType.FILE,
+            size = if (file.isFile) file.length() else 0L,
+            modifiedAt = Instant.ofEpochMilli(file.lastModified().takeIf { it > 0 } ?: 0),
+            target = null,
+        )
 
     private fun stubWalk(vararg lookups: LocalPathLookup) {
         val flow: Flow<LocalPathLookup> = flowOf(*lookups)
@@ -103,115 +104,124 @@ class MediaScannerAccessibilityTest : BaseTest() {
         } returns flow
     }
 
-    private fun scanner() = MediaScanner(
-        exclusionManager = exclusionManager,
-        dispatcherProvider = dispatcherProvider,
-        localGateway = localGateway,
-        mimeTypeTool = mimeTypeTool,
-        historyDatabase = historyDatabase,
-        imageContentHasher = imageContentHasher,
-        videoContentHasher = videoContentHasher,
-        compressionEstimator = compressionEstimator,
-        exifPreserver = exifPreserver,
-        lossyAuxDetector = lossyAuxDetector,
-        dimensionProbe = dimensionProbe,
-        settings = settings,
-    )
+    private fun scanner() =
+        MediaScanner(
+            exclusionManager = exclusionManager,
+            dispatcherProvider = dispatcherProvider,
+            localGateway = localGateway,
+            mimeTypeTool = mimeTypeTool,
+            historyDatabase = historyDatabase,
+            imageContentHasher = imageContentHasher,
+            videoContentHasher = videoContentHasher,
+            compressionEstimator = compressionEstimator,
+            exifPreserver = exifPreserver,
+            lossyAuxDetector = lossyAuxDetector,
+            dimensionProbe = dimensionProbe,
+            settings = settings,
+        )
 
-    private fun options(): MediaScanner.Options = MediaScanner.Options(
-        paths = setOf(LocalPath.build(testDir)),
-        minimumSize = 0L,
-        minAge = null,
-        enabledMimeTypes = setOf(CompressibleImage.MIME_TYPE_JPEG),
-        skipPreviouslyCompressed = false,
-        compressionQuality = 80,
-    )
-
-    @Test
-    fun `eligible file survives accessibility gate`() = runTest {
-        val ok = File(testDir, "ok.bin").apply { writeBytes(ByteArray(256)) }
-        stubWalk(lookupFor(ok))
-
-        val result = scanner().scan(options())
-
-        // mime filter drops it, but the accessibility gate let it through.
-        result.skippedInaccessibleCount shouldBe 0
-        result.items.size shouldBe 0
-    }
+    private fun options(): MediaScanner.Options =
+        MediaScanner.Options(
+            paths = setOf(LocalPath.build(testDir)),
+            minimumSize = 0L,
+            minAge = null,
+            enabledMimeTypes = setOf(CompressibleImage.MIME_TYPE_JPEG),
+            skipPreviouslyCompressed = false,
+            compressionQuality = 80,
+        )
 
     @Test
-    fun `missing file is counted as skipped`() = runTest {
-        val ok = File(testDir, "ok.bin").apply { writeBytes(ByteArray(256)) }
-        val missing = File(testDir, "missing.bin")
-        stubWalk(lookupFor(ok), lookupFor(missing))
+    fun `eligible file survives accessibility gate`() =
+        runTest {
+            val ok = File(testDir, "ok.bin").apply { writeBytes(ByteArray(256)) }
+            stubWalk(lookupFor(ok))
 
-        val result = scanner().scan(options())
+            val result = scanner().scan(options())
 
-        result.skippedInaccessibleCount shouldBe 1
-    }
-
-    @Test
-    fun `multiple ineligible files aggregate in skip counter`() = runTest {
-        val okA = File(testDir, "a.bin").apply { writeBytes(ByteArray(256)) }
-        val okB = File(testDir, "b.bin").apply { writeBytes(ByteArray(256)) }
-        val missingA = File(testDir, "missing-a.bin")
-        val missingB = File(testDir, "missing-b.bin")
-        stubWalk(lookupFor(okA), lookupFor(missingA), lookupFor(okB), lookupFor(missingB))
-
-        val result = scanner().scan(options())
-
-        result.skippedInaccessibleCount shouldBe 2
-    }
+            // mime filter drops it, but the accessibility gate let it through.
+            result.skippedInaccessibleCount shouldBe 0
+            result.items.size shouldBe 0
+        }
 
     @Test
-    fun `empty paths returns empty ScanResult`() = runTest {
-        val emptyScanner = scanner()
-        val emptyOptions = options().copy(paths = emptySet())
+    fun `missing file is counted as skipped`() =
+        runTest {
+            val ok = File(testDir, "ok.bin").apply { writeBytes(ByteArray(256)) }
+            val missing = File(testDir, "missing.bin")
+            stubWalk(lookupFor(ok), lookupFor(missing))
 
-        val result = emptyScanner.scan(emptyOptions)
+            val result = scanner().scan(options())
 
-        result.items.size shouldBe 0
-        result.skippedInaccessibleCount shouldBe 0
-    }
-
-    @Test
-    fun `image with HDR-depth aux is excluded and counted when opt-in is off`() = runTest {
-        val photo = File(testDir, "hdr.jpg").apply { writeBytes(ByteArray(256)) }
-        stubWalk(lookupFor(photo))
-        coEvery { mimeTypeTool.determineMimeType(any<APathLookup<*>>()) } returns CompressibleImage.MIME_TYPE_JPEG
-        every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
-
-        val result = scanner().scan(options()) // options default: includeLossyAuxImages = false
-
-        result.items.size shouldBe 0
-        result.skippedLossyAuxCount shouldBe 1
-    }
+            result.skippedInaccessibleCount shouldBe 1
+        }
 
     @Test
-    fun `image with HDR-depth aux is included when opt-in is on`() = runTest {
-        val photo = File(testDir, "hdr.jpg").apply { writeBytes(ByteArray(256)) }
-        stubWalk(lookupFor(photo))
-        coEvery { mimeTypeTool.determineMimeType(any<APathLookup<*>>()) } returns CompressibleImage.MIME_TYPE_JPEG
-        every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
+    fun `multiple ineligible files aggregate in skip counter`() =
+        runTest {
+            val okA = File(testDir, "a.bin").apply { writeBytes(ByteArray(256)) }
+            val okB = File(testDir, "b.bin").apply { writeBytes(ByteArray(256)) }
+            val missingA = File(testDir, "missing-a.bin")
+            val missingB = File(testDir, "missing-b.bin")
+            stubWalk(lookupFor(okA), lookupFor(missingA), lookupFor(okB), lookupFor(missingB))
 
-        val result = scanner().scan(options().copy(includeLossyAuxImages = true))
+            val result = scanner().scan(options())
 
-        result.items.size shouldBe 1
-        result.skippedLossyAuxCount shouldBe 0
-    }
+            result.skippedInaccessibleCount shouldBe 2
+        }
 
     @Test
-    fun `ordinary image without aux is unaffected by the guard`() = runTest {
-        val photo = File(testDir, "plain.jpg").apply { writeBytes(ByteArray(256)) }
-        stubWalk(lookupFor(photo))
-        coEvery { mimeTypeTool.determineMimeType(any<APathLookup<*>>()) } returns CompressibleImage.MIME_TYPE_JPEG
-        every { lossyAuxDetector.hasLossyAux(any(), any()) } returns false
+    fun `empty paths returns empty ScanResult`() =
+        runTest {
+            val emptyScanner = scanner()
+            val emptyOptions = options().copy(paths = emptySet())
 
-        val result = scanner().scan(options()) // guard on, detector finds nothing
+            val result = emptyScanner.scan(emptyOptions)
 
-        result.items.size shouldBe 1
-        result.skippedLossyAuxCount shouldBe 0
-    }
+            result.items.size shouldBe 0
+            result.skippedInaccessibleCount shouldBe 0
+        }
+
+    @Test
+    fun `image with HDR-depth aux is excluded and counted when opt-in is off`() =
+        runTest {
+            val photo = File(testDir, "hdr.jpg").apply { writeBytes(ByteArray(256)) }
+            stubWalk(lookupFor(photo))
+            coEvery { mimeTypeTool.determineMimeType(any<APathLookup<*>>()) } returns CompressibleImage.MIME_TYPE_JPEG
+            every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
+
+            val result = scanner().scan(options()) // options default: includeLossyAuxImages = false
+
+            result.items.size shouldBe 0
+            result.skippedLossyAuxCount shouldBe 1
+        }
+
+    @Test
+    fun `image with HDR-depth aux is included when opt-in is on`() =
+        runTest {
+            val photo = File(testDir, "hdr.jpg").apply { writeBytes(ByteArray(256)) }
+            stubWalk(lookupFor(photo))
+            coEvery { mimeTypeTool.determineMimeType(any<APathLookup<*>>()) } returns CompressibleImage.MIME_TYPE_JPEG
+            every { lossyAuxDetector.hasLossyAux(any(), any()) } returns true
+
+            val result = scanner().scan(options().copy(includeLossyAuxImages = true))
+
+            result.items.size shouldBe 1
+            result.skippedLossyAuxCount shouldBe 0
+        }
+
+    @Test
+    fun `ordinary image without aux is unaffected by the guard`() =
+        runTest {
+            val photo = File(testDir, "plain.jpg").apply { writeBytes(ByteArray(256)) }
+            stubWalk(lookupFor(photo))
+            coEvery { mimeTypeTool.determineMimeType(any<APathLookup<*>>()) } returns CompressibleImage.MIME_TYPE_JPEG
+            every { lossyAuxDetector.hasLossyAux(any(), any()) } returns false
+
+            val result = scanner().scan(options()) // guard on, detector finds nothing
+
+            result.items.size shouldBe 1
+            result.skippedLossyAuxCount shouldBe 0
+        }
 
     companion object {
         private const val IO_TEST_BASEDIR = "build/tmp/unit_tests"

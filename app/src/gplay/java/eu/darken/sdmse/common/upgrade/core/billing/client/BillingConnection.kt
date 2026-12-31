@@ -60,19 +60,19 @@ class BillingConnection(
         val overlay: List<OverlayEntry> = emptyList(),
         val eventGen: Long = 0L,
     ) {
-
         internal fun withEvent(
             relevant: Collection<Purchase>,
             typeOf: (String) -> Sku.Type?,
         ): ReducerState {
             val gen = eventGen + 1
-            val entries = relevant.map { purchase ->
-                OverlayEntry(
-                    purchase = purchase,
-                    gen = gen,
-                    type = purchase.products.firstNotNullOfOrNull(typeOf),
-                )
-            }
+            val entries =
+                relevant.map { purchase ->
+                    OverlayEntry(
+                        purchase = purchase,
+                        gen = gen,
+                        type = purchase.products.firstNotNullOfOrNull(typeOf),
+                    )
+                }
             return copy(eventGen = gen, overlay = overlay + entries)
         }
 
@@ -81,10 +81,11 @@ class BillingConnection(
             sub: Collection<Purchase>?,
             genAtQueryStart: Long,
         ): ReducerState {
-            val clearedTypes = setOfNotNull(
-                Sku.Type.IAP.takeIf { iap != null },
-                Sku.Type.SUBSCRIPTION.takeIf { sub != null },
-            )
+            val clearedTypes =
+                setOfNotNull(
+                    Sku.Type.IAP.takeIf { iap != null },
+                    Sku.Type.SUBSCRIPTION.takeIf { sub != null },
+                )
             val isComplete = clearedTypes.size == 2
             return copy(
                 iapSnapshot = iap ?: iapSnapshot,
@@ -93,10 +94,11 @@ class BillingConnection(
                 // could have seen (gen <= start) are superseded by its result. Entries of a FAILED
                 // type survive, as do events that arrived after the query started. Untyped entries
                 // (unknown product) only fall to a complete refresh.
-                overlay = overlay.filterNot { entry ->
-                    entry.gen <= genAtQueryStart &&
-                        (entry.type in clearedTypes || (isComplete && entry.type == null))
-                },
+                overlay =
+                    overlay.filterNot { entry ->
+                        entry.gen <= genAtQueryStart &&
+                            (entry.type in clearedTypes || (isComplete && entry.type == null))
+                    },
             )
         }
 
@@ -141,6 +143,7 @@ class BillingConnection(
     // Mutex): the listener path is synchronous on Play's callback thread.
     private val reducerLock = Any()
     private val state = MutableStateFlow(ReducerState())
+
     // UNLIMITED: event volume is tiny and a silently dropped item would lose a grace stamp or an
     // already-owned recovery. Closed by the provider when the connection dies.
     private val freshUpdatesChannel = Channel<FreshUpdate>(Channel.UNLIMITED)
@@ -153,15 +156,19 @@ class BillingConnection(
     // served a stale failure. Consumed by a single persistent collector chain.
     val purchaseFailures: Flow<BillingResult> = failureChannel.receiveAsFlow()
 
-    val purchases: Flow<Collection<Purchase>> = state
-        .mapNotNull { current -> current.takeIf { it.isSettled }?.merged() }
-        .setupCommonEventHandlers(TAG) { "purchases" }
+    val purchases: Flow<Collection<Purchase>> =
+        state
+            .mapNotNull { current -> current.takeIf { it.isSettled }?.merged() }
+            .setupCommonEventHandlers(TAG) { "purchases" }
 
     // Called synchronously from the PurchasesUpdatedListener on Play's callback thread:
     // exactly-once per callback, ordered, and atomic with the fresh emission. Success and failure
     // results stay strictly apart — a failure (reopened sheet -> USER_CANCELED) must not evict a
     // fresh purchase event.
-    internal fun onPurchasesUpdated(result: BillingResult, purchases: Collection<Purchase>?) {
+    internal fun onPurchasesUpdated(
+        result: BillingResult,
+        purchases: Collection<Purchase>?,
+    ) {
         if (result.isSuccess) {
             log(TAG) {
                 "onPurchasesUpdated(code=${result.responseCode}, message=${result.debugMessage}, " +
@@ -228,79 +235,84 @@ class BillingConnection(
     // purchases flow and this return value can never disagree. Tolerant of a single product-type
     // failure: found purchases are authoritative, and an error only propagates when nothing was
     // found AND a query failed, so the caller can tell "not owned" apart from "couldn't verify".
-    suspend fun refreshPurchases(): PurchaseRefresh = refreshMutex.withLock {
-        coroutineScope {
-            log(TAG) { "refreshPurchases()" }
-            val genAtQueryStart = state.value.eventGen
-            val iapJob = async { queryRelevantProducts(BillingClient.ProductType.INAPP) }
-            val subJob = async { queryRelevantProducts(BillingClient.ProductType.SUBS) }
-            val iap = iapJob.await()
-            val sub = subJob.await()
-            log(TAG) { "Refreshed IAPs=${iap.getOrNull()?.redacted()}, SUBs=${sub.getOrNull()?.redacted()}" }
+    suspend fun refreshPurchases(): PurchaseRefresh =
+        refreshMutex.withLock {
+            coroutineScope {
+                log(TAG) { "refreshPurchases()" }
+                val genAtQueryStart = state.value.eventGen
+                val iapJob = async { queryRelevantProducts(BillingClient.ProductType.INAPP) }
+                val subJob = async { queryRelevantProducts(BillingClient.ProductType.SUBS) }
+                val iap = iapJob.await()
+                val sub = subJob.await()
+                log(TAG) { "Refreshed IAPs=${iap.getOrNull()?.redacted()}, SUBs=${sub.getOrNull()?.redacted()}" }
 
-            // Commit BEFORE the couldn't-verify error check: a successful per-type result is
-            // authoritative even when its sibling failed — verified absence (e.g. a refunded IAP)
-            // must not be discarded just because the SUB query errored.
-            val isComplete = iap.isSuccess && sub.isSuccess
-            // Only what the queries CONFIRMED as owned — retained stale data of a failed type, and
-            // pending payments, stay out (both would keep re-stamping the grace window).
-            val confirmed = (iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty())
-                .filter { it.isPurchased }
-                .sortedByDescending { it.purchaseTime }
-            var committedAt = 0L
-            val committed = synchronized(reducerLock) {
-                val next = state.value.withQueryResults(
-                    iap = iap.getOrNull(),
-                    sub = sub.getOrNull(),
-                    genAtQueryStart = genAtQueryStart,
-                )
-                state.value = next
-                committedAt = System.currentTimeMillis()
-                if (iap.isSuccess || sub.isSuccess) {
-                    // A surviving OWNED overlay entry (purchase event newer than the query start,
-                    // or of a failed type) means this result does NOT prove total absence: it must
-                    // not count as a full snapshot, or an empty query racing a fresh purchase event
-                    // would start a false unconfirmed-grace episode. A surviving PENDING entry
-                    // proves nothing about ownership, so it must not suppress the bookkeeping
-                    // either — a payment in progress would otherwise freeze the episode clock.
-                    val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
-                    freshUpdatesChannel.trySend(
-                        FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
-                    )
+                // Commit BEFORE the couldn't-verify error check: a successful per-type result is
+                // authoritative even when its sibling failed — verified absence (e.g. a refunded IAP)
+                // must not be discarded just because the SUB query errored.
+                val isComplete = iap.isSuccess && sub.isSuccess
+                // Only what the queries CONFIRMED as owned — retained stale data of a failed type, and
+                // pending payments, stay out (both would keep re-stamping the grace window).
+                val confirmed =
+                    (iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty())
+                        .filter { it.isPurchased }
+                        .sortedByDescending { it.purchaseTime }
+                var committedAt = 0L
+                val committed =
+                    synchronized(reducerLock) {
+                        val next =
+                            state.value.withQueryResults(
+                                iap = iap.getOrNull(),
+                                sub = sub.getOrNull(),
+                                genAtQueryStart = genAtQueryStart,
+                            )
+                        state.value = next
+                        committedAt = System.currentTimeMillis()
+                        if (iap.isSuccess || sub.isSuccess) {
+                            // A surviving OWNED overlay entry (purchase event newer than the query start,
+                            // or of a failed type) means this result does NOT prove total absence: it must
+                            // not count as a full snapshot, or an empty query racing a fresh purchase event
+                            // would start a false unconfirmed-grace episode. A surviving PENDING entry
+                            // proves nothing about ownership, so it must not suppress the bookkeeping
+                            // either — a payment in progress would otherwise freeze the episode clock.
+                            val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
+                            freshUpdatesChannel.trySend(
+                                FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt),
+                            )
+                        }
+                        next
+                    }
+
+                // Support-log anchor, at INFO because purchase complaints arrive as debug recordings.
+                // Logs what these queries CONFIRMED, kept distinct from the committed view: merged()
+                // retains a failed type's previous purchases, so reporting it as "what Play returned"
+                // would be the same false-certainty trap the copy elsewhere had to fix. Pending ids are
+                // listed separately — "bought it, still not Pro" reports are exactly this state.
+                // Product IDs only -- never the Purchase, which carries order and token data.
+                log(TAG, INFO) {
+                    val returned = iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty()
+                    val confirmedIds = returned.filter { it.isPurchased }.flatMap { it.products }
+                    val pendingIds = returned.filterNot { it.isPurchased }.flatMap { it.products }
+                    "refreshPurchases(): confirmed=$confirmedIds, pending=$pendingIds, isComplete=$isComplete, " +
+                        "iapOk=${iap.isSuccess}, subOk=${sub.isSuccess}, merged=${committed.merged().size}"
                 }
-                next
+
+                // Throws when nothing was found and a query failed, so the caller can tell "not
+                // owned" apart from "couldn't verify".
+                combinePurchaseResults(iap, sub, skuTypeOf)
+
+                PurchaseRefresh(
+                    purchases = committed.merged(),
+                    confirmed = confirmed,
+                    hasConfirmedProPurchase =
+                        confirmed.any { purchase ->
+                            purchase.products.any { skuTypeOf(it) != null }
+                        },
+                    isComplete = isComplete,
+                    occurredAt = committedAt,
+                    partialError = iap.exceptionOrNull() ?: sub.exceptionOrNull(),
+                )
             }
-
-            // Support-log anchor, at INFO because purchase complaints arrive as debug recordings.
-            // Logs what these queries CONFIRMED, kept distinct from the committed view: merged()
-            // retains a failed type's previous purchases, so reporting it as "what Play returned"
-            // would be the same false-certainty trap the copy elsewhere had to fix. Pending ids are
-            // listed separately — "bought it, still not Pro" reports are exactly this state.
-            // Product IDs only -- never the Purchase, which carries order and token data.
-            log(TAG, INFO) {
-                val returned = iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty()
-                val confirmedIds = returned.filter { it.isPurchased }.flatMap { it.products }
-                val pendingIds = returned.filterNot { it.isPurchased }.flatMap { it.products }
-                "refreshPurchases(): confirmed=$confirmedIds, pending=$pendingIds, isComplete=$isComplete, " +
-                    "iapOk=${iap.isSuccess}, subOk=${sub.isSuccess}, merged=${committed.merged().size}"
-            }
-
-            // Throws when nothing was found and a query failed, so the caller can tell "not
-            // owned" apart from "couldn't verify".
-            combinePurchaseResults(iap, sub, skuTypeOf)
-
-            PurchaseRefresh(
-                purchases = committed.merged(),
-                confirmed = confirmed,
-                hasConfirmedProPurchase = confirmed.any { purchase ->
-                    purchase.products.any { skuTypeOf(it) != null }
-                },
-                isComplete = isComplete,
-                occurredAt = committedAt,
-                partialError = iap.exceptionOrNull() ?: sub.exceptionOrNull(),
-            )
         }
-    }
 
     // Never throws except on cancellation, so a single failing product-type query doesn't cancel
     // the sibling query (or the coroutineScope). The exception is already user-friendly-mapped.
@@ -308,27 +320,34 @@ class BillingConnection(
     // stream, entitlement mapping), so a pending payment stays visible instead of vanishing here.
     private suspend fun queryRelevantProducts(
         @BillingClient.ProductType type: String,
-    ): Result<Collection<Purchase>> = try {
-        Result.success(queryPurchases(type).filter { it.isRelevant })
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Result.failure(e.tryMapUserFriendly())
-    }
+    ): Result<Collection<Purchase>> =
+        try {
+            Result.success(queryPurchases(type).filter { it.isRelevant })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e.tryMapUserFriendly())
+        }
 
-    private suspend fun queryPurchases(@BillingClient.ProductType type: String): Collection<Purchase> {
-        val params = QueryPurchasesParams.newBuilder().apply {
-            setProductType(type)
-        }.build()
+    private suspend fun queryPurchases(
+        @BillingClient.ProductType type: String,
+    ): Collection<Purchase> {
+        val params =
+            QueryPurchasesParams
+                .newBuilder()
+                .apply {
+                    setProductType(type)
+                }.build()
         // Own cancellable wrapper instead of the billing-ktx extension: a non-cancellable
         // suspension would make the timeouts around refreshes hang until Play's callback fires.
         // The onCancellation overload makes a callback racing the cancellation a no-op instead of
         // an IllegalStateException on Play's thread.
-        val (billingResult, purchaseData) = suspendCancellableCoroutine<Pair<BillingResult, List<Purchase>>> { continuation ->
-            client.queryPurchasesAsync(params) { result, purchases ->
-                if (continuation.isActive) continuation.resume(result to purchases) { _, _, _ -> }
+        val (billingResult, purchaseData) =
+            suspendCancellableCoroutine<Pair<BillingResult, List<Purchase>>> { continuation ->
+                client.queryPurchasesAsync(params) { result, purchases ->
+                    if (continuation.isActive) continuation.resume(result to purchases) { _, _, _ -> }
+                }
             }
-        }
 
         log(TAG) {
             "queryPurchases($type): code=${billingResult.isSuccess}, message=${billingResult.debugMessage}, " +
@@ -344,15 +363,19 @@ class BillingConnection(
     }
 
     suspend fun acknowledgePurchase(purchase: Purchase): BillingResult {
-        val ack = AcknowledgePurchaseParams.newBuilder().apply {
-            setPurchaseToken(purchase.purchaseToken)
-        }.build()
+        val ack =
+            AcknowledgePurchaseParams
+                .newBuilder()
+                .apply {
+                    setPurchaseToken(purchase.purchaseToken)
+                }.build()
 
-        val ackResult = suspendCancellableCoroutine<BillingResult> { continuation ->
-            client.acknowledgePurchase(ack) {
-                if (continuation.isActive) continuation.resume(it) { _, _, _ -> }
+        val ackResult =
+            suspendCancellableCoroutine<BillingResult> { continuation ->
+                client.acknowledgePurchase(ack) {
+                    if (continuation.isActive) continuation.resume(it) { _, _, _ -> }
+                }
             }
-        }
         log(TAG) {
             "acknowledgePurchase(purchase=${purchase.redacted()}): code=${ackResult.responseCode}, " +
                 "message=${ackResult.debugMessage})"
@@ -373,26 +396,33 @@ class BillingConnection(
             log(TAG, WARN) { "querySkus(): deduped duplicate request entries: ${skus.joinToString { it.print() }}" }
         }
 
-        val productList = requested.map { sku ->
-            QueryProductDetailsParams.Product.newBuilder().apply {
-                setProductId(sku.id)
-                setProductType(sku.playProductType)
-            }.build()
-        }
+        val productList =
+            requested.map { sku ->
+                QueryProductDetailsParams.Product
+                    .newBuilder()
+                    .apply {
+                        setProductId(sku.id)
+                        setProductType(sku.playProductType)
+                    }.build()
+            }
 
-        val params = QueryProductDetailsParams.newBuilder().apply {
-            setProductList(productList)
-        }.build()
+        val params =
+            QueryProductDetailsParams
+                .newBuilder()
+                .apply {
+                    setProductList(productList)
+                }.build()
 
         // Cancellable so the ViewModel's query timeout and flatMapLatest-based retry actually work:
         // with suspendCoroutine a missing Play callback kept the timeout suspended indefinitely.
-        val (result, queryResult) = suspendCancellableCoroutine<Pair<BillingResult, QueryProductDetailsResult>> { continuation ->
-            client.queryProductDetailsAsync(params) { result, queryResult ->
-                if (continuation.isActive) {
-                    continuation.resume(result to queryResult) { _, _, _ -> }
+        val (result, queryResult) =
+            suspendCancellableCoroutine<Pair<BillingResult, QueryProductDetailsResult>> { continuation ->
+                client.queryProductDetailsAsync(params) { result, queryResult ->
+                    if (continuation.isActive) {
+                        continuation.resume(result to queryResult) { _, _, _ -> }
+                    }
                 }
             }
-        }
         val details = queryResult.productDetailsList.orEmpty()
         val unfetched = queryResult.unfetchedProductList.orEmpty()
 
@@ -422,10 +452,12 @@ class BillingConnection(
             .firstOrNull { it.statusCode == UnfetchedProduct.StatusCode.INVALID_PRODUCT_ID_FORMAT }
             ?.let { invalid ->
                 throw BillingClientException(
-                    BillingResult.newBuilder().apply {
-                        setResponseCode(BillingResponseCode.DEVELOPER_ERROR)
-                        setDebugMessage("Invalid product id format: ${invalid.productId} (${invalid.productType})")
-                    }.build()
+                    BillingResult
+                        .newBuilder()
+                        .apply {
+                            setResponseCode(BillingResponseCode.DEVELOPER_ERROR)
+                            setDebugMessage("Invalid product id format: ${invalid.productId} (${invalid.productType})")
+                        }.build(),
                 )
             }
 
@@ -452,7 +484,11 @@ class BillingConnection(
         }
     }
 
-    suspend fun launchBillingFlow(activity: Activity, sku: Sku, targetOffer: Sku.Subscription.Offer?): BillingResult {
+    suspend fun launchBillingFlow(
+        activity: Activity,
+        sku: Sku,
+        targetOffer: Sku.Subscription.Offer?,
+    ): BillingResult {
         log(TAG) { "launchBillingFlow(activity=$activity, sku=$sku)" }
         if (sku.type == Sku.Type.SUBSCRIPTION) {
             requireNotNull(targetOffer) { "SUB skus require a target offer" }
@@ -465,38 +501,47 @@ class BillingConnection(
             throw OfferUnavailableBillingException(sku, targetOffer)
         }
 
-        val params = BillingFlowParams.newBuilder().apply {
-            val productDetail = BillingFlowParams.ProductDetailsParams.newBuilder().apply {
-                setProductDetails(data.details)
-                if (sku is Sku.Subscription && targetOffer != null) {
-                    // singleOrNull, not single: an absent offer (withheld/revoked) and an ambiguous
-                    // duplicate both mean we must not guess an offer token — the wrong one bills the
-                    // user at the wrong price.
-                    val offer = data.details.subscriptionOfferDetails?.singleOrNull {
-                        targetOffer.matches(it)
-                    }
-                    if (offer == null) {
-                        log(TAG, WARN) {
-                            val available = data.details.subscriptionOfferDetails
-                                ?.map { "${it.basePlanId}/${it.offerId}" }
-                            "launchBillingFlow(): offer ${targetOffer.basePlanId}/${targetOffer.offerId} " +
-                                "unavailable for ${sku.print()}, available=$available"
-                        }
-                        throw OfferUnavailableBillingException(sku, targetOffer)
-                    }
-                    setOfferToken(offer.offerToken)
-                }
-            }.build()
-            setProductDetailsParamsList(listOf(productDetail))
-        }.build()
+        val params =
+            BillingFlowParams
+                .newBuilder()
+                .apply {
+                    val productDetail =
+                        BillingFlowParams.ProductDetailsParams
+                            .newBuilder()
+                            .apply {
+                                setProductDetails(data.details)
+                                if (sku is Sku.Subscription && targetOffer != null) {
+                                    // singleOrNull, not single: an absent offer (withheld/revoked) and an ambiguous
+                                    // duplicate both mean we must not guess an offer token — the wrong one bills the
+                                    // user at the wrong price.
+                                    val offer =
+                                        data.details.subscriptionOfferDetails?.singleOrNull {
+                                            targetOffer.matches(it)
+                                        }
+                                    if (offer == null) {
+                                        log(TAG, WARN) {
+                                            val available =
+                                                data.details.subscriptionOfferDetails
+                                                    ?.map { "${it.basePlanId}/${it.offerId}" }
+                                            "launchBillingFlow(): offer ${targetOffer.basePlanId}/${targetOffer.offerId} " +
+                                                "unavailable for ${sku.print()}, available=$available"
+                                        }
+                                        throw OfferUnavailableBillingException(sku, targetOffer)
+                                    }
+                                    setOfferToken(offer.offerToken)
+                                }
+                            }.build()
+                    setProductDetailsParamsList(listOf(productDetail))
+                }.build()
 
         // launchBillingFlow must run on the main thread (documented BillingClient contract), and its
         // RETURNED result reports whether the flow could be launched at all (DEVELOPER_ERROR,
         // ITEM_ALREADY_OWNED, BILLING_UNAVAILABLE, ...) — failures arrive here, not as exceptions.
         // Throw like the other client calls do, so callers can surface them instead of silence.
-        val result = withContext(Dispatchers.Main) {
-            client.launchBillingFlow(activity, params)
-        }
+        val result =
+            withContext(Dispatchers.Main) {
+                client.launchBillingFlow(activity, params)
+            }
         log(TAG) {
             "launchBillingFlow(sku=$sku): code=${result.responseCode}, message=${result.debugMessage}"
         }
@@ -518,10 +563,11 @@ class BillingConnection(
         // Play's product-type string for one of our SKUs. Part of the match key: a product ID alone
         // is not unique across product types.
         private val Sku.playProductType: String
-            get() = when (type) {
-                Sku.Type.IAP -> BillingClient.ProductType.INAPP
-                Sku.Type.SUBSCRIPTION -> BillingClient.ProductType.SUBS
-            }
+            get() =
+                when (type) {
+                    Sku.Type.IAP -> BillingClient.ProductType.INAPP
+                    Sku.Type.SUBSCRIPTION -> BillingClient.ProductType.SUBS
+                }
 
         // Log-friendly rendering of the products Play refused to fetch (no purchase data involved).
         private fun Collection<UnfetchedProduct>.printed(): String =
@@ -547,9 +593,10 @@ class BillingConnection(
             typeOf: (String) -> Sku.Type? = DEFAULT_SKU_TYPE_RESOLVER,
         ): Collection<Purchase> {
             val returned = iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty()
-            val found = returned.filter { purchase ->
-                purchase.isPurchased || purchase.products.any { typeOf(it) != null }
-            }
+            val found =
+                returned.filter { purchase ->
+                    purchase.isPurchased || purchase.products.any { typeOf(it) != null }
+                }
             return when {
                 found.isNotEmpty() -> found.sortedByDescending { it.purchaseTime }
                 else -> {

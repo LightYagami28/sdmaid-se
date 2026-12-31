@@ -10,8 +10,15 @@ import kotlinx.serialization.Serializable
 @Keep
 @Parcelize
 enum class FileType : Parcelable {
-    @SerialName("DIRECTORY") DIRECTORY,
-    @SerialName("SYMBOLIC_LINK") SYMBOLIC_LINK,
-    @SerialName("FILE") FILE,
-    @SerialName("UNKNOWN") UNKNOWN,
+    @SerialName("DIRECTORY")
+    DIRECTORY,
+
+    @SerialName("SYMBOLIC_LINK")
+    SYMBOLIC_LINK,
+
+    @SerialName("FILE")
+    FILE,
+
+    @SerialName("UNKNOWN")
+    UNKNOWN,
 }

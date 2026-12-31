@@ -12,15 +12,17 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AnalyzerSettingsBackupContributor @Inject constructor(
-    settings: AnalyzerSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "analyzer"
+class AnalyzerSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: AnalyzerSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "analyzer"
 
-    // The armed latch is runtime state, not a preference: restoring `armed = false` onto a fresh
-    // install would suppress that device's first low-space warning indefinitely.
-    override val excludedKeys = setOf("storage.low.notification.armed")
-}
+        // The armed latch is runtime state, not a preference: restoring `armed = false` onto a fresh
+        // install would suppress that device's first low-space warning indefinitely.
+        override val excludedKeys = setOf("storage.low.notification.armed")
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

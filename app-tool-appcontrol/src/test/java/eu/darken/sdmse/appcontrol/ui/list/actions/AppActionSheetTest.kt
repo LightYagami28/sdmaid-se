@@ -31,21 +31,22 @@ class AppActionSheetTest : BaseComposeRobolectricTest() {
         val pkgId = Pkg.Id(pkgName)
         val installId = InstallId(pkgId, UserHandle2(0))
         val labelCa: CaString = label.toCaString()
-        val pkg = mockk<Installed>(
-            relaxed = true,
-            moreInterfaces = arrayOf(InstallDetails::class),
-        ).apply {
-            every { id } returns pkgId
-            every { this@apply.installId } returns installId
-            every { this@apply.userHandle } returns UserHandle2(0)
-            every { this@apply.label } returns labelCa
-            every { packageName } returns pkgName
-            every { this@apply.versionName } returns versionName
-            every { this@apply.versionCode } returns versionCode
-            every { (this@apply as InstallDetails).isEnabled } returns true
-            every { (this@apply as InstallDetails).isSystemApp } returns false
-            every { (this@apply as InstallDetails).installerInfo } returns mockk(relaxed = true)
-        }
+        val pkg =
+            mockk<Installed>(
+                relaxed = true,
+                moreInterfaces = arrayOf(InstallDetails::class),
+            ).apply {
+                every { id } returns pkgId
+                every { this@apply.installId } returns installId
+                every { this@apply.userHandle } returns UserHandle2(0)
+                every { this@apply.label } returns labelCa
+                every { packageName } returns pkgName
+                every { this@apply.versionName } returns versionName
+                every { this@apply.versionCode } returns versionCode
+                every { (this@apply as InstallDetails).isEnabled } returns true
+                every { (this@apply as InstallDetails).isSystemApp } returns false
+                every { (this@apply as InstallDetails).installerInfo } returns mockk(relaxed = true)
+            }
         return AppInfo(
             pkg = pkg,
             isActive = null,
@@ -105,11 +106,12 @@ class AppActionSheetTest : BaseComposeRobolectricTest() {
     @Test
     fun `populated state renders each provided action item`() {
         val app = makeAppInfo()
-        val items: List<AppActionItem> = listOf(
-            AppActionItem.Action.Launch(app.installId),
-            AppActionItem.Action.ForceStop(app.installId),
-            AppActionItem.Action.Uninstall(app.installId),
-        )
+        val items: List<AppActionItem> =
+            listOf(
+                AppActionItem.Action.Launch(app.installId),
+                AppActionItem.Action.ForceStop(app.installId),
+                AppActionItem.Action.Uninstall(app.installId),
+            )
 
         composeRule.setSheet(
             AppActionViewModel.State(appInfo = app, items = items),
@@ -195,7 +197,13 @@ class AppActionSheetTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `a ready hash row shows the full digest`() {
-        composeRule.setSheet(apkHashState(makeAppInfo(), AppActionItem.Info.ApkHash.State.Ready(HASH)))
+        composeRule.setSheet(
+            apkHashState(
+                makeAppInfo(),
+                AppActionItem.Info.ApkHash.State
+                    .Ready(HASH),
+            ),
+        )
 
         composeRule.onNodeWithText("SHA-256 (base APK)").assertExists()
         composeRule.onNodeWithText(HASH).assertExists()
@@ -220,7 +228,12 @@ class AppActionSheetTest : BaseComposeRobolectricTest() {
     @Test
     fun `a split install hash row says only the base APK is hashed`() {
         composeRule.setSheet(
-            apkHashState(makeAppInfo(), AppActionItem.Info.ApkHash.State.Ready(HASH), isSplitInstall = true),
+            apkHashState(
+                makeAppInfo(),
+                AppActionItem.Info.ApkHash.State
+                    .Ready(HASH),
+                isSplitInstall = true,
+            ),
         )
 
         composeRule.onNodeWithText(SPLIT_NOTE).assertExists()
@@ -228,7 +241,12 @@ class AppActionSheetTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `tapping a ready hash row invokes onActionTapped with it`() {
-        val item = AppActionItem.Info.ApkHash(AppActionItem.Info.ApkHash.State.Ready(HASH), isSplitInstall = false)
+        val item =
+            AppActionItem.Info.ApkHash(
+                AppActionItem.Info.ApkHash.State
+                    .Ready(HASH),
+                isSplitInstall = false,
+            )
         val tapped = mutableListOf<AppActionItem>()
         composeRule.setSheet(
             state = AppActionViewModel.State(appInfo = makeAppInfo(), items = listOf(item)),

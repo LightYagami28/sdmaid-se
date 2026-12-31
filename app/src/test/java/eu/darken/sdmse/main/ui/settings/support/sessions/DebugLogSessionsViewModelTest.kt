@@ -37,81 +37,91 @@ class DebugLogSessionsViewModelTest : BaseTest() {
         coEvery { sessionManager.forceStopRecording() } returns null
     }
 
-    private fun buildVM() = DebugLogSessionsViewModel(
-        dispatcherProvider = TestDispatcherProvider(),
-        sessionManager = sessionManager,
-    )
+    private fun buildVM() =
+        DebugLogSessionsViewModel(
+            dispatcherProvider = TestDispatcherProvider(),
+            sessionManager = sessionManager,
+        )
 
-    private fun finished(baseName: String = "done") = DebugLogSession.Finished(
-        id = SessionId("ext:$baseName"),
-        createdAt = Instant.parse("2026-04-17T12:00:00Z"),
-        logDir = File("/tmp/$baseName"),
-        diskSize = 1024L,
-        zipFile = File("/tmp/$baseName.zip"),
-        compressedSize = 512L,
-    )
+    private fun finished(baseName: String = "done") =
+        DebugLogSession.Finished(
+            id = SessionId("ext:$baseName"),
+            createdAt = Instant.parse("2026-04-17T12:00:00Z"),
+            logDir = File("/tmp/$baseName"),
+            diskSize = 1024L,
+            zipFile = File("/tmp/$baseName.zip"),
+            compressedSize = 512L,
+        )
 
-    private fun recording() = DebugLogSession.Recording(
-        id = SessionId("cache:rec"),
-        createdAt = Instant.parse("2026-04-17T12:00:00Z"),
-        logDir = File("/tmp/rec"),
-        diskSize = 0L,
-    )
-
-    @Test
-    fun `state reflects sessionManager flow`() = runTest2 {
-        val items = listOf(finished(), recording())
-        sessionsFlow.value = items
-
-        val vm = buildVM()
-        vm.state.first { it.sessions.isNotEmpty() }.sessions shouldContainExactly items
-    }
+    private fun recording() =
+        DebugLogSession.Recording(
+            id = SessionId("cache:rec"),
+            createdAt = Instant.parse("2026-04-17T12:00:00Z"),
+            logDir = File("/tmp/rec"),
+            diskSize = 0L,
+        )
 
     @Test
-    fun `hasDeletable is false when only recording or zipping`() = runTest2 {
-        sessionsFlow.value = listOf(recording())
-        val vm = buildVM()
-        vm.state.first().hasDeletable shouldBe false
-    }
+    fun `state reflects sessionManager flow`() =
+        runTest2 {
+            val items = listOf(finished(), recording())
+            sessionsFlow.value = items
+
+            val vm = buildVM()
+            vm.state.first { it.sessions.isNotEmpty() }.sessions shouldContainExactly items
+        }
 
     @Test
-    fun `hasDeletable is true when at least one finished or failed`() = runTest2 {
-        sessionsFlow.value = listOf(recording(), finished())
-        val vm = buildVM()
-        vm.state.first { it.sessions.size == 2 }.hasDeletable shouldBe true
-    }
+    fun `hasDeletable is false when only recording or zipping`() =
+        runTest2 {
+            sessionsFlow.value = listOf(recording())
+            val vm = buildVM()
+            vm.state.first().hasDeletable shouldBe false
+        }
 
     @Test
-    fun `openSession emits LaunchRecorder with sessionId`() = runTest2 {
-        val vm = buildVM()
-        val sessionId = SessionId("ext:abc")
-        vm.openSession(sessionId)
-        val event = vm.events.first()
-        event shouldBe DebugLogSessionsViewModel.Event.LaunchRecorder(sessionId)
-    }
+    fun `hasDeletable is true when at least one finished or failed`() =
+        runTest2 {
+            sessionsFlow.value = listOf(recording(), finished())
+            val vm = buildVM()
+            vm.state.first { it.sessions.size == 2 }.hasDeletable shouldBe true
+        }
 
     @Test
-    fun `delete calls sessionManager`() = runTest2 {
-        val vm = buildVM()
-        val sessionId = SessionId("ext:abc")
-        vm.delete(sessionId)
-        coVerify { sessionManager.delete(sessionId) }
-    }
+    fun `openSession emits LaunchRecorder with sessionId`() =
+        runTest2 {
+            val vm = buildVM()
+            val sessionId = SessionId("ext:abc")
+            vm.openSession(sessionId)
+            val event = vm.events.first()
+            event shouldBe DebugLogSessionsViewModel.Event.LaunchRecorder(sessionId)
+        }
 
     @Test
-    fun `deleteAll calls sessionManager`() = runTest2 {
-        val vm = buildVM()
-        vm.deleteAll()
-        coVerify { sessionManager.deleteAll() }
-    }
+    fun `delete calls sessionManager`() =
+        runTest2 {
+            val vm = buildVM()
+            val sessionId = SessionId("ext:abc")
+            vm.delete(sessionId)
+            coVerify { sessionManager.delete(sessionId) }
+        }
 
     @Test
-    fun `delete failure routes exception to errorEvents`() = runTest2 {
-        val failure = IllegalStateException("Cannot delete active session")
-        coEvery { sessionManager.delete(any()) } throws failure
+    fun `deleteAll calls sessionManager`() =
+        runTest2 {
+            val vm = buildVM()
+            vm.deleteAll()
+            coVerify { sessionManager.deleteAll() }
+        }
 
-        val vm = buildVM()
-        vm.delete(SessionId("cache:rec"))
-        vm.errorEvents.first() shouldBe failure
-    }
+    @Test
+    fun `delete failure routes exception to errorEvents`() =
+        runTest2 {
+            val failure = IllegalStateException("Cannot delete active session")
+            coEvery { sessionManager.delete(any()) } throws failure
+
+            val vm = buildVM()
+            vm.delete(SessionId("cache:rec"))
+            vm.errorEvents.first() shouldBe failure
+        }
 }

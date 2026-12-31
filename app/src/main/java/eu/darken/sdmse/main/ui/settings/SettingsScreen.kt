@@ -4,26 +4,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
+import androidx.compose.material.icons.automirrored.twotone.ContactSupport
 import androidx.compose.material.icons.automirrored.twotone.ViewList
+import androidx.compose.material.icons.twotone.Alarm
 import androidx.compose.material.icons.twotone.Apps
+import androidx.compose.material.icons.twotone.BarChart
 import androidx.compose.material.icons.twotone.Compress
 import androidx.compose.material.icons.twotone.ContentCopy
 import androidx.compose.material.icons.twotone.DataUsage
-import androidx.compose.material.icons.twotone.Recycling
-import androidx.compose.material.icons.twotone.Swipe
-import androidx.compose.material.icons.automirrored.twotone.ContactSupport
-import androidx.compose.material.icons.twotone.Alarm
-import androidx.compose.material.icons.twotone.BarChart
 import androidx.compose.material.icons.twotone.Favorite
 import androidx.compose.material.icons.twotone.PhoneAndroid
 import androidx.compose.material.icons.twotone.Policy
+import androidx.compose.material.icons.twotone.Recycling
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.SettingsBackupRestore
 import androidx.compose.material.icons.twotone.Shield
 import androidx.compose.material.icons.twotone.Stars
+import androidx.compose.material.icons.twotone.Swipe
 import androidx.compose.material.icons.twotone.Update
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,8 +30,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import eu.darken.sdmse.common.compose.preview.Preview2
-import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,39 +40,40 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
+import eu.darken.sdmse.analyzer.ui.AnalyzerSettingsRoute
+import eu.darken.sdmse.appcleaner.ui.AppCleanerSettingsRoute
+import eu.darken.sdmse.appcontrol.ui.AppControlSettingsRoute
 import eu.darken.sdmse.common.BuildConfigWrap
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.icons.Ghost
-import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.icons.SdmIcons
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
+import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
+import eu.darken.sdmse.common.compose.preview.Preview2
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.settings.SettingsCategoryHeader
 import eu.darken.sdmse.common.compose.settings.SettingsPreferenceItem
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
+import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.upgrade.ui.brandTitleText
-import eu.darken.sdmse.analyzer.ui.AnalyzerSettingsRoute
-import eu.darken.sdmse.appcleaner.ui.AppCleanerSettingsRoute
-import eu.darken.sdmse.appcontrol.ui.AppControlSettingsRoute
 import eu.darken.sdmse.corpsefinder.ui.CorpseFinderSettingsRoute
 import eu.darken.sdmse.deduplicator.ui.DeduplicatorSettingsRoute
 import eu.darken.sdmse.exclusion.ui.ExclusionsListRoute
 import eu.darken.sdmse.main.ui.navigation.AcknowledgementsRoute
 import eu.darken.sdmse.main.ui.navigation.BackupRestoreRoute
-import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.main.ui.navigation.GeneralSettingsRoute
 import eu.darken.sdmse.main.ui.navigation.SupportRoute
 import eu.darken.sdmse.scheduler.ui.SchedulerSettingsRoute
 import eu.darken.sdmse.setup.SetupRoute
+import eu.darken.sdmse.setup.SetupScreenOptions
 import eu.darken.sdmse.squeezer.ui.SqueezerSettingsRoute
 import eu.darken.sdmse.stats.ui.StatsSettingsRoute
 import eu.darken.sdmse.swiper.ui.SwiperSettingsRoute
 import eu.darken.sdmse.systemcleaner.ui.SystemCleanerSettingsRoute
-import eu.darken.sdmse.setup.SetupScreenOptions
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SettingsScreenHost(
-    vm: SettingsViewModel = hiltViewModel(),
-) {
+fun SettingsScreenHost(vm: SettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -87,11 +85,12 @@ fun SettingsScreenHost(
         vm.events.collect { event ->
             when (event) {
                 is SettingEvents.ShowVersionInfo -> {
-                    val result = snackbarHostState.showSnackbar(
-                        message = event.info,
-                        actionLabel = context.getString(CommonR.string.general_copy_action),
-                        duration = SnackbarDuration.Indefinite,
-                    )
+                    val result =
+                        snackbarHostState.showSnackbar(
+                            message = event.info,
+                            actionLabel = context.getString(CommonR.string.general_copy_action),
+                            duration = SnackbarDuration.Indefinite,
+                        )
                     if (result == SnackbarResult.ActionPerformed) {
                         vm.copyVersionInfos()
                     }
@@ -113,17 +112,18 @@ fun SettingsScreenHost(
         onChangelogClick = { vm.openWebsite("https://sdmse.darken.eu/changelog") },
         onChangelogLongClick = vm::showVersionInfos,
         onToolSettingsClick = { tool ->
-            val route = when (tool) {
-                "CorpseFinder" -> CorpseFinderSettingsRoute
-                "SystemCleaner" -> SystemCleanerSettingsRoute
-                "AppCleaner" -> AppCleanerSettingsRoute
-                "Deduplicator" -> DeduplicatorSettingsRoute
-                "AppControl" -> AppControlSettingsRoute
-                "Squeezer" -> SqueezerSettingsRoute
-                "Swiper" -> SwiperSettingsRoute
-                "Analyzer" -> AnalyzerSettingsRoute
-                else -> return@SettingsScreen
-            }
+            val route =
+                when (tool) {
+                    "CorpseFinder" -> CorpseFinderSettingsRoute
+                    "SystemCleaner" -> SystemCleanerSettingsRoute
+                    "AppCleaner" -> AppCleanerSettingsRoute
+                    "Deduplicator" -> DeduplicatorSettingsRoute
+                    "AppControl" -> AppControlSettingsRoute
+                    "Squeezer" -> SqueezerSettingsRoute
+                    "Swiper" -> SwiperSettingsRoute
+                    "Analyzer" -> AnalyzerSettingsRoute
+                    else -> return@SettingsScreen
+                }
             vm.navTo(route)
         },
         onStatsClick = { vm.navTo(StatsSettingsRoute) },

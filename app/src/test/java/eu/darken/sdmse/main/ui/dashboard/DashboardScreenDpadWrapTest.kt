@@ -1,18 +1,15 @@
 package eu.darken.sdmse.main.ui.dashboard
 
 import android.content.Context
-import android.view.KeyEvent as NativeKeyEvent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -20,13 +17,13 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.R
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.tour.GuidedTourController
 import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
@@ -44,6 +41,9 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import android.view.KeyEvent as NativeKeyEvent
+import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * D-pad wrap-around on the dashboard: UP at the topmost grid card jumps to the bottom dock,
@@ -59,19 +59,20 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
     private val firstToolTitle get() = context.getString(CommonR.string.corpsefinder_tool_name)
     private val secondToolTitle get() = context.getString(CommonR.string.systemcleaner_tool_name)
 
-    private fun toolItem(type: SDMTool.Type) = ToolDashboardCardItem(
-        toolType = type,
-        isInitializing = false,
-        result = null,
-        progress = null,
-        showProRequirement = false,
-        onScan = {},
-        onDelete = {},
-        onViewTool = {},
-        onViewDetails = {},
-        onCancel = {},
-        onDismissResult = null,
-    )
+    private fun toolItem(type: SDMTool.Type) =
+        ToolDashboardCardItem(
+            toolType = type,
+            isInitializing = false,
+            result = null,
+            progress = null,
+            showProRequirement = false,
+            onScan = {},
+            onDelete = {},
+            onViewTool = {},
+            onViewDetails = {},
+            onCancel = {},
+            onDismissResult = null,
+        )
 
     private fun bottomBarState(
         action: BottomBarState.Action = BottomBarState.Action.SCAN,
@@ -85,10 +86,11 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
         upgradeInfo = null,
     )
 
-    private fun defaultItems() = listOf(
-        toolItem(SDMTool.Type.CORPSEFINDER),
-        toolItem(SDMTool.Type.SYSTEMCLEANER),
-    )
+    private fun defaultItems() =
+        listOf(
+            toolItem(SDMTool.Type.CORPSEFINDER),
+            toolItem(SDMTool.Type.SYSTEMCLEANER),
+        )
 
     @Test
     fun `UP at the topmost card wraps focus into the bottom dock`() {
@@ -219,10 +221,11 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
     }
 
     private fun ComposeContentTestRule.setDashboardContent(action: MutableState<BottomBarState.Action>) {
-        val controller = mockk<GuidedTourController>(relaxed = true).also {
-            coEvery { it.shouldStart(any()) } returns false
-            every { it.session } returns MutableStateFlow(null)
-        }
+        val controller =
+            mockk<GuidedTourController>(relaxed = true).also {
+                coEvery { it.shouldStart(any()) } returns false
+                every { it.session } returns MutableStateFlow(null)
+            }
         setContent {
             PreviewWrapper {
                 CompositionLocalProvider(
@@ -241,14 +244,16 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `wrap works with the hero card visible`() {
-        val heroSummary = HeroSummary(
-            mode = HeroSummary.Mode.FREEABLE,
-            totalSize = 1024L * 1024L,
-            itemCount = 3,
-            tools = listOf(
-                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1024L * 1024L, 3),
-            ),
-        )
+        val heroSummary =
+            HeroSummary(
+                mode = HeroSummary.Mode.FREEABLE,
+                totalSize = 1024L * 1024L,
+                itemCount = 3,
+                tools =
+                    listOf(
+                        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1024L * 1024L, 3),
+                    ),
+            )
         composeRule.setDashboardContent(
             listState = DashboardViewModel.ListState(items = defaultItems()),
             bottomBarState = bottomBarState(heroSummary = heroSummary),
@@ -314,11 +319,12 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
         // Three cards, the MIDDLE one remembered: a spatial-search return (the bug observed on
         // TV) would land on the bottom card nearest the FAB, and a default group enter would
         // land on the top card. Only a genuine restore brings back the middle one.
-        val items = listOf(
-            toolItem(SDMTool.Type.CORPSEFINDER),
-            toolItem(SDMTool.Type.SYSTEMCLEANER),
-            toolItem(SDMTool.Type.APPCLEANER),
-        )
+        val items =
+            listOf(
+                toolItem(SDMTool.Type.CORPSEFINDER),
+                toolItem(SDMTool.Type.SYSTEMCLEANER),
+                toolItem(SDMTool.Type.APPCLEANER),
+            )
         composeRule.setDashboardContent(
             listState = DashboardViewModel.ListState(items = items),
             bottomBarState = bottomBarState(),
@@ -349,14 +355,16 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
         composeRule.assertFocusedWithin(hasText(secondToolTitle))
     }
 
-    private fun heroSummary(mode: HeroSummary.Mode = HeroSummary.Mode.FREEABLE) = HeroSummary(
-        mode = mode,
-        totalSize = 1024L * 1024L,
-        itemCount = 3,
-        tools = listOf(
-            HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1024L * 1024L, 3),
-        ),
-    )
+    private fun heroSummary(mode: HeroSummary.Mode = HeroSummary.Mode.FREEABLE) =
+        HeroSummary(
+            mode = mode,
+            totalSize = 1024L * 1024L,
+            itemCount = 3,
+            tools =
+                listOf(
+                    HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1024L * 1024L, 3),
+                ),
+        )
 
     @Test
     fun `UP climbs the hero card from settings via Discard and Dismiss to the grid`() {
@@ -412,10 +420,11 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `UP climbs the hero for Pro users without the upgrade button`() {
-        val proInfo = mockk<UpgradeRepo.Info> {
-            every { isPro } returns true
-            every { isSettled } returns true
-        }
+        val proInfo =
+            mockk<UpgradeRepo.Info> {
+                every { isPro } returns true
+                every { isSettled } returns true
+            }
         composeRule.setDashboardContent(
             listState = DashboardViewModel.ListState(items = defaultItems()),
             bottomBarState = bottomBarState(heroSummary = heroSummary()).copy(upgradeInfo = proInfo),
@@ -445,10 +454,11 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
 
     @Test
     fun `dismissing the hero with DPAD_CENTER re-anchors focus on the dock`() {
-        val controller = mockk<GuidedTourController>(relaxed = true).also {
-            coEvery { it.shouldStart(any()) } returns false
-            every { it.session } returns MutableStateFlow(null)
-        }
+        val controller =
+            mockk<GuidedTourController>(relaxed = true).also {
+                coEvery { it.shouldStart(any()) } returns false
+                every { it.session } returns MutableStateFlow(null)
+            }
         composeRule.setContent {
             PreviewWrapper {
                 CompositionLocalProvider(
@@ -480,19 +490,22 @@ class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
     fun `focus entering the incomplete-setup card lands on Continue, Dismiss stays reachable`() {
         val continueLabel = context.getString(R.string.setup_incomplete_card_continue_action)
         val dismissLabel = context.getString(CommonR.string.general_dismiss_action)
-        val incompleteModule = object : SetupModule.State.Current {
-            override val type: SetupModule.Type = SetupModule.Type.STORAGE
-            override val isComplete: Boolean = false
-        }
-        val setupItem = SetupDashboardCardItem(
-            setupState = SetupManager.State(
-                moduleStates = listOf(incompleteModule),
-                isDismissed = false,
-                isHealerWorking = false,
-            ),
-            onDismiss = {},
-            onContinue = {},
-        )
+        val incompleteModule =
+            object : SetupModule.State.Current {
+                override val type: SetupModule.Type = SetupModule.Type.STORAGE
+                override val isComplete: Boolean = false
+            }
+        val setupItem =
+            SetupDashboardCardItem(
+                setupState =
+                    SetupManager.State(
+                        moduleStates = listOf(incompleteModule),
+                        isDismissed = false,
+                        isHealerWorking = false,
+                    ),
+                onDismiss = {},
+                onContinue = {},
+            )
         composeRule.setDashboardContent(
             listState = DashboardViewModel.ListState(items = listOf(setupItem) + defaultItems()),
             bottomBarState = bottomBarState(),
@@ -512,10 +525,11 @@ private fun ComposeContentTestRule.setDashboardContent(
     listState: DashboardViewModel.ListState?,
     bottomBarState: BottomBarState,
 ) {
-    val controller = mockk<GuidedTourController>(relaxed = true).also {
-        coEvery { it.shouldStart(any()) } returns false
-        every { it.session } returns MutableStateFlow(null)
-    }
+    val controller =
+        mockk<GuidedTourController>(relaxed = true).also {
+            coEvery { it.shouldStart(any()) } returns false
+            every { it.session } returns MutableStateFlow(null)
+        }
     setContent {
         PreviewWrapper {
             CompositionLocalProvider(

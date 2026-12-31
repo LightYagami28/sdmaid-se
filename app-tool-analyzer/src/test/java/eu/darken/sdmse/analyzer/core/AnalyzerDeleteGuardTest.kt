@@ -50,50 +50,58 @@ class AnalyzerDeleteGuardTest : BaseTest() {
         gateScope.coroutineContext[Job]?.cancel()
     }
 
-    private val storageId = StorageId(
-        internalId = null,
-        externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
-    )
+    private val storageId =
+        StorageId(
+            internalId = null,
+            externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
+        )
     private val group = ContentGroup(label = "group".toCaString())
     private val mediaStoreTool = mockk<MediaStoreTool>(relaxed = true)
     private val gatewaySwitch = mockk<GatewaySwitch>(relaxed = true)
 
     private fun buildAnalyzer(categories: Collection<ContentCategory>): Analyzer {
         val storageSetup = mockk<SetupModule>(relaxed = true).apply { every { state } returns emptyFlow() }
-        val analyzer = Analyzer(
-            appScope = gateScope,
-            deviceScanner = Provider { mockk(relaxed = true) },
-            storageScanner = Provider { mockk(relaxed = true) },
-            gatewaySwitch = gatewaySwitch,
-            appInventorySetupModule = mockk(relaxed = true),
-            storageSetupModule = storageSetup,
-            mediaStoreTool = mediaStoreTool,
-            spaceTracker = mockk(relaxed = true),
-            pathMapper = mockk(relaxed = true),
-        )
+        val analyzer =
+            Analyzer(
+                appScope = gateScope,
+                deviceScanner = Provider { mockk(relaxed = true) },
+                storageScanner = Provider { mockk(relaxed = true) },
+                gatewaySwitch = gatewaySwitch,
+                appInventorySetupModule = mockk(relaxed = true),
+                storageSetupModule = storageSetup,
+                mediaStoreTool = mediaStoreTool,
+                spaceTracker = mockk(relaxed = true),
+                pathMapper = mockk(relaxed = true),
+            )
 
         val field = Analyzer::class.java.getDeclaredField("coreState").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST")
-        (field.get(analyzer) as MutableStateFlow<Analyzer.CoreState>).value = Analyzer.CoreState(
-            categories = mapOf(storageId to categories),
-        )
+        (field.get(analyzer) as MutableStateFlow<Analyzer.CoreState>).value =
+            Analyzer.CoreState(
+                categories = mapOf(storageId to categories),
+            )
 
         return analyzer
     }
 
-    private fun deleteTask(targetPkg: InstallId? = null) = ContentDeleteTask(
-        storageId = storageId,
-        groupId = group.id,
-        targetPkg = targetPkg,
-        targets = setOf(LocalPath.build("storage", "emulated", "0", "DCIM") as APath),
-    )
+    private fun deleteTask(targetPkg: InstallId? = null) =
+        ContentDeleteTask(
+            storageId = storageId,
+            groupId = group.id,
+            targetPkg = targetPkg,
+            targets = setOf(LocalPath.build("storage", "emulated", "0", "DCIM") as APath),
+        )
 
-    private fun installId(pkgName: String) = InstallId(
-        pkgId = Pkg.Id(pkgName),
-        userHandle = UserHandle2(0),
-    )
+    private fun installId(pkgName: String) =
+        InstallId(
+            pkgId = Pkg.Id(pkgName),
+            userHandle = UserHandle2(0),
+        )
 
-    private fun pkgStat(id: InstallId, appData: ContentGroup) = AppCategory.PkgStat(
+    private fun pkgStat(
+        id: InstallId,
+        appData: ContentGroup,
+    ) = AppCategory.PkgStat(
         pkg = mockk<Installed>().apply { every { installId } returns id },
         isShallow = false,
         appCode = null,
@@ -103,87 +111,97 @@ class AnalyzerDeleteGuardTest : BaseTest() {
     )
 
     @Test
-    fun `read-only media deletion is blocked before any filesystem access`() = runTest2 {
-        val analyzer = buildAnalyzer(setOf(MediaCategory(storageId, setOf(group), isReadOnly = true)))
+    fun `read-only media deletion is blocked before any filesystem access`() =
+        runTest2 {
+            val analyzer = buildAnalyzer(setOf(MediaCategory(storageId, setOf(group), isReadOnly = true)))
 
-        shouldThrow<UnsupportedOperationException> { analyzer.submit(deleteTask()) }
+            shouldThrow<UnsupportedOperationException> { analyzer.submit(deleteTask()) }
 
-        coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
-        coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
-    }
-
-    @Test
-    fun `system content deletion is blocked before any filesystem access`() = runTest2 {
-        val analyzer = buildAnalyzer(setOf(SystemCategory(storageId, setOf(group))))
-
-        shouldThrow<UnsupportedOperationException> { analyzer.submit(deleteTask()) }
-
-        coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
-        coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
-    }
+            coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
+            coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
+        }
 
     @Test
-    fun `other users content deletion is blocked before any filesystem access`() = runTest2 {
-        val analyzer = buildAnalyzer(
-            setOf(
-                OtherUsersCategory(
-                    storageId = storageId,
-                    groups = setOf(group),
-                    users = listOf(
-                        OtherUsersCategory.UserEntry(
-                            handle = UserHandle2(10),
-                            label = "Second user".toCaString(),
-                            groupId = group.id,
-                            appDataKnown = true,
-                            sharedMediaKnown = true,
-                            isBrowsable = true,
+    fun `system content deletion is blocked before any filesystem access`() =
+        runTest2 {
+            val analyzer = buildAnalyzer(setOf(SystemCategory(storageId, setOf(group))))
+
+            shouldThrow<UnsupportedOperationException> { analyzer.submit(deleteTask()) }
+
+            coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
+            coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
+        }
+
+    @Test
+    fun `other users content deletion is blocked before any filesystem access`() =
+        runTest2 {
+            val analyzer =
+                buildAnalyzer(
+                    setOf(
+                        OtherUsersCategory(
+                            storageId = storageId,
+                            groups = setOf(group),
+                            users =
+                                listOf(
+                                    OtherUsersCategory.UserEntry(
+                                        handle = UserHandle2(10),
+                                        label = "Second user".toCaString(),
+                                        groupId = group.id,
+                                        appDataKnown = true,
+                                        sharedMediaKnown = true,
+                                        isBrowsable = true,
+                                    ),
+                                ),
                         ),
                     ),
-                ),
-            ),
-        )
+                )
 
-        shouldThrow<UnsupportedOperationException> { analyzer.submit(deleteTask()) }
+            shouldThrow<UnsupportedOperationException> { analyzer.submit(deleteTask()) }
 
-        coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
-        coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
-    }
+            coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
+            coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
+        }
 
     @Test
-    fun `app deletion without a resolvable pkgStat is blocked before any filesystem access`() = runTest2 {
-        val owner = installId("com.example.owner")
-        val analyzer = buildAnalyzer(
-            setOf(AppCategory(storageId, pkgStats = mapOf(owner to pkgStat(owner, appData = group)))),
-        )
+    fun `app deletion without a resolvable pkgStat is blocked before any filesystem access`() =
+        runTest2 {
+            val owner = installId("com.example.owner")
+            val analyzer =
+                buildAnalyzer(
+                    setOf(AppCategory(storageId, pkgStats = mapOf(owner to pkgStat(owner, appData = group)))),
+                )
 
-        // targetPkg missing from the task even though the group exists.
-        shouldThrow<IllegalStateException> { analyzer.submit(deleteTask(targetPkg = null)) }
+            // targetPkg missing from the task even though the group exists.
+            shouldThrow<IllegalStateException> { analyzer.submit(deleteTask(targetPkg = null)) }
 
-        coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
-        coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
-    }
+            coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
+            coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
+        }
 
     @Test
-    fun `app deletion targeting another pkg's group is blocked before any filesystem access`() = runTest2 {
-        val owner = installId("com.example.owner")
-        val bystander = installId("com.example.bystander")
-        val bystanderGroup = ContentGroup(label = "bystander".toCaString())
-        val analyzer = buildAnalyzer(
-            setOf(
-                AppCategory(
-                    storageId,
-                    pkgStats = mapOf(
-                        owner to pkgStat(owner, appData = group),
-                        bystander to pkgStat(bystander, appData = bystanderGroup),
+    fun `app deletion targeting another pkg's group is blocked before any filesystem access`() =
+        runTest2 {
+            val owner = installId("com.example.owner")
+            val bystander = installId("com.example.bystander")
+            val bystanderGroup = ContentGroup(label = "bystander".toCaString())
+            val analyzer =
+                buildAnalyzer(
+                    setOf(
+                        AppCategory(
+                            storageId,
+                            pkgStats =
+                                mapOf(
+                                    owner to pkgStat(owner, appData = group),
+                                    bystander to pkgStat(bystander, appData = bystanderGroup),
+                                ),
+                        ),
                     ),
-                ),
-            ),
-        )
+                )
 
-        // The group exists, but belongs to `owner`, not the task's targetPkg.
-        shouldThrow<IllegalStateException> { analyzer.submit(deleteTask(targetPkg = bystander)) }
+            // The group exists, but belongs to `owner`, not the task's targetPkg.
+            shouldThrow<IllegalStateException> { analyzer.submit(deleteTask(targetPkg = bystander)) }
 
-        coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
-        coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
-    }
+            coVerify(exactly = 0) { gatewaySwitch.delete(any(), any()) }
+            coVerify(exactly = 0) { mediaStoreTool.notifyDeleted(any()) }
+        }
 }

@@ -15,24 +15,30 @@ internal fun FileHandle.toProxyPfd(storageManager: StorageManager): ParcelFileDe
     val handlerThread = HandlerThread("coil-proxy-pfd").apply { start() }
     val handler = Handler(handlerThread.looper)
 
-    val callback = object : ProxyFileDescriptorCallback() {
-        override fun onGetSize(): Long = try {
-            fileHandle.size()
-        } catch (e: IOException) {
-            throw ErrnoException("onGetSize", OsConstants.EIO, e)
-        }
+    val callback =
+        object : ProxyFileDescriptorCallback() {
+            override fun onGetSize(): Long =
+                try {
+                    fileHandle.size()
+                } catch (e: IOException) {
+                    throw ErrnoException("onGetSize", OsConstants.EIO, e)
+                }
 
-        override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
-            val read = fileHandle.read(offset, data, 0, size)
-            // ProxyFileDescriptorCallback interprets 0 as EOF
-            return if (read == -1) 0 else read
-        }
+            override fun onRead(
+                offset: Long,
+                size: Int,
+                data: ByteArray,
+            ): Int {
+                val read = fileHandle.read(offset, data, 0, size)
+                // ProxyFileDescriptorCallback interprets 0 as EOF
+                return if (read == -1) 0 else read
+            }
 
-        override fun onRelease() {
-            fileHandle.close()
-            handlerThread.quitSafely()
+            override fun onRelease() {
+                fileHandle.close()
+                handlerThread.quitSafely()
+            }
         }
-    }
 
     return try {
         storageManager.openProxyFileDescriptor(

@@ -4,9 +4,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * Reusable confirmation dialog that preserves the classic Material alert dialog button semantics:
@@ -79,18 +79,21 @@ private fun SdmConfirmDialogAllActionsPreview() {
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = stringResource(CommonR.string.general_delete_confirmation_message_x, "example.apk"),
             onDismissRequest = {},
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {},
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = {},
-            ),
-            neutral = SdmDialogAction(
-                label = stringResource(CommonR.string.general_show_details_action),
-                onClick = {},
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {},
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = {},
+                ),
+            neutral =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_show_details_action),
+                    onClick = {},
+                ),
         )
     }
 }
@@ -103,14 +106,16 @@ private fun SdmConfirmDialogPositiveNegativePreview() {
             title = stringResource(CommonR.string.general_delete_confirmation_title),
             message = stringResource(CommonR.string.general_delete_confirmation_message_x, "example.apk"),
             onDismissRequest = {},
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                onClick = {},
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = {},
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    onClick = {},
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = {},
+                ),
         )
     }
 }
@@ -123,10 +128,11 @@ private fun SdmConfirmDialogPositiveOnlyPreview() {
             title = "Heads-up",
             message = "Confirmation acknowledged.",
             onDismissRequest = {},
-            positive = SdmDialogAction(
-                label = stringResource(android.R.string.ok),
-                onClick = {},
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(android.R.string.ok),
+                    onClick = {},
+                ),
         )
     }
 }

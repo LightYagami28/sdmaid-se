@@ -1,6 +1,7 @@
 package eu.darken.sdmse.squeezer.ui.list.items
 
 import android.text.format.Formatter
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.PlayArrow
@@ -57,29 +57,31 @@ internal fun SqueezerListGridCard(
     onPreviewTap: () -> Unit,
 ) {
     val context = LocalContext.current
-    val borderColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        Color.Transparent
-    }
+    val borderColor =
+        if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            Color.Transparent
+        }
     Card(
-        modifier = modifier
-            .padding(4.dp)
-            .border(
-                width = 2.dp,
-                color = borderColor,
-                shape = CardDefaults.shape,
-            )
-            .combinedClickable(
-                onClick = onTap,
-                onLongClick = onLongPress,
-            ),
+        modifier =
+            modifier
+                .padding(4.dp)
+                .border(
+                    width = 2.dp,
+                    color = borderColor,
+                    shape = CardDefaults.shape,
+                ).combinedClickable(
+                    onClick = onTap,
+                    onLongClick = onLongPress,
+                ),
     ) {
         Column {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f),
             ) {
                 FilePreviewImage(
                     lookup = media.lookup,
@@ -90,28 +92,30 @@ internal fun SqueezerListGridCard(
                         imageVector = Icons.TwoTone.PlayArrow,
                         contentDescription = stringResource(R.string.squeezer_type_video_title),
                         tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(40.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                                shape = CircleShape,
-                            )
-                            .padding(6.dp),
+                        modifier =
+                            Modifier
+                                .align(Alignment.Center)
+                                .size(40.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                    shape = CircleShape,
+                                ).padding(6.dp),
                     )
                 }
                 SqueezeMarkerChips(
                     media = media,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(4.dp),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(4.dp),
                 )
                 FilledTonalIconButton(
                     onClick = onPreviewTap,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(4.dp)
-                        .size(36.dp),
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(4.dp)
+                            .size(36.dp),
                 ) {
                     Icon(
                         imageVector = Icons.TwoTone.Search,
@@ -126,14 +130,15 @@ internal fun SqueezerListGridCard(
                 )
                 val savings = media.estimatedSavings
                 Text(
-                    text = if (savings != null && savings > 0) {
-                        stringResource(
-                            R.string.squeezer_estimated_savings_format,
-                            Formatter.formatShortFileSize(context, savings),
-                        )
-                    } else {
-                        stringResource(R.string.squeezer_no_savings_expected)
-                    },
+                    text =
+                        if (savings != null && savings > 0) {
+                            stringResource(
+                                R.string.squeezer_estimated_savings_format,
+                                Formatter.formatShortFileSize(context, savings),
+                            )
+                        } else {
+                            stringResource(R.string.squeezer_no_savings_expected)
+                        },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -198,12 +203,13 @@ private fun SqueezerListGridCardMarkedPreview() {
         Row {
             SqueezerListGridCard(
                 modifier = Modifier.weight(1f),
-                media = previewCompressibleImage(
-                    priorCompression = PriorCompression.COMPRESSED,
-                    hasLossyAux = true,
-                    hasMotionVideo = true,
-                    willDownscale = true,
-                ),
+                media =
+                    previewCompressibleImage(
+                        priorCompression = PriorCompression.COMPRESSED,
+                        hasLossyAux = true,
+                        hasMotionVideo = true,
+                        willDownscale = true,
+                    ),
                 isSelected = false,
                 onTap = {},
                 onLongPress = {},

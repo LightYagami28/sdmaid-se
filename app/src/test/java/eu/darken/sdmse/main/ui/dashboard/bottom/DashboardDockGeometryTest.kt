@@ -20,9 +20,10 @@ class DashboardDockGeometryTest : BaseTest() {
     fun `not-ready bar has no cutout - plain rounded top`() {
         val shape = dashboardBarShape(isReady = false)
         shape shouldNotBe DashboardBottomBarShape
-        shape shouldBe RoundedCornerShape(
-            topStart = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
-            topEnd = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
-        )
+        shape shouldBe
+            RoundedCornerShape(
+                topStart = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
+                topEnd = DASHBOARD_CUTOUT_TOP_CORNER_RADIUS,
+            )
     }
 }

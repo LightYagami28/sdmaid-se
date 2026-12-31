@@ -18,6 +18,7 @@ import testhelpers.BaseTest
 class DirToPkgCheckTest : BaseTest() {
     @MockK lateinit var pkgRepo: PkgRepo
     private val handle = UserHandle2(0)
+
     @BeforeEach fun setup() {
         MockKAnnotations.init(this)
         coEvery { pkgRepo.query(any(), any()) } returns emptySet()
@@ -25,56 +26,78 @@ class DirToPkgCheckTest : BaseTest() {
 
     private fun create() = DirToPkgCheck(pkgRepo)
 
-    @Test fun testDontMatchEmpty() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { prefixFreeSegments } returns emptyList()
-            every { userHandle } returns handle
+    @Test fun testDontMatchEmpty() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { prefixFreeSegments } returns emptyList()
+                    every { userHandle } returns handle
+                }
+
+            create().process(areaInfo).owners.isEmpty() shouldBe true
         }
 
-        create().process(areaInfo).owners.isEmpty() shouldBe true
-    }
+    @Test fun testDontMatchUninstalled() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { prefixFreeSegments } returns emptyList()
+                    every { userHandle } returns handle
+                }
+            val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
+            coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
 
-    @Test fun testDontMatchUninstalled() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { prefixFreeSegments } returns emptyList()
-            every { userHandle } returns handle
+            create().process(areaInfo).owners.isEmpty() shouldBe true
         }
-        val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
-        coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
 
-        create().process(areaInfo).owners.isEmpty() shouldBe true
-    }
+    @Test fun testNested() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { prefixFreeSegments } returns listOf("com.mxtech.ffmpeg.x86-1234", "something")
+                    every { userHandle } returns handle
+                }
+            val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
+            coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
 
-    @Test fun testNested() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { prefixFreeSegments } returns listOf("com.mxtech.ffmpeg.x86-1234", "something")
-            every { userHandle } returns handle
+            create()
+                .process(areaInfo)
+                .owners
+                .single()
+                .pkgId shouldBe testPkg
         }
-        val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
-        coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
 
-        create().process(areaInfo).owners.single().pkgId shouldBe testPkg
-    }
+    @Test fun testPreOreoMatch() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { prefixFreeSegments } returns listOf("com.mxtech.ffmpeg.x86-1234")
+                    every { userHandle } returns handle
+                }
+            val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
+            coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
 
-    @Test fun testPreOreoMatch() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { prefixFreeSegments } returns listOf("com.mxtech.ffmpeg.x86-1234")
-            every { userHandle } returns handle
+            create()
+                .process(areaInfo)
+                .owners
+                .single()
+                .pkgId shouldBe testPkg
         }
-        val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
-        coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
 
-        create().process(areaInfo).owners.single().pkgId shouldBe testPkg
-    }
+    @Test fun testPostOreoMatch() =
+        runTest {
+            val areaInfo =
+                mockk<AreaInfo>().apply {
+                    every { prefixFreeSegments } returns listOf("com.mxtech.ffmpeg.x86-tmEGrx2zM5CeRFI72KWLSA==")
+                    every { userHandle } returns handle
+                }
+            val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
+            coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
 
-    @Test fun testPostOreoMatch() = runTest {
-        val areaInfo = mockk<AreaInfo>().apply {
-            every { prefixFreeSegments } returns listOf("com.mxtech.ffmpeg.x86-tmEGrx2zM5CeRFI72KWLSA==")
-            every { userHandle } returns handle
+            create()
+                .process(areaInfo)
+                .owners
+                .single()
+                .pkgId shouldBe testPkg
         }
-        val testPkg = "com.mxtech.ffmpeg.x86".toPkgId()
-        coEvery { pkgRepo.query(testPkg, handle) } returns setOf(mockk())
-
-        create().process(areaInfo).owners.single().pkgId shouldBe testPkg
-    }
 }

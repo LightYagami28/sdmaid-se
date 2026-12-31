@@ -14,6 +14,9 @@ package eu.darken.sdmse.common.navigation
  * The type parameter keeps producer/consumer call sites type-safe; the [name] is used
  * internally as the channel identifier.
  */
-interface ResultKey<@Suppress("unused") T : Any> {
+interface ResultKey<
+    @Suppress("unused")
+    T : Any,
+> {
     val name: String
 }

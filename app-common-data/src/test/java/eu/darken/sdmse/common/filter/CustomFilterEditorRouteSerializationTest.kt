@@ -12,12 +12,14 @@ class CustomFilterEditorRouteSerializationTest : BaseTest() {
 
     @Test
     fun `CustomFilterEditorRoute with null initial serialization round-trip`() {
-        val original = CustomFilterEditorRoute(
-            identifier = "filter-123",
-        )
+        val original =
+            CustomFilterEditorRoute(
+                identifier = "filter-123",
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "identifier": "filter-123"
             }
@@ -29,16 +31,19 @@ class CustomFilterEditorRouteSerializationTest : BaseTest() {
 
     @Test
     fun `CustomFilterEditorRoute with populated options serialization round-trip`() {
-        val original = CustomFilterEditorRoute(
-            identifier = "filter-456",
-            initial = CustomFilterEditorOptions(
-                label = "My Custom Filter",
-                saveAsEnabled = true,
-            ),
-        )
+        val original =
+            CustomFilterEditorRoute(
+                identifier = "filter-456",
+                initial =
+                    CustomFilterEditorOptions(
+                        label = "My Custom Filter",
+                        saveAsEnabled = true,
+                    ),
+            )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "initial": {
                     "label": "My Custom Filter",

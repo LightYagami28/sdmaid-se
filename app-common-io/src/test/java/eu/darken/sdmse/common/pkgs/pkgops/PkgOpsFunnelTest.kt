@@ -41,15 +41,17 @@ class PkgOpsFunnelTest : BaseTest() {
     private val storageStatsManager = mockk<StorageStatsManager>()
     private val userManager2 = mockk<UserManager2>()
 
-    private val testAppInfo = ApplicationInfo().apply {
-        packageName = "test.pkg"
-        labelRes = 0
-        nonLocalizedLabel = "TestLabel"
-    }
-    private val testPkgInfo = PackageInfo().apply {
-        packageName = "test.pkg"
-        applicationInfo = testAppInfo
-    }
+    private val testAppInfo =
+        ApplicationInfo().apply {
+            packageName = "test.pkg"
+            labelRes = 0
+            nonLocalizedLabel = "TestLabel"
+        }
+    private val testPkgInfo =
+        PackageInfo().apply {
+            packageName = "test.pkg"
+            applicationInfo = testAppInfo
+        }
 
     @BeforeEach
     fun setup() {
@@ -68,37 +70,42 @@ class PkgOpsFunnelTest : BaseTest() {
         unmockkAll()
     }
 
-    private fun create(scope: CoroutineScope) = PkgOps(
-        appScope = scope,
-        dispatcherProvider = TestDispatcherProvider(),
-        context = context,
-        ipcFunnel = IPCFunnel(context, TestDispatcherProvider()),
-        rootManager = rootManager,
-        adbManager = adbManager,
-        usageStatsManager = usageStatsManager,
-        storageStatsManager = storageStatsManager,
-        userManager2 = userManager2,
-    )
+    private fun create(scope: CoroutineScope) =
+        PkgOps(
+            appScope = scope,
+            dispatcherProvider = TestDispatcherProvider(),
+            context = context,
+            ipcFunnel = IPCFunnel(context, TestDispatcherProvider()),
+            rootManager = rootManager,
+            adbManager = adbManager,
+            usageStatsManager = usageStatsManager,
+            storageStatsManager = storageStatsManager,
+            userManager2 = userManager2,
+        )
 
     @Test
-    fun `queryPkg completes with a single funnel permit`() = runTest2 {
-        val pkgOps = create(this)
+    fun `queryPkg completes with a single funnel permit`() =
+        runTest2 {
+            val pkgOps = create(this)
 
-        val result = withTimeout(5_000) {
-            pkgOps.queryPkg(testPkgId, 0L, testUser, PkgOps.Mode.NORMAL)
+            val result =
+                withTimeout(5_000) {
+                    pkgOps.queryPkg(testPkgId, 0L, testUser, PkgOps.Mode.NORMAL)
+                }
+
+            result shouldBe testPkgInfo
         }
-
-        result shouldBe testPkgInfo
-    }
 
     @Test
-    fun `getLabel completes with a single funnel permit`() = runTest2 {
-        val pkgOps = create(this)
+    fun `getLabel completes with a single funnel permit`() =
+        runTest2 {
+            val pkgOps = create(this)
 
-        val result = withTimeout(5_000) {
-            pkgOps.getLabel(testPkgId)
+            val result =
+                withTimeout(5_000) {
+                    pkgOps.getLabel(testPkgId)
+                }
+
+            result shouldBe "TestLabel"
         }
-
-        result shouldBe "TestLabel"
-    }
 }

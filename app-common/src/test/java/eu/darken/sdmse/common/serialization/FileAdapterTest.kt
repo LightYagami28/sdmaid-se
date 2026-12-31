@@ -17,13 +17,15 @@ class FileAdapterTest : BaseTest() {
 
     @Test
     fun `serialize matches golden JSON`() {
-        val obj = TestContainer(
-            value = File("/data/user/0/eu.darken.sdmse/files"),
-        )
+        val obj =
+            TestContainer(
+                value = File("/data/user/0/eu.darken.sdmse/files"),
+            )
 
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "/data/user/0/eu.darken.sdmse/files"
             }
@@ -39,9 +41,10 @@ class FileAdapterTest : BaseTest() {
 
     @Test
     fun `round trip preserves relative path`() {
-        val original = TestContainer(
-            value = File("./relative/path"),
-        )
+        val original =
+            TestContainer(
+                value = File("./relative/path"),
+            )
         val jsonStr = json.encodeToString(TestContainer.serializer(), original)
         val restored = json.decodeFromString(TestContainer.serializer(), jsonStr)
         restored shouldBe original

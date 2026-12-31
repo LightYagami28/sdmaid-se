@@ -28,12 +28,15 @@ interface ImageEncoder {
     )
 }
 
-class ImageEncoderFactory @Inject constructor(
-    private val bitmapCompressEncoder: BitmapCompressEncoder,
-    private val heifWriterEncoder: HeifWriterEncoder,
-) {
-    fun encoderFor(mimeType: String): ImageEncoder = when (mimeType) {
-        in CompressibleImage.HEIC_MIME_TYPES -> heifWriterEncoder
-        else -> bitmapCompressEncoder
+class ImageEncoderFactory
+    @Inject
+    constructor(
+        private val bitmapCompressEncoder: BitmapCompressEncoder,
+        private val heifWriterEncoder: HeifWriterEncoder,
+    ) {
+        fun encoderFor(mimeType: String): ImageEncoder =
+            when (mimeType) {
+                in CompressibleImage.HEIC_MIME_TYPES -> heifWriterEncoder
+                else -> bitmapCompressEncoder
+            }
     }
-}

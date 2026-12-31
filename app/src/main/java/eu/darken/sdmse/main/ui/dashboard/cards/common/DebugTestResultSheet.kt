@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.SdmModalBottomSheet
 import eu.darken.sdmse.common.compose.icons.SdmIcons
 import eu.darken.sdmse.common.compose.icons.Shield
@@ -40,40 +39,54 @@ import eu.darken.sdmse.common.compose.icons.Shizuku
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.debug.DebugCardProvider
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * Which diagnostic result is currently shown in the bottom sheet. A single nullable value of this
  * type drives the sheet so the two test results can never fight over the same surface.
  */
 internal sealed interface DebugTestSheet {
-    data class Root(val result: DebugCardProvider.RootTestResult) : DebugTestSheet
-    data class Shizuku(val result: DebugCardProvider.ShizukuTestResult) : DebugTestSheet
+    data class Root(
+        val result: DebugCardProvider.RootTestResult,
+    ) : DebugTestSheet
+
+    data class Shizuku(
+        val result: DebugCardProvider.ShizukuTestResult,
+    ) : DebugTestSheet
 }
 
 /** Field label + tri-state value (true / false / unknown). */
-internal data class DebugStatus(val label: String, val state: Boolean?)
+internal data class DebugStatus(
+    val label: String,
+    val state: Boolean?,
+)
 
-internal fun DebugTestSheet.statuses(): List<DebugStatus> = when (this) {
-    is DebugTestSheet.Root -> listOf(
-        DebugStatus("Consent", result.hasUserConsent),
-        DebugStatus("Magisk granted", result.magiskGranted),
-    )
+internal fun DebugTestSheet.statuses(): List<DebugStatus> =
+    when (this) {
+        is DebugTestSheet.Root ->
+            listOf(
+                DebugStatus("Consent", result.hasUserConsent),
+                DebugStatus("Magisk granted", result.magiskGranted),
+            )
 
-    is DebugTestSheet.Shizuku -> listOf(
-        DebugStatus("Installed", result.isInstalled),
-        DebugStatus("Consent", result.hasUserConsent),
-        DebugStatus("Granted", result.isGranted),
-    )
-}
+        is DebugTestSheet.Shizuku ->
+            listOf(
+                DebugStatus("Installed", result.isInstalled),
+                DebugStatus("Consent", result.hasUserConsent),
+                DebugStatus("Granted", result.isGranted),
+            )
+    }
 
 /** Values that aren't yes/no, rendered as plain lines above the service output. */
-internal fun DebugTestSheet.details(): List<String> = when (this) {
-    is DebugTestSheet.Root -> emptyList()
-    is DebugTestSheet.Shizuku -> listOf(
-        "Backend: ${result.backend.label}",
-        "Server UID: ${result.serverUid ?: "unknown"}",
-    )
-}
+internal fun DebugTestSheet.details(): List<String> =
+    when (this) {
+        is DebugTestSheet.Root -> emptyList()
+        is DebugTestSheet.Shizuku ->
+            listOf(
+                "Backend: ${result.backend.label}",
+                "Server UID: ${result.serverUid ?: "unknown"}",
+            )
+    }
 
 @Composable
 internal fun DebugTestResultSheet(
@@ -81,14 +94,16 @@ internal fun DebugTestResultSheet(
     onDismiss: () -> Unit,
 ) {
     SdmModalBottomSheet(onDismiss = onDismiss) { dismiss ->
-        val (icon, title) = when (sheet) {
-            is DebugTestSheet.Root -> SdmIcons.Shield to "Root diagnostics"
-            is DebugTestSheet.Shizuku -> SdmIcons.Shizuku to "Shizuku diagnostics"
-        }
-        val output = when (sheet) {
-            is DebugTestSheet.Root -> sheet.result.serviceLaunched
-            is DebugTestSheet.Shizuku -> sheet.result.serviceLaunched
-        }
+        val (icon, title) =
+            when (sheet) {
+                is DebugTestSheet.Root -> SdmIcons.Shield to "Root diagnostics"
+                is DebugTestSheet.Shizuku -> SdmIcons.Shizuku to "Shizuku diagnostics"
+            }
+        val output =
+            when (sheet) {
+                is DebugTestSheet.Root -> sheet.result.serviceLaunched
+                is DebugTestSheet.Shizuku -> sheet.result.serviceLaunched
+            }
         DebugTestResultSheetContent(
             icon = icon,
             title = title,
@@ -110,11 +125,12 @@ private fun DebugTestResultSheetContent(
     onClose: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp)
-            .padding(bottom = 16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -178,26 +194,30 @@ private fun DebugTestResultSheetContent(
 
 @Composable
 internal fun DebugStatusChip(status: DebugStatus) {
-    val container = when (status.state) {
-        true -> MaterialTheme.colorScheme.primaryContainer
-        false -> MaterialTheme.colorScheme.errorContainer
-        null -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    val content = when (status.state) {
-        true -> MaterialTheme.colorScheme.onPrimaryContainer
-        false -> MaterialTheme.colorScheme.onErrorContainer
-        null -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val dot = when (status.state) {
-        true -> MaterialTheme.colorScheme.primary
-        false -> MaterialTheme.colorScheme.error
-        null -> MaterialTheme.colorScheme.outline
-    }
-    val word = when (status.state) {
-        true -> "yes"
-        false -> "no"
-        null -> "unknown"
-    }
+    val container =
+        when (status.state) {
+            true -> MaterialTheme.colorScheme.primaryContainer
+            false -> MaterialTheme.colorScheme.errorContainer
+            null -> MaterialTheme.colorScheme.surfaceVariant
+        }
+    val content =
+        when (status.state) {
+            true -> MaterialTheme.colorScheme.onPrimaryContainer
+            false -> MaterialTheme.colorScheme.onErrorContainer
+            null -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    val dot =
+        when (status.state) {
+            true -> MaterialTheme.colorScheme.primary
+            false -> MaterialTheme.colorScheme.error
+            null -> MaterialTheme.colorScheme.outline
+        }
+    val word =
+        when (status.state) {
+            true -> "yes"
+            false -> "no"
+            null -> "unknown"
+        }
     Surface(
         shape = RoundedCornerShape(8.dp),
         color = container,
@@ -208,10 +228,11 @@ internal fun DebugStatusChip(status: DebugStatus) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(dot),
+                modifier =
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(dot),
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
@@ -241,11 +262,12 @@ private fun DebugOutputBlock(output: String?) {
                 Text(
                     text = output.ifBlank { "(empty)" },
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 260.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 260.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(12.dp),
                 )
             }
         }
@@ -259,10 +281,11 @@ private fun DebugTestResultSheetOkPreview() {
         DebugTestResultSheetContent(
             icon = SdmIcons.Shield,
             title = "Root diagnostics",
-            statuses = listOf(
-                DebugStatus("Consent", true),
-                DebugStatus("Magisk granted", true),
-            ),
+            statuses =
+                listOf(
+                    DebugStatus("Consent", true),
+                    DebugStatus("Magisk granted", true),
+                ),
             details = emptyList(),
             output = "BaseCheck:\nOK\nShellOps 'whoami':\nroot",
             onClose = {},
@@ -277,11 +300,12 @@ private fun DebugTestResultSheetTimeoutPreview() {
         DebugTestResultSheetContent(
             icon = SdmIcons.Shizuku,
             title = "Shizuku diagnostics",
-            statuses = listOf(
-                DebugStatus("Installed", true),
-                DebugStatus("Consent", null),
-                DebugStatus("Granted", false),
-            ),
+            statuses =
+                listOf(
+                    DebugStatus("Installed", true),
+                    DebugStatus("Consent", null),
+                    DebugStatus("Granted", false),
+                ),
             details = listOf("Backend: Porter", "Server UID: 2000"),
             output = null,
             onClose = {},

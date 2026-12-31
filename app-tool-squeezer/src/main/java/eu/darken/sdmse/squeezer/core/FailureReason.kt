@@ -12,15 +12,16 @@ enum class FailureReason {
     UNKNOWN,
 }
 
-fun Throwable.toFailureReason(): FailureReason = when (this) {
-    is InsufficientStorageException -> FailureReason.INSUFFICIENT_STORAGE
-    is UnsupportedFormatException -> FailureReason.CODEC_UNSUPPORTED
-    // Must precede the `is IOException` branch — MetadataPreservationException is a subclass.
-    is MetadataPreservationException -> FailureReason.METADATA_UNPRESERVABLE
-    is CancellationException -> FailureReason.CANCELLED
-    is IOException -> FailureReason.IO_ERROR
-    else -> FailureReason.UNKNOWN
-}
+fun Throwable.toFailureReason(): FailureReason =
+    when (this) {
+        is InsufficientStorageException -> FailureReason.INSUFFICIENT_STORAGE
+        is UnsupportedFormatException -> FailureReason.CODEC_UNSUPPORTED
+        // Must precede the `is IOException` branch — MetadataPreservationException is a subclass.
+        is MetadataPreservationException -> FailureReason.METADATA_UNPRESERVABLE
+        is CancellationException -> FailureReason.CANCELLED
+        is IOException -> FailureReason.IO_ERROR
+        else -> FailureReason.UNKNOWN
+    }
 
 class InsufficientStorageException(
     val requiredBytes: Long,

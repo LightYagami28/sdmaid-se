@@ -47,9 +47,7 @@ inline fun <reified T> kotlinxReader(
 }
 
 @Suppress("UNCHECKED_CAST")
-inline fun <reified T> kotlinxWriter(
-    json: Json,
-): (T) -> Any? {
+inline fun <reified T> kotlinxWriter(json: Json): (T) -> Any? {
     val serializer = json.serializersModule.serializer(typeOf<T>()) as KSerializer<T>
     return { newValue: T ->
         newValue?.let { json.encodeToString(serializer, it) }

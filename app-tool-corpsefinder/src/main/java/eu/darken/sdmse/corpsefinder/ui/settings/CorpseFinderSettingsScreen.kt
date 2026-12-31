@@ -7,7 +7,6 @@ import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.LocalLibrary
 import androidx.compose.material.icons.twotone.PhotoLibrary
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.common.access.AccessState
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -37,9 +37,7 @@ import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.ui.R as UiR
 
 @Composable
-fun CorpseFinderSettingsScreenHost(
-    vm: CorpseFinderSettingsViewModel = hiltViewModel(),
-) {
+fun CorpseFinderSettingsScreenHost(vm: CorpseFinderSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -98,13 +96,14 @@ internal fun CorpseFinderSettingsScreen(
 
     val gateClick = rememberGateClickHandler(snackbarHostState)
     val rootGate = state.rootFilterGate.toSettingGate()
-    val rootBlockedMessage = stringResource(
-        if (state.rootAccess == AccessState.Declined) {
-            CommonR.string.access_blocked_root_declined
-        } else {
-            CommonR.string.access_blocked_root_unavailable
-        }
-    )
+    val rootBlockedMessage =
+        stringResource(
+            if (state.rootAccess == AccessState.Declined) {
+                CommonR.string.access_blocked_root_declined
+            } else {
+                CommonR.string.access_blocked_root_unavailable
+            },
+        )
     val onRootGateClick: () -> Unit = {
         gateClick(state.rootFilterGate, rootBlockedMessage, onRootFilterBadgeClick)
     }
@@ -303,12 +302,13 @@ internal fun CorpseFinderSettingsScreen(
 private fun CorpseFinderSettingsScreenPreviewRooted() {
     PreviewWrapper {
         CorpseFinderSettingsScreen(
-            state = CorpseFinderSettingsViewModel.State(
-                isPro = true,
-                isWatcherEnabled = true,
-                rootFilterGate = FeatureGateState.AVAILABLE,
-                isFilterPrivateDataAvailable = true,
-            ),
+            state =
+                CorpseFinderSettingsViewModel.State(
+                    isPro = true,
+                    isWatcherEnabled = true,
+                    rootFilterGate = FeatureGateState.AVAILABLE,
+                    isFilterPrivateDataAvailable = true,
+                ),
         )
     }
 }
@@ -318,10 +318,11 @@ private fun CorpseFinderSettingsScreenPreviewRooted() {
 private fun CorpseFinderSettingsScreenPreviewFree() {
     PreviewWrapper {
         CorpseFinderSettingsScreen(
-            state = CorpseFinderSettingsViewModel.State(
-                isPro = false,
-                isWatcherEnabled = false,
-            ),
+            state =
+                CorpseFinderSettingsViewModel.State(
+                    isPro = false,
+                    isWatcherEnabled = false,
+                ),
         )
     }
 }

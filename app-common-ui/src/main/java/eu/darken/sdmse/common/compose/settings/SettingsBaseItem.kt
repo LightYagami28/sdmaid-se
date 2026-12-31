@@ -49,25 +49,26 @@ fun SettingsBaseItem(
     content: @Composable (() -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            // Before combinedClickable so the requester/observer attach to the row's focus
-            // target. Keyed by title unless the caller overrides (rows with dynamic titles).
-            .dpadFocusMemoryItem(focusKey ?: title)
-            .combinedClickable(
-                enabled = enabled,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Before combinedClickable so the requester/observer attach to the row's focus
+                // target. Keyed by title unless the caller overrides (rows with dynamic titles).
+                .dpadFocusMemoryItem(focusKey ?: title)
+                .combinedClickable(
+                    enabled = enabled,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ).padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         val contentAlpha = if (enabled) 1f else 0.5f
         val hasIcon = icon != null || iconPainter != null
-        val tint = when {
-            iconTint != null -> iconTint.copy(alpha = iconTint.alpha * contentAlpha)
-            iconTinted -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f * contentAlpha)
-            else -> Color.Unspecified
-        }
+        val tint =
+            when {
+                iconTint != null -> iconTint.copy(alpha = iconTint.alpha * contentAlpha)
+                iconTinted -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f * contentAlpha)
+                else -> Color.Unspecified
+            }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -90,9 +91,10 @@ fun SettingsBaseItem(
             }
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = if (hasIcon) 16.dp else 0.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = if (hasIcon) 16.dp else 0.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -172,8 +174,9 @@ private fun SettingsBaseItemPreview() {
             SettingsBaseItem(
                 title = "Wykrywanie systemu operacyjnego",
                 value = "Automatyczne (domyślnie)",
-                subtitle = "Automatyzacja oparta na usłudze ułatwień dostępu może się nie powieść, " +
-                    "jeśli SD Maid nie wykryje poprawnie systemu operacyjnego.",
+                subtitle =
+                    "Automatyzacja oparta na usłudze ułatwień dostępu może się nie powieść, " +
+                        "jeśli SD Maid nie wykryje poprawnie systemu operacyjnego.",
                 onClick = {},
                 icon = Icons.TwoTone.Settings,
             )

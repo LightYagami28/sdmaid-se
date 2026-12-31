@@ -28,28 +28,33 @@ import testhelpers.coroutine.runTest2
 class CorpseFinderSettingsViewModelTest : BaseTest() {
     // The `.value(value: T)` setter is an extension that delegates to `DataStoreValue.update`.
     // Stub `update` to a no-op success so MockK can both succeed the call and verify it later.
-    private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =
+    private fun <T> rwDataStoreValue(
+        initial: T,
+        flow: Flow<T> = flowOf(initial),
+    ): DataStoreValue<T> =
         mockk<DataStoreValue<T>>().apply {
             every { this@apply.flow } returns flow
             coEvery { update(any()) } returns DataStoreValue.Updated(old = initial, new = initial)
         }
 
-    private fun cfState(rooted: Boolean = false): CorpseFinder.State = CorpseFinder.State(
-        data = null,
-        progress = null as Progress.Data?,
-        isFilterPrivateDataAvailable = rooted,
-        isFilterDalvikCacheAvailable = rooted,
-        isFilterArtProfilesAvailable = rooted,
-        isFilterAppLibrariesAvailable = rooted,
-        isFilterAppSourcesAvailable = rooted,
-        isFilterPrivateAppSourcesAvailable = rooted,
-        isFilterEncryptedAppResourcesAvailable = rooted,
-    )
+    private fun cfState(rooted: Boolean = false): CorpseFinder.State =
+        CorpseFinder.State(
+            data = null,
+            progress = null as Progress.Data?,
+            isFilterPrivateDataAvailable = rooted,
+            isFilterDalvikCacheAvailable = rooted,
+            isFilterArtProfilesAvailable = rooted,
+            isFilterAppLibrariesAvailable = rooted,
+            isFilterAppSourcesAvailable = rooted,
+            isFilterPrivateAppSourcesAvailable = rooted,
+            isFilterEncryptedAppResourcesAvailable = rooted,
+        )
 
-    private fun upgradeInfo(isPro: Boolean): UpgradeRepo.Info = mockk<UpgradeRepo.Info>().apply {
-        every { this@apply.isPro } returns isPro
-        every { isSettled } returns true
-    }
+    private fun upgradeInfo(isPro: Boolean): UpgradeRepo.Info =
+        mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+            every { isSettled } returns true
+        }
 
     private class Values(
         val isWatcherEnabled: DataStoreValue<Boolean>,
@@ -98,216 +103,234 @@ class CorpseFinderSettingsViewModelTest : BaseTest() {
         cfState: CorpseFinder.State = cfState(),
     ): Harness {
         val watcherFlow = MutableStateFlow(isWatcherEnabled)
-        val values = Values(
-            isWatcherEnabled = rwDataStoreValue(isWatcherEnabled, watcherFlow),
-            isWatcherAutoDeleteEnabled = rwDataStoreValue(isWatcherAutoDeleteEnabled),
-            includeRiskKeeper = rwDataStoreValue(includeRiskKeeper),
-            includeRiskCommon = rwDataStoreValue(includeRiskCommon),
-            filterSdcardEnabled = rwDataStoreValue(filterSdcard),
-            filterPublicMediaEnabled = rwDataStoreValue(filterPublicMedia),
-            filterPublicDataEnabled = rwDataStoreValue(filterPublicData),
-            filterPublicObbEnabled = rwDataStoreValue(filterPublicObb),
-            filterPrivateDataEnabled = rwDataStoreValue(filterPrivateData),
-            filterDalvikCacheEnabled = rwDataStoreValue(filterDalvikCache),
-            filterArtProfilesEnabled = rwDataStoreValue(filterArtProfiles),
-            filterAppLibEnabled = rwDataStoreValue(filterAppLib),
-            filterAppSourceEnabled = rwDataStoreValue(filterAppSource),
-            filterAppSourcePrivateEnabled = rwDataStoreValue(filterAppSourcePrivate),
-            filterAppSourceAsecEnabled = rwDataStoreValue(filterAppSourceAsec),
-        )
-        val settings = mockk<CorpseFinderSettings>().apply {
-            every { this@apply.isWatcherEnabled } returns values.isWatcherEnabled
-            every { this@apply.isWatcherAutoDeleteEnabled } returns values.isWatcherAutoDeleteEnabled
-            every { this@apply.includeRiskKeeper } returns values.includeRiskKeeper
-            every { this@apply.includeRiskCommon } returns values.includeRiskCommon
-            every { this@apply.filterSdcardEnabled } returns values.filterSdcardEnabled
-            every { this@apply.filterPublicMediaEnabled } returns values.filterPublicMediaEnabled
-            every { this@apply.filterPublicDataEnabled } returns values.filterPublicDataEnabled
-            every { this@apply.filterPublicObbEnabled } returns values.filterPublicObbEnabled
-            every { this@apply.filterPrivateDataEnabled } returns values.filterPrivateDataEnabled
-            every { this@apply.filterDalvikCacheEnabled } returns values.filterDalvikCacheEnabled
-            every { this@apply.filterArtProfilesEnabled } returns values.filterArtProfilesEnabled
-            every { this@apply.filterAppLibEnabled } returns values.filterAppLibEnabled
-            every { this@apply.filterAppSourceEnabled } returns values.filterAppSourceEnabled
-            every { this@apply.filterAppSourcePrivateEnabled } returns values.filterAppSourcePrivateEnabled
-            every { this@apply.filterAppSourceAsecEnabled } returns values.filterAppSourceAsecEnabled
-        }
-        val corpseFinder = mockk<CorpseFinder>().apply {
-            every { state } returns flowOf(cfState)
-        }
-        val upgradeRepo = mockk<UpgradeRepo>().apply {
-            every { upgradeInfo } returns flowOf(upgradeInfo(isPro = isPro))
-        }
-        val rootManager = mockk<RootManager>().apply {
-            every { accessState } returns flowOf(rootAccess)
-        }
+        val values =
+            Values(
+                isWatcherEnabled = rwDataStoreValue(isWatcherEnabled, watcherFlow),
+                isWatcherAutoDeleteEnabled = rwDataStoreValue(isWatcherAutoDeleteEnabled),
+                includeRiskKeeper = rwDataStoreValue(includeRiskKeeper),
+                includeRiskCommon = rwDataStoreValue(includeRiskCommon),
+                filterSdcardEnabled = rwDataStoreValue(filterSdcard),
+                filterPublicMediaEnabled = rwDataStoreValue(filterPublicMedia),
+                filterPublicDataEnabled = rwDataStoreValue(filterPublicData),
+                filterPublicObbEnabled = rwDataStoreValue(filterPublicObb),
+                filterPrivateDataEnabled = rwDataStoreValue(filterPrivateData),
+                filterDalvikCacheEnabled = rwDataStoreValue(filterDalvikCache),
+                filterArtProfilesEnabled = rwDataStoreValue(filterArtProfiles),
+                filterAppLibEnabled = rwDataStoreValue(filterAppLib),
+                filterAppSourceEnabled = rwDataStoreValue(filterAppSource),
+                filterAppSourcePrivateEnabled = rwDataStoreValue(filterAppSourcePrivate),
+                filterAppSourceAsecEnabled = rwDataStoreValue(filterAppSourceAsec),
+            )
+        val settings =
+            mockk<CorpseFinderSettings>().apply {
+                every { this@apply.isWatcherEnabled } returns values.isWatcherEnabled
+                every { this@apply.isWatcherAutoDeleteEnabled } returns values.isWatcherAutoDeleteEnabled
+                every { this@apply.includeRiskKeeper } returns values.includeRiskKeeper
+                every { this@apply.includeRiskCommon } returns values.includeRiskCommon
+                every { this@apply.filterSdcardEnabled } returns values.filterSdcardEnabled
+                every { this@apply.filterPublicMediaEnabled } returns values.filterPublicMediaEnabled
+                every { this@apply.filterPublicDataEnabled } returns values.filterPublicDataEnabled
+                every { this@apply.filterPublicObbEnabled } returns values.filterPublicObbEnabled
+                every { this@apply.filterPrivateDataEnabled } returns values.filterPrivateDataEnabled
+                every { this@apply.filterDalvikCacheEnabled } returns values.filterDalvikCacheEnabled
+                every { this@apply.filterArtProfilesEnabled } returns values.filterArtProfilesEnabled
+                every { this@apply.filterAppLibEnabled } returns values.filterAppLibEnabled
+                every { this@apply.filterAppSourceEnabled } returns values.filterAppSourceEnabled
+                every { this@apply.filterAppSourcePrivateEnabled } returns values.filterAppSourcePrivateEnabled
+                every { this@apply.filterAppSourceAsecEnabled } returns values.filterAppSourceAsecEnabled
+            }
+        val corpseFinder =
+            mockk<CorpseFinder>().apply {
+                every { state } returns flowOf(cfState)
+            }
+        val upgradeRepo =
+            mockk<UpgradeRepo>().apply {
+                every { upgradeInfo } returns flowOf(upgradeInfo(isPro = isPro))
+            }
+        val rootManager =
+            mockk<RootManager>().apply {
+                every { accessState } returns flowOf(rootAccess)
+            }
         val webpageTool = mockk<WebpageTool>(relaxed = true)
-        val vm = CorpseFinderSettingsViewModel(
-            dispatcherProvider = TestDispatcherProvider(),
-            settings = settings,
-            upgradeRepo = upgradeRepo,
-            corpseFinder = corpseFinder,
-            rootManager = rootManager,
-            webpageTool = webpageTool,
-        )
+        val vm =
+            CorpseFinderSettingsViewModel(
+                dispatcherProvider = TestDispatcherProvider(),
+                settings = settings,
+                upgradeRepo = upgradeRepo,
+                corpseFinder = corpseFinder,
+                rootManager = rootManager,
+                webpageTool = webpageTool,
+            )
         return Harness(vm, settings, values, watcherFlow, webpageTool)
     }
 
     @Test
-    fun `state passes through DataStore values when seeded with the production defaults`() = runTest2 {
-        // The harness defaults mirror the production defaults declared in CorpseFinderSettings.
-        // This test verifies the VM's combine() correctly threads each value into State; it
-        // does NOT validate the production defaults themselves (those would need a real
-        // DataStore). If CorpseFinderSettings flips a default, update this harness alongside.
-        val h = harness()
+    fun `state passes through DataStore values when seeded with the production defaults`() =
+        runTest2 {
+            // The harness defaults mirror the production defaults declared in CorpseFinderSettings.
+            // This test verifies the VM's combine() correctly threads each value into State; it
+            // does NOT validate the production defaults themselves (those would need a real
+            // DataStore). If CorpseFinderSettings flips a default, update this harness alongside.
+            val h = harness()
 
-        val state = h.vm.state.first()
-        state.isPro shouldBe false
-        state.isWatcherEnabled shouldBe false
-        state.isWatcherAutoDeleteEnabled shouldBe true
-        state.includeRiskKeeper shouldBe false
-        state.includeRiskCommon shouldBe false
-        state.filterSdcardEnabled shouldBe true
-        state.filterPublicMediaEnabled shouldBe true
-        state.filterPublicDataEnabled shouldBe true
-        state.filterPublicObbEnabled shouldBe false
-        state.filterPrivateDataEnabled shouldBe true
-        state.filterDalvikCacheEnabled shouldBe false
-        state.filterArtProfilesEnabled shouldBe false
-        state.filterAppLibEnabled shouldBe false
-        state.filterAppSourceEnabled shouldBe false
-        state.filterAppSourcePrivateEnabled shouldBe false
-        state.filterAppSourceAsecEnabled shouldBe false
-    }
-
-    @Test
-    fun `state reflects non-default DataStore values`() = runTest2 {
-        val h = harness(
-            isPro = true,
-            isWatcherEnabled = true,
-            isWatcherAutoDeleteEnabled = false,
-            includeRiskKeeper = true,
-            includeRiskCommon = true,
-            filterDalvikCache = true,
-            filterArtProfiles = true,
-            filterAppLib = true,
-            filterAppSource = true,
-            filterAppSourcePrivate = true,
-            filterAppSourceAsec = true,
-        )
-
-        val state = h.vm.state.first()
-        state.isPro shouldBe true
-        state.isWatcherEnabled shouldBe true
-        state.isWatcherAutoDeleteEnabled shouldBe false
-        state.includeRiskKeeper shouldBe true
-        state.includeRiskCommon shouldBe true
-        state.filterDalvikCacheEnabled shouldBe true
-        state.filterArtProfilesEnabled shouldBe true
-        state.filterAppLibEnabled shouldBe true
-        state.filterAppSourceEnabled shouldBe true
-        state.filterAppSourcePrivateEnabled shouldBe true
-        state.filterAppSourceAsecEnabled shouldBe true
-    }
+            val state = h.vm.state.first()
+            state.isPro shouldBe false
+            state.isWatcherEnabled shouldBe false
+            state.isWatcherAutoDeleteEnabled shouldBe true
+            state.includeRiskKeeper shouldBe false
+            state.includeRiskCommon shouldBe false
+            state.filterSdcardEnabled shouldBe true
+            state.filterPublicMediaEnabled shouldBe true
+            state.filterPublicDataEnabled shouldBe true
+            state.filterPublicObbEnabled shouldBe false
+            state.filterPrivateDataEnabled shouldBe true
+            state.filterDalvikCacheEnabled shouldBe false
+            state.filterArtProfilesEnabled shouldBe false
+            state.filterAppLibEnabled shouldBe false
+            state.filterAppSourceEnabled shouldBe false
+            state.filterAppSourcePrivateEnabled shouldBe false
+            state.filterAppSourceAsecEnabled shouldBe false
+        }
 
     @Test
-    fun `state surfaces root-gated filter availability from CorpseFinder state`() = runTest2 {
-        val h = harness(cfState = cfState(rooted = true))
+    fun `state reflects non-default DataStore values`() =
+        runTest2 {
+            val h =
+                harness(
+                    isPro = true,
+                    isWatcherEnabled = true,
+                    isWatcherAutoDeleteEnabled = false,
+                    includeRiskKeeper = true,
+                    includeRiskCommon = true,
+                    filterDalvikCache = true,
+                    filterArtProfiles = true,
+                    filterAppLib = true,
+                    filterAppSource = true,
+                    filterAppSourcePrivate = true,
+                    filterAppSourceAsec = true,
+                )
 
-        val state = h.vm.state.first()
-        state.isFilterPrivateDataAvailable shouldBe true
-    }
-
-    @Test
-    fun `setWatcherEnabled is blocked when not pro`() = runTest2 {
-        val h = harness(isPro = false)
-        h.vm.state.first() // prime state so isPro is observed
-
-        h.vm.setWatcherEnabled(true)
-        advanceUntilIdle()
-
-        coVerify(exactly = 0) { h.values.isWatcherEnabled.update(any()) }
-    }
-
-    @Test
-    fun `setWatcherEnabled writes through when pro`() = runTest2 {
-        val h = harness(isPro = true)
-        h.vm.state.first()
-
-        h.vm.setWatcherEnabled(true)
-        advanceUntilIdle()
-
-        val captured = slot<(Boolean) -> Boolean?>()
-        coVerify(exactly = 1) { h.values.isWatcherEnabled.update(capture(captured)) }
-        captured.captured(false) shouldBe true
-    }
-
-    @Test
-    fun `setIncludeRiskKeeper writes through`() = runTest2 {
-        val h = harness()
-
-        h.vm.setIncludeRiskKeeper(true)
-        advanceUntilIdle()
-
-        val captured = slot<(Boolean) -> Boolean?>()
-        coVerify(exactly = 1) { h.values.includeRiskKeeper.update(capture(captured)) }
-        captured.captured(false) shouldBe true
-    }
+            val state = h.vm.state.first()
+            state.isPro shouldBe true
+            state.isWatcherEnabled shouldBe true
+            state.isWatcherAutoDeleteEnabled shouldBe false
+            state.includeRiskKeeper shouldBe true
+            state.includeRiskCommon shouldBe true
+            state.filterDalvikCacheEnabled shouldBe true
+            state.filterArtProfilesEnabled shouldBe true
+            state.filterAppLibEnabled shouldBe true
+            state.filterAppSourceEnabled shouldBe true
+            state.filterAppSourcePrivateEnabled shouldBe true
+            state.filterAppSourceAsecEnabled shouldBe true
+        }
 
     @Test
-    fun `setIncludeRiskCommon writes through`() = runTest2 {
-        val h = harness()
+    fun `state surfaces root-gated filter availability from CorpseFinder state`() =
+        runTest2 {
+            val h = harness(cfState = cfState(rooted = true))
 
-        h.vm.setIncludeRiskCommon(true)
-        advanceUntilIdle()
-
-        val captured = slot<(Boolean) -> Boolean?>()
-        coVerify(exactly = 1) { h.values.includeRiskCommon.update(capture(captured)) }
-        captured.captured(false) shouldBe true
-    }
+            val state = h.vm.state.first()
+            state.isFilterPrivateDataAvailable shouldBe true
+        }
 
     @Test
-    fun `setFilterPrivateDataEnabled writes through`() = runTest2 {
-        val h = harness()
+    fun `setWatcherEnabled is blocked when not pro`() =
+        runTest2 {
+            val h = harness(isPro = false)
+            h.vm.state.first() // prime state so isPro is observed
 
-        h.vm.setFilterPrivateDataEnabled(false)
-        advanceUntilIdle()
+            h.vm.setWatcherEnabled(true)
+            advanceUntilIdle()
 
-        val captured = slot<(Boolean) -> Boolean?>()
-        coVerify(exactly = 1) { h.values.filterPrivateDataEnabled.update(capture(captured)) }
-        captured.captured(true) shouldBe false
-    }
-
-    @Test
-    fun `setFilterDalvikCacheEnabled writes through`() = runTest2 {
-        val h = harness()
-
-        h.vm.setFilterDalvikCacheEnabled(true)
-        advanceUntilIdle()
-
-        val captured = slot<(Boolean) -> Boolean?>()
-        coVerify(exactly = 1) { h.values.filterDalvikCacheEnabled.update(capture(captured)) }
-        captured.captured(false) shouldBe true
-    }
+            coVerify(exactly = 0) { h.values.isWatcherEnabled.update(any()) }
+        }
 
     @Test
-    fun `setWatcherAutoDeleteEnabled writes through`() = runTest2 {
-        val h = harness()
+    fun `setWatcherEnabled writes through when pro`() =
+        runTest2 {
+            val h = harness(isPro = true)
+            h.vm.state.first()
 
-        h.vm.setWatcherAutoDeleteEnabled(false)
-        advanceUntilIdle()
+            h.vm.setWatcherEnabled(true)
+            advanceUntilIdle()
 
-        val captured = slot<(Boolean) -> Boolean?>()
-        coVerify(exactly = 1) { h.values.isWatcherAutoDeleteEnabled.update(capture(captured)) }
-        captured.captured(true) shouldBe false
-    }
+            val captured = slot<(Boolean) -> Boolean?>()
+            coVerify(exactly = 1) { h.values.isWatcherEnabled.update(capture(captured)) }
+            captured.captured(false) shouldBe true
+        }
 
     @Test
-    fun `help opens the docs page`() = runTest2 {
-        val h = harness()
+    fun `setIncludeRiskKeeper writes through`() =
+        runTest2 {
+            val h = harness()
 
-        h.vm.onHelpClick()
+            h.vm.setIncludeRiskKeeper(true)
+            advanceUntilIdle()
 
-        verify(exactly = 1) { h.webpageTool.open("https://sdmse.darken.eu/corpsefinder") }
-    }
+            val captured = slot<(Boolean) -> Boolean?>()
+            coVerify(exactly = 1) { h.values.includeRiskKeeper.update(capture(captured)) }
+            captured.captured(false) shouldBe true
+        }
+
+    @Test
+    fun `setIncludeRiskCommon writes through`() =
+        runTest2 {
+            val h = harness()
+
+            h.vm.setIncludeRiskCommon(true)
+            advanceUntilIdle()
+
+            val captured = slot<(Boolean) -> Boolean?>()
+            coVerify(exactly = 1) { h.values.includeRiskCommon.update(capture(captured)) }
+            captured.captured(false) shouldBe true
+        }
+
+    @Test
+    fun `setFilterPrivateDataEnabled writes through`() =
+        runTest2 {
+            val h = harness()
+
+            h.vm.setFilterPrivateDataEnabled(false)
+            advanceUntilIdle()
+
+            val captured = slot<(Boolean) -> Boolean?>()
+            coVerify(exactly = 1) { h.values.filterPrivateDataEnabled.update(capture(captured)) }
+            captured.captured(true) shouldBe false
+        }
+
+    @Test
+    fun `setFilterDalvikCacheEnabled writes through`() =
+        runTest2 {
+            val h = harness()
+
+            h.vm.setFilterDalvikCacheEnabled(true)
+            advanceUntilIdle()
+
+            val captured = slot<(Boolean) -> Boolean?>()
+            coVerify(exactly = 1) { h.values.filterDalvikCacheEnabled.update(capture(captured)) }
+            captured.captured(false) shouldBe true
+        }
+
+    @Test
+    fun `setWatcherAutoDeleteEnabled writes through`() =
+        runTest2 {
+            val h = harness()
+
+            h.vm.setWatcherAutoDeleteEnabled(false)
+            advanceUntilIdle()
+
+            val captured = slot<(Boolean) -> Boolean?>()
+            coVerify(exactly = 1) { h.values.isWatcherAutoDeleteEnabled.update(capture(captured)) }
+            captured.captured(true) shouldBe false
+        }
+
+    @Test
+    fun `help opens the docs page`() =
+        runTest2 {
+            val h = harness()
+
+            h.vm.onHelpClick()
+
+            verify(exactly = 1) { h.webpageTool.open("https://sdmse.darken.eu/corpsefinder") }
+        }
 }

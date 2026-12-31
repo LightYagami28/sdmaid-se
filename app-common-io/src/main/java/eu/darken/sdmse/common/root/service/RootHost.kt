@@ -23,34 +23,40 @@ import java.io.File
 import java.util.concurrent.TimeoutException
 import javax.inject.Inject
 
-
 /**
  * This class' main method will be launched as root. You can access any other class from your
  * package, but not instances - this is a separate process from the UI.
  */
 @Keep
 @SuppressLint("UnsafeDynamicallyLoadedCode")
-class RootHost(_args: List<String>) : HasSharedResource<Any>, BaseRootHost("$TAG#${hashCode()}", _args) {
+class RootHost(
+    _args: List<String>,
+) : BaseRootHost("$TAG#${hashCode()}", _args),
+    HasSharedResource<Any> {
     override val sharedResource = SharedResource.createKeepAlive(iTag, hostScope)
 
     lateinit var component: RootComponent
 
     @Inject lateinit var sharedShell: SharedShell
+
     @Inject lateinit var serviceHost: Lazy<RootServiceHost>
+
     @Inject lateinit var rootIpcFactory: RootIPC.Factory
 
     override suspend fun onInit() {
-        component = DaggerRootComponent.builder().application(systemContext).build().also {
-            it.inject(this)
-        }
+        component =
+            DaggerRootComponent.builder().application(systemContext).build().also {
+                it.inject(this)
+            }
     }
 
     override suspend fun onExecute() {
         log(iTag) { "Starting IPC connection via $rootIpcFactory" }
-        val ipc = rootIpcFactory.create(
-            initArgs = initOptions,
-            userProvidedBinder = serviceHost.get(),
-        )
+        val ipc =
+            rootIpcFactory.create(
+                initArgs = initOptions,
+                userProvidedBinder = serviceHost.get(),
+            )
         log(iTag) { "IPC created: $ipc" }
 
         var currentFileLogger: FileLogger? = null
@@ -68,10 +74,11 @@ class RootHost(_args: List<String>) : HasSharedResource<Any>, BaseRootHost("$TAG
 
                 if (options.recorderPath != null && currentFileLogger == null) {
                     val path = File(options.recorderPath!!, "root.log")
-                    val logger = FileLogger(path).also {
-                        currentFileLogger = it
-                        it.start()
-                    }
+                    val logger =
+                        FileLogger(path).also {
+                            currentFileLogger = it
+                            it.start()
+                        }
                     Logging.install(logger)
                     log(TAG) { "FileLogger installed" }
                 } else if (options.recorderPath == null && currentFileLogger != null) {
@@ -83,8 +90,7 @@ class RootHost(_args: List<String>) : HasSharedResource<Any>, BaseRootHost("$TAG
                 Bugs.isDebug = options.isDebug
                 Bugs.isTrace = options.isTrace
                 Bugs.isDryRun = options.isDryRun
-            }
-            .launchIn(hostScope)
+            }.launchIn(hostScope)
 
         val keepAliveToken: Resource<*> = sharedResource.get()
 

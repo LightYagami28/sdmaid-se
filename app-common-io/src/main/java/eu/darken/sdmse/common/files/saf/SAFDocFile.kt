@@ -28,11 +28,10 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.time.Instant
 
-
 data class SAFDocFile(
     private val context: Context,
     private val resolver: ContentResolver,
-    val uri: Uri
+    val uri: Uri,
 ) {
     val name: String?
         get() = queryForString(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
@@ -54,8 +53,9 @@ data class SAFDocFile(
      */
     @SuppressLint("Recycle")
     fun existsStrict(): Boolean {
-        val client = resolver.acquireUnstableContentProviderClient(uri)
-            ?: throw IOException("provider unavailable for $uri")
+        val client =
+            resolver.acquireUnstableContentProviderClient(uri)
+                ?: throw IOException("provider unavailable for $uri")
 
         return try {
             client
@@ -81,8 +81,9 @@ data class SAFDocFile(
      */
     @SuppressLint("Recycle")
     fun readDisplayNameStrict(): String? {
-        val client = resolver.acquireUnstableContentProviderClient(uri)
-            ?: throw IOException("provider unavailable for $uri")
+        val client =
+            resolver.acquireUnstableContentProviderClient(uri)
+                ?: throw IOException("provider unavailable for $uri")
 
         return try {
             client
@@ -124,7 +125,9 @@ data class SAFDocFile(
                 return true
             }
 
-            if (DocumentsContract.Document.MIME_TYPE_DIR == mimeType && flags and DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE != 0) {
+            if (DocumentsContract.Document.MIME_TYPE_DIR == mimeType &&
+                flags and DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE != 0
+            ) {
                 // Directories that allow create considered writable
                 return true
             } else if (!TextUtils.isEmpty(mimeType) && flags and DocumentsContract.Document.FLAG_SUPPORTS_WRITE != 0) {
@@ -152,11 +155,12 @@ data class SAFDocFile(
     val length: Long
         get() = queryForLong(DocumentsContract.Document.COLUMN_SIZE) ?: 0
 
-    fun createDirectory(name: String): SAFDocFile {
-        return createFile(DocumentsContract.Document.MIME_TYPE_DIR, name)
-    }
+    fun createDirectory(name: String): SAFDocFile = createFile(DocumentsContract.Document.MIME_TYPE_DIR, name)
 
-    fun createFile(mimeType: String, name: String): SAFDocFile {
+    fun createFile(
+        mimeType: String,
+        name: String,
+    ): SAFDocFile {
         val newFileUri = DocumentsContract.createDocument(resolver, uri, mimeType, name)
         requireNotNull(newFileUri) { "createFile(mimeType=$mimeType, name=$name) failed for $uri" }
         return SAFDocFile(context, resolver, newFileUri)
@@ -168,17 +172,20 @@ data class SAFDocFile(
         val childrenUri: Uri =
             DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getDocumentId(uri))
 
-        val foundUris = resolver.query(
-            childrenUri,
-            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
-            "${DocumentsContract.Document.COLUMN_DISPLAY_NAME}=?",
-            arrayOf(name),
-            null
-        )?.useQuietly { cursor ->
-            cursor.asSequence()
-                .map { Pair(it.getString(0), it.getString(1)) }
-                .toList()
-        }
+        val foundUris =
+            resolver
+                .query(
+                    childrenUri,
+                    arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                    "${DocumentsContract.Document.COLUMN_DISPLAY_NAME}=?",
+                    arrayOf(name),
+                    null,
+                )?.useQuietly { cursor ->
+                    cursor
+                        .asSequence()
+                        .map { Pair(it.getString(0), it.getString(1)) }
+                        .toList()
+                }
 
         requireNotNull(foundUris) { "Unable to query for $name in $uri" }
 
@@ -187,18 +194,21 @@ data class SAFDocFile(
         return SAFDocFile(context, resolver, DocumentsContract.buildDocumentUriUsingTree(uri, pair.first))
     }
 
-    @SuppressLint("Recycle") fun listFiles(): List<SAFDocFile> {
+    @SuppressLint("Recycle")
+    fun listFiles(): List<SAFDocFile> {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getDocumentId(uri))
 
-        val foundUris = resolver.query(
-            childrenUri,
-            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
-            null,
-            null,
-            null
-        )?.useQuietly { cursor ->
-            cursor.asSequence().map { DocumentsContract.buildDocumentUriUsingTree(uri, it.getString(0)) }.toList()
-        }
+        val foundUris =
+            resolver
+                .query(
+                    childrenUri,
+                    arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
+                    null,
+                    null,
+                    null,
+                )?.useQuietly { cursor ->
+                    cursor.asSequence().map { DocumentsContract.buildDocumentUriUsingTree(uri, it.getString(0)) }.toList()
+                }
 
         requireNotNull(foundUris) { "Unable to list files for $uri" }
 
@@ -217,15 +227,17 @@ data class SAFDocFile(
     fun listChildDisplayNames(): Set<String> {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getDocumentId(uri))
 
-        val names = resolver.query(
-            childrenUri,
-            arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
-            null,
-            null,
-            null
-        )?.useQuietly { cursor ->
-            cursor.asSequence().mapNotNull { it.getString(0) }.toSet()
-        }
+        val names =
+            resolver
+                .query(
+                    childrenUri,
+                    arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                    null,
+                    null,
+                    null,
+                )?.useQuietly { cursor ->
+                    cursor.asSequence().mapNotNull { it.getString(0) }.toSet()
+                }
 
         requireNotNull(names) { "Unable to list child names for $uri" }
 
@@ -243,83 +255,86 @@ data class SAFDocFile(
     fun hasChildren(): Boolean {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getDocumentId(uri))
 
-        val cursor = resolver.query(
-            childrenUri,
-            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
-            null,
-            null,
-            null
-        )
+        val cursor =
+            resolver.query(
+                childrenUri,
+                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
+                null,
+                null,
+                null,
+            )
 
         requireNotNull(cursor) { "Unable to list files for $uri" }
 
         return cursor.useQuietly { it.moveToFirst() }
     }
 
-    fun delete(dryRun: Boolean = Bugs.isDryRun): Boolean = try {
-        if (dryRun) {
-            log(SAFGateway.TAG, INFO) { "DRYRUN: Not deleting $uri" }
-            exists
-        } else {
-            DocumentsContract.deleteDocument(resolver, uri)
-        }
-    } catch (e: IllegalArgumentException) {
-        if (e.message?.contains(FileNotFoundException::class.simpleName!!) == true) false else throw e
-    }
-
-    fun setLastModified(lastModified: Instant): Boolean = try {
-        val updateValues = ContentValues()
-        updateValues.put(DocumentsContract.Document.COLUMN_LAST_MODIFIED, lastModified.toEpochMilli())
-        val updated: Int = resolver.update(uri, updateValues, null, null)
-        updated == 1
-    } catch (e: Exception) {
-        log(SAFGateway.TAG, WARN) {
-            "setLastModified(lastModified=$lastModified) failed on $this: ${e.asLog()}"
-        }
-        false
-    }
-
-    fun setPermissions(permissions: Permissions): Boolean = openPFD(resolver, FileMode.WRITE).use { pfd ->
+    fun delete(dryRun: Boolean = Bugs.isDryRun): Boolean =
         try {
-            Os.fchmod(pfd.fileDescriptor, permissions.mode)
-            true
+            if (dryRun) {
+                log(SAFGateway.TAG, INFO) { "DRYRUN: Not deleting $uri" }
+                exists
+            } else {
+                DocumentsContract.deleteDocument(resolver, uri)
+            }
+        } catch (e: IllegalArgumentException) {
+            if (e.message?.contains(FileNotFoundException::class.simpleName!!) == true) false else throw e
+        }
+
+    fun setLastModified(lastModified: Instant): Boolean =
+        try {
+            val updateValues = ContentValues()
+            updateValues.put(DocumentsContract.Document.COLUMN_LAST_MODIFIED, lastModified.toEpochMilli())
+            val updated: Int = resolver.update(uri, updateValues, null, null)
+            updated == 1
         } catch (e: Exception) {
-            log(SAFGateway.TAG, WARN) { "setPermissions(permissions=$permissions) failed on $this: ${e.asLog()}" }
+            log(SAFGateway.TAG, WARN) {
+                "setLastModified(lastModified=$lastModified) failed on $this: ${e.asLog()}"
+            }
             false
         }
-    }
 
-    fun setOwnership(ownership: Ownership): Boolean = openPFD(resolver, FileMode.WRITE).use { pfd ->
-        try {
-            Os.fchown(pfd.fileDescriptor, ownership.userId.toInt(), ownership.groupId.toInt())
-            true
-        } catch (e: Exception) {
-            log(SAFGateway.TAG, WARN) { "setOwnership(ownership=$ownership) failed on $this: ${e.asLog()}" }
-            false
+    fun setPermissions(permissions: Permissions): Boolean =
+        openPFD(resolver, FileMode.WRITE).use { pfd ->
+            try {
+                Os.fchmod(pfd.fileDescriptor, permissions.mode)
+                true
+            } catch (e: Exception) {
+                log(SAFGateway.TAG, WARN) { "setPermissions(permissions=$permissions) failed on $this: ${e.asLog()}" }
+                false
+            }
         }
-    }
 
-    fun fstat(): StructStat? {
-        return try {
+    fun setOwnership(ownership: Ownership): Boolean =
+        openPFD(resolver, FileMode.WRITE).use { pfd ->
+            try {
+                Os.fchown(pfd.fileDescriptor, ownership.userId.toInt(), ownership.groupId.toInt())
+                true
+            } catch (e: Exception) {
+                log(SAFGateway.TAG, WARN) { "setOwnership(ownership=$ownership) failed on $this: ${e.asLog()}" }
+                false
+            }
+        }
+
+    fun fstat(): StructStat? =
+        try {
             val pfd = openPFD(resolver, FileMode.READ)
             pfd.use { Os.fstat(pfd.fileDescriptor) }
         } catch (e: Exception) {
             log(SAFGateway.TAG, WARN) { "Failed to fstat SAFPath: $this: ${e.asLog()}" }
             null
         }
-    }
 
-    fun openPFD(contentResolver: ContentResolver, mode: FileMode): ParcelFileDescriptor {
-        return contentResolver.openFileDescriptor(uri, mode.value) ?: throw IOException("Couldn't open $uri")
-    }
+    fun openPFD(
+        contentResolver: ContentResolver,
+        mode: FileMode,
+    ): ParcelFileDescriptor = contentResolver.openFileDescriptor(uri, mode.value) ?: throw IOException("Couldn't open $uri")
 
-    private fun hasPermission(
-        flag: Int
-    ): Boolean = context.checkCallingOrSelfUriPermission(uri, flag) == PackageManager.PERMISSION_GRANTED
+    private fun hasPermission(flag: Int): Boolean = context.checkCallingOrSelfUriPermission(uri, flag) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("Recycle")
-    private fun queryForString(column: String): String? {
-        return try {
+    private fun queryForString(column: String): String? =
+        try {
             resolver.query(uri, arrayOf(column), null, null, null).useQuietly { c ->
                 if (c != null && c.moveToFirst() && !c.isNull(0)) {
                     c.getString(0)
@@ -333,11 +348,10 @@ data class SAFDocFile(
             }
             null
         }
-    }
 
     @SuppressLint("Recycle")
-    private fun queryForLong(column: String): Long? {
-        return try {
+    private fun queryForLong(column: String): Long? =
+        try {
             resolver.query(uri, arrayOf(column), null, null, null).useQuietly { c ->
                 if (c != null && c.moveToFirst() && !c.isNull(0)) {
                     c.getLong(0)
@@ -349,41 +363,46 @@ data class SAFDocFile(
             log(SAFGateway.TAG + ":SAFDocFile", WARN) { "queryForLong(column=$column): ${e.asLog()}" }
             null
         }
-    }
 
-    override fun toString(): String {
-        return "SAFDocFile(uri=$uri)"
-    }
+    override fun toString(): String = "SAFDocFile(uri=$uri)"
 
     companion object {
-
-        fun buildTreeUri(baseUri: Uri, crumbs: List<String>): Uri {
-            val uriBuilder = StringBuilder().apply {
-                append(baseUri)
-                append("/document/")
-                append(Uri.encode(DocumentsContract.getTreeDocumentId(baseUri)))
-                if (crumbs.isNotEmpty() && !this.endsWith(Uri.encode(File.separator))) {
-                    append(Uri.encode(File.separator))
+        fun buildTreeUri(
+            baseUri: Uri,
+            crumbs: List<String>,
+        ): Uri {
+            val uriBuilder =
+                StringBuilder().apply {
+                    append(baseUri)
+                    append("/document/")
+                    append(Uri.encode(DocumentsContract.getTreeDocumentId(baseUri)))
+                    if (crumbs.isNotEmpty() && !this.endsWith(Uri.encode(File.separator))) {
+                        append(Uri.encode(File.separator))
+                    }
+                    crumbs.forEachIndexed { index, crumb ->
+                        // By position, not by value: a later crumb may repeat the first one
+                        if (index != 0) append(Uri.encode(File.separator))
+                        append(Uri.encode(crumb))
+                    }
                 }
-                crumbs.forEachIndexed { index, crumb ->
-                    // By position, not by value: a later crumb may repeat the first one
-                    if (index != 0) append(Uri.encode(File.separator))
-                    append(Uri.encode(crumb))
-                }
-            }
             return uriBuilder.toString().toUri()
         }
 
-        fun fromTreeUri(context: Context, contentResolver: ContentResolver, treeUri: Uri): SAFDocFile {
-            val documentId = if (DocumentsContract.isDocumentUri(context, treeUri)) {
-                DocumentsContract.getDocumentId(treeUri)
-            } else {
-                DocumentsContract.getTreeDocumentId(treeUri)
-            }
+        fun fromTreeUri(
+            context: Context,
+            contentResolver: ContentResolver,
+            treeUri: Uri,
+        ): SAFDocFile {
+            val documentId =
+                if (DocumentsContract.isDocumentUri(context, treeUri)) {
+                    DocumentsContract.getDocumentId(treeUri)
+                } else {
+                    DocumentsContract.getTreeDocumentId(treeUri)
+                }
             return SAFDocFile(
                 context,
                 contentResolver,
-                DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
+                DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId),
             )
         }
     }

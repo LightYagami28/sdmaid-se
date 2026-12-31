@@ -25,18 +25,21 @@ internal fun DashboardCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val cardModifier = modifier
-        .fillMaxWidth()
-        .padding(horizontal = 8.dp, vertical = 8.dp)
-    val colors = CardDefaults.cardColors(
-        containerColor = containerColor,
-        contentColor = contentColorFor(containerColor),
-    )
+    val cardModifier =
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 8.dp)
+    val colors =
+        CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = contentColorFor(containerColor),
+        )
     val cardContent: @Composable ColumnScope.() -> Unit = {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
             content = content,
         )
     }

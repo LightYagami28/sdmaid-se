@@ -135,18 +135,20 @@ fun SdmScaffold(
 private fun Modifier.bridgeIntoContent(
     contentFocus: FocusRequester,
     directions: List<FocusDirection>,
-): Modifier = onKeyEvent { event ->
-    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-    val direction = when (event.key) {
-        Key.DirectionUp -> FocusDirection.Up
-        Key.DirectionDown -> FocusDirection.Down
-        Key.DirectionLeft -> FocusDirection.Left
-        Key.DirectionRight -> FocusDirection.Right
-        else -> return@onKeyEvent false
+): Modifier =
+    onKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+        val direction =
+            when (event.key) {
+                Key.DirectionUp -> FocusDirection.Up
+                Key.DirectionDown -> FocusDirection.Down
+                Key.DirectionLeft -> FocusDirection.Left
+                Key.DirectionRight -> FocusDirection.Right
+                else -> return@onKeyEvent false
+            }
+        if (direction !in directions) return@onKeyEvent false
+        contentFocus.requestFocus(direction)
     }
-    if (direction !in directions) return@onKeyEvent false
-    contentFocus.requestFocus(direction)
-}
 
 @Preview2
 @Composable

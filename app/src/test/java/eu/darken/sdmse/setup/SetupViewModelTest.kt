@@ -7,13 +7,13 @@ import android.provider.Settings
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.adb.shizuku.AdbBackend
+import eu.darken.sdmse.common.adb.shizuku.ShizukuServiceState
+import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.setup.inventory.InventorySetupCardItem
 import eu.darken.sdmse.setup.inventory.InventorySetupModule
 import eu.darken.sdmse.setup.root.RootSetupCardItem
 import eu.darken.sdmse.setup.root.RootSetupModule
-import eu.darken.sdmse.common.adb.shizuku.AdbBackend
-import eu.darken.sdmse.common.adb.shizuku.ShizukuServiceState
-import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.setup.shizuku.AdbManagerInstallGuide
 import eu.darken.sdmse.setup.shizuku.ShizukuSetupCardItem
 import eu.darken.sdmse.setup.shizuku.ShizukuSetupModule
@@ -54,11 +54,12 @@ class SetupViewModelTest : BaseTest() {
     private val shizukuSetupModule: ShizukuSetupModule = mockk(relaxed = true)
 
     // Stands in for whichever flavor binding is compiled: the test source set sees neither impl.
-    private val installGuide = object : AdbManagerInstallGuide {
-        override val labelRes = R.string.setup_shizuku_install_manager_label
-        override val url = "https://example.test/install"
-        override val porterHelpUrl = "https://example.test/help"
-    }
+    private val installGuide =
+        object : AdbManagerInstallGuide {
+            override val labelRes = R.string.setup_shizuku_install_manager_label
+            override val url = "https://example.test/install"
+            override val porterHelpUrl = "https://example.test/help"
+        }
 
     @Before
     fun setup() {
@@ -71,30 +72,32 @@ class SetupViewModelTest : BaseTest() {
     }
 
     private fun setupState(vararg moduleStates: SetupModule.State) {
-        every { setupManager.state } returns flowOf(
-            SetupManager.State(
-                moduleStates = moduleStates.toList(),
-                isDismissed = false,
-                isHealerWorking = false,
+        every { setupManager.state } returns
+            flowOf(
+                SetupManager.State(
+                    moduleStates = moduleStates.toList(),
+                    isDismissed = false,
+                    isHealerWorking = false,
+                ),
             )
-        )
     }
 
-    private fun buildVm() = SetupViewModel(
-        handle = SavedStateHandle(),
-        dispatcherProvider = TestDispatcherProvider(testDispatcher),
-        context = ApplicationProvider.getApplicationContext<Context>(),
-        setupManager = setupManager,
-        storageSetupModule = mockk(relaxed = true),
-        safSetupModule = mockk(relaxed = true),
-        automationSetupModule = mockk(relaxed = true),
-        webpageTool = mockk(relaxed = true),
-        rootSetupModule = rootSetupModule,
-        shizukuSetupModule = shizukuSetupModule,
-        inventorySetupModule = inventorySetupModule,
-        deviceDetective = mockk(relaxed = true),
-        adbManagerInstallGuide = installGuide,
-    )
+    private fun buildVm() =
+        SetupViewModel(
+            handle = SavedStateHandle(),
+            dispatcherProvider = TestDispatcherProvider(testDispatcher),
+            context = ApplicationProvider.getApplicationContext<Context>(),
+            setupManager = setupManager,
+            storageSetupModule = mockk(relaxed = true),
+            safSetupModule = mockk(relaxed = true),
+            automationSetupModule = mockk(relaxed = true),
+            webpageTool = mockk(relaxed = true),
+            rootSetupModule = rootSetupModule,
+            shizukuSetupModule = shizukuSetupModule,
+            inventorySetupModule = inventorySetupModule,
+            deviceDetective = mockk(relaxed = true),
+            adbManagerInstallGuide = installGuide,
+        )
 
     @Test
     fun `shizuku card open falls back to the app info page without a launcher entry`() =
@@ -117,88 +120,95 @@ class SetupViewModelTest : BaseTest() {
             advanceUntilIdle()
 
             val cards = vm.uiState.value.shouldBeInstanceOf<SetupUiState.Cards>()
-            cards.items.filterIsInstance<ShizukuSetupCardItem>().single().onOpen()
+            cards.items
+                .filterIsInstance<ShizukuSetupCardItem>()
+                .single()
+                .onOpen()
             advanceUntilIdle()
 
-            val started = shadowOf(ApplicationProvider.getApplicationContext<Application>())
-                .nextStartedActivity
+            val started =
+                shadowOf(ApplicationProvider.getApplicationContext<Application>())
+                    .nextStartedActivity
             started.shouldNotBeNull()
             started.action shouldBe Settings.ACTION_APPLICATION_DETAILS_SETTINGS
             started.data?.schemeSpecificPart shouldBe "moe.shizuku.privileged.api"
         }
 
     @Test
-    fun `root card retry refreshes the root setup module`() = runTest2(context = testDispatcher) {
-        setupState(
-            RootSetupModule.Result(
-                useRoot = true,
-                isInstalled = true,
-                ourService = false,
-            ),
-        )
-        val vm = buildVm()
+    fun `root card retry refreshes the root setup module`() =
+        runTest2(context = testDispatcher) {
+            setupState(
+                RootSetupModule.Result(
+                    useRoot = true,
+                    isInstalled = true,
+                    ourService = false,
+                ),
+            )
+            val vm = buildVm()
 
-        // Keep the render state subscribed, otherwise WhileSubscribed never runs the upstream.
-        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.uiState.collect() }
-        advanceUntilIdle()
+            // Keep the render state subscribed, otherwise WhileSubscribed never runs the upstream.
+            backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.uiState.collect() }
+            advanceUntilIdle()
 
-        val cards = vm.uiState.value.shouldBeInstanceOf<SetupUiState.Cards>()
-        val rootCard = cards.items.filterIsInstance<RootSetupCardItem>().single()
+            val cards = vm.uiState.value.shouldBeInstanceOf<SetupUiState.Cards>()
+            val rootCard = cards.items.filterIsInstance<RootSetupCardItem>().single()
 
-        rootCard.onRetry()
-        advanceUntilIdle()
+            rootCard.onRetry()
+            advanceUntilIdle()
 
-        coVerify(exactly = 1) { rootSetupModule.refresh() }
-    }
-
-    @Test
-    fun `inventory card retry refreshes the inventory setup module`() = runTest2(context = testDispatcher) {
-        setupState(
-            InventorySetupModule.Result(
-                missingPermission = emptySet(),
-                access = InventorySetupModule.InventoryAccess.ProbeFailed,
-                settingsIntent = Intent(),
-            ),
-        )
-        val vm = buildVm()
-
-        // Keep the render state subscribed, otherwise WhileSubscribed never runs the upstream.
-        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.uiState.collect() }
-        advanceUntilIdle()
-
-        val cards = vm.uiState.value.shouldBeInstanceOf<SetupUiState.Cards>()
-        val inventoryCard = cards.items.filterIsInstance<InventorySetupCardItem>().single()
-
-        inventoryCard.onRetry()
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) { inventorySetupModule.refresh() }
-    }
+            coVerify(exactly = 1) { rootSetupModule.refresh() }
+        }
 
     @Test
-    fun `shizuku card grant access asks the shizuku setup module`() = runTest2(context = testDispatcher) {
-        setupState(
-            ShizukuSetupModule.Result(
-                pkg = "eu.darken.porter".toPkgId(),
-                useShizuku = true,
-                isInstalled = true,
-                serviceState = ShizukuServiceState.PermissionDenied(permanently = false),
-                backend = AdbBackend.PORTER,
-                managerLabel = "Porter",
-            ),
-        )
-        val vm = buildVm()
+    fun `inventory card retry refreshes the inventory setup module`() =
+        runTest2(context = testDispatcher) {
+            setupState(
+                InventorySetupModule.Result(
+                    missingPermission = emptySet(),
+                    access = InventorySetupModule.InventoryAccess.ProbeFailed,
+                    settingsIntent = Intent(),
+                ),
+            )
+            val vm = buildVm()
 
-        // Keep the render state subscribed, otherwise WhileSubscribed never runs the upstream.
-        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.uiState.collect() }
-        advanceUntilIdle()
+            // Keep the render state subscribed, otherwise WhileSubscribed never runs the upstream.
+            backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.uiState.collect() }
+            advanceUntilIdle()
 
-        val cards = vm.uiState.value.shouldBeInstanceOf<SetupUiState.Cards>()
-        val shizukuCard = cards.items.filterIsInstance<ShizukuSetupCardItem>().single()
+            val cards = vm.uiState.value.shouldBeInstanceOf<SetupUiState.Cards>()
+            val inventoryCard = cards.items.filterIsInstance<InventorySetupCardItem>().single()
 
-        shizukuCard.onGrantAccess()
-        advanceUntilIdle()
+            inventoryCard.onRetry()
+            advanceUntilIdle()
 
-        coVerify(exactly = 1) { shizukuSetupModule.grantAccess() }
-    }
+            coVerify(exactly = 1) { inventorySetupModule.refresh() }
+        }
+
+    @Test
+    fun `shizuku card grant access asks the shizuku setup module`() =
+        runTest2(context = testDispatcher) {
+            setupState(
+                ShizukuSetupModule.Result(
+                    pkg = "eu.darken.porter".toPkgId(),
+                    useShizuku = true,
+                    isInstalled = true,
+                    serviceState = ShizukuServiceState.PermissionDenied(permanently = false),
+                    backend = AdbBackend.PORTER,
+                    managerLabel = "Porter",
+                ),
+            )
+            val vm = buildVm()
+
+            // Keep the render state subscribed, otherwise WhileSubscribed never runs the upstream.
+            backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.uiState.collect() }
+            advanceUntilIdle()
+
+            val cards = vm.uiState.value.shouldBeInstanceOf<SetupUiState.Cards>()
+            val shizukuCard = cards.items.filterIsInstance<ShizukuSetupCardItem>().single()
+
+            shizukuCard.onGrantAccess()
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { shizukuSetupModule.grantAccess() }
+        }
 }

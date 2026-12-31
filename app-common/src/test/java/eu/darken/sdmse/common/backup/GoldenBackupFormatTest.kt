@@ -12,7 +12,6 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
@@ -31,11 +30,16 @@ import java.time.Instant
 class GoldenBackupFormatTest : BaseTest() {
     private val json = Json { ignoreUnknownKeys = true }
 
-    private fun load(name: String): String = javaClass.classLoader!!
-        .getResourceAsStream("backup/$name")!!
-        .bufferedReader().use { it.readText() }
+    private fun load(name: String): String =
+        javaClass.classLoader!!
+            .getResourceAsStream("backup/$name")!!
+            .bufferedReader()
+            .use { it.readText() }
 
-    private fun loadFile(name: String, target: File): File {
+    private fun loadFile(
+        name: String,
+        target: File,
+    ): File {
         javaClass.classLoader!!.getResourceAsStream("backup/$name")!!.use { input ->
             target.outputStream().use { input.copyTo(it) }
         }
@@ -52,9 +56,15 @@ class GoldenBackupFormatTest : BaseTest() {
         override val key = "test.db"
         var restoredBytes: ByteArray? = null
         var restoredMode: RestoreMode? = null
+
         override suspend fun exportTo(target: File) = target.writeBytes(ByteArray(1))
+
         override suspend fun validate(source: File) = Unit
-        override suspend fun restoreFrom(source: File, mode: RestoreMode) {
+
+        override suspend fun restoreFrom(
+            source: File,
+            mode: RestoreMode,
+        ) {
             restoredBytes = source.readBytes()
             restoredMode = mode
         }
@@ -68,18 +78,20 @@ class GoldenBackupFormatTest : BaseTest() {
         val ctx = mockk<Context>()
         every { ctx.cacheDir } returns tmp.resolve("cache").toFile().apply { mkdirs() }
         every { ctx.noBackupFilesDir } returns tmp.resolve("files").toFile().apply { mkdirs() }
-        val envelopeSource = mockk<BackupEnvelopeSource>().apply {
-            every { create() } returns BackupEnvelope(
-                createdAt = Instant.ofEpochMilli(1_700_000_000_000L),
-                appVersionCode = 1L,
-                appVersionName = "1.0",
-                flavor = "FOSS",
-                androidSdkInt = 34,
-                androidRelease = "14",
-                deviceManufacturer = "x",
-                deviceModel = "y",
-            )
-        }
+        val envelopeSource =
+            mockk<BackupEnvelopeSource>().apply {
+                every { create() } returns
+                    BackupEnvelope(
+                        createdAt = Instant.ofEpochMilli(1_700_000_000_000L),
+                        appVersionCode = 1L,
+                        appVersionName = "1.0",
+                        flavor = "FOSS",
+                        androidSdkInt = 34,
+                        androidRelease = "14",
+                        deviceManufacturer = "x",
+                        deviceModel = "y",
+                    )
+            }
         return ConfigBackupManager(
             context = ctx,
             sectionContributors = sections,
@@ -92,13 +104,18 @@ class GoldenBackupFormatTest : BaseTest() {
         )
     }
 
-    private fun store(tempDir: Path, scope: CoroutineScope) = PreferenceDataStoreFactory.create(
+    private fun store(
+        tempDir: Path,
+        scope: CoroutineScope,
+    ) = PreferenceDataStoreFactory.create(
         scope = scope,
         produceFile = { tempDir.resolve("golden.preferences_pb").toFile() },
     )
 
     @Test
-    fun `golden v1 manifest still parses`(@TempDir tempDir: Path) {
+    fun `golden v1 manifest still parses`(
+        @TempDir tempDir: Path,
+    ) {
         val envelope = manager(tempDir).parse(load("golden-manifest-v1.json"))
 
         envelope.version shouldBe 1
@@ -110,7 +127,9 @@ class GoldenBackupFormatTest : BaseTest() {
     }
 
     @Test
-    fun `golden v1 settings section restores into a fresh store`(@TempDir tempDir: Path) = runTest {
+    fun `golden v1 settings section restores into a fresh store`(
+        @TempDir tempDir: Path,
+    ) = runTest {
         val element = json.parseToJsonElement(load("golden-section-general-v1.json"))
         val store = store(tempDir, this)
 
@@ -124,7 +143,9 @@ class GoldenBackupFormatTest : BaseTest() {
     }
 
     @Test
-    fun `golden v1 archive restores end-to-end through the manager`(@TempDir tempDir: Path) = runTest {
+    fun `golden v1 archive restores end-to-end through the manager`(
+        @TempDir tempDir: Path,
+    ) = runTest {
         // Locks the whole on-disk contract: zip layout, entry naming (sections/<key>.json,
         // databases/<key>), manifest gate, integrity pass, settings tag format, unknown-section
         // tolerance, and database dispatch. If this breaks, existing users' backups break.

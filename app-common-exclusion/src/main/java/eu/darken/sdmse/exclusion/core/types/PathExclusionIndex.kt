@@ -36,7 +36,9 @@ import eu.darken.sdmse.common.files.forEachAncestorKey
  * order was never a defined contract (it already varied with collection order), so the index turns
  * an order-dependent latent crash into a consistent non-crash.
  */
-class PathExclusionIndex(exclusions: Collection<Exclusion.Path>) {
+class PathExclusionIndex(
+    exclusions: Collection<Exclusion.Path>,
+) {
     private val exactKeys: Map<APath.PathType, Set<String>>
     private val ancestorKeys: Map<APath.PathType, Set<String>>
     private val others: List<Exclusion.Path>
@@ -96,8 +98,9 @@ class PathExclusionIndex(exclusions: Collection<Exclusion.Path>) {
  * paths?". Built from the already excluded paths so that a survivor can be checked in O(depth)
  * instead of being compared against every excluded path.
  */
-internal class StrictAncestorIndex(paths: Collection<APath>) {
-
+internal class StrictAncestorIndex(
+    paths: Collection<APath>,
+) {
     private val keys: Map<APath.PathType, Set<String>>
 
     init {
@@ -109,6 +112,5 @@ internal class StrictAncestorIndex(paths: Collection<APath>) {
         keys = collected
     }
 
-    fun isStrictAncestorOfIndexed(candidate: APath): Boolean =
-        keys[candidate.pathType]?.contains(candidate.ancestryKey()) == true
+    fun isStrictAncestorOfIndexed(candidate: APath): Boolean = keys[candidate.pathType]?.contains(candidate.ancestryKey()) == true
 }

@@ -64,9 +64,12 @@ internal fun SwiperProgressPager(
         }
     }
 
-    BoxWithConstraints(modifier = modifier
-        .fillMaxWidth()
-        .height(ITEM_SIZE + 16.dp)) {
+    BoxWithConstraints(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(ITEM_SIZE + 16.dp),
+    ) {
         val sidePadding = ((maxWidth - ITEM_SIZE) / 2).coerceAtLeast(0.dp)
         val centerOffset by remember(itemSizePx) {
             derivedStateOf {
@@ -90,14 +93,15 @@ internal fun SwiperProgressPager(
                     position = index + 1,
                     isCurrent = index == currentIndex,
                     onClick = { onItemClick(index) },
-                    modifier = Modifier
-                        .size(ITEM_SIZE)
-                        .padding(horizontal = 4.dp)
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                            this.alpha = alpha
-                        },
+                    modifier =
+                        Modifier
+                            .size(ITEM_SIZE)
+                            .padding(horizontal = 4.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                this.alpha = alpha
+                            },
                 )
             }
         }
@@ -113,11 +117,17 @@ private fun ProgressThumb(
     modifier: Modifier = Modifier,
 ) {
     val containerColor =
-        if (isCurrent) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerHigh
+        if (isCurrent) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        }
     val border =
-        if (isCurrent) BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
-        else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        if (isCurrent) {
+            BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        }
     Card(
         onClick = onClick,
         modifier = modifier,
@@ -137,43 +147,48 @@ private fun ProgressThumb(
                 text = "#$position",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(2.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                        RoundedCornerShape(4.dp),
-                    )
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(2.dp)
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                            RoundedCornerShape(4.dp),
+                        ).padding(horizontal = 4.dp, vertical = 1.dp),
             )
             when (item.decision) {
-                SwipeDecision.KEEP -> DecisionDot(
-                    icon = Icons.TwoTone.Favorite,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(2.dp)
-                        .size(20.dp),
-                )
-                SwipeDecision.DELETE, SwipeDecision.DELETE_FAILED, SwipeDecision.DELETED -> DecisionDot(
-                    icon = Icons.TwoTone.Delete,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(2.dp)
-                        .size(20.dp),
-                )
+                SwipeDecision.KEEP ->
+                    DecisionDot(
+                        icon = Icons.TwoTone.Favorite,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(2.dp)
+                                .size(20.dp),
+                    )
+                SwipeDecision.DELETE, SwipeDecision.DELETE_FAILED, SwipeDecision.DELETED ->
+                    DecisionDot(
+                        icon = Icons.TwoTone.Delete,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(2.dp)
+                                .size(20.dp),
+                    )
                 else -> Unit
             }
             if (isCurrent) {
                 Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(28.dp)
-                        .background(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                            CircleShape,
-                        ),
+                    modifier =
+                        Modifier
+                            .align(Alignment.Center)
+                            .size(28.dp)
+                            .background(
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                                CircleShape,
+                            ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -195,8 +210,9 @@ private fun DecisionDot(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), CircleShape),
+        modifier =
+            modifier
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
@@ -208,12 +224,13 @@ private fun DecisionDot(
 private fun SwiperProgressPagerPreview() {
     PreviewWrapper {
         SwiperProgressPager(
-            items = listOf(
-                previewSwipeItem(id = 1, decision = SwipeDecision.KEEP),
-                previewSwipeItem(id = 2, decision = SwipeDecision.UNDECIDED),
-                previewSwipeItem(id = 3, decision = SwipeDecision.DELETE),
-                previewSwipeItem(id = 4, decision = SwipeDecision.UNDECIDED),
-            ),
+            items =
+                listOf(
+                    previewSwipeItem(id = 1, decision = SwipeDecision.KEEP),
+                    previewSwipeItem(id = 2, decision = SwipeDecision.UNDECIDED),
+                    previewSwipeItem(id = 3, decision = SwipeDecision.DELETE),
+                    previewSwipeItem(id = 4, decision = SwipeDecision.UNDECIDED),
+                ),
             currentIndex = 1,
             onItemClick = {},
         )

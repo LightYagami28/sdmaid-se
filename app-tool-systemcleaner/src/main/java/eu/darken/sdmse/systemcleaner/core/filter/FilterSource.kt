@@ -15,42 +15,44 @@ import kotlinx.coroutines.flow.toList
 import javax.inject.Inject
 
 @Reusable
-class FilterSource @Inject constructor(
-    private val filterFactories: Set<@JvmSuppressWildcards SystemCleanerFilter.Factory>,
-    private val customFilterRepo: CustomFilterRepo,
-    private val customFilterLoader: CustomFilterLoader.Factory,
-) {
-    init {
-        filterFactories.forEach { log(TAG, VERBOSE) { "Available filter: $it" } }
+class FilterSource
+    @Inject
+    constructor(
+        private val filterFactories: Set<@JvmSuppressWildcards SystemCleanerFilter.Factory>,
+        private val customFilterRepo: CustomFilterRepo,
+        private val customFilterLoader: CustomFilterLoader.Factory,
+    ) {
+        init {
+            filterFactories.forEach { log(TAG, VERBOSE) { "Available filter: $it" } }
+        }
+
+        suspend fun create(onlyEnabled: Boolean): Set<SystemCleanerFilter> {
+            val builtInFilters =
+                filterFactories
+                    .asFlow()
+                    .filter { !onlyEnabled || it.isEnabled() }
+                    .map { it.create() }
+                    .onEach {
+                        log(TAG, VERBOSE) { "Initializing $it" }
+                        it.initialize()
+                    }.toList()
+
+            val customFilters =
+                customFilterRepo.configs
+                    .first()
+                    .asFlow()
+                    .map { customFilterLoader.create(it) }
+                    .filter { !onlyEnabled || it.isEnabled() }
+                    .map { it.create() }
+                    .onEach {
+                        log(TAG, VERBOSE) { "Initializing $it" }
+                        it.initialize()
+                    }.toList()
+
+            return (builtInFilters + customFilters).toSet()
+        }
+
+        companion object {
+            private val TAG = logTag("SystemCleaner", "FilterSource")
+        }
     }
-
-    suspend fun create(onlyEnabled: Boolean): Set<SystemCleanerFilter> {
-        val builtInFilters = filterFactories
-            .asFlow()
-            .filter { !onlyEnabled || it.isEnabled() }
-            .map { it.create() }
-            .onEach {
-                log(TAG, VERBOSE) { "Initializing $it" }
-                it.initialize()
-            }
-            .toList()
-
-        val customFilters = customFilterRepo.configs.first()
-            .asFlow()
-            .map { customFilterLoader.create(it) }
-            .filter { !onlyEnabled || it.isEnabled() }
-            .map { it.create() }
-            .onEach {
-                log(TAG, VERBOSE) { "Initializing $it" }
-                it.initialize()
-            }
-            .toList()
-
-        return (builtInFilters + customFilters).toSet()
-    }
-
-
-    companion object {
-        private val TAG = logTag("SystemCleaner", "FilterSource")
-    }
-}

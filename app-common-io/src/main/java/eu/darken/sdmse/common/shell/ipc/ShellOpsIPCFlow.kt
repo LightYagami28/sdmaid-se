@@ -33,47 +33,51 @@ private const val CHUNK_BYTE_LIMIT = 64 * 1024
 private const val PIPE_BUFFER_SIZE = 2 * CHUNK_BYTE_LIMIT
 private const val WRITER_BUFFER_SIZE = CHUNK_BYTE_LIMIT
 
-fun RemoteInputStream.toShellOpsEventFlow(): Flow<ShellOpsStreamEvent> = flow {
-    if (Bugs.isTrace) log(TAG, VERBOSE) { "toShellOpsEventFlow() starting..." }
+fun RemoteInputStream.toShellOpsEventFlow(): Flow<ShellOpsStreamEvent> =
+    flow {
+        if (Bugs.isTrace) log(TAG, VERBOSE) { "toShellOpsEventFlow() starting..." }
 
-    val reader = this@toShellOpsEventFlow.inputStream().reader().buffered(WRITER_BUFFER_SIZE)
-    var sawTerminal = false
-    try {
-        while (currentCoroutineContext().isActive) {
-            val line = reader.readLine() ?: break
-
-            val decoded = line.decodeBase64()
-                ?: throw IOException("ShellOps stream: invalid base64 frame")
-            val parcel = Parcel.obtain().apply {
-                unmarshall(decoded.toByteArray(), 0, decoded.size)
-                setDataPosition(0)
-            }
-            val wrapper = try {
-                ShellOpsEventsIPCWrapper.createFromParcel(parcel)
-            } finally {
-                parcel.recycle()
-            }
-            if (Bugs.isTrace) {
-                log(TAG, VERBOSE) { "READCHUNK: ${decoded.size}B to ${wrapper.payload.size} events" }
-            }
-            for (event in wrapper.payload) {
-                if (event is ShellOpsStreamEvent.Exit || event is ShellOpsStreamEvent.Error) {
-                    sawTerminal = true
-                }
-                emit(event)
-            }
-        }
-        if (!sawTerminal) {
-            throw IOException("ShellOps stream ended without Exit or Error event")
-        }
-    } finally {
+        val reader = this@toShellOpsEventFlow.inputStream().reader().buffered(WRITER_BUFFER_SIZE)
+        var sawTerminal = false
         try {
-            this@toShellOpsEventFlow.close()
-        } catch (e: Exception) {
-            log(TAG, ERROR) { "Failed to close RemoteInputStream: ${e.asLog()}" }
+            while (currentCoroutineContext().isActive) {
+                val line = reader.readLine() ?: break
+
+                val decoded =
+                    line.decodeBase64()
+                        ?: throw IOException("ShellOps stream: invalid base64 frame")
+                val parcel =
+                    Parcel.obtain().apply {
+                        unmarshall(decoded.toByteArray(), 0, decoded.size)
+                        setDataPosition(0)
+                    }
+                val wrapper =
+                    try {
+                        ShellOpsEventsIPCWrapper.createFromParcel(parcel)
+                    } finally {
+                        parcel.recycle()
+                    }
+                if (Bugs.isTrace) {
+                    log(TAG, VERBOSE) { "READCHUNK: ${decoded.size}B to ${wrapper.payload.size} events" }
+                }
+                for (event in wrapper.payload) {
+                    if (event is ShellOpsStreamEvent.Exit || event is ShellOpsStreamEvent.Error) {
+                        sawTerminal = true
+                    }
+                    emit(event)
+                }
+            }
+            if (!sawTerminal) {
+                throw IOException("ShellOps stream ended without Exit or Error event")
+            }
+        } finally {
+            try {
+                this@toShellOpsEventFlow.close()
+            } catch (e: Exception) {
+                log(TAG, ERROR) { "Failed to close RemoteInputStream: ${e.asLog()}" }
+            }
         }
     }
-}
 
 fun Flow<ShellOpsStreamEvent>.toRemoteInputStream(scope: CoroutineScope): RemoteInputStream {
     if (Bugs.isTrace) log(TAG, VERBOSE) { "Flow<ShellOpsStreamEvent>.toRemoteInputStream()..." }
@@ -89,9 +93,10 @@ fun Flow<ShellOpsStreamEvent>.toRemoteInputStream(scope: CoroutineScope): Remote
 
     fun flushChunk() {
         if (pending.isEmpty()) return
-        val parcel = Parcel.obtain().apply {
-            ShellOpsEventsIPCWrapper(pending.toList()).writeToParcel(this, 0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                ShellOpsEventsIPCWrapper(pending.toList()).writeToParcel(this, 0)
+            }
         val encoded = parcel.marshall().toByteString().base64()
         parcel.recycle()
         writer.apply {
@@ -111,13 +116,11 @@ fun Flow<ShellOpsStreamEvent>.toRemoteInputStream(scope: CoroutineScope): Remote
             pending.add(event)
             pendingBytes += event.estimatedParcelSize
             if (pendingBytes >= CHUNK_BYTE_LIMIT) flushChunk()
-        }
-        .catch { error ->
+        }.catch { error ->
             log(TAG, ERROR) { "Source flow failed before terminal event: ${error.asLog()}" }
             pending.add(ShellOpsStreamEvent.Error(error.toString()))
             pendingBytes += pending.last().estimatedParcelSize
-        }
-        .onCompletion {
+        }.onCompletion {
             try {
                 flushChunk()
             } catch (e: Exception) {
@@ -128,8 +131,7 @@ fun Flow<ShellOpsStreamEvent>.toRemoteInputStream(scope: CoroutineScope): Remote
                 } catch (_: Exception) {
                 }
             }
-        }
-        .launchIn(scope)
+        }.launchIn(scope)
 
     return inputStream.remoteInputStream()
 }

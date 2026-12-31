@@ -34,7 +34,6 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -42,11 +41,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -61,6 +60,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -103,21 +103,26 @@ internal object UpgradeScreenTags {
 // it is colored. The FOSS status-free view needs "SD Maid SE FOSS" in plain text, so it passes
 // (true, false) — collapsing these into one flag would silently drop FOSS from that screen.
 @Composable
-internal fun brandTitle(includeQualifier: Boolean, highlightQualifier: Boolean): AnnotatedString {
+internal fun brandTitle(
+    includeQualifier: Boolean,
+    highlightQualifier: Boolean,
+): AnnotatedString {
     val name = AnnotatedString(stringResource(CommonR.string.app_name))
     if (!includeQualifier) return name
 
-    val qualifier = buildAnnotatedString {
-        if (highlightQualifier) pushStyle(SpanStyle(color = colorResource(R.color.colorUpgraded)))
-        append(stringResource(R.string.app_name_upgrade_postfix))
-        if (highlightQualifier) pop()
-    }
+    val qualifier =
+        buildAnnotatedString {
+            if (highlightQualifier) pushStyle(SpanStyle(color = colorResource(R.color.colorUpgraded)))
+            append(stringResource(R.string.app_name_upgrade_postfix))
+            if (highlightQualifier) pop()
+        }
     return spliceTitleTemplate(
-        formatted = stringResource(
-            CommonR.string.app_name_upgraded_template,
-            BRAND_TITLE_MARKER,
-            BRAND_QUALIFIER_MARKER,
-        ),
+        formatted =
+            stringResource(
+                CommonR.string.app_name_upgraded_template,
+                BRAND_TITLE_MARKER,
+                BRAND_QUALIFIER_MARKER,
+            ),
         name = name,
         qualifier = qualifier,
     )
@@ -132,11 +137,12 @@ internal fun brandTitleText(includeQualifier: Boolean): String =
 // Composed app title with the flavor postfix highlighted in the upgraded color while Pro is
 // active — the same treatment the dashboard title card uses.
 @Composable
-internal fun upgradeScreenTitle(upgraded: Boolean): AnnotatedString = brandTitle(
-    // Unconditional: this title names the flavor even when the screen is showing the free state.
-    includeQualifier = true,
-    highlightQualifier = upgraded,
-)
+internal fun upgradeScreenTitle(upgraded: Boolean): AnnotatedString =
+    brandTitle(
+        // Unconditional: this title names the flavor even when the screen is showing the free state.
+        includeQualifier = true,
+        highlightQualifier = upgraded,
+    )
 
 // Marker char for brand-title splicing: formatted into the translated pattern via the normal
 // Android format path (so %1$s vs %s, argument reordering, and %% all behave), then replaced
@@ -148,24 +154,28 @@ internal const val BRAND_TITLE_MARKER = "￼"
 // two slots apart after the formatter has reordered them.
 internal const val BRAND_QUALIFIER_MARKER = "￹"
 
-internal fun spliceBrandTitle(formatted: String, brand: AnnotatedString): AnnotatedString = buildAnnotatedString {
-    var rest = formatted
-    var found = false
-    while (true) {
-        val idx = rest.indexOf(BRAND_TITLE_MARKER)
-        if (idx < 0) break
-        found = true
-        append(rest.substring(0, idx))
-        append(brand)
-        rest = rest.substring(idx + BRAND_TITLE_MARKER.length)
+internal fun spliceBrandTitle(
+    formatted: String,
+    brand: AnnotatedString,
+): AnnotatedString =
+    buildAnnotatedString {
+        var rest = formatted
+        var found = false
+        while (true) {
+            val idx = rest.indexOf(BRAND_TITLE_MARKER)
+            if (idx < 0) break
+            found = true
+            append(rest.substring(0, idx))
+            append(brand)
+            rest = rest.substring(idx + BRAND_TITLE_MARKER.length)
+        }
+        append(rest)
+        if (!found) {
+            // Defensive: a translation that lost its placeholder still shows the brand.
+            append(" ")
+            append(brand)
+        }
     }
-    append(rest)
-    if (!found) {
-        // Defensive: a translation that lost its placeholder still shows the brand.
-        append(" ")
-        append(brand)
-    }
-}
 
 // Splices the two title slots into an already-formatted template. Stricter than spliceBrandTitle on
 // purpose: that one splices a brand into a *sentence*, where a repeated marker is a legitimate (if
@@ -179,14 +189,16 @@ internal fun spliceTitleTemplate(
     name: AnnotatedString,
     qualifier: AnnotatedString,
 ): AnnotatedString {
-    val slots = listOf(
-        BRAND_TITLE_MARKER to name,
-        BRAND_QUALIFIER_MARKER to qualifier,
-    ).map { (marker, value) -> Triple(formatted.indexOf(marker), marker, value) }
+    val slots =
+        listOf(
+            BRAND_TITLE_MARKER to name,
+            BRAND_QUALIFIER_MARKER to qualifier,
+        ).map { (marker, value) -> Triple(formatted.indexOf(marker), marker, value) }
 
-    val intact = slots.all { (index, marker, _) ->
-        index >= 0 && formatted.indexOf(marker, index + marker.length) < 0
-    }
+    val intact =
+        slots.all { (index, marker, _) ->
+            index >= 0 && formatted.indexOf(marker, index + marker.length) < 0
+        }
     if (!intact) {
         return buildAnnotatedString {
             append(name)
@@ -324,20 +336,22 @@ internal fun UpgradeScreenContent(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState()),
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 560.dp)
-                    .padding(contentPadding),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 560.dp)
+                        .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content,
@@ -368,9 +382,10 @@ internal fun UpgradeMascot(
     Image(
         painter = painterResource(if (happy) R.drawable.sdm_happy else R.drawable.sdm_not_happy),
         contentDescription = null,
-        modifier = modifier
-            .size(size)
-            .testTag(if (happy) UpgradeScreenTags.MASCOT_HAPPY else UpgradeScreenTags.MASCOT_GRUMPY),
+        modifier =
+            modifier
+                .size(size)
+                .testTag(if (happy) UpgradeScreenTags.MASCOT_HAPPY else UpgradeScreenTags.MASCOT_GRUMPY),
     )
 }
 
@@ -452,10 +467,11 @@ internal fun UpgradeHeroCard(
         colors = colors,
     ) {
         BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp)
-                .padding(end = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+                    .padding(end = 8.dp),
         ) {
             val minTextWidth = HERO_MIN_TEXT_WIDTH * LocalDensity.current.fontScale
             if (maxWidth - mascotSize - HERO_GAP < minTextWidth) {
@@ -536,18 +552,20 @@ private fun UpgradeHeroCardTintedPreview() {
         ) {
             UpgradeHeroCard(
                 text = PREVIEW_PREAMBLE,
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
+                colors =
+                    CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
             )
             UpgradeHeroCard(
                 text = PREVIEW_PREAMBLE,
                 happy = false,
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
+                colors =
+                    CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
             )
         }
     }
@@ -563,18 +581,20 @@ internal fun UpgradeSectionCard(
     leading: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val cardColors = colors ?: CardDefaults.elevatedCardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    )
+    val cardColors =
+        colors ?: CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        )
 
     ElevatedCard(
         modifier = modifier.fillMaxWidth(),
         colors = cardColors,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             UpgradeSectionHeader(
@@ -689,7 +709,8 @@ internal fun UpgradeFeatureList(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        text.lineSequence()
+        text
+            .lineSequence()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .forEach { line ->
@@ -714,12 +735,13 @@ private fun UpgradeFeatureListPreview() {
     PreviewWrapper {
         Column(modifier = Modifier.padding(16.dp)) {
             UpgradeFeatureList(
-                text = """
+                text =
+                    """
                     A plain intro line
                     • App cache and junk cleaning
                     • Duplicate file removal
                     • More features and controls across the app
-                """.trimIndent(),
+                    """.trimIndent(),
             )
         }
     }
@@ -739,9 +761,10 @@ private fun UpgradeFeatureRow(
             imageVector = Icons.TwoTone.CheckCircle,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .size(18.dp),
+            modifier =
+                Modifier
+                    .padding(top = 2.dp)
+                    .size(18.dp),
         )
         Text(
             text = text,
@@ -793,19 +816,21 @@ internal fun UpgradeActionCard(
     colors: CardColors? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val cardColors = colors ?: CardDefaults.elevatedCardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    )
+    val cardColors =
+        colors ?: CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        )
 
     ElevatedCard(
         modifier = modifier.fillMaxWidth(),
         colors = cardColors,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp)
-                .animateContentSize(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp)
+                    .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content,
@@ -819,10 +844,11 @@ private fun UpgradeActionCardPreview() {
     PreviewWrapper {
         Column(modifier = Modifier.padding(16.dp)) {
             UpgradeActionCard(
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                ),
+                colors =
+                    CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    ),
             ) {
                 Button(onClick = {}, modifier = Modifier.fillMaxWidth()) {
                     Text("Sponsor development")
@@ -834,14 +860,13 @@ private fun UpgradeActionCardPreview() {
 }
 
 @Composable
-internal fun UpgradeLoadingBlock(
-    modifier: Modifier = Modifier,
-) {
+internal fun UpgradeLoadingBlock(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 18.dp)
-            .testTag(UpgradeScreenTags.LOADING),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 18.dp)
+                .testTag(UpgradeScreenTags.LOADING),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -878,10 +903,11 @@ internal fun UpgradeInlineStateCard(
         icon = icon,
         modifier = modifier.testTag(UpgradeScreenTags.GPLAY_UNAVAILABLE),
         iconTint = MaterialTheme.colorScheme.onErrorContainer,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
+        colors =
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
     ) {
         Text(
             text = body,
@@ -905,10 +931,11 @@ private fun UpgradeInlineStateCardPreview() {
                 OutlinedButton(
                     onClick = {},
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        disabledContentColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.38f),
-                    ),
+                    colors =
+                        ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            disabledContentColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.38f),
+                        ),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.onErrorContainer),
                 ) {
                     Text("Retry")
@@ -934,10 +961,11 @@ private fun UpgradeInlineStateCardDisabledActionPreview() {
                     onClick = {},
                     enabled = false,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        disabledContentColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.38f),
-                    ),
+                    colors =
+                        ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            disabledContentColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.38f),
+                        ),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.1f)),
                 ) {
                     Text("Retry")

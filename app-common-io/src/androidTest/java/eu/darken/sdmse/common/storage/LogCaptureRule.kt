@@ -11,11 +11,17 @@ import org.junit.rules.ExternalResource
 class LogCaptureRule : ExternalResource() {
     private val lines = mutableListOf<String>()
 
-    private val logger = object : Logging.Logger {
-        override fun log(priority: Logging.Priority, tag: String, message: String, metaData: Map<String, Any>?) {
-            synchronized(lines) { lines.add("${priority.shortLabel}/$tag $message") }
+    private val logger =
+        object : Logging.Logger {
+            override fun log(
+                priority: Logging.Priority,
+                tag: String,
+                message: String,
+                metaData: Map<String, Any>?,
+            ) {
+                synchronized(lines) { lines.add("${priority.shortLabel}/$tag $message") }
+            }
         }
-    }
 
     val captured: List<String>
         get() = synchronized(lines) { lines.toList() }

@@ -8,7 +8,6 @@ import androidx.compose.material.icons.twotone.Assessment
 import androidx.compose.material.icons.twotone.BarChart
 import androidx.compose.material.icons.twotone.History
 import androidx.compose.material.icons.twotone.SettingsBackupRestore
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -23,28 +22,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.common.ByteFormatter
-import eu.darken.sdmse.common.compose.preview.Preview2
-import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
+import eu.darken.sdmse.common.compose.preview.Preview2
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.settings.SettingsCategoryHeader
 import eu.darken.sdmse.common.compose.settings.SettingsPreferenceItem
 import eu.darken.sdmse.common.compose.settings.dialogs.AgeInputDialog
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
-import eu.darken.sdmse.common.ui.formatAge
 import eu.darken.sdmse.common.stats.R
+import eu.darken.sdmse.common.ui.formatAge
 import eu.darken.sdmse.stats.core.StatsSettings
-import java.time.Duration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.time.Duration
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun StatsSettingsScreenHost(
-    vm: StatsSettingsViewModel = hiltViewModel(),
-) {
+fun StatsSettingsScreenHost(vm: StatsSettingsViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -140,41 +138,47 @@ internal fun StatsSettingsScreen(
             title = stringResource(R.string.stats_settings_reset_all_label),
             message = stringResource(R.string.stats_settings_reset_all_desc),
             onDismissRequest = { showResetAllDialog = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_reset_action),
-                onClick = {
-                    onResetAllConfirmed()
-                    showResetAllDialog = false
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { showResetAllDialog = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_reset_action),
+                    onClick = {
+                        onResetAllConfirmed()
+                        showResetAllDialog = false
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { showResetAllDialog = false },
+                ),
         )
     }
 
-    val statsSummary = run {
-        val (space, spaceQuantity) = ByteFormatter.formatSize(context, state.totalSpaceFreed)
-        val spaceFormatted = pluralStringResource(
-            R.plurals.stats_dash_body_size,
-            spaceQuantity,
-            space,
-        )
-        val processed = state.itemsProcessed.toString()
-        val processedFormatted = pluralStringResource(
-            R.plurals.stats_dash_body_count,
-            state.itemsProcessed.toInt(),
-            processed,
-        )
-        "$spaceFormatted $processedFormatted"
-    }
+    val statsSummary =
+        run {
+            val (space, spaceQuantity) = ByteFormatter.formatSize(context, state.totalSpaceFreed)
+            val spaceFormatted =
+                pluralStringResource(
+                    R.plurals.stats_dash_body_size,
+                    spaceQuantity,
+                    space,
+                )
+            val processed = state.itemsProcessed.toString()
+            val processedFormatted =
+                pluralStringResource(
+                    R.plurals.stats_dash_body_count,
+                    state.itemsProcessed.toInt(),
+                    processed,
+                )
+            "$spaceFormatted $processedFormatted"
+        }
 
-    val resetSummary = pluralStringResource(
-        CommonR.plurals.result_x_items,
-        state.reportsCount,
-        state.reportsCount,
-    )
+    val resetSummary =
+        pluralStringResource(
+            CommonR.plurals.result_x_items,
+            state.reportsCount,
+            state.reportsCount,
+        )
 
     SdmScaffold(
         topBar = {
@@ -247,13 +251,14 @@ internal fun StatsSettingsScreen(
 private fun StatsSettingsScreenPreview() {
     PreviewWrapper {
         StatsSettingsScreen(
-            stateSource = MutableStateFlow(
-                StatsSettingsViewModel.State(
-                    reportsCount = 42,
-                    totalSpaceFreed = 12 * 1024L * 1024L,
-                    itemsProcessed = 2048L,
+            stateSource =
+                MutableStateFlow(
+                    StatsSettingsViewModel.State(
+                        reportsCount = 42,
+                        totalSpaceFreed = 12 * 1024L * 1024L,
+                        itemsProcessed = 2048L,
+                    ),
                 ),
-            ),
         )
     }
 }

@@ -12,8 +12,11 @@ import kotlinx.coroutines.flow.StateFlow
  */
 interface GuidedTourAccess {
     val session: StateFlow<TourSession?>
+
     suspend fun shouldStart(definition: TourDefinition): Boolean
+
     suspend fun start(definition: TourDefinition)
+
     suspend fun skipForNow()
 }
 
@@ -23,8 +26,11 @@ interface GuidedTourAccess {
  */
 object NoOpGuidedTourAccess : GuidedTourAccess {
     override val session: StateFlow<TourSession?> = MutableStateFlow(null)
+
     override suspend fun shouldStart(definition: TourDefinition): Boolean = false
+
     override suspend fun start(definition: TourDefinition) {}
+
     override suspend fun skipForNow() {}
 }
 
@@ -32,6 +38,7 @@ object NoOpGuidedTourAccess : GuidedTourAccess {
  * Provides the screen-facing tour API to composables. The default throws so a missing provider in the real app
  * fails loudly; previews get [NoOpGuidedTourAccess] via `PreviewWrapper` (gated on `LocalInspectionMode`).
  */
-val LocalGuidedTourController = staticCompositionLocalOf<GuidedTourAccess> {
-    error("GuidedTourController not provided")
-}
+val LocalGuidedTourController =
+    staticCompositionLocalOf<GuidedTourAccess> {
+        error("GuidedTourController not provided")
+    }

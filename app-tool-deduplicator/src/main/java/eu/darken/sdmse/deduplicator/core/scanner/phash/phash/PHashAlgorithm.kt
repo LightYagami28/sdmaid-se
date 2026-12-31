@@ -26,7 +26,10 @@ class PHashAlgorithm constructor(
         require(smallerSize in 2..size) { "smallerSize must be in 2..$size, was $smallerSize" }
     }
 
-    data class Result(val hash: PHashBits, val acVariance: Double)
+    data class Result(
+        val hash: PHashBits,
+        val acVariance: Double,
+    )
 
     fun calc(img: Bitmap): Result {
         // 1. Reduce size to NxN for DCT computation.
@@ -82,14 +85,17 @@ class PHashAlgorithm constructor(
         return Result(PHashBits(words, totalBits), acVariance)
     }
 
-    private fun resize(bm: Bitmap, newHeight: Int, newWidth: Int): Bitmap {
-        return bm.scale(newWidth, newHeight)
-    }
+    private fun resize(
+        bm: Bitmap,
+        newHeight: Int,
+        newWidth: Int,
+    ): Bitmap = bm.scale(newWidth, newHeight)
 
     private fun grayscale(orginalBitmap: Bitmap): Bitmap {
-        val colorMatrix = ColorMatrix().apply {
-            setSaturation(0f)
-        }
+        val colorMatrix =
+            ColorMatrix().apply {
+                setSaturation(0f)
+            }
         val colorMatrixFilter = ColorMatrixColorFilter(colorMatrix)
         val blackAndWhiteBitmap = orginalBitmap.copy(Bitmap.Config.ARGB_8888, true)
         val paint = Paint()
@@ -99,14 +105,19 @@ class PHashAlgorithm constructor(
         return blackAndWhiteBitmap
     }
 
-    private fun getBlue(img: Bitmap, x: Int, y: Int): Int = img[x, y] and 0xff
+    private fun getBlue(
+        img: Bitmap,
+        x: Int,
+        y: Int,
+    ): Int = img[x, y] and 0xff
 
     // Precompute once per instance: table[i][u] = cos((2*i+1) / (2*n) * u * PI)
-    private val cosTable: Array<DoubleArray> = Array(size) { i ->
-        DoubleArray(size) { u ->
-            cos((2 * i + 1) / (2.0 * size) * u * Math.PI)
+    private val cosTable: Array<DoubleArray> =
+        Array(size) { i ->
+            DoubleArray(size) { u ->
+                cos((2 * i + 1) / (2.0 * size) * u * Math.PI)
+            }
         }
-    }
 
     // Separable 2D DCT: two passes of 1D DCT (rows then columns).
     // O(n³) instead of the naive O(n⁴) approach.

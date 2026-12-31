@@ -20,11 +20,12 @@ class SchedulerSettingsViewModelTest : BaseTest() {
         useAutomation: Boolean = false,
         webpageTool: WebpageTool = mockk(relaxed = true),
     ): SchedulerSettingsViewModel {
-        val settings = mockk<SchedulerSettings>().apply {
-            coEvery { this@apply.skipWhenPowerSaving } returns mockDataStoreValue(skipPowerSaving)
-            coEvery { this@apply.skipWhenNotCharging } returns mockDataStoreValue(skipNotCharging)
-            coEvery { this@apply.useAutomation } returns mockDataStoreValue(useAutomation)
-        }
+        val settings =
+            mockk<SchedulerSettings>().apply {
+                coEvery { this@apply.skipWhenPowerSaving } returns mockDataStoreValue(skipPowerSaving)
+                coEvery { this@apply.skipWhenNotCharging } returns mockDataStoreValue(skipNotCharging)
+                coEvery { this@apply.useAutomation } returns mockDataStoreValue(useAutomation)
+            }
         return SchedulerSettingsViewModel(
             dispatcherProvider = TestDispatcherProvider(),
             settings = settings,
@@ -33,27 +34,30 @@ class SchedulerSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `state reflects default DataStore values`() = runTest2 {
-        val state = vm().state.first()
-        state.skipWhenPowerSaving shouldBe true
-        state.skipWhenNotCharging shouldBe false
-        state.useAutomation shouldBe false
-    }
+    fun `state reflects default DataStore values`() =
+        runTest2 {
+            val state = vm().state.first()
+            state.skipWhenPowerSaving shouldBe true
+            state.skipWhenNotCharging shouldBe false
+            state.useAutomation shouldBe false
+        }
 
     @Test
-    fun `state reflects non-default DataStore values`() = runTest2 {
-        val state = vm(skipPowerSaving = false, skipNotCharging = true, useAutomation = true).state.first()
-        state.skipWhenPowerSaving shouldBe false
-        state.skipWhenNotCharging shouldBe true
-        state.useAutomation shouldBe true
-    }
+    fun `state reflects non-default DataStore values`() =
+        runTest2 {
+            val state = vm(skipPowerSaving = false, skipNotCharging = true, useAutomation = true).state.first()
+            state.skipWhenPowerSaving shouldBe false
+            state.skipWhenNotCharging shouldBe true
+            state.useAutomation shouldBe true
+        }
 
     @Test
-    fun `help opens the docs page`() = runTest2 {
-        val webpageTool = mockk<WebpageTool>(relaxed = true)
+    fun `help opens the docs page`() =
+        runTest2 {
+            val webpageTool = mockk<WebpageTool>(relaxed = true)
 
-        vm(webpageTool = webpageTool).onHelpClick()
+            vm(webpageTool = webpageTool).onHelpClick()
 
-        verify(exactly = 1) { webpageTool.open("https://sdmse.darken.eu/scheduler#additional-options") }
-    }
+            verify(exactly = 1) { webpageTool.open("https://sdmse.darken.eu/scheduler#additional-options") }
+        }
 }

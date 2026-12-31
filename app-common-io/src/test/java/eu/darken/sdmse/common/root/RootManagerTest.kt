@@ -115,36 +115,37 @@ class RootManagerTest : BaseTest() {
         probeCount shouldBe 2
     }
 
-    @Test fun `refresh does not block behind an in-flight probe and does not discard it`() = runTest2 {
-        val gate = CompletableDeferred<Unit>()
-        coEvery { serviceClient.get() } coAnswers {
-            probeCount++
-            gate.await()
-            Resource(connection, mockk(relaxed = true))
+    @Test fun `refresh does not block behind an in-flight probe and does not discard it`() =
+        runTest2 {
+            val gate = CompletableDeferred<Unit>()
+            coEvery { serviceClient.get() } coAnswers {
+                probeCount++
+                gate.await()
+                Resource(connection, mockk(relaxed = true))
+            }
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val appScope = CoroutineScope(SupervisorJob() + testDispatcher)
+            val mgr = manager(appScope, testDispatcher)
+
+            val inFlight = appScope.async { mgr.isRooted() }
+            runCurrent()
+            probeCount shouldBe 1
+
+            // The running probe holds the cache lock across the su bind: refresh must return anyway.
+            mgr.refresh()
+
+            // ... and the probe it did not wait for must still deliver its own result.
+            inFlight.isActive shouldBe true
+            gate.complete(Unit)
+            inFlight.await() shouldBe true
+            probeCount shouldBe 1
+
+            // The refresh is not lost either: the next probe runs under the new generation.
+            mgr.isRooted() shouldBe true
+            probeCount shouldBe 2
+
+            appScope.cancel()
         }
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        val appScope = CoroutineScope(SupervisorJob() + testDispatcher)
-        val mgr = manager(appScope, testDispatcher)
-
-        val inFlight = appScope.async { mgr.isRooted() }
-        runCurrent()
-        probeCount shouldBe 1
-
-        // The running probe holds the cache lock across the su bind: refresh must return anyway.
-        mgr.refresh()
-
-        // ... and the probe it did not wait for must still deliver its own result.
-        inFlight.isActive shouldBe true
-        gate.complete(Unit)
-        inFlight.await() shouldBe true
-        probeCount shouldBe 1
-
-        // The refresh is not lost either: the next probe runs under the new generation.
-        mgr.isRooted() shouldBe true
-        probeCount shouldBe 2
-
-        appScope.cancel()
-    }
 
     @Test fun `concurrent refreshes never lose a generation`() {
         // A SetupManager.refresh() and a Retry tap can land on the manager at the same moment. If the
@@ -183,12 +184,13 @@ class RootManagerTest : BaseTest() {
         mgr.refresh()
         collector.await { values, _ -> values.count { it == AccessState.Active } == 2 }
 
-        collector.latestValues shouldBe listOf(
-            AccessState.Checking,
-            AccessState.Active,
-            AccessState.Checking,
-            AccessState.Active,
-        )
+        collector.latestValues shouldBe
+            listOf(
+                AccessState.Checking,
+                AccessState.Active,
+                AccessState.Checking,
+                AccessState.Active,
+            )
 
         runBlocking { collector.cancelAndJoin() }
     }
@@ -202,10 +204,11 @@ class RootManagerTest : BaseTest() {
 
         val collector = mgr.accessState.test(tag = "accessState", scope = scope)
         collector.await { values, _ -> values.contains(AccessState.Unavailable) }
-        collector.latestValues shouldBe listOf(
-            AccessState.Checking,
-            AccessState.Unavailable,
-        )
+        collector.latestValues shouldBe
+            listOf(
+                AccessState.Checking,
+                AccessState.Unavailable,
+            )
 
         // Root works now, the user answered the manager's prompt on the second attempt.
         coEvery { serviceClient.get() } answers {
@@ -215,12 +218,13 @@ class RootManagerTest : BaseTest() {
         mgr.refresh()
         collector.await { values, _ -> values.contains(AccessState.Active) }
 
-        collector.latestValues shouldBe listOf(
-            AccessState.Checking,
-            AccessState.Unavailable,
-            AccessState.Checking,
-            AccessState.Active,
-        )
+        collector.latestValues shouldBe
+            listOf(
+                AccessState.Checking,
+                AccessState.Unavailable,
+                AccessState.Checking,
+                AccessState.Active,
+            )
         probeCount shouldBe 2
 
         runBlocking { collector.cancelAndJoin() }

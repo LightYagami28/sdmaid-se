@@ -7,7 +7,8 @@ import eu.darken.sdmse.common.files.Permissions
 
 data class SAFPathLookupExtended(
     val lookup: SAFPathLookup,
-) : APathLookupExtended<SAFPath>, APathLookup<SAFPath> by lookup {
+) : APathLookupExtended<SAFPath>,
+    APathLookup<SAFPath> by lookup {
     private val fstat by lazy { lookup.docFile.fstat() }
     override val ownership: Ownership? by lazy {
         fstat?.let { Ownership(it.st_uid.toLong(), it.st_gid.toLong()) }

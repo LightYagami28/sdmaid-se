@@ -33,28 +33,32 @@ class ExclusionListViewModelTest : BaseTest() {
     // safeStateIn uses WhileSubscribed; keep a subscriber alive via backgroundScope so the upstream
     // combine runs and state reflects the mocked holders instead of the State() initial value.
     private fun TestScope.harness(holders: Collection<ExclusionHolder>): ExclusionListViewModel {
-        val exclusionManager = mockk<ExclusionManager>(relaxed = true).apply {
-            every { exclusions } returns flowOf(holders)
-        }
-        val pkgRepo = mockk<PkgRepo>(relaxed = true).apply {
-            every { data } returns emptyFlow()
-        }
-        val defaultExclusions = mockk<DefaultExclusions>(relaxed = true).apply {
-            every { defaultIds } returns setOf(defaultId)
-        }
-        val vm = ExclusionListViewModel(
-            handle = SavedStateHandle(),
-            dispatcherProvider = TestDispatcherProvider(),
-            context = mockk(relaxed = true),
-            exclusionManager = exclusionManager,
-            pkgRepo = pkgRepo,
-            gatewaySwitch = mockk(relaxed = true),
-            defaultExclusions = defaultExclusions,
-            webpageTool = mockk(relaxed = true),
-            upgradeRepo = mockk(relaxed = true),
-            legacyImporter = mockk(relaxed = true),
-            exclusionImporter = mockk(relaxed = true),
-        )
+        val exclusionManager =
+            mockk<ExclusionManager>(relaxed = true).apply {
+                every { exclusions } returns flowOf(holders)
+            }
+        val pkgRepo =
+            mockk<PkgRepo>(relaxed = true).apply {
+                every { data } returns emptyFlow()
+            }
+        val defaultExclusions =
+            mockk<DefaultExclusions>(relaxed = true).apply {
+                every { defaultIds } returns setOf(defaultId)
+            }
+        val vm =
+            ExclusionListViewModel(
+                handle = SavedStateHandle(),
+                dispatcherProvider = TestDispatcherProvider(),
+                context = mockk(relaxed = true),
+                exclusionManager = exclusionManager,
+                pkgRepo = pkgRepo,
+                gatewaySwitch = mockk(relaxed = true),
+                defaultExclusions = defaultExclusions,
+                webpageTool = mockk(relaxed = true),
+                upgradeRepo = mockk(relaxed = true),
+                legacyImporter = mockk(relaxed = true),
+                exclusionImporter = mockk(relaxed = true),
+            )
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             vm.state.collect { }
         }
@@ -62,26 +66,29 @@ class ExclusionListViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `defaultsModified is false when the built-in default is effective`() = runTest2 {
-        val vm = harness(listOf(DefaultExclusion("https://example.com/reason", defaultExclusion)))
-        advanceUntilIdle()
-        vm.state.first().defaultsModified shouldBe false
-    }
+    fun `defaultsModified is false when the built-in default is effective`() =
+        runTest2 {
+            val vm = harness(listOf(DefaultExclusion("https://example.com/reason", defaultExclusion)))
+            advanceUntilIdle()
+            vm.state.first().defaultsModified shouldBe false
+        }
 
     @Test
-    fun `defaultsModified is true when the default was removed`() = runTest2 {
-        val vm = harness(emptyList())
-        advanceUntilIdle()
-        vm.state.first().defaultsModified shouldBe true
-    }
+    fun `defaultsModified is true when the default was removed`() =
+        runTest2 {
+            val vm = harness(emptyList())
+            advanceUntilIdle()
+            vm.state.first().defaultsModified shouldBe true
+        }
 
     @Test
-    fun `defaultsModified is true when a user exclusion shadows the default`() = runTest2 {
-        // Same ID as the default (IDs ignore tags), but it's a user exclusion, so the default is
-        // no longer effective even though "showDefaults" is off.
-        val shadow = UserExclusion(PkgExclusion(defaultPkg, setOf(Exclusion.Tag.GENERAL)))
-        val vm = harness(listOf(shadow))
-        advanceUntilIdle()
-        vm.state.first().defaultsModified shouldBe true
-    }
+    fun `defaultsModified is true when a user exclusion shadows the default`() =
+        runTest2 {
+            // Same ID as the default (IDs ignore tags), but it's a user exclusion, so the default is
+            // no longer effective even though "showDefaults" is off.
+            val shadow = UserExclusion(PkgExclusion(defaultPkg, setOf(Exclusion.Tag.GENERAL)))
+            val vm = harness(listOf(shadow))
+            advanceUntilIdle()
+            vm.state.first().defaultsModified shouldBe true
+        }
 }

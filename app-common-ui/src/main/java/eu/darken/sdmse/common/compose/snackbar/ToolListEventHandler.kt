@@ -9,9 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
-import eu.darken.sdmse.common.R as CommonR
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 /**
  * Drop-in replacement for the boilerplate `LaunchedEffect(vm) { vm.events.collect { … } }`
@@ -52,25 +52,29 @@ fun <E : Any> ToolListEventHandler(
     LaunchedEffect(events) {
         events.collect { event ->
             when (event) {
-                is ToolListEvent.ShowTaskResult -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = event.result.primaryInfo.get(context),
-                        duration = currentTaskResultDuration,
-                    )
-                }
+                is ToolListEvent.ShowTaskResult ->
+                    snackScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = event.result.primaryInfo.get(context),
+                            duration = currentTaskResultDuration,
+                        )
+                    }
 
-                is ToolListEvent.ShowExclusionsCreated -> snackScope.launch {
-                    val result = snackbarHostState.showSnackbar(
-                        message = context.resources.getQuantityString(
-                            CommonR.plurals.exclusion_x_new_exclusions,
-                            event.count,
-                            event.count,
-                        ),
-                        actionLabel = context.getString(CommonR.string.general_view_action),
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) currentOnShowExclusions()
-                }
+                is ToolListEvent.ShowExclusionsCreated ->
+                    snackScope.launch {
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message =
+                                    context.resources.getQuantityString(
+                                        CommonR.plurals.exclusion_x_new_exclusions,
+                                        event.count,
+                                        event.count,
+                                    ),
+                                actionLabel = context.getString(CommonR.string.general_view_action),
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) currentOnShowExclusions()
+                    }
 
                 else -> currentOnOtherEvent(event)
             }

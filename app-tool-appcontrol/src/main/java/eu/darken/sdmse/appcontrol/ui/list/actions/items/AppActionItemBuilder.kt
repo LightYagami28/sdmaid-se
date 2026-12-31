@@ -50,55 +50,56 @@ fun buildAppActionItems(
     appInfo: AppInfo,
     ctx: AppActionItemContext,
     apkHash: AppActionItem.Info.ApkHash? = null,
-): List<AppActionItem> = buildList {
-    appInfo.sizes?.let { add(AppActionItem.Info.Size(it)) }
-    add(
-        AppActionItem.Info.Usage(
-            installedAt = appInfo.installedAt,
-            updatedAt = appInfo.updatedAt,
-            usage = appInfo.usage,
-        ),
-    )
-    apkHash?.let { add(it) }
+): List<AppActionItem> =
+    buildList {
+        appInfo.sizes?.let { add(AppActionItem.Info.Size(it)) }
+        add(
+            AppActionItem.Info.Usage(
+                installedAt = appInfo.installedAt,
+                updatedAt = appInfo.updatedAt,
+                usage = appInfo.usage,
+            ),
+        )
+        apkHash?.let { add(it) }
 
-    if (ctx.isCurrentUser && ctx.launchAvailable) {
-        add(AppActionItem.Action.Launch(appInfo.installId))
+        if (ctx.isCurrentUser && ctx.launchAvailable) {
+            add(AppActionItem.Action.Launch(appInfo.installId))
+        }
+        if (ctx.canForceStop && appInfo.canBeStopped) {
+            add(AppActionItem.Action.ForceStop(appInfo.installId))
+        }
+        if (ctx.isCurrentUser) {
+            add(AppActionItem.Action.SystemSettings(appInfo.installId))
+        }
+        if (ctx.isCurrentUser && ctx.appStoreAvailable) {
+            add(AppActionItem.Action.AppStore(appInfo.installId))
+        }
+        if (ctx.isCurrentUser) {
+            add(
+                AppActionItem.Action.Exclude(
+                    installId = appInfo.installId,
+                    existingExclusionId = ctx.existingExclusionId,
+                ),
+            )
+        }
+        if (ctx.canToggle && appInfo.canBeToggled) {
+            add(
+                AppActionItem.Action.Toggle(
+                    installId = appInfo.installId,
+                    isEnabled = appInfo.pkg.isEnabled,
+                ),
+            )
+        }
+        if (appInfo.canBeDeleted) {
+            add(AppActionItem.Action.Uninstall(appInfo.installId))
+        }
+        if (ctx.canArchive && appInfo.canBeArchived) {
+            add(AppActionItem.Action.Archive(appInfo.installId))
+        }
+        if (ctx.canRestore && appInfo.canBeRestored) {
+            add(AppActionItem.Action.Restore(appInfo.installId))
+        }
+        if (appInfo.canBeExported && ctx.isCurrentUser) {
+            add(AppActionItem.Action.Export(appInfo.installId))
+        }
     }
-    if (ctx.canForceStop && appInfo.canBeStopped) {
-        add(AppActionItem.Action.ForceStop(appInfo.installId))
-    }
-    if (ctx.isCurrentUser) {
-        add(AppActionItem.Action.SystemSettings(appInfo.installId))
-    }
-    if (ctx.isCurrentUser && ctx.appStoreAvailable) {
-        add(AppActionItem.Action.AppStore(appInfo.installId))
-    }
-    if (ctx.isCurrentUser) {
-        add(
-            AppActionItem.Action.Exclude(
-                installId = appInfo.installId,
-                existingExclusionId = ctx.existingExclusionId,
-            ),
-        )
-    }
-    if (ctx.canToggle && appInfo.canBeToggled) {
-        add(
-            AppActionItem.Action.Toggle(
-                installId = appInfo.installId,
-                isEnabled = appInfo.pkg.isEnabled,
-            ),
-        )
-    }
-    if (appInfo.canBeDeleted) {
-        add(AppActionItem.Action.Uninstall(appInfo.installId))
-    }
-    if (ctx.canArchive && appInfo.canBeArchived) {
-        add(AppActionItem.Action.Archive(appInfo.installId))
-    }
-    if (ctx.canRestore && appInfo.canBeRestored) {
-        add(AppActionItem.Action.Restore(appInfo.installId))
-    }
-    if (appInfo.canBeExported && ctx.isCurrentUser) {
-        add(AppActionItem.Action.Export(appInfo.installId))
-    }
-}

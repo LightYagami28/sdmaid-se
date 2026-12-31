@@ -26,9 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -48,7 +48,6 @@ import eu.darken.sdmse.appcleaner.ui.descriptionRes
 import eu.darken.sdmse.appcleaner.ui.icon
 import eu.darken.sdmse.appcleaner.ui.labelRes
 import eu.darken.sdmse.appcleaner.ui.preview.previewAppJunk
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.FileListThumbnail
 import eu.darken.sdmse.common.compose.SystemAppChip
 import eu.darken.sdmse.common.compose.layout.SdmWholeScopeActions
@@ -61,6 +60,7 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.error.localized
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.pkgs.getSettingsIntent
+import eu.darken.sdmse.common.R as CommonR
 
 private val TAG = logTag("AppCleaner", "Details", "Page")
 
@@ -96,56 +96,61 @@ internal fun AppJunkPage(
     ) {
         elements.forEach { element ->
             when (element) {
-                AppJunkElement.Header -> item(key = "header", contentType = "header") {
-                    AppJunkPageHeaderCard(
-                        junk = junk,
-                        wholeScopeActionsEnabled = wholeScopeActionsEnabled,
-                        onDeleteJunk = onDeleteJunk,
-                        onExcludeJunk = onExcludeJunk,
-                    )
-                }
+                AppJunkElement.Header ->
+                    item(key = "header", contentType = "header") {
+                        AppJunkPageHeaderCard(
+                            junk = junk,
+                            wholeScopeActionsEnabled = wholeScopeActionsEnabled,
+                            onDeleteJunk = onDeleteJunk,
+                            onExcludeJunk = onExcludeJunk,
+                        )
+                    }
 
-                AppJunkElement.ExclusionLimited -> item(key = "exclusion-limited", contentType = "exclusion-limited") {
-                    AppJunkExclusionLimitedCard()
-                }
+                AppJunkElement.ExclusionLimited ->
+                    item(key = "exclusion-limited", contentType = "exclusion-limited") {
+                        AppJunkExclusionLimitedCard()
+                    }
 
-                is AppJunkElement.Inaccessible -> item(key = "inaccessible", contentType = "inaccessible") {
-                    AppJunkInaccessibleRow(
-                        cache = element.cache,
-                        wholeScopeActionsEnabled = wholeScopeActionsEnabled,
-                        onClick = onDeleteInaccessible,
-                    )
-                }
+                is AppJunkElement.Inaccessible ->
+                    item(key = "inaccessible", contentType = "inaccessible") {
+                        AppJunkInaccessibleRow(
+                            cache = element.cache,
+                            wholeScopeActionsEnabled = wholeScopeActionsEnabled,
+                            onClick = onDeleteInaccessible,
+                        )
+                    }
 
-                is AppJunkElement.CategoryHeader -> item(key = "cat-${element.category}", contentType = "category") {
-                    AppJunkCategoryCard(
-                        category = element.category,
-                        matchCount = element.matches.size,
-                        totalSize = element.totalSize,
-                        isCollapsed = element.isCollapsed,
-                        wholeScopeActionsEnabled = wholeScopeActionsEnabled,
-                        onClick = { onDeleteCategory(element.category) },
-                        onCollapseToggle = { onToggleCollapse(element.category) },
-                    )
-                }
+                is AppJunkElement.CategoryHeader ->
+                    item(key = "cat-${element.category}", contentType = "category") {
+                        AppJunkCategoryCard(
+                            category = element.category,
+                            matchCount = element.matches.size,
+                            totalSize = element.totalSize,
+                            isCollapsed = element.isCollapsed,
+                            wholeScopeActionsEnabled = wholeScopeActionsEnabled,
+                            onClick = { onDeleteCategory(element.category) },
+                            onCollapseToggle = { onToggleCollapse(element.category) },
+                        )
+                    }
 
-                is AppJunkElement.FileRow -> item(key = "${element.category}-${element.match.path.path}", contentType = "file") {
-                    val isSelected = isCurrentPage && selection.isSelected(element.match.path)
-                    AppJunkFileRow(
-                        match = element.match,
-                        selected = isSelected,
-                        onClick = {
-                            if (selectionActive) {
-                                selection.toggle(element.match.path)
-                            } else {
-                                onDeleteFile(element.category, element.match.path)
-                            }
-                        },
-                        onLongClick = {
-                            if (isCurrentPage) selection.select(element.match.path)
-                        },
-                    )
-                }
+                is AppJunkElement.FileRow ->
+                    item(key = "${element.category}-${element.match.path.path}", contentType = "file") {
+                        val isSelected = isCurrentPage && selection.isSelected(element.match.path)
+                        AppJunkFileRow(
+                            match = element.match,
+                            selected = isSelected,
+                            onClick = {
+                                if (selectionActive) {
+                                    selection.toggle(element.match.path)
+                                } else {
+                                    onDeleteFile(element.category, element.match.path)
+                                }
+                            },
+                            onLongClick = {
+                                if (isCurrentPage) selection.select(element.match.path)
+                            },
+                        )
+                    }
             }
         }
     }
@@ -159,17 +164,19 @@ private fun AppJunkPageHeaderCard(
     onExcludeJunk: () -> Unit,
 ) {
     val context = LocalContext.current
-    val showItemCount = remember(junk.expendables) {
-        junk.expendables
-            ?.filterValues { it.isNotEmpty() }
-            ?.keys
-            ?.any { it != DefaultCachesPublicFilter::class }
-            ?: false
-    }
+    val showItemCount =
+        remember(junk.expendables) {
+            junk.expendables
+                ?.filterValues { it.isNotEmpty() }
+                ?.keys
+                ?.any { it != DefaultCachesPublicFilter::class }
+                ?: false
+        }
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -241,11 +248,12 @@ private fun AppJunkPageHeaderCard(
             if (showItemCount) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = pluralStringResource(
-                        CommonR.plurals.result_x_items,
-                        junk.itemCount,
-                        junk.itemCount,
-                    ),
+                    text =
+                        pluralStringResource(
+                            CommonR.plurals.result_x_items,
+                            junk.itemCount,
+                            junk.itemCount,
+                        ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -265,9 +273,10 @@ private fun AppJunkPageHeaderCard(
 @Composable
 private fun AppJunkExclusionLimitedCard() {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -290,15 +299,16 @@ private fun AppIconWithSettingsLongPress(junk: AppJunk) {
     AsyncImage(
         model = ImageRequest.Builder(context).data(junk.pkg).build(),
         contentDescription = null,
-        modifier = Modifier
-            .size(48.dp)
-            .combinedClickable(
-                onClick = {},
-                onLongClick = {
-                    runCatching { context.startActivity(junk.pkg.getSettingsIntent(context)) }
-                        .onFailure { log(TAG, WARN) { "Settings intent failed for ${junk.pkg}: $it" } }
-                },
-            ),
+        modifier =
+            Modifier
+                .size(48.dp)
+                .combinedClickable(
+                    onClick = {},
+                    onLongClick = {
+                        runCatching { context.startActivity(junk.pkg.getSettingsIntent(context)) }
+                            .onFailure { log(TAG, WARN) { "Settings intent failed for ${junk.pkg}: $it" } }
+                    },
+                ),
     )
 }
 
@@ -311,16 +321,18 @@ private fun AppJunkInaccessibleRow(
     val context = LocalContext.current
     Card(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
         enabled = wholeScopeActionsEnabled,
     ) {
         // The card sets explicit content colours, which Card(enabled = false) cannot dim.
         Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .alpha(if (wholeScopeActionsEnabled) 1f else DisabledContentAlpha),
+            modifier =
+                Modifier
+                    .padding(16.dp)
+                    .alpha(if (wholeScopeActionsEnabled) 1f else DisabledContentAlpha),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -362,20 +374,22 @@ private fun AppJunkCategoryCard(
     onCollapseToggle: () -> Unit,
 ) {
     val context = LocalContext.current
-    val itemCountText = pluralStringResource(
-        CommonR.plurals.result_x_items,
-        matchCount,
-        matchCount,
-    )
+    val itemCountText =
+        pluralStringResource(
+            CommonR.plurals.result_x_items,
+            matchCount,
+            matchCount,
+        )
     val subtitle = "${Formatter.formatShortFileSize(context, totalSize)} ($itemCountText)"
     // The card sets explicit content colours, which Card(enabled = false) cannot dim. The collapse
     // toggle stays outside the dimmed scope so it still reads as usable.
     val contentAlpha = if (wholeScopeActionsEnabled) 1f else DisabledContentAlpha
     Card(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
         enabled = wholeScopeActionsEnabled,
     ) {
         Column(modifier = Modifier.padding(vertical = 8.dp)) {
@@ -387,16 +401,18 @@ private fun AppJunkCategoryCard(
                 Icon(
                     imageVector = category.icon,
                     contentDescription = null,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .alpha(contentAlpha),
+                    modifier =
+                        Modifier
+                            .size(24.dp)
+                            .alpha(contentAlpha),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(16.dp))
                 Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .alpha(contentAlpha),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .alpha(contentAlpha),
                 ) {
                     Text(
                         text = stringResource(category.labelRes),
@@ -427,10 +443,11 @@ private fun AppJunkCategoryCard(
                 text = stringResource(category.descriptionRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 4.dp)
-                    .alpha(contentAlpha),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 4.dp)
+                        .alpha(contentAlpha),
             )
         }
     }
@@ -447,18 +464,20 @@ private fun AppJunkFileRow(
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(background)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(background)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FileListThumbnail(
             lookup = match.lookup,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(4.dp)),
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(4.dp)),
         )
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {

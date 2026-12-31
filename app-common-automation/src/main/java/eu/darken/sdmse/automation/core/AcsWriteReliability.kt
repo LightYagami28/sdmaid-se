@@ -15,19 +15,20 @@ import javax.inject.Inject
  * path instead of staying stuck on the shell fallback forever. Observed on WAIPU TV (Android 14).
  */
 @Reusable
-class AcsWriteReliability @Inject constructor(
-    private val settings: AutomationSettings,
-) {
-    suspend fun shouldAvoidDirectWrite(): Boolean =
-        settings.acsDirectWriteUnreliableFingerprint.value() == BuildWrap.FINGERPRINT
+class AcsWriteReliability
+    @Inject
+    constructor(
+        private val settings: AutomationSettings,
+    ) {
+        suspend fun shouldAvoidDirectWrite(): Boolean = settings.acsDirectWriteUnreliableFingerprint.value() == BuildWrap.FINGERPRINT
 
-    suspend fun markDirectWriteUnreliable() {
-        if (shouldAvoidDirectWrite()) return
-        log(TAG, WARN) { "markDirectWriteUnreliable(): Direct ACS write flagged unreliable for ${BuildWrap.FINGERPRINT}" }
-        settings.acsDirectWriteUnreliableFingerprint.value(BuildWrap.FINGERPRINT)
-    }
+        suspend fun markDirectWriteUnreliable() {
+            if (shouldAvoidDirectWrite()) return
+            log(TAG, WARN) { "markDirectWriteUnreliable(): Direct ACS write flagged unreliable for ${BuildWrap.FINGERPRINT}" }
+            settings.acsDirectWriteUnreliableFingerprint.value(BuildWrap.FINGERPRINT)
+        }
 
-    companion object {
-        private val TAG = logTag("Automation", "AcsWriteReliability")
+        companion object {
+            private val TAG = logTag("Automation", "AcsWriteReliability")
+        }
     }
-}

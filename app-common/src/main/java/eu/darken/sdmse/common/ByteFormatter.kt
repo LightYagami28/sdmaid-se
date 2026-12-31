@@ -19,11 +19,12 @@ object ByteFormatter {
         size: Long,
         shortFormat: Boolean = true,
     ): Pair<String, Int> {
-        val formatted = if (shortFormat) {
-            Formatter.formatShortFileSize(context, size)
-        } else {
-            Formatter.formatFileSize(context, size)
-        }
+        val formatted =
+            if (shortFormat) {
+                Formatter.formatShortFileSize(context, size)
+            } else {
+                Formatter.formatFileSize(context, size)
+            }
         val quantity = stripSizeUnit(formatted)?.roundToInt() ?: size.toInt()
         return formatted to quantity
     }

@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.AccessTime
 import androidx.compose.material.icons.twotone.Alarm
 import androidx.compose.material.icons.twotone.Cancel
 import androidx.compose.material.icons.twotone.Edit
-import androidx.compose.material.icons.twotone.AccessTime
 import androidx.compose.material.icons.twotone.History
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.toSystemTimezone
@@ -43,6 +42,7 @@ import eu.darken.sdmse.scheduler.core.Schedule
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 internal fun ScheduleRow(
@@ -65,20 +65,21 @@ internal fun ScheduleRow(
     val daysText = pluralStringResource(R.plurals.scheduler_schedule_repeat_x_days, days, days)
     val timeText = "%02d:%02d".format(schedule.hour, schedule.minute)
 
-    val nextEtaText: String? = remember(
-        schedule.scheduledAt,
-        schedule.hour,
-        schedule.minute,
-        schedule.repeatInterval,
-        schedule.userZone,
-    ) {
-        if (schedule.scheduledAt == null) return@remember null
-        runCatching {
-            schedule.calcExecutionEta(now, reschedule = false)?.let { eta ->
-                now.plus(eta).toSystemTimezone().format(formatter)
-            }
-        }.getOrNull()
-    }
+    val nextEtaText: String? =
+        remember(
+            schedule.scheduledAt,
+            schedule.hour,
+            schedule.minute,
+            schedule.repeatInterval,
+            schedule.userZone,
+        ) {
+            if (schedule.scheduledAt == null) return@remember null
+            runCatching {
+                schedule.calcExecutionEta(now, reschedule = false)?.let { eta ->
+                    now.plus(eta).toSystemTimezone().format(formatter)
+                }
+            }.getOrNull()
+        }
     val lastExecutedText = schedule.executedAt?.toSystemTimezone()?.format(formatter)
     val isEnabled = schedule.isEnabled
     val rowEnabled = !isEnabled
@@ -110,10 +111,11 @@ internal fun ScheduleRow(
             if (nextEtaText != null || lastExecutedText != null) {
                 Spacer(modifier = Modifier.padding(vertical = 8.dp))
                 Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -141,10 +143,14 @@ internal fun ScheduleRow(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = stringResource(
-                        if (isEnabled) R.string.scheduler_schedule_toggle_enabled
-                        else R.string.scheduler_schedule_toggle_disabled,
-                    ),
+                    text =
+                        stringResource(
+                            if (isEnabled) {
+                                R.string.scheduler_schedule_toggle_enabled
+                            } else {
+                                R.string.scheduler_schedule_toggle_disabled
+                            },
+                        ),
                     modifier = Modifier.weight(1f),
                 )
                 Switch(checked = isEnabled, onCheckedChange = { onToggle() })
@@ -232,9 +238,10 @@ private fun ToolToggleRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
     ) {
         Text(text = label, modifier = Modifier.weight(1f))
         Switch(checked = checked, enabled = enabled, onCheckedChange = { onCheckedChange() })
@@ -256,11 +263,12 @@ private fun CommandsRow(
                 text = stringResource(R.string.scheduler_commands_after_schedule_label),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            val commandsBody = if (schedule.commandsAfterSchedule.isNotEmpty()) {
-                schedule.commandsAfterSchedule.mapIndexed { index, cmd -> "#$index: $cmd" }.joinToString("\n")
-            } else {
-                stringResource(R.string.scheduler_commands_after_schedule_desc)
-            }
+            val commandsBody =
+                if (schedule.commandsAfterSchedule.isNotEmpty()) {
+                    schedule.commandsAfterSchedule.mapIndexed { index, cmd -> "#$index: $cmd" }.joinToString("\n")
+                } else {
+                    stringResource(R.string.scheduler_commands_after_schedule_desc)
+                }
             Text(
                 text = commandsBody,
                 style = MaterialTheme.typography.labelSmall,
@@ -302,15 +310,16 @@ private fun ScheduleRowDisabledPreview() {
     PreviewWrapper {
         Box(modifier = Modifier.padding(16.dp)) {
             ScheduleRow(
-                schedule = Schedule(
-                    id = "preview",
-                    label = "Daily clean",
-                    hour = 22,
-                    minute = 0,
-                    useCorpseFinder = true,
-                    useSystemCleaner = true,
-                    useAppCleaner = false,
-                ),
+                schedule =
+                    Schedule(
+                        id = "preview",
+                        label = "Daily clean",
+                        hour = 22,
+                        minute = 0,
+                        useCorpseFinder = true,
+                        useSystemCleaner = true,
+                        useAppCleaner = false,
+                    ),
                 showCommands = false,
                 onEdit = {},
                 onToggle = {},
@@ -330,17 +339,18 @@ private fun ScheduleRowEnabledWithCommandsPreview() {
     PreviewWrapper {
         Box(modifier = Modifier.padding(16.dp)) {
             ScheduleRow(
-                schedule = Schedule(
-                    id = "preview-2",
-                    label = "Weekly maintenance",
-                    hour = 3,
-                    minute = 30,
-                    useCorpseFinder = true,
-                    useSystemCleaner = false,
-                    useAppCleaner = true,
-                    scheduledAt = Instant.parse("2026-04-26T00:00:00Z"),
-                    commandsAfterSchedule = listOf("reboot", "echo done"),
-                ),
+                schedule =
+                    Schedule(
+                        id = "preview-2",
+                        label = "Weekly maintenance",
+                        hour = 3,
+                        minute = 30,
+                        useCorpseFinder = true,
+                        useSystemCleaner = false,
+                        useAppCleaner = true,
+                        scheduledAt = Instant.parse("2026-04-26T00:00:00Z"),
+                        commandsAfterSchedule = listOf("reboot", "echo done"),
+                    ),
                 showCommands = true,
                 onEdit = {},
                 onToggle = {},

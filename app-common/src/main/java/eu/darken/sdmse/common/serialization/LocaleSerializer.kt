@@ -10,6 +10,11 @@ import java.util.Locale
 
 object LocaleSerializer : KSerializer<Locale> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("java.util.Locale", PrimitiveKind.STRING)
-    override fun serialize(encoder: Encoder, value: Locale) = encoder.encodeString(value.toLanguageTag())
+
+    override fun serialize(
+        encoder: Encoder,
+        value: Locale,
+    ) = encoder.encodeString(value.toLanguageTag())
+
     override fun deserialize(decoder: Decoder): Locale = Locale.forLanguageTag(decoder.decodeString())
 }

@@ -15,10 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.scheduler.R
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 internal fun CommandsEditDialog(
@@ -30,14 +30,16 @@ internal fun CommandsEditDialog(
     SdmConfirmDialog(
         title = stringResource(R.string.scheduler_commands_after_schedule_label),
         onDismissRequest = onDismiss,
-        positive = SdmDialogAction(
-            label = stringResource(CommonR.string.general_save_action),
-            onClick = { onConfirm(text) },
-        ),
-        negative = SdmDialogAction(
-            label = stringResource(CommonR.string.general_cancel_action),
-            onClick = onDismiss,
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_save_action),
+                onClick = { onConfirm(text) },
+            ),
+        negative =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_cancel_action),
+                onClick = onDismiss,
+            ),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(

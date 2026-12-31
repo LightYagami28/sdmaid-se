@@ -18,20 +18,22 @@ object SqueezerListTour : GuidedTour {
      * than anchored, to avoid threading targets through both the grid and linear layouts; the
      * quality slider lives in a modal dialog and is out of scope for anchoring.
      */
-    fun definition(): TourDefinition = TourDefinition(
-        id = id,
-        clickProtection = true,
-        steps = listOf(
-            TourStep(
-                stepId = "intro",
-                targetId = null,
-                body = R.string.tour_squeezer_intro_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "compress",
-                targetId = COMPRESS_ALL_TARGET,
-                body = R.string.tour_squeezer_compress_body.toCaString(),
-            ),
-        ),
-    )
+    fun definition(): TourDefinition =
+        TourDefinition(
+            id = id,
+            clickProtection = true,
+            steps =
+                listOf(
+                    TourStep(
+                        stepId = "intro",
+                        targetId = null,
+                        body = R.string.tour_squeezer_intro_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "compress",
+                        targetId = COMPRESS_ALL_TARGET,
+                        body = R.string.tour_squeezer_compress_body.toCaString(),
+                    ),
+                ),
+        )
 }

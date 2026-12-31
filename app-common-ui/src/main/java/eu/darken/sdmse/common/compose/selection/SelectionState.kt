@@ -30,7 +30,9 @@ import androidx.compose.runtime.setValue
  * death (every selection id type is Bundle-saveable, as with the prior helper).
  */
 @Stable
-class SelectionState<T : Any>(initial: Set<T> = emptySet()) {
+class SelectionState<T : Any>(
+    initial: Set<T> = emptySet(),
+) {
     // Defensive copy: never alias a caller's (possibly mutable) set into snapshot state.
     private var _selected by mutableStateOf(initial.toSet())
 
@@ -90,14 +92,16 @@ class SelectionState<T : Any>(initial: Set<T> = emptySet()) {
     }
 
     companion object {
-        fun <T : Any> saver() = listSaver<SelectionState<T>, T>(
-            save = { it._selected.toList() },
-            restore = { SelectionState(it.toSet()) },
-        )
+        fun <T : Any> saver() =
+            listSaver<SelectionState<T>, T>(
+                save = { it._selected.toList() },
+                restore = { SelectionState(it.toSet()) },
+            )
     }
 }
 
 @Composable
-fun <T : Any> rememberSelectionState(): SelectionState<T> = rememberSaveable(
-    saver = SelectionState.saver(),
-) { SelectionState() }
+fun <T : Any> rememberSelectionState(): SelectionState<T> =
+    rememberSaveable(
+        saver = SelectionState.saver(),
+    ) { SelectionState() }

@@ -28,35 +28,37 @@ data class SwipeSessionEntity(
     @ColumnInfo(name = "sort_order", defaultValue = "'OLDEST_FIRST'")
     val sortOrder: SortOrder = SortOrder.OLDEST_FIRST,
 ) {
-    fun toModel() = SwipeSession(
-        sessionId = sessionId,
-        sourcePaths = sourcePaths,
-        currentIndex = currentIndex,
-        totalItems = totalItems,
-        createdAt = createdAt,
-        lastModifiedAt = lastModifiedAt,
-        state = state,
-        label = label,
-        keptCount = keptCount,
-        deletedCount = deletedCount,
-        fileTypeFilter = fileTypeFilter ?: FileTypeFilter.EMPTY,
-        sortOrder = sortOrder,
-    )
+    fun toModel() =
+        SwipeSession(
+            sessionId = sessionId,
+            sourcePaths = sourcePaths,
+            currentIndex = currentIndex,
+            totalItems = totalItems,
+            createdAt = createdAt,
+            lastModifiedAt = lastModifiedAt,
+            state = state,
+            label = label,
+            keptCount = keptCount,
+            deletedCount = deletedCount,
+            fileTypeFilter = fileTypeFilter ?: FileTypeFilter.EMPTY,
+            sortOrder = sortOrder,
+        )
 
     companion object {
-        fun from(session: SwipeSession) = SwipeSessionEntity(
-            sessionId = session.sessionId,
-            sourcePaths = session.sourcePaths,
-            currentIndex = session.currentIndex,
-            totalItems = session.totalItems,
-            createdAt = session.createdAt,
-            lastModifiedAt = session.lastModifiedAt,
-            state = session.state,
-            label = session.label,
-            keptCount = session.keptCount,
-            deletedCount = session.deletedCount,
-            fileTypeFilter = session.fileTypeFilter.takeUnless { it.isEmpty },
-            sortOrder = session.sortOrder,
-        )
+        fun from(session: SwipeSession) =
+            SwipeSessionEntity(
+                sessionId = session.sessionId,
+                sourcePaths = session.sourcePaths,
+                currentIndex = session.currentIndex,
+                totalItems = session.totalItems,
+                createdAt = session.createdAt,
+                lastModifiedAt = session.lastModifiedAt,
+                state = session.state,
+                label = session.label,
+                keptCount = session.keptCount,
+                deletedCount = session.deletedCount,
+                fileTypeFilter = session.fileTypeFilter.takeUnless { it.isEmpty },
+                sortOrder = session.sortOrder,
+            )
     }
 }

@@ -28,16 +28,18 @@ import kotlinx.coroutines.flow.stateIn
 abstract class ViewModel4(
     dispatcherProvider: DispatcherProvider,
     override val tag: String = defaultTag(),
-) : ViewModel2(dispatcherProvider, tag), NavigationEventSource {
+) : ViewModel2(dispatcherProvider, tag),
+    NavigationEventSource {
     val errorEvents = SingleEventFlow<Throwable>()
 
     override val navEvents = SingleEventFlow<NavEvent>()
 
     init {
-        launchErrorHandler = CoroutineExceptionHandler { _, ex ->
-            log(tag) { "Error during launch: ${ex.asLog()}" }
-            errorEvents.emitBlocking(ex)
-        }
+        launchErrorHandler =
+            CoroutineExceptionHandler { _, ex ->
+                log(tag) { "Error during launch: ${ex.asLog()}" }
+                errorEvents.emitBlocking(ex)
+            }
     }
 
     fun navTo(
@@ -62,19 +64,19 @@ abstract class ViewModel4(
         initialValue: T,
         started: SharingStarted = SharingStarted.WhileSubscribed(5000),
         onError: (Throwable) -> T,
-    ): StateFlow<T> = this
-        .catch { ex ->
-            if (ex is CancellationException) throw ex
+    ): StateFlow<T> =
+        this
+            .catch { ex ->
+                if (ex is CancellationException) throw ex
 
-            log(tag, WARN) { "Error during state collection: ${ex.asLog()}" }
-            errorEvents.emit(ex)
-            emit(onError(ex))
-        }
-        .stateIn(
-            scope = vmScope,
-            started = started,
-            initialValue = initialValue,
-        )
+                log(tag, WARN) { "Error during state collection: ${ex.asLog()}" }
+                errorEvents.emit(ex)
+                emit(onError(ex))
+            }.stateIn(
+                scope = vmScope,
+                started = started,
+                initialValue = initialValue,
+            )
 
     companion object {
         private fun defaultTag(): String = logTag("ViewModel")

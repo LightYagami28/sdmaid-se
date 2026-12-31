@@ -5,17 +5,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.automirrored.twotone.MenuBook
 import androidx.compose.material.icons.automirrored.twotone.ContactSupport
+import androidx.compose.material.icons.automirrored.twotone.MenuBook
 import androidx.compose.material.icons.twotone.BugReport
 import androidx.compose.material.icons.twotone.Cancel
 import androidx.compose.material.icons.twotone.FolderOpen
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import eu.darken.sdmse.common.compose.preview.Preview2
-import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +30,10 @@ import eu.darken.sdmse.common.SdmSeLinks
 import eu.darken.sdmse.common.compose.icons.Discord
 import eu.darken.sdmse.common.compose.icons.Github
 import eu.darken.sdmse.common.compose.icons.SdmIcons
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
+import eu.darken.sdmse.common.compose.preview.Preview2
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.settings.SettingsCategoryHeader
 import eu.darken.sdmse.common.compose.settings.SettingsPreferenceItem
 import eu.darken.sdmse.common.debug.recorder.ui.RecorderConsentDialog
@@ -45,9 +45,7 @@ import eu.darken.sdmse.main.ui.navigation.SupportFormRoute
 import eu.darken.sdmse.common.R as CommonR
 
 @Composable
-fun SupportScreenHost(
-    vm: SupportViewModel = hiltViewModel(),
-) {
+fun SupportScreenHost(vm: SupportViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
@@ -114,7 +112,10 @@ fun SupportScreenHost(
 @Composable
 internal fun SupportScreen(
     isRecordingSource: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false),
-    folderStatsSource: kotlinx.coroutines.flow.Flow<SupportViewModel.DebugLogFolderStats> = kotlinx.coroutines.flow.flowOf(SupportViewModel.DebugLogFolderStats()),
+    folderStatsSource: kotlinx.coroutines.flow.Flow<SupportViewModel.DebugLogFolderStats> =
+        kotlinx.coroutines.flow.flowOf(
+            SupportViewModel.DebugLogFolderStats(),
+        ),
     onNavigateUp: () -> Unit = {},
     onContactClick: () -> Unit = {},
     onDebugLogClick: (Boolean) -> Unit = {},
@@ -183,10 +184,14 @@ internal fun SupportScreen(
             item {
                 SettingsPreferenceItem(
                     icon = if (isRecording) Icons.TwoTone.Cancel else Icons.TwoTone.BugReport,
-                    title = stringResource(
-                        if (isRecording) R.string.debug_debuglog_stop_action
-                        else R.string.debug_debuglog_record_action
-                    ),
+                    title =
+                        stringResource(
+                            if (isRecording) {
+                                R.string.debug_debuglog_stop_action
+                            } else {
+                                R.string.debug_debuglog_record_action
+                            },
+                        ),
                     subtitle = stringResource(R.string.support_debuglog_desc),
                     onClick = { onDebugLogClick(isRecording) },
                     // Title flips with the recording state — a stable key keeps focus memory
@@ -195,17 +200,18 @@ internal fun SupportScreen(
                 )
             }
             item {
-                val folderSummary = if (folderStats.sessionCount == 0) {
-                    stringResource(R.string.support_debuglog_folder_empty_desc)
-                } else {
-                    val formattedSize = Formatter.formatShortFileSize(context, folderStats.totalSizeBytes)
-                    context.resources.getQuantityString(
-                        R.plurals.support_debuglog_folder_desc,
-                        folderStats.sessionCount,
-                        folderStats.sessionCount,
-                        formattedSize,
-                    )
-                }
+                val folderSummary =
+                    if (folderStats.sessionCount == 0) {
+                        stringResource(R.string.support_debuglog_folder_empty_desc)
+                    } else {
+                        val formattedSize = Formatter.formatShortFileSize(context, folderStats.totalSizeBytes)
+                        context.resources.getQuantityString(
+                            R.plurals.support_debuglog_folder_desc,
+                            folderStats.sessionCount,
+                            folderStats.sessionCount,
+                            formattedSize,
+                        )
+                    }
                 SettingsPreferenceItem(
                     icon = Icons.TwoTone.FolderOpen,
                     title = stringResource(R.string.support_debuglog_folder_label),

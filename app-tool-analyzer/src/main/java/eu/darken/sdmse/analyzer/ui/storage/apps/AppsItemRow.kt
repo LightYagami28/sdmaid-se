@@ -44,9 +44,10 @@ internal fun AppsItemRow(
     ) {
         Column {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(
@@ -76,10 +77,11 @@ internal fun AppsItemRow(
             }
             row.sizeRatio?.let { ratio ->
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(ratio.coerceIn(0f, 1f))
-                        .height(2.dp)
-                        .background(MaterialTheme.colorScheme.secondary),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(ratio.coerceIn(0f, 1f))
+                            .height(2.dp)
+                            .background(MaterialTheme.colorScheme.secondary),
                 )
             }
         }
@@ -91,12 +93,14 @@ internal fun AppsItemRow(
 private fun AppsItemRowPreview() {
     PreviewWrapper {
         AppsItemRow(
-            row = Row(
-                pkgStat = previewPkgStat(
-                    pkg = previewInstalled(pkgName = "com.example.gallery", label = "Gallery"),
+            row =
+                Row(
+                    pkgStat =
+                        previewPkgStat(
+                            pkg = previewInstalled(pkgName = "com.example.gallery", label = "Gallery"),
+                        ),
+                    sizeRatio = 0.7f,
                 ),
-                sizeRatio = 0.7f,
-            ),
             onClick = {},
         )
     }

@@ -12,16 +12,17 @@ import java.time.Instant
 class BackupEnvelopeTest : BaseTest() {
     private val json = Json { ignoreUnknownKeys = true }
 
-    private fun sample() = BackupEnvelope(
-        createdAt = Instant.ofEpochMilli(1_700_000_000_000L),
-        appVersionCode = 1234L,
-        appVersionName = "1.2.3",
-        flavor = "FOSS",
-        androidSdkInt = 34,
-        androidRelease = "14",
-        deviceManufacturer = "Pixel",
-        deviceModel = "7",
-    )
+    private fun sample() =
+        BackupEnvelope(
+            createdAt = Instant.ofEpochMilli(1_700_000_000_000L),
+            appVersionCode = 1234L,
+            appVersionName = "1.2.3",
+            flavor = "FOSS",
+            androidSdkInt = 34,
+            androidRelease = "14",
+            deviceManufacturer = "Pixel",
+            deviceModel = "7",
+        )
 
     @Test
     fun `manifest round-trips through json`() {
@@ -35,10 +36,11 @@ class BackupEnvelopeTest : BaseTest() {
 
     @Test
     fun `unknown extra fields are tolerated`() {
-        val withExtra = buildJsonObject {
-            json.parseToJsonElement(json.encodeToString(sample())).jsonObject.forEach { (k, v) -> put(k, v) }
-            put("somethingFromTheFuture", true)
-        }.toString()
+        val withExtra =
+            buildJsonObject {
+                json.parseToJsonElement(json.encodeToString(sample())).jsonObject.forEach { (k, v) -> put(k, v) }
+                put("somethingFromTheFuture", true)
+            }.toString()
 
         json.decodeFromString<BackupEnvelope>(withExtra).flavor shouldBe "FOSS"
     }

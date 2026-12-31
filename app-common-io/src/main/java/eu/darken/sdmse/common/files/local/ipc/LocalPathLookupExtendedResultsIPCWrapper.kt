@@ -5,14 +5,19 @@ import android.os.Parcelable
 
 data class LocalPathLookupExtendedResultsIPCWrapper(
     val payload: List<LocalPathLookupExtendedResult>,
-) : Parcelable, IPCWrapper {
+) : Parcelable,
+    IPCWrapper {
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     constructor(parcel: Parcel) : this(
-        parcel.readParcelableArray(LocalPathLookupExtendedResult::class.java.classLoader)!!
-            .toList() as List<LocalPathLookupExtendedResult>
+        parcel
+            .readParcelableArray(LocalPathLookupExtendedResult::class.java.classLoader)!!
+            .toList() as List<LocalPathLookupExtendedResult>,
     )
 
-    override fun writeToParcel(parcel: Parcel, flags: Int) {
+    override fun writeToParcel(
+        parcel: Parcel,
+        flags: Int,
+    ) {
         parcel.writeParcelableArray(payload.toTypedArray(), flags)
     }
 

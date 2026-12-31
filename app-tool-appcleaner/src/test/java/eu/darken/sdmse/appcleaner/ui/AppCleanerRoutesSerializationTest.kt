@@ -18,7 +18,8 @@ class AppCleanerRoutesSerializationTest : BaseTest() {
         val original = AppJunkDetailsRoute(identifier = null)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {}
         """.toComparableKotlinxJson()
 
@@ -28,15 +29,18 @@ class AppCleanerRoutesSerializationTest : BaseTest() {
 
     @Test
     fun `AppJunkDetailsRoute with non-null identifier`() {
-        val original = AppJunkDetailsRoute(
-            identifier = InstallId(
-                pkgId = Pkg.Id("com.example.app"),
-                userHandle = UserHandle2(0),
+        val original =
+            AppJunkDetailsRoute(
+                identifier =
+                    InstallId(
+                        pkgId = Pkg.Id("com.example.app"),
+                        userHandle = UserHandle2(0),
+                    ),
             )
-        )
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {
                 "identifier": {
                     "pkgId": {
@@ -50,5 +54,4 @@ class AppCleanerRoutesSerializationTest : BaseTest() {
         val deserialized = json.decodeFromString<AppJunkDetailsRoute>(serialized)
         deserialized shouldBe original
     }
-
 }

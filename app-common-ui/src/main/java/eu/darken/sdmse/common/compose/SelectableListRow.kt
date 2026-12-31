@@ -48,11 +48,12 @@ fun SelectableListRow(
 ) {
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(background)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(contentPadding),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(background)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(contentPadding),
         verticalAlignment = verticalAlignment,
         content = content,
     )
@@ -81,15 +82,17 @@ fun SelectableListRowIconBox(
     require(onClick != null || onLongClick == null) {
         "SelectableListRowIconBox: onLongClick supplied without onClick — long-click would be silently dropped."
     }
-    val clickModifier = if (onClick != null) {
-        Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
-    } else {
-        Modifier
-    }
+    val clickModifier =
+        if (onClick != null) {
+            Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+        } else {
+            Modifier
+        }
     Box(
-        modifier = modifier
-            .size(40.dp)
-            .then(clickModifier),
+        modifier =
+            modifier
+                .size(40.dp)
+                .then(clickModifier),
         contentAlignment = Alignment.Center,
         content = content,
     )

@@ -19,15 +19,18 @@ import testhelpers.TestApplication
 class PreviewRouteSavedStateTest : BaseTest() {
     @Test
     fun `PreviewRoute saved state round-trip`() {
-        val original = PreviewRoute(
-            options = PreviewOptions(
-                paths = listOf(
-                    LocalPath.build("/test/image.jpg"),
-                    LocalPath.build("/test/photo.png"),
-                ),
-                position = 1,
-            ),
-        )
+        val original =
+            PreviewRoute(
+                options =
+                    PreviewOptions(
+                        paths =
+                            listOf(
+                                LocalPath.build("/test/image.jpg"),
+                                LocalPath.build("/test/photo.png"),
+                            ),
+                        position = 1,
+                    ),
+            )
 
         val savedState = encodeToSavedState(PreviewRoute.serializer(), original)
         decodeFromSavedState(PreviewRoute.serializer(), savedState) shouldBe original

@@ -9,6 +9,8 @@ import javax.inject.Singleton
  * covered by the existing header fields. Nothing to add.
  */
 @Singleton
-class UpgradeDiagnosticsFoss @Inject constructor() : UpgradeDiagnostics {
-    override suspend fun debugInfo(): String? = null
-}
+class UpgradeDiagnosticsFoss
+    @Inject
+    constructor() : UpgradeDiagnostics {
+        override suspend fun debugInfo(): String? = null
+    }

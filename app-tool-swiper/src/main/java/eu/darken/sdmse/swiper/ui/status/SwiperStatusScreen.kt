@@ -18,11 +18,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.CheckCircle
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.DeleteForever
-import androidx.compose.material.icons.automirrored.twotone.HelpOutline
 import androidx.compose.material.icons.twotone.Favorite
 import androidx.compose.material.icons.twotone.Restore
 import androidx.compose.material3.Button
@@ -32,7 +32,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,10 +51,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.common.ByteFormatter
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.layout.SdmExcludeAction
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
@@ -72,6 +71,7 @@ import eu.darken.sdmse.swiper.ui.status.items.SwiperStatusRow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun SwiperStatusScreenHost(
@@ -202,9 +202,10 @@ internal fun SwiperStatusScreen(
         },
     ) { paddingValues ->
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
             state = listState,
             contentPadding = PaddingValues(bottom = 8.dp),
         ) {
@@ -248,21 +249,23 @@ internal fun SwiperStatusScreen(
 
     if (confirmDelete) {
         val (deleteSizeFormatted, _) = ByteFormatter.formatSize(context, state.deleteSize)
-        val deleteMsg = pluralStringResource(
-            R.plurals.swiper_delete_confirmation_message,
-            state.deleteCount,
-            state.deleteCount,
-            deleteSizeFormatted,
-        )
-        val undecidedNotice = if (state.undecidedCount > 0) {
+        val deleteMsg =
             pluralStringResource(
-                R.plurals.swiper_delete_confirmation_message_partial_undecided,
-                state.undecidedCount,
-                state.undecidedCount,
+                R.plurals.swiper_delete_confirmation_message,
+                state.deleteCount,
+                state.deleteCount,
+                deleteSizeFormatted,
             )
-        } else {
-            null
-        }
+        val undecidedNotice =
+            if (state.undecidedCount > 0) {
+                pluralStringResource(
+                    R.plurals.swiper_delete_confirmation_message_partial_undecided,
+                    state.undecidedCount,
+                    state.undecidedCount,
+                )
+            } else {
+                null
+            }
 
         // Dialog-local state — recreated when the dialog re-opens (key on confirmDelete via the
         // surrounding `if`). Without this scoping, a previously-checked box would carry across
@@ -272,18 +275,20 @@ internal fun SwiperStatusScreen(
         SdmConfirmDialog(
             title = stringResource(R.string.swiper_delete_confirmation_title),
             onDismissRequest = { confirmDelete = false },
-            positive = SdmDialogAction(
-                label = stringResource(CommonR.string.general_delete_action),
-                enabled = !state.areasUnavailable && (!state.hasSensitiveRoot || understandChecked),
-                onClick = {
-                    confirmDelete = false
-                    onFinalize()
-                },
-            ),
-            negative = SdmDialogAction(
-                label = stringResource(CommonR.string.general_cancel_action),
-                onClick = { confirmDelete = false },
-            ),
+            positive =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_delete_action),
+                    enabled = !state.areasUnavailable && (!state.hasSensitiveRoot || understandChecked),
+                    onClick = {
+                        confirmDelete = false
+                        onFinalize()
+                    },
+                ),
+            negative =
+                SdmDialogAction(
+                    label = stringResource(CommonR.string.general_cancel_action),
+                    onClick = { confirmDelete = false },
+                ),
         ) {
             DeleteConfirmationBody(
                 deleteMsg = deleteMsg,
@@ -356,11 +361,12 @@ private fun DeleteConfirmationBody(
             if (deletionPreview.moreFolders > 0) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = pluralStringResource(
-                        R.plurals.swiper_delete_confirmation_more_folders,
-                        deletionPreview.moreFolders,
-                        deletionPreview.moreFolders,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.swiper_delete_confirmation_more_folders,
+                            deletionPreview.moreFolders,
+                            deletionPreview.moreFolders,
+                        ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -369,9 +375,10 @@ private fun DeleteConfirmationBody(
         if (hasSensitiveRoot) {
             Spacer(Modifier.height(12.dp))
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onUnderstandToggle(!understandChecked) },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { onUnderstandToggle(!understandChecked) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Checkbox(
@@ -408,39 +415,43 @@ private fun FinalizeIconButton(
     state: SwiperStatusViewModel.State,
     onClick: () -> Unit,
 ) {
-    val icon: ImageVector = when (state.finalizeAction) {
-        SwiperStatusViewModel.FinalizeAction.DELETE -> Icons.TwoTone.DeleteForever
-        SwiperStatusViewModel.FinalizeAction.APPLY -> Icons.TwoTone.Check
-        SwiperStatusViewModel.FinalizeAction.DONE -> Icons.TwoTone.Favorite
-        SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
-    }
-    val label = when (state.finalizeAction) {
-        SwiperStatusViewModel.FinalizeAction.DELETE -> {
-            if (state.undecidedCount > 0) {
-                stringResource(R.string.swiper_delete_x_action, state.deleteCount)
-            } else {
-                stringResource(CommonR.string.general_delete_action)
-            }
+    val icon: ImageVector =
+        when (state.finalizeAction) {
+            SwiperStatusViewModel.FinalizeAction.DELETE -> Icons.TwoTone.DeleteForever
+            SwiperStatusViewModel.FinalizeAction.APPLY -> Icons.TwoTone.Check
+            SwiperStatusViewModel.FinalizeAction.DONE -> Icons.TwoTone.Favorite
+            SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
         }
+    val label =
+        when (state.finalizeAction) {
+            SwiperStatusViewModel.FinalizeAction.DELETE -> {
+                if (state.undecidedCount > 0) {
+                    stringResource(R.string.swiper_delete_x_action, state.deleteCount)
+                } else {
+                    stringResource(CommonR.string.general_delete_action)
+                }
+            }
 
-        SwiperStatusViewModel.FinalizeAction.APPLY -> stringResource(CommonR.string.general_apply_action)
-        SwiperStatusViewModel.FinalizeAction.DONE -> stringResource(CommonR.string.general_done_action)
-        SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
-    }
-    val enabled = when (state.finalizeAction) {
-        SwiperStatusViewModel.FinalizeAction.DONE -> state.canDone
-        else -> state.canFinalize
-    }
+            SwiperStatusViewModel.FinalizeAction.APPLY -> stringResource(CommonR.string.general_apply_action)
+            SwiperStatusViewModel.FinalizeAction.DONE -> stringResource(CommonR.string.general_done_action)
+            SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
+        }
+    val enabled =
+        when (state.finalizeAction) {
+            SwiperStatusViewModel.FinalizeAction.DONE -> state.canDone
+            else -> state.canFinalize
+        }
     SdmTooltipIconButton(
         icon = icon,
         label = label,
         onClick = onClick,
         enabled = enabled,
-        tint = if (state.finalizeAction == SwiperStatusViewModel.FinalizeAction.DELETE) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
+        tint =
+            if (state.finalizeAction == SwiperStatusViewModel.FinalizeAction.DELETE) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
     )
 }
 
@@ -456,19 +467,21 @@ private fun StatsSection(
     val (undecidedSize, _) = ByteFormatter.formatSize(context, state.undecidedSize)
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         StatRow(
             icon = Icons.TwoTone.Favorite,
             tint = MaterialTheme.colorScheme.primary,
-            primary = pluralStringResource(
-                R.plurals.swiper_session_status_to_keep,
-                state.keepCount,
-                state.keepCount,
-            ),
+            primary =
+                pluralStringResource(
+                    R.plurals.swiper_session_status_to_keep,
+                    state.keepCount,
+                    state.keepCount,
+                ),
             sizeText = "($keepSize)",
             trailing = {
                 if (state.alreadyKeptCount > 0) {
@@ -483,11 +496,12 @@ private fun StatsSection(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = pluralStringResource(
-                            R.plurals.swiper_session_status_kept,
-                            state.alreadyKeptCount,
-                            state.alreadyKeptCount,
-                        ),
+                        text =
+                            pluralStringResource(
+                                R.plurals.swiper_session_status_kept,
+                                state.alreadyKeptCount,
+                                state.alreadyKeptCount,
+                            ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -496,11 +510,12 @@ private fun StatsSection(
         StatRow(
             icon = Icons.TwoTone.Delete,
             tint = MaterialTheme.colorScheme.error,
-            primary = pluralStringResource(
-                R.plurals.swiper_session_status_to_delete,
-                state.deleteCount,
-                state.deleteCount,
-            ),
+            primary =
+                pluralStringResource(
+                    R.plurals.swiper_session_status_to_delete,
+                    state.deleteCount,
+                    state.deleteCount,
+                ),
             sizeText = "($deleteSize)",
             trailing = {
                 if (state.alreadyDeletedCount > 0) {
@@ -515,11 +530,12 @@ private fun StatsSection(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = pluralStringResource(
-                            R.plurals.swiper_session_status_deleted,
-                            state.alreadyDeletedCount,
-                            state.alreadyDeletedCount,
-                        ),
+                        text =
+                            pluralStringResource(
+                                R.plurals.swiper_session_status_deleted,
+                                state.alreadyDeletedCount,
+                                state.alreadyDeletedCount,
+                            ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -527,10 +543,11 @@ private fun StatsSection(
         )
         if (state.undecidedCount > 0) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onUndecidedClick)
-                    .padding(vertical = 4.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onUndecidedClick)
+                        .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -541,11 +558,12 @@ private fun StatsSection(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = pluralStringResource(
-                        R.plurals.swiper_session_status_undecided,
-                        state.undecidedCount,
-                        state.undecidedCount,
-                    ),
+                    text =
+                        pluralStringResource(
+                            R.plurals.swiper_session_status_undecided,
+                            state.undecidedCount,
+                            state.undecidedCount,
+                        ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.width(8.dp))
@@ -573,9 +591,10 @@ private fun StatRow(
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -604,46 +623,51 @@ private fun FinalizeButton(
     val action = state.finalizeAction
     if (action == SwiperStatusViewModel.FinalizeAction.HIDDEN) return
 
-    val label = when (action) {
-        SwiperStatusViewModel.FinalizeAction.DELETE -> {
-            if (state.undecidedCount > 0) {
-                stringResource(R.string.swiper_delete_x_action, state.deleteCount)
-            } else {
-                stringResource(CommonR.string.general_delete_action)
+    val label =
+        when (action) {
+            SwiperStatusViewModel.FinalizeAction.DELETE -> {
+                if (state.undecidedCount > 0) {
+                    stringResource(R.string.swiper_delete_x_action, state.deleteCount)
+                } else {
+                    stringResource(CommonR.string.general_delete_action)
+                }
             }
+
+            SwiperStatusViewModel.FinalizeAction.APPLY -> stringResource(CommonR.string.general_apply_action)
+            SwiperStatusViewModel.FinalizeAction.DONE -> stringResource(CommonR.string.general_done_action)
+            SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
         }
 
-        SwiperStatusViewModel.FinalizeAction.APPLY -> stringResource(CommonR.string.general_apply_action)
-        SwiperStatusViewModel.FinalizeAction.DONE -> stringResource(CommonR.string.general_done_action)
-        SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
-    }
+    val icon =
+        when (action) {
+            SwiperStatusViewModel.FinalizeAction.DELETE -> Icons.TwoTone.DeleteForever
+            SwiperStatusViewModel.FinalizeAction.APPLY -> Icons.TwoTone.Check
+            SwiperStatusViewModel.FinalizeAction.DONE -> Icons.TwoTone.Favorite
+            SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
+        }
 
-    val icon = when (action) {
-        SwiperStatusViewModel.FinalizeAction.DELETE -> Icons.TwoTone.DeleteForever
-        SwiperStatusViewModel.FinalizeAction.APPLY -> Icons.TwoTone.Check
-        SwiperStatusViewModel.FinalizeAction.DONE -> Icons.TwoTone.Favorite
-        SwiperStatusViewModel.FinalizeAction.HIDDEN -> return
-    }
-
-    val enabled = when (action) {
-        SwiperStatusViewModel.FinalizeAction.DONE -> state.canDone
-        else -> state.canFinalize
-    }
+    val enabled =
+        when (action) {
+            SwiperStatusViewModel.FinalizeAction.DONE -> state.canDone
+            else -> state.canFinalize
+        }
 
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
         if (action == SwiperStatusViewModel.FinalizeAction.DELETE) {
             Button(
                 onClick = onClick,
                 enabled = enabled,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
             ) {
                 Icon(icon, contentDescription = null)
                 Spacer(Modifier.width(8.dp))

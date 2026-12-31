@@ -41,14 +41,15 @@ internal fun UpgradeRestoreSection(
         title = title,
         icon = Icons.TwoTone.Restore,
         modifier = modifier,
-        colors = if (emphasized) {
-            CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-        } else {
-            null
-        },
+        colors =
+            if (emphasized) {
+                CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            } else {
+                null
+            },
     ) {
         if (emphasized) {
             // Plain Text: the tinted container brings its own content color, the muted
@@ -64,9 +65,10 @@ internal fun UpgradeRestoreSection(
             Button(
                 onClick = onRestore,
                 enabled = busy == null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(restoreTag),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(restoreTag),
             ) {
                 RestoreButtonLabel(restoreInProgress = restoreInProgress)
             }
@@ -74,9 +76,10 @@ internal fun UpgradeRestoreSection(
             OutlinedButton(
                 onClick = onRestore,
                 enabled = busy == null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(restoreTag),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(restoreTag),
             ) {
                 RestoreButtonLabel(restoreInProgress = restoreInProgress)
             }

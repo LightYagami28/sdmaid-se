@@ -46,9 +46,10 @@ fun SdmDialogButtonBar(
     neutral: SdmDialogAction? = null,
     autoFocus: Boolean = true,
 ) {
-    val focusTarget = listOfNotNull(positive, negative, neutral).firstOrNull { it.initialFocus }
-        ?: negative
-        ?: positive
+    val focusTarget =
+        listOfNotNull(positive, negative, neutral).firstOrNull { it.initialFocus }
+            ?: negative
+            ?: positive
     val focusRequester = remember { FocusRequester() }
     // Keyed on the input mode, NOT the actions: action instances are recreated on recomposition
     // and would re-yank focus from wherever the user moved it. In touch mode the request fails
@@ -78,22 +79,25 @@ fun SdmDialogButtonBar(
         val gapV = VerticalSpacing.roundToPx()
 
         // Fit decision uses true single-line widths; capped measurement could under-report.
-        val intrinsicTotal = measurables.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) } +
-            (measurables.size - 1) * gapH
+        val intrinsicTotal =
+            measurables.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) } +
+                (measurables.size - 1) * gapH
         val fitsHorizontally = !constraints.hasBoundedWidth || intrinsicTotal <= constraints.maxWidth
 
-        val placeables = measurables.map {
-            it.measure(constraints.copy(minWidth = 0, minHeight = 0))
-        }
+        val placeables =
+            measurables.map {
+                it.measure(constraints.copy(minWidth = 0, minHeight = 0))
+            }
         val positivePlaceable = placeables[0]
         val negativePlaceable = if (negative != null) placeables[1] else null
         val neutralPlaceable = if (neutral != null) placeables[1 + (if (negative != null) 1 else 0)] else null
 
-        val width = if (constraints.hasBoundedWidth) {
-            constraints.maxWidth
-        } else {
-            placeables.sumOf { it.width } + (placeables.size - 1) * gapH
-        }
+        val width =
+            if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                placeables.sumOf { it.width } + (placeables.size - 1) * gapH
+            }
 
         if (fitsHorizontally) {
             val height = placeables.maxOf { it.height }
@@ -121,7 +125,10 @@ fun SdmDialogButtonBar(
 }
 
 @Composable
-private fun ActionButton(action: SdmDialogAction, focusRequester: FocusRequester? = null) {
+private fun ActionButton(
+    action: SdmDialogAction,
+    focusRequester: FocusRequester? = null,
+) {
     TextButton(
         modifier = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
         onClick = action.onClick,

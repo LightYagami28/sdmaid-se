@@ -3,7 +3,6 @@ package eu.darken.sdmse.main.ui.dashboard.cards
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-
 @Composable
 internal fun DashboardListCard(
     modifier: Modifier = Modifier,
@@ -11,10 +10,11 @@ internal fun DashboardListCard(
     mascotTopBump: Int = 0,
 ) {
     when (item) {
-        is TitleDashboardCardItem -> TitleDashboardCard(
-            item = item,
-            mascotTopBump = mascotTopBump,
-        )
+        is TitleDashboardCardItem ->
+            TitleDashboardCard(
+                item = item,
+                mascotTopBump = mascotTopBump,
+            )
         is SetupDashboardCardItem -> SetupDashboardCard(modifier = modifier, item = item)
         is UpdateDashboardCardItem -> UpdateDashboardCard(item)
         is UpgradeDashboardCardItem -> UpgradeDashboardCard(item)

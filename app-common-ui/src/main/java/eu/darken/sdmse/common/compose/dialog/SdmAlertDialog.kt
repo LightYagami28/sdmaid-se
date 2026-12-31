@@ -53,9 +53,10 @@ fun SdmAlertDialog(
         // registers a repeat key-down as a fresh press, so releasing the key would click the
         // initially focused button and instantly dismiss the dialog. Framework Views ignore
         // repeat downs (repeatCount > 0) for click handling; mirror that for the whole dialog.
-        modifier = modifier
-            .onPreviewKeyEvent { it.isRepeatedConfirmKeyDown }
-            .focusHighlightRing(),
+        modifier =
+            modifier
+                .onPreviewKeyEvent { it.isRepeatedConfirmKeyDown }
+                .focusHighlightRing(),
         dismissButton = dismissButton,
         icon = icon,
         title = title,
@@ -71,12 +72,13 @@ fun SdmAlertDialog(
 }
 
 private val KeyEvent.isRepeatedConfirmKeyDown: Boolean
-    get() = type == KeyEventType.KeyDown &&
-        nativeKeyEvent.repeatCount > 0 &&
-        when (key) {
-            Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> true
-            else -> false
-        }
+    get() =
+        type == KeyEventType.KeyDown &&
+            nativeKeyEvent.repeatCount > 0 &&
+            when (key) {
+                Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> true
+                else -> false
+            }
 
 @Preview2
 @Composable

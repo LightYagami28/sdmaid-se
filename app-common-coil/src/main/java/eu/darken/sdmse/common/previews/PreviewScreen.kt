@@ -53,7 +53,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.load
 import com.github.panpf.zoomimage.CoilZoomImageView
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.coil.capZoomDecodeSize
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
@@ -64,6 +63,7 @@ import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 fun PreviewScreenHost(
@@ -95,15 +95,17 @@ internal fun PreviewScreen(
 
     Dialog(
         onDismissRequest = onNavigateUp,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
     ) {
-        val pagerState = rememberPagerState(
-            initialPage = initialPosition.coerceIn(0, paths.lastIndex),
-            pageCount = { paths.size },
-        )
+        val pagerState =
+            rememberPagerState(
+                initialPage = initialPosition.coerceIn(0, paths.lastIndex),
+                pageCount = { paths.size },
+            )
 
         // Track zoom of the CURRENT page only (mirrors the legacy ZoomAwareViewPager, which checked
         // the current item synchronously). A per-page Set would go stale when an off-screen zoomed
@@ -136,9 +138,10 @@ internal fun PreviewScreen(
                 }
 
                 PreviewHeader(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth(),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth(),
                     counter = "${pagerState.currentPage + 1} / ${paths.size}",
                     onClose = onNavigateUp,
                 )
@@ -151,12 +154,14 @@ internal fun PreviewScreen(
                                 pagerState.animateScrollToPage(target)
                             }
                         },
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                        ),
-                        modifier = Modifier
-                            .align(Alignment.CenterStart)
-                            .padding(16.dp),
+                        colors =
+                            IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                            ),
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterStart)
+                                .padding(16.dp),
                     ) {
                         Icon(Icons.AutoMirrored.TwoTone.NavigateBefore, contentDescription = null)
                     }
@@ -167,12 +172,14 @@ internal fun PreviewScreen(
                                 pagerState.animateScrollToPage(target)
                             }
                         },
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                        ),
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(16.dp),
+                        colors =
+                            IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                            ),
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterEnd)
+                                .padding(16.dp),
                     ) {
                         Icon(Icons.AutoMirrored.TwoTone.NavigateNext, contentDescription = null)
                     }
@@ -215,10 +222,11 @@ private fun PreviewHeader(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.systemBars.add(WindowInsets.displayCutout))
-                .padding(horizontal = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.systemBars.add(WindowInsets.displayCutout))
+                    .padding(horizontal = 8.dp),
         ) {
             FilledTonalIconButton(onClick = onClose) {
                 Icon(
@@ -231,9 +239,10 @@ private fun PreviewHeader(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 48.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(end = 48.dp),
             )
         }
     }
@@ -279,9 +288,10 @@ private fun PreviewPage(
                     imageVector = Icons.TwoTone.BrokenImage,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.7f),
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(64.dp),
+                    modifier =
+                        Modifier
+                            .align(Alignment.Center)
+                            .size(64.dp),
                 )
             } else {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -308,22 +318,23 @@ private fun PreviewPage(
                     view.zoomable.minScaleState,
                 ) { transform, minScale ->
                     transform.scaleX > minScale * 1.05f
-                }
-                    .distinctUntilChanged()
+                }.distinctUntilChanged()
                     .collect { isZoomed -> onZoomChanged(isZoomed) }
             }
 
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth(),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.systemBars.add(WindowInsets.displayCutout))
-                        .padding(horizontal = 32.dp, vertical = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.systemBars.add(WindowInsets.displayCutout))
+                            .padding(horizontal = 32.dp, vertical = 16.dp),
                 ) {
                     Text(
                         text = resolvedLookup.path,

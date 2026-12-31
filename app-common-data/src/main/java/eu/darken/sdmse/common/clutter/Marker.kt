@@ -26,26 +26,32 @@ interface Marker {
      * ->
      * Type.SDCARD [Some,Folder]
      */
-    fun match(otherAreaType: DataArea.Type, otherSegments: Segments): Match?
+    fun match(
+        otherAreaType: DataArea.Type,
+        otherSegments: Segments,
+    ): Match?
 
     @Serializable
     @Keep
-    enum class Flag(val raw: String) {
-        @SerialName("keeper") KEEPER("keeper"),
-        @SerialName("common") COMMON("common"),
-        @SerialName("custodian") CUSTODIAN("custodian"),
-        ;
+    enum class Flag(
+        val raw: String,
+    ) {
+        @SerialName("keeper")
+        KEEPER("keeper"),
+
+        @SerialName("common")
+        COMMON("common"),
+
+        @SerialName("custodian")
+        CUSTODIAN("custodian"),
     }
 
     @Keep
     class Match(
         val packageNames: Set<Pkg.Id>,
-        val flags: Set<Flag> = emptySet()
+        val flags: Set<Flag> = emptySet(),
     ) {
-
-        fun hasFlags(vararg toCheck: Flag): Boolean {
-            return toCheck.any { flags.contains(it) }
-        }
+        fun hasFlags(vararg toCheck: Flag): Boolean = toCheck.any { flags.contains(it) }
 
         override fun toString(): String = String.format("Match(pkg=%s, flags=%s", packageNames, flags)
     }

@@ -15,35 +15,42 @@ import javax.inject.Provider
 import javax.inject.Singleton
 
 @Singleton
-class TaskWorkerControl @Inject constructor(
-    // Resolved on use, not at construction: resolving WorkManager initializes it (Room database, trackers).
-    private val workerManager: Provider<WorkManager>,
-    private val dispatcherProvider: DispatcherProvider,
-) {
-    suspend fun startMonitor() {
-        val workerData = Data.Builder().apply {
+class TaskWorkerControl
+    @Inject
+    constructor(
+        // Resolved on use, not at construction: resolving WorkManager initializes it (Room database, trackers).
+        private val workerManager: Provider<WorkManager>,
+        private val dispatcherProvider: DispatcherProvider,
+    ) {
+        suspend fun startMonitor() {
+            val workerData =
+                Data
+                    .Builder()
+                    .apply {
+                    }.build()
+            log(TAG, VERBOSE) { "Worker data: $workerData" }
 
-        }.build()
-        log(TAG, VERBOSE) { "Worker data: $workerData" }
+            val workRequest =
+                OneTimeWorkRequestBuilder<TaskWorker>()
+                    .apply {
+                        setInputData(workerData)
+                        setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                    }.build()
 
-        val workRequest = OneTimeWorkRequestBuilder<TaskWorker>().apply {
-            setInputData(workerData)
-            setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-        }.build()
+            log(TAG, VERBOSE) { "Worker request: $workRequest" }
 
-        log(TAG, VERBOSE) { "Worker request: $workRequest" }
+            val operation =
+                workerManager.get().enqueueUniqueWork(
+                    "${BuildConfigWrap.APPLICATION_ID}.taskmanager.worker",
+                    ExistingWorkPolicy.KEEP,
+                    workRequest,
+                )
 
-        val operation = workerManager.get().enqueueUniqueWork(
-            "${BuildConfigWrap.APPLICATION_ID}.taskmanager.worker",
-            ExistingWorkPolicy.KEEP,
-            workRequest,
-        )
+            operation.result.get()
+            log(TAG) { "Worker start request send." }
+        }
 
-        operation.result.get()
-        log(TAG) { "Worker start request send." }
+        companion object {
+            val TAG = logTag("TaskManager", "Worker", "Control")
+        }
     }
-
-    companion object {
-        val TAG = logTag("TaskManager", "Worker", "Control")
-    }
-}

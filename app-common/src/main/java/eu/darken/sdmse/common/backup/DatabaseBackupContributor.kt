@@ -25,5 +25,8 @@ interface DatabaseBackupContributor {
     suspend fun validate(source: File)
 
     /** Restore from a previously exported database file. MERGE upserts by PK; REPLACE clears first. */
-    suspend fun restoreFrom(source: File, mode: RestoreMode)
+    suspend fun restoreFrom(
+        source: File,
+        mode: RestoreMode,
+    )
 }

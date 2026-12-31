@@ -7,13 +7,14 @@ import testhelpers.BaseTest
 class DataAreaExtensionsTest : BaseTest() {
     @Test
     fun `isSensitiveRoot covers all public storage locations`() {
-        val sensitive = listOf(
-            DataArea.Type.SDCARD,
-            DataArea.Type.PUBLIC_DATA,
-            DataArea.Type.PUBLIC_OBB,
-            DataArea.Type.PUBLIC_MEDIA,
-            DataArea.Type.PORTABLE,
-        )
+        val sensitive =
+            listOf(
+                DataArea.Type.SDCARD,
+                DataArea.Type.PUBLIC_DATA,
+                DataArea.Type.PUBLIC_OBB,
+                DataArea.Type.PUBLIC_MEDIA,
+                DataArea.Type.PORTABLE,
+            )
         sensitive.forEach { it.isSensitiveRoot shouldBe true }
     }
 

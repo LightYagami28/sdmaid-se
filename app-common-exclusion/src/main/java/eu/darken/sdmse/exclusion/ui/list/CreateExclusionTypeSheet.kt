@@ -32,9 +32,10 @@ internal fun CreateExclusionTypeSheet(
     onPickSegment: () -> Unit = {},
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding(),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding(),
     ) {
         Text(
             text = stringResource(R.string.exclusion_create_action),

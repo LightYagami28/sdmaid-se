@@ -97,7 +97,9 @@ class DpadFocusMemoryTest : BaseComposeRobolectricTest() {
         private val ROW_TITLES = (0..5).map { "Item $it" }
     }
 
-    private class Harness(val inputMode: InputMode) {
+    private class Harness(
+        val inputMode: InputMode,
+    ) {
         var showScreen by mutableStateOf(true)
         var rowTitles by mutableStateOf(ROW_TITLES)
 
@@ -131,7 +133,9 @@ class DpadFocusMemoryTest : BaseComposeRobolectricTest() {
         waitForIdle()
     }
 
-    private class FakeInputModeManager(override val inputMode: InputMode) : InputModeManager {
+    private class FakeInputModeManager(
+        override val inputMode: InputMode,
+    ) : InputModeManager {
         override fun requestInputMode(inputMode: InputMode): Boolean = false
     }
 }

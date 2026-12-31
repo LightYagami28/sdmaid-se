@@ -12,9 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
@@ -27,41 +25,48 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.performScrollTo
-import android.view.KeyEvent as NativeKeyEvent
+import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
+import android.view.KeyEvent as NativeKeyEvent
+import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 
 class GuidedTourHostTest : BaseComposeRobolectricTest() {
-    private val protectedDef = TourDefinition(
-        id = TourId("test.protected"),
-        steps = listOf(
-            TourStep(stepId = "first", body = "Body of step 1".toCaString()),
-            TourStep(stepId = "second", body = "Body of step 2".toCaString()),
-        ),
-        clickProtection = true,
-    )
+    private val protectedDef =
+        TourDefinition(
+            id = TourId("test.protected"),
+            steps =
+                listOf(
+                    TourStep(stepId = "first", body = "Body of step 1".toCaString()),
+                    TourStep(stepId = "second", body = "Body of step 2".toCaString()),
+                ),
+            clickProtection = true,
+        )
 
-    private val unprotectedDef = protectedDef.copy(
-        id = TourId("test.unprotected"),
-        clickProtection = false,
-    )
+    private val unprotectedDef =
+        protectedDef.copy(
+            id = TourId("test.unprotected"),
+            clickProtection = false,
+        )
 
-    private val centerlessDef = TourDefinition(
-        id = TourId("test.centerless"),
-        steps = listOf(
-            TourStep(
-                stepId = "overview",
-                targetId = null,
-                body = "Body of overview".toCaString(),
-            ),
-            TourStep(stepId = "second", body = "Body of step 2".toCaString()),
-        ),
-        clickProtection = true,
-    )
+    private val centerlessDef =
+        TourDefinition(
+            id = TourId("test.centerless"),
+            steps =
+                listOf(
+                    TourStep(
+                        stepId = "overview",
+                        targetId = null,
+                        body = "Body of overview".toCaString(),
+                    ),
+                    TourStep(stepId = "second", body = "Body of step 2".toCaString()),
+                ),
+            clickProtection = true,
+        )
 
     private val targetRect = Rect(left = 100f, top = 100f, right = 200f, bottom = 200f)
 
@@ -201,11 +206,12 @@ class GuidedTourHostTest : BaseComposeRobolectricTest() {
             // y-range never reaches 0..40, so UNDER's tap center sits outside the bubble.
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .align(Alignment.TopStart)
-                        .testTag("UNDER")
-                        .clickable { underlyingClicks++ },
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .align(Alignment.TopStart)
+                            .testTag("UNDER")
+                            .clickable { underlyingClicks++ },
                 )
             }
         }
@@ -226,11 +232,12 @@ class GuidedTourHostTest : BaseComposeRobolectricTest() {
             // Top-start clickable, see geometry note in the protected variant above.
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .align(Alignment.TopStart)
-                        .testTag("UNDER")
-                        .clickable { underlyingClicks++ },
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .align(Alignment.TopStart)
+                            .testTag("UNDER")
+                            .clickable { underlyingClicks++ },
                 )
             }
         }
@@ -312,11 +319,12 @@ class GuidedTourHostTest : BaseComposeRobolectricTest() {
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .align(Alignment.TopStart)
-                        .testTag("UNDER")
-                        .clickable { underlyingClicks++ },
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .align(Alignment.TopStart)
+                            .testTag("UNDER")
+                            .clickable { underlyingClicks++ },
                 )
             }
         }
@@ -332,11 +340,12 @@ class GuidedTourHostTest : BaseComposeRobolectricTest() {
         composeRule.setHostContent(sessionFlow, preregister = mapOf("first" to targetRect)) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .align(Alignment.TopStart)
-                        .testTag("UNDER")
-                        .clickable {},
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .align(Alignment.TopStart)
+                            .testTag("UNDER")
+                            .clickable {},
                 )
             }
         }
@@ -355,11 +364,12 @@ class GuidedTourHostTest : BaseComposeRobolectricTest() {
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .align(Alignment.TopStart)
-                        .testTag("UNDER")
-                        .clickable { underlyingClicks++ },
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .align(Alignment.TopStart)
+                            .testTag("UNDER")
+                            .clickable { underlyingClicks++ },
                 )
             }
         }
@@ -375,11 +385,12 @@ class GuidedTourHostTest : BaseComposeRobolectricTest() {
         composeRule.setHostContent(sessionFlow, preregister = mapOf("first" to targetRect)) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .align(Alignment.TopStart)
-                        .testTag("UNDER")
-                        .clickable { underlyingClicks++ },
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .align(Alignment.TopStart)
+                            .testTag("UNDER")
+                            .clickable { underlyingClicks++ },
                 )
             }
         }
@@ -409,11 +420,12 @@ class GuidedTourHostTest : BaseComposeRobolectricTest() {
         composeRule.setHostContent(sessionFlow) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .align(Alignment.TopStart)
-                        .testTag("UNDER")
-                        .clickable { underlyingClicks++ },
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .align(Alignment.TopStart)
+                            .testTag("UNDER")
+                            .clickable { underlyingClicks++ },
                 )
             }
         }

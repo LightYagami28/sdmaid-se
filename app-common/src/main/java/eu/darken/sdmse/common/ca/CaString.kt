@@ -11,13 +11,16 @@ interface CaString {
     fun isEmpty(context: Context): Boolean = this == EMPTY || get(context).isEmpty()
 
     companion object {
-        val EMPTY: CaString = object : CaString {
-            override fun get(context: Context): String = ""
-        }
+        val EMPTY: CaString =
+            object : CaString {
+                override fun get(context: Context): String = ""
+            }
     }
 }
 
-internal class CachedCaString(val resolv: (Context) -> String) : CaString {
+internal class CachedCaString(
+    val resolv: (Context) -> String,
+) : CaString {
     private lateinit var cache: String
 
     override fun get(context: Context): String {
@@ -28,21 +31,25 @@ internal class CachedCaString(val resolv: (Context) -> String) : CaString {
         }
     }
 
-    override fun toString(): String = if (::cache.isInitialized) {
-        "CachedCaString(\"$cache\")"
-    } else {
-        "CachedCaString(${Integer.toHexString(hashCode())})"
+    override fun toString(): String =
+        if (::cache.isInitialized) {
+            "CachedCaString(\"$cache\")"
+        } else {
+            "CachedCaString(${Integer.toHexString(hashCode())})"
+        }
+}
+
+fun caString(provider: Context.(Context) -> String): CaString =
+    object : CaString {
+        override fun get(context: Context): String = provider(context, context)
     }
-}
 
-fun caString(provider: Context.(Context) -> String): CaString = object : CaString {
-    override fun get(context: Context): String = provider(context, context)
-}
+fun caString(direct: String): CaString =
+    object : CaString {
+        override fun get(context: Context): String = direct
 
-fun caString(direct: String): CaString = object : CaString {
-    override fun get(context: Context): String = direct
-    override fun toString(): String = "CaString(\"$direct\")"
-}
+        override fun toString(): String = "CaString(\"$direct\")"
+    }
 
 fun CaString.cache(): CaString = CachedCaString { this.get(it) }
 
@@ -52,8 +59,8 @@ fun Int.toCaString(): CaString = caString { getString(this@toCaString) }.cache()
 
 fun Int.toCaString(vararg args: Any?): CaString = caString { it.getString(this@toCaString, *args) }.cache()
 
-fun Pair<Int, Array<out Any?>>.toCaString() = caString {
-    val (res, args) = this@toCaString
-    it.getString(res, *args)
-}.cache()
-
+fun Pair<Int, Array<out Any?>>.toCaString() =
+    caString {
+        val (res, args) = this@toCaString
+        it.getString(res, *args)
+    }.cache()

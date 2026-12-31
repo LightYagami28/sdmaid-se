@@ -48,7 +48,7 @@ internal fun buildAppJunkElements(
                     matches = matches.toList(),
                     totalSize = matches.sumOf { it.expectedGain },
                     isCollapsed = isCollapsed,
-                )
+                ),
             )
             if (!isCollapsed) {
                 matches

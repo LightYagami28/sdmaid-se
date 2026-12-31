@@ -53,7 +53,10 @@ class APathAncestorIndexTest : BaseTest() {
         )
     }
 
-    private fun clue(a: APath, x: APath) = "A=${a.pathType}'${a.path}' X=${x.pathType}'${x.path}'"
+    private fun clue(
+        a: APath,
+        x: APath,
+    ) = "A=${a.pathType}'${a.path}' X=${x.pathType}'${x.path}'"
 
     @Test
     fun `fixtures cover cross-tree SAF matches`() {
@@ -92,16 +95,20 @@ class APathAncestorIndexTest : BaseTest() {
 
     @Test
     fun `items sharing a path are all returned`() {
-        data class Item(val id: Int, val path: APath)
+        data class Item(
+            val id: Int,
+            val path: APath,
+        )
 
         val first = Item(1, LocalPath.build("a"))
         val second = Item(2, LocalPath.build("a"))
         val other = Item(3, LocalPath.build("b"))
-        val index = APathAncestorIndex<Item> { it.path }.apply {
-            add(first)
-            add(second)
-            add(other)
-        }
+        val index =
+            APathAncestorIndex<Item> { it.path }.apply {
+                add(first)
+                add(second)
+                add(other)
+            }
 
         index.ancestorsOf(LocalPath.build("a", "file")) shouldContainExactlyInAnyOrder listOf(first, second)
         index.ancestorsOf(LocalPath.build("a")) shouldBe emptyList()

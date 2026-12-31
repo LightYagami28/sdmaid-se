@@ -52,42 +52,42 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.floor
 import eu.darken.sdmse.R
 import eu.darken.sdmse.common.ByteFormatter
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.SdmInfoChip
 import eu.darken.sdmse.common.compose.layout.SdmTooltipAnchor
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.easterEggProgressMsg
-import eu.darken.sdmse.common.ui.R as UiR
+import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.main.ui.dashboard.BottomBarState
 import eu.darken.sdmse.main.ui.dashboard.HeroSummary
-import eu.darken.sdmse.main.core.SDMTool
 import java.time.Instant
+import kotlin.math.floor
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.ui.R as UiR
 
 // Playful overshoot for the hero's and FAB's late arrival (ease-out-back).
 private val BubbleOvershoot = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
@@ -131,19 +131,25 @@ internal fun BottomBar(
     // control (Discard, or the Dismiss X), which would otherwise be unreachable — spatial search
     // skips the hero's top-right controls.
     val heroEntryFocusRequester = remember { FocusRequester() }
-    val barFocus = Modifier.focusProperties {
-        canFocus = isVisible
-        if (showHero) up = heroEntryFocusRequester
-    }
-    val heroFocus = Modifier.focusProperties {
-        canFocus = isVisible && showHero
-    }
+    val barFocus =
+        Modifier.focusProperties {
+            canFocus = isVisible
+            if (showHero) up = heroEntryFocusRequester
+        }
+    val heroFocus =
+        Modifier.focusProperties {
+            canFocus = isVisible && showHero
+        }
 
     // Deliberately NOT safeDrawing: that includes the IME inset, and the dock is sized
     // bar-height + navBottom. Composing while an IME inset is (still) reported — e.g. launching
     // with the keyboard up from the launcher — would stretch the bar to keyboard height.
-    val navBottom = WindowInsets.systemBars.union(WindowInsets.displayCutout)
-        .only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
+    val navBottom =
+        WindowInsets.systemBars
+            .union(WindowInsets.displayCutout)
+            .only(WindowInsetsSides.Bottom)
+            .asPaddingValues()
+            .calculateBottomPadding()
     val fabBottomInset = DASHBOARD_FAB_BOTTOM_INSET
     val heroBottomInset = DASHBOARD_BAR_HEIGHT + DASHBOARD_HERO_BAR_GAP
 
@@ -166,11 +172,12 @@ internal fun BottomBar(
     // rest offset is 0; hiding slides it fully below by its whole height (bar + nav inset).
     val barOffsetY by animateDpAsState(
         targetValue = if (isVisible) 0.dp else DASHBOARD_BAR_HEIGHT + navBottom,
-        animationSpec = tween(
-            durationMillis = 260,
-            delayMillis = if (isVisible) 0 else 150,
-            easing = FastOutSlowInEasing,
-        ),
+        animationSpec =
+            tween(
+                durationMillis = 260,
+                delayMillis = if (isVisible) 0 else 150,
+                easing = FastOutSlowInEasing,
+            ),
         label = "dashboardBarOffset",
     )
     // Keep the FAB fixed over its cradle. It bubbles in after the bar starts arriving and shrinks
@@ -182,28 +189,31 @@ internal fun BottomBar(
     // (DashboardMainActionFlowTest). Alpha 0 hides the remaining sliver.
     val fabScale by animateFloatAsState(
         targetValue = if (isVisible) 1f else 0.01f,
-        animationSpec = tween(
-            durationMillis = if (isVisible) 240 else 150,
-            delayMillis = if (isVisible) 80 else 0,
-            easing = if (isVisible) BubbleOvershoot else FastOutSlowInEasing,
-        ),
+        animationSpec =
+            tween(
+                durationMillis = if (isVisible) 240 else 150,
+                delayMillis = if (isVisible) 80 else 0,
+                easing = if (isVisible) BubbleOvershoot else FastOutSlowInEasing,
+            ),
         label = "dashboardFabScale",
     )
     val fabAlpha by animateFloatAsState(
         targetValue = if (isVisible) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = if (isVisible) 140 else 100,
-            delayMillis = if (isVisible) 80 else 0,
-        ),
+        animationSpec =
+            tween(
+                durationMillis = if (isVisible) 140 else 100,
+                delayMillis = if (isVisible) 80 else 0,
+            ),
         label = "dashboardFabAlpha",
     )
     val heroOffsetY by animateDpAsState(
         targetValue = if (isVisible && showHero) -(navBottom + heroBottomInset) else heroCardHeight,
-        animationSpec = tween(
-            durationMillis = 340,
-            delayMillis = if (isVisible && showHero) 150 else 0,
-            easing = if (isVisible && showHero) BubbleOvershoot else FastOutSlowInEasing,
-        ),
+        animationSpec =
+            tween(
+                durationMillis = 340,
+                delayMillis = if (isVisible && showHero) 150 else 0,
+                easing = if (isVisible && showHero) BubbleOvershoot else FastOutSlowInEasing,
+            ),
         label = "dashboardHeroOffset",
     )
     val heroAlpha by animateFloatAsState(
@@ -222,9 +232,10 @@ internal fun BottomBar(
     val heroFlingVelocityCutoff = with(density) { 500.dp.toPx() }
     var heroDragPx by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(showHero) { if (showHero) heroDragPx = 0f }
-    val heroDragState = rememberDraggableState { delta ->
-        heroDragPx = (heroDragPx + delta).coerceAtLeast(0f)
-    }
+    val heroDragState =
+        rememberDraggableState { delta ->
+            heroDragPx = (heroDragPx + delta).coerceAtLeast(0f)
+        }
 
     // The FAB only exists once the dashboard is ready; the bar drops its FAB cutout until then so it
     // never shows an empty notch (e.g. during the initial load). Same flag that gates the FAB below.
@@ -236,19 +247,21 @@ internal fun BottomBar(
     val a11yGate = if (isVisible) Modifier else Modifier.clearAndSetSemantics { }
 
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(dockHeight + navBottom)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-            .then(a11yGate),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(dockHeight + navBottom)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .then(a11yGate),
     ) {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .offset(y = barOffsetY)
-                .height(DASHBOARD_BAR_HEIGHT + navBottom)
-                .then(barFocus),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .offset(y = barOffsetY)
+                    .height(DASHBOARD_BAR_HEIGHT + navBottom)
+                    .then(barFocus),
             color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             shape = barShape,
@@ -273,35 +286,35 @@ internal fun BottomBar(
         // tree (no invisible node for TalkBack to read) and the exit animation can still play out.
         if (heroSummary != null && (showHero || heroAlpha > 0f)) {
             DashboardHeroCard(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .then(heroFocus)
-                    .offset(y = heroOffsetY)
-                    .graphicsLayer {
-                        translationY = heroDragPx
-                        alpha = heroAlpha * (1f - heroDragPx / heroDismissDistancePx).coerceIn(0f, 1f)
-                    }
-                    .fillMaxWidth()
-                    // Measured against the dock's *reserved* height, which is itself derived from
-                    // this measurement and lags it by a frame while the reservation animates. Left
-                    // bounded, the card would be squeezed by that stale height and report the
-                    // squeezed value back, so the two would chase each other; unbounded, it always
-                    // measures its true content height and the reservation converges on it. Growth
-                    // overflows upward from the bottom anchor, which is where the free space is.
-                    .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
-                    .padding(horizontal = DASHBOARD_HERO_HORIZONTAL_MARGIN)
-                    .onSizeChanged { heroCardHeight = with(density) { it.height.toDp() } }
-                    .draggable(
-                        state = heroDragState,
-                        orientation = Orientation.Vertical,
-                        onDragStopped = { velocity ->
-                            if (heroDragPx > heroDismissThresholdPx || velocity > heroFlingVelocityCutoff) {
-                                onDismissHero()
-                            } else {
-                                animate(heroDragPx, 0f, animationSpec = spring()) { value, _ -> heroDragPx = value }
-                            }
-                        },
-                    ),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .then(heroFocus)
+                        .offset(y = heroOffsetY)
+                        .graphicsLayer {
+                            translationY = heroDragPx
+                            alpha = heroAlpha * (1f - heroDragPx / heroDismissDistancePx).coerceIn(0f, 1f)
+                        }.fillMaxWidth()
+                        // Measured against the dock's *reserved* height, which is itself derived from
+                        // this measurement and lags it by a frame while the reservation animates. Left
+                        // bounded, the card would be squeezed by that stale height and report the
+                        // squeezed value back, so the two would chase each other; unbounded, it always
+                        // measures its true content height and the reservation converges on it. Growth
+                        // overflows upward from the bottom anchor, which is where the free space is.
+                        .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
+                        .padding(horizontal = DASHBOARD_HERO_HORIZONTAL_MARGIN)
+                        .onSizeChanged { heroCardHeight = with(density) { it.height.toDp() } }
+                        .draggable(
+                            state = heroDragState,
+                            orientation = Orientation.Vertical,
+                            onDragStopped = { velocity ->
+                                if (heroDragPx > heroDismissThresholdPx || velocity > heroFlingVelocityCutoff) {
+                                    onDismissHero()
+                                } else {
+                                    animate(heroDragPx, 0f, animationSpec = spring()) { value, _ -> heroDragPx = value }
+                                }
+                            },
+                        ),
                 summary = heroSummary,
                 now = state?.now ?: Instant.EPOCH,
                 onDismiss = onDismissHero,
@@ -319,16 +332,16 @@ internal fun BottomBar(
 
         state?.takeIf { it.isReady }?.let {
             MainActionFab(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = fabOffsetY)
-                    .graphicsLayer {
-                        scaleX = fabScale
-                        scaleY = fabScale
-                        alpha = fabAlpha
-                    }
-                    .then(barFocus)
-                    .then(mainActionModifier),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .offset(y = fabOffsetY)
+                        .graphicsLayer {
+                            scaleX = fabScale
+                            scaleY = fabScale
+                            alpha = fabAlpha
+                        }.then(barFocus)
+                        .then(mainActionModifier),
                 actionState = it.actionState,
                 enabled = isVisible,
                 onClick = onMainAction,
@@ -353,20 +366,22 @@ private fun BarContent(
     // The surface extends behind the nav inset; keep the controls in the visible bar band by
     // padding the bottom up by that inset.
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(top = 8.dp, bottom = 8.dp + contentBottomPadding),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(top = 8.dp, bottom = 8.dp + contentBottomPadding),
     ) {
         // Everything left of the cradled FAB, measured off the FAB's actual touch box rather than a
         // fixed fraction of the bar: the text below is long in several locales, and the fraction was
         // leaving usable dp unused right next to it.
-        val infoSlot = Modifier
-            .align(Alignment.CenterStart)
-            .padding(start = BAR_INFO_START_PADDING)
-            .width(
-                ((maxWidth - DASHBOARD_FAB_TOUCH_SIZE) / 2 - BAR_INFO_START_PADDING - BAR_INFO_FAB_GAP)
-                    .coerceAtLeast(0.dp)
-            )
+        val infoSlot =
+            Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = BAR_INFO_START_PADDING)
+                .width(
+                    ((maxWidth - DASHBOARD_FAB_TOUCH_SIZE) / 2 - BAR_INFO_START_PADDING - BAR_INFO_FAB_GAP)
+                        .coerceAtLeast(0.dp),
+                )
         // Half the visible bar band, floored to a whole pixel: a line box is rounded *up* to the
         // pixel grid, so splitting an odd band evenly would round the pair one pixel past the band
         // and clip the second counter again.
@@ -374,16 +389,18 @@ private fun BarContent(
 
         when {
             state != null && (state.activeTasks > 0 || state.queuedTasks > 0) -> {
-                val active = pluralStringResource(
-                    R.plurals.tasks_activity_active_notification_message,
-                    state.activeTasks,
-                    state.activeTasks,
-                )
-                val queued = pluralStringResource(
-                    R.plurals.tasks_activity_queued_notification_message,
-                    state.queuedTasks,
-                    state.queuedTasks,
-                )
+                val active =
+                    pluralStringResource(
+                        R.plurals.tasks_activity_active_notification_message,
+                        state.activeTasks,
+                        state.activeTasks,
+                    )
+                val queued =
+                    pluralStringResource(
+                        R.plurals.tasks_activity_queued_notification_message,
+                        state.queuedTasks,
+                        state.queuedTasks,
+                    )
                 // One TalkBack stop, as when this was a single two-line Text — the split is a
                 // layout concern and shouldn't cost the user an extra swipe.
                 Column(modifier = infoSlot.semantics(mergeDescendants = true) { }) {
@@ -399,22 +416,27 @@ private fun BarContent(
                 // announcement is a bare size with no hint that the space is out of reach.
                 val isLocked = compactSummary.mode == HeroSummary.Mode.LOCKED_ONLY
                 SdmInfoChip(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = 12.dp),
-                    icon = if (isLocked) {
-                        rememberVectorPainter(Icons.TwoTone.Stars)
-                    } else {
-                        painterResource(UiR.drawable.ic_baseline_delete_sweep_24)
-                    },
-                    label = ByteFormatter.formatSize(
-                        context,
-                        if (isLocked) compactSummary.lockedSize else compactSummary.totalSize,
-                    ).first,
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = 12.dp),
+                    icon =
+                        if (isLocked) {
+                            rememberVectorPainter(Icons.TwoTone.Stars)
+                        } else {
+                            painterResource(UiR.drawable.ic_baseline_delete_sweep_24)
+                        },
+                    label =
+                        ByteFormatter
+                            .formatSize(
+                                context,
+                                if (isLocked) compactSummary.lockedSize else compactSummary.totalSize,
+                            ).first,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    iconContentDescription = stringResource(R.string.dashboard_hero_locked_chip_description)
-                        .takeIf { isLocked },
+                    iconContentDescription =
+                        stringResource(R.string.dashboard_hero_locked_chip_description)
+                            .takeIf { isLocked },
                     // Tapping it expands the collapsed hero (null during a tour → passive chip).
                     onClick = onExpandHero,
                 )
@@ -433,9 +455,10 @@ private fun BarContent(
         }
 
         Row(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 8.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (state?.upgradeInfo?.isPro != true) {
@@ -502,10 +525,11 @@ private fun BarInfoLine(
     // an sp ratio is not the rendered ratio (at 200%, 12sp and 16sp do not render 3:4) and doing the
     // arithmetic in sp shrinks the text further than it has to.
     val baseSizeDp = with(density) { baseSize.toDp() }
-    val baseLineDp = when {
-        style.lineHeight.isSp -> with(density) { style.lineHeight.toDp() }
-        else -> baseSizeDp * BAR_INFO_FALLBACK_LINE_RATIO
-    }
+    val baseLineDp =
+        when {
+            style.lineHeight.isSp -> with(density) { style.lineHeight.toDp() }
+            else -> baseSizeDp * BAR_INFO_FALLBACK_LINE_RATIO
+        }
     val lineRatio = if (baseSizeDp.value > 0f) baseLineDp / baseSizeDp else BAR_INFO_FALLBACK_LINE_RATIO
 
     // The style's line height is absolute, so shrinking the font on its own leaves the line *box* as
@@ -519,11 +543,12 @@ private fun BarInfoLine(
         modifier = modifier,
         text = text,
         style = style.copy(lineHeight = with(density) { lineCapDp.toSp() }),
-        autoSize = TextAutoSize.StepBased(
-            minFontSize = BAR_INFO_MIN_FONT_SIZE.value.coerceAtMost(ceiling).sp,
-            maxFontSize = ceiling.sp,
-            stepSize = 0.5.sp,
-        ),
+        autoSize =
+            TextAutoSize.StepBased(
+                minFontSize = BAR_INFO_MIN_FONT_SIZE.value.coerceAtMost(ceiling).sp,
+                maxFontSize = ceiling.sp,
+                stepSize = 0.5.sp,
+            ),
         maxLines = 1,
         overflow = TextOverflow.MiddleEllipsis,
     )
@@ -548,26 +573,30 @@ private fun MainActionFab(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val (containerColor, contentColor) = when (actionState) {
-        BottomBarState.Action.SCAN -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        BottomBarState.Action.DELETE -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
-        BottomBarState.Action.ONECLICK -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
-        BottomBarState.Action.WORKING -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-        BottomBarState.Action.WORKING_CANCELABLE -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-    }
+    val (containerColor, contentColor) =
+        when (actionState) {
+            BottomBarState.Action.SCAN -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+            BottomBarState.Action.DELETE -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
+            BottomBarState.Action.ONECLICK -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
+            BottomBarState.Action.WORKING -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+            BottomBarState.Action.WORKING_CANCELABLE ->
+                MaterialTheme.colorScheme.tertiaryContainer to
+                    MaterialTheme.colorScheme.onTertiaryContainer
+        }
 
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
-        modifier = modifier
-            .size(DASHBOARD_FAB_TOUCH_SIZE)
-            .clickable(
-                enabled = enabled && actionState != BottomBarState.Action.WORKING,
-                role = Role.Button,
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            ),
+        modifier =
+            modifier
+                .size(DASHBOARD_FAB_TOUCH_SIZE)
+                .clickable(
+                    enabled = enabled && actionState != BottomBarState.Action.WORKING,
+                    role = Role.Button,
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onClick,
+                ),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -584,36 +613,41 @@ private fun MainActionFab(
                 contentAlignment = Alignment.Center,
             ) {
                 when (actionState) {
-                    BottomBarState.Action.SCAN -> Icon(
-                        painter = painterResource(UiR.drawable.ic_layer_search_24),
-                        contentDescription = stringResource(CommonR.string.general_scan_action),
-                    )
+                    BottomBarState.Action.SCAN ->
+                        Icon(
+                            painter = painterResource(UiR.drawable.ic_layer_search_24),
+                            contentDescription = stringResource(CommonR.string.general_scan_action),
+                        )
 
-                    BottomBarState.Action.DELETE -> Icon(
-                        painter = painterResource(UiR.drawable.ic_baseline_delete_sweep_24),
-                        contentDescription = stringResource(CommonR.string.general_delete_action),
-                    )
+                    BottomBarState.Action.DELETE ->
+                        Icon(
+                            painter = painterResource(UiR.drawable.ic_baseline_delete_sweep_24),
+                            contentDescription = stringResource(CommonR.string.general_delete_action),
+                        )
 
-                    BottomBarState.Action.ONECLICK -> Icon(
-                        painter = painterResource(UiR.drawable.ic_delete_alert_24),
-                        contentDescription = stringResource(R.string.dashboard_settings_oneclick_tools_title),
-                    )
+                    BottomBarState.Action.ONECLICK ->
+                        Icon(
+                            painter = painterResource(UiR.drawable.ic_delete_alert_24),
+                            contentDescription = stringResource(R.string.dashboard_settings_oneclick_tools_title),
+                        )
 
                     BottomBarState.Action.WORKING -> {
                         val workingLabel = stringResource(R.string.widget_home_working)
                         CircularProgressIndicator(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .semantics { contentDescription = workingLabel },
+                            modifier =
+                                Modifier
+                                    .size(24.dp)
+                                    .semantics { contentDescription = workingLabel },
                             color = contentColor,
                             strokeWidth = 2.dp,
                         )
                     }
 
-                    BottomBarState.Action.WORKING_CANCELABLE -> Icon(
-                        painter = painterResource(UiR.drawable.ic_cancel),
-                        contentDescription = stringResource(CommonR.string.general_cancel_action),
-                    )
+                    BottomBarState.Action.WORKING_CANCELABLE ->
+                        Icon(
+                            painter = painterResource(UiR.drawable.ic_cancel),
+                            contentDescription = stringResource(CommonR.string.general_cancel_action),
+                        )
                 }
             }
         }
@@ -623,10 +657,11 @@ private fun MainActionFab(
         // bleeds into the cradle. Colour is passed explicitly — out here LocalContentColor is the
         // bar's, not the FAB's.
         Box(
-            modifier = Modifier
-                .matchParentSize()
-                .clip(DashboardFabRippleShape)
-                .indication(interactionSource, ripple(color = contentColor)),
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .clip(DashboardFabRippleShape)
+                    .indication(interactionSource, ripple(color = contentColor)),
         )
     }
 }
@@ -634,33 +669,37 @@ private fun MainActionFab(
 private fun previewBottomBarState(
     action: BottomBarState.Action,
     heroSummary: HeroSummary? = null,
-): BottomBarState = BottomBarState(
-    isReady = true,
-    actionState = action,
-    activeTasks = 0,
-    queuedTasks = 0,
-    heroSummary = heroSummary,
-    upgradeInfo = null,
-)
+): BottomBarState =
+    BottomBarState(
+        isReady = true,
+        actionState = action,
+        activeTasks = 0,
+        queuedTasks = 0,
+        heroSummary = heroSummary,
+        upgradeInfo = null,
+    )
 
-private fun previewHeroSummary() = HeroSummary(
-    mode = HeroSummary.Mode.FREEABLE,
-    totalSize = 1_024L * 1_024L * 1_024L * 2L,
-    itemCount = 37,
-    tools = listOf(
-        HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
-        HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 1_024L, 25),
-    ),
-)
+private fun previewHeroSummary() =
+    HeroSummary(
+        mode = HeroSummary.Mode.FREEABLE,
+        totalSize = 1_024L * 1_024L * 1_024L * 2L,
+        itemCount = 37,
+        tools =
+            listOf(
+                HeroSummary.ToolSlice(SDMTool.Type.CORPSEFINDER, 1_024L * 1_024L * 1_024L, 12),
+                HeroSummary.ToolSlice(SDMTool.Type.SYSTEMCLEANER, 1_024L * 1_024L * 1_024L, 25),
+            ),
+    )
 
 @Preview2
 @Composable
 private fun DashboardBottomBarPreviewHero() {
     PreviewWrapper {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(260.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(260.dp),
         ) {
             BottomBar(
                 state = previewBottomBarState(BottomBarState.Action.DELETE, previewHeroSummary()),
@@ -680,9 +719,10 @@ private fun DashboardBottomBarPreviewHero() {
 private fun DashboardBottomBarPreviewScan() {
     PreviewWrapper {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(140.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(140.dp),
         ) {
             BottomBar(
                 state = previewBottomBarState(BottomBarState.Action.SCAN),

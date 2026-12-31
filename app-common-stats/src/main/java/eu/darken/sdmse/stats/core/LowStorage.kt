@@ -12,11 +12,18 @@ object LowStorage {
      * [customThresholdBytes] null means automatic: the historical rule, the smaller of 5% of
      * capacity and 2 GiB. A non-null value is used exactly — no capacity clamp.
      */
-    fun resolveThreshold(capacityBytes: Long, customThresholdBytes: Long?): Long = when {
-        customThresholdBytes != null -> customThresholdBytes.coerceAtLeast(0L)
-        else -> minOf(capacityBytes * AUTO_PERCENT / 100, AUTO_MAX_BYTES)
-    }
+    fun resolveThreshold(
+        capacityBytes: Long,
+        customThresholdBytes: Long?,
+    ): Long =
+        when {
+            customThresholdBytes != null -> customThresholdBytes.coerceAtLeast(0L)
+            else -> minOf(capacityBytes * AUTO_PERCENT / 100, AUTO_MAX_BYTES)
+        }
 
     /** Inclusive: exactly at the threshold counts as low. */
-    fun isLow(spaceFreeBytes: Long, thresholdBytes: Long): Boolean = spaceFreeBytes <= thresholdBytes
+    fun isLow(
+        spaceFreeBytes: Long,
+        thresholdBytes: Long,
+    ): Boolean = spaceFreeBytes <= thresholdBytes
 }

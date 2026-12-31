@@ -12,6 +12,7 @@ sealed class UpgradeEvents {
      * multi-account explanation, neither of which is warranted here.
      */
     data object RestoreInconclusive : UpgradeEvents()
+
     data object SubscriptionStillRenewing : UpgradeEvents()
 
     /**

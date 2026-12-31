@@ -16,8 +16,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 abstract class CorpseFilter(
     private val tag: String,
-    private val defaultProgress: Progress.Data
-) : Progress.Host, Progress.Client {
+    private val defaultProgress: Progress.Data,
+) : Progress.Host,
+    Progress.Client {
     private val progressPub = MutableStateFlow<Progress.Data?>(defaultProgress)
     override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(500)
 
@@ -37,13 +38,14 @@ abstract class CorpseFilter(
         progressPub.value = update(progressPub.value)
     }
 
-    suspend fun scan(): Collection<Corpse> = try {
-        val ceiling = untestedApiCeiling
-        if (ceiling != null && hasApiLevel(ceiling)) scanForLogOnly(ceiling) else doScan()
-    } finally {
-        progressPub.value = defaultProgress
-        log(tag) { "Scan finished" }
-    }
+    suspend fun scan(): Collection<Corpse> =
+        try {
+            val ceiling = untestedApiCeiling
+            if (ceiling != null && hasApiLevel(ceiling)) scanForLogOnly(ceiling) else doScan()
+        } finally {
+            progressPub.value = defaultProgress
+            log(tag) { "Scan finished" }
+        }
 
     /**
      * Runs the scan for the debug log alone: whatever it finds is recorded and dropped, and a
@@ -54,17 +56,18 @@ abstract class CorpseFilter(
      * end quietly on such a device into a visibly broken one.
      */
     private suspend fun scanForLogOnly(ceiling: Int): Collection<Corpse> {
-        val found = try {
-            doScan()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // A cancelled scan must not be swallowed as a failure, even if a lower layer wrapped the
-            // cancellation into another exception.
-            currentCoroutineContext().ensureActive()
-            log(tag, ERROR) { "Untested API level ($ceiling): scan failed: ${e.asLog()}" }
-            return emptySet()
-        }
+        val found =
+            try {
+                doScan()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A cancelled scan must not be swallowed as a failure, even if a lower layer wrapped the
+                // cancellation into another exception.
+                currentCoroutineContext().ensureActive()
+                log(tag, ERROR) { "Untested API level ($ceiling): scan failed: ${e.asLog()}" }
+                return emptySet()
+            }
 
         log(tag, WARN) { "Untested API level ($ceiling): withholding ${found.size} corpses." }
         found.forEach { log(tag, WARN) { "Withheld corpse: $it" } }
@@ -77,6 +80,7 @@ abstract class CorpseFilter(
 
     interface Factory {
         suspend fun isEnabled(): Boolean
+
         suspend fun create(): CorpseFilter
     }
 }

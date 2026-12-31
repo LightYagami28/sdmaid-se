@@ -20,21 +20,23 @@ class LostDirFilterFactoryTest : SystemCleanerFilterTest() {
         super.teardown()
     }
 
-    private fun create() = LostDirFilter(
-        sieveFactory = object : SystemCrawlerSieve.Factory {
-            override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve =
-                SystemCrawlerSieve(config, fileForensics)
-        },
-        gatewaySwitch = gatewaySwitch,
-    )
+    private fun create() =
+        LostDirFilter(
+            sieveFactory =
+                object : SystemCrawlerSieve.Factory {
+                    override fun create(config: SystemCrawlerSieve.Config): SystemCrawlerSieve = SystemCrawlerSieve(config, fileForensics)
+                },
+            gatewaySwitch = gatewaySwitch,
+        )
 
-    @Test fun testFilter() = runTest {
-        mockDefaults()
-        neg(SDCARD, "LOST.DIR", Flag.Dir)
-        neg(SDCARD, "somedir", Flag.Dir)
-        neg(SDCARD, "somedir/LOST.DIR", Flag.Dir)
-        neg(SDCARD, "LOST.DIR/$rngString", Flag.Dir)
-        pos(SDCARD, "LOST.DIR/$rngString", Flag.File)
-        confirm(create())
-    }
+    @Test fun testFilter() =
+        runTest {
+            mockDefaults()
+            neg(SDCARD, "LOST.DIR", Flag.Dir)
+            neg(SDCARD, "somedir", Flag.Dir)
+            neg(SDCARD, "somedir/LOST.DIR", Flag.Dir)
+            neg(SDCARD, "LOST.DIR/$rngString", Flag.Dir)
+            pos(SDCARD, "LOST.DIR/$rngString", Flag.File)
+            confirm(create())
+        }
 }

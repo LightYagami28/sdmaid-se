@@ -14,18 +14,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ExclusionStorage @Inject constructor(
-    dispatcherProvider: DispatcherProvider,
-    @ApplicationContext private val context: Context,
-    json: Json,
-) : SerializedStorage<Set<Exclusion>>(dispatcherProvider, json, TAG) {
-    override val provideBackupPath: () -> File = { File(context.filesDir, "exclusions") }
+class ExclusionStorage
+    @Inject
+    constructor(
+        dispatcherProvider: DispatcherProvider,
+        @ApplicationContext private val context: Context,
+        json: Json,
+    ) : SerializedStorage<Set<Exclusion>>(dispatcherProvider, json, TAG) {
+        override val provideBackupPath: () -> File = { File(context.filesDir, "exclusions") }
 
-    override val provideBackupFileName: () -> String = { "exclusions-v1" }
+        override val provideBackupFileName: () -> String = { "exclusions-v1" }
 
-    override val provideSerializer: () -> KSerializer<Set<Exclusion>> = { SetSerializer(Exclusion.serializer()) }
+        override val provideSerializer: () -> KSerializer<Set<Exclusion>> = { SetSerializer(Exclusion.serializer()) }
 
-    companion object {
-        private val TAG = logTag("Exclusion", "Storage")
+        companion object {
+            private val TAG = logTag("Exclusion", "Storage")
+        }
     }
-}

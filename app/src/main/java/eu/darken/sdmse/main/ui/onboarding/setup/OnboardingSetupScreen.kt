@@ -20,7 +20,6 @@ import androidx.compose.material.icons.twotone.TipsAndUpdates
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,15 +41,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 
 @Composable
-fun OnboardingSetupScreenHost(
-    vm: OnboardingSetupViewModel = hiltViewModel(),
-) {
+fun OnboardingSetupScreenHost(vm: OnboardingSetupViewModel = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -75,24 +73,28 @@ internal fun OnboardingSetupScreen(
 
     SdmScaffold { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 32.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AnimatedVisibility(
                 visible = isVisible,
-                enter = fadeIn(animationSpec = tween(400)) + slideInVertically(
-                    initialOffsetY = { 30 },
-                    animationSpec = tween(400),
-                ),
+                enter =
+                    fadeIn(animationSpec = tween(400)) +
+                        slideInVertically(
+                            initialOffsetY = { 30 },
+                            animationSpec = tween(400),
+                        ),
                 modifier = Modifier.weight(1f),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Spacer(modifier = Modifier.height(32.dp))
@@ -119,20 +121,17 @@ internal fun OnboardingSetupScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-
                     Text(
                         text = stringResource(R.string.onboarding_setup_body2),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-
                     Text(
                         text = stringResource(R.string.onboarding_setup_body4),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.fillMaxWidth(),
                     )
-
 
                     Text(
                         text = stringResource(R.string.onboarding_setup_body5),
@@ -145,8 +144,9 @@ internal fun OnboardingSetupScreen(
                     Text(
                         text = stringResource(R.string.onboarding_setup_body3),
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier
-                            .fillMaxWidth()
+                        modifier =
+                            Modifier
+                                .fillMaxWidth(),
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
@@ -175,10 +175,11 @@ internal fun OnboardingSetupScreen(
                 LaunchedEffect(Unit) { continueButtonFocusRequester.requestFocus() }
                 Button(
                     onClick = onContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(continueButtonFocusRequester)
-                        .padding(top = 16.dp, bottom = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .focusRequester(continueButtonFocusRequester)
+                            .padding(top = 16.dp, bottom = 16.dp),
                 ) {
                     Text(stringResource(R.string.onboarding_setup_continue_action))
                 }
@@ -197,20 +198,22 @@ private fun ToggleRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = onCheckedChange,
-            ),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = checked,
+                    role = Role.Switch,
+                    onValueChange = onCheckedChange,
+                ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon()
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
         ) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             Text(

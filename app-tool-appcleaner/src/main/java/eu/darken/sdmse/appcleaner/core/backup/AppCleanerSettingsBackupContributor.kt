@@ -12,11 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AppCleanerSettingsBackupContributor @Inject constructor(
-    settings: AppCleanerSettings,
-) : DataStoreSettingsBackupContributor(settings.dataStore) {
-    override val key = "appcleaner"
-}
+class AppCleanerSettingsBackupContributor
+    @Inject
+    constructor(
+        settings: AppCleanerSettings,
+    ) : DataStoreSettingsBackupContributor(settings.dataStore) {
+        override val key = "appcleaner"
+    }
 
 @Module
 @InstallIn(SingletonComponent::class)

@@ -22,7 +22,6 @@ android {
 
     setupCompileOptions()
 
-
     testOptions {
         // Left unset, a library's test APK inherits compileSdk (AGP 9's
         // android.sdk.defaultTargetSdkToCompileSdkIfUnset). Hidden-API enforcement is keyed on the

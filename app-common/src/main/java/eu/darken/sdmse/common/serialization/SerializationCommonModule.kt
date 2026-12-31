@@ -24,24 +24,26 @@ class SerializationCommonModule {
     @Provides
     @Singleton
     @SerializationCommon
-    fun serializersModule(): SerializersModule = SerializersModule {
-        contextual(Instant::class, InstantSerializer)
-        contextual(Duration::class, DurationSerializer)
-        contextual(UUID::class, UUIDSerializer)
-        contextual(ByteString::class, ByteStringSerializer)
-        contextual(File::class, FileSerializer)
-        contextual(Uri::class, UriSerializer)
-        contextual(OffsetDateTime::class, OffsetDateTimeSerializer)
-        contextual(Regex::class, RegexSerializer)
-        contextual(Locale::class, LocaleSerializer)
-    }
+    fun serializersModule(): SerializersModule =
+        SerializersModule {
+            contextual(Instant::class, InstantSerializer)
+            contextual(Duration::class, DurationSerializer)
+            contextual(UUID::class, UUIDSerializer)
+            contextual(ByteString::class, ByteStringSerializer)
+            contextual(File::class, FileSerializer)
+            contextual(Uri::class, UriSerializer)
+            contextual(OffsetDateTime::class, OffsetDateTimeSerializer)
+            contextual(Regex::class, RegexSerializer)
+            contextual(Locale::class, LocaleSerializer)
+        }
 
-    fun json(): Json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-        explicitNulls = false
-        serializersModule = serializersModule()
-    }
+    fun json(): Json =
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+            explicitNulls = false
+            serializersModule = serializersModule()
+        }
 }
 
 @Qualifier

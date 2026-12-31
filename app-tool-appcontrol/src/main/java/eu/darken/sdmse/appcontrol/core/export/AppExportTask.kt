@@ -16,33 +16,38 @@ import kotlinx.parcelize.Parcelize
 data class AppExportTask(
     val targets: Set<InstallId> = emptySet(),
     val savePath: Uri,
-) : AppControlTask, Reportable {
+) : AppControlTask,
+    Reportable {
     @Parcelize
     data class Result(
         val success: Set<AppExporter.Result>,
         val failed: Set<InstallId>,
-    ) : AppControlTask.Result, ReportDetails.AffectedPkgs {
+    ) : AppControlTask.Result,
+        ReportDetails.AffectedPkgs {
         override val affectedPkgs: Map<Pkg.Id, AffectedPkg.Action>
             get() = success.associate { it.installId.pkgId to AffectedPkg.Action.EXPORTED }
 
         override val primaryInfo: CaString
-            get() = caString {
-                val clauses = listOfNotNull(
-                    success.size.takeIf { it > 0 }?.let {
-                        getQuantityString2(eu.darken.sdmse.appcontrol.R.plurals.appcontrol_export_result_message_x, it)
-                    },
-                    failed.size.takeIf { it > 0 }?.let {
-                        getQuantityString2(eu.darken.sdmse.common.R.plurals.result_x_failed, it)
-                    },
-                )
-                when {
-                    clauses.isEmpty() -> getQuantityString2(
-                        eu.darken.sdmse.appcontrol.R.plurals.appcontrol_export_result_message_x,
-                        success.size,
-                    )
+            get() =
+                caString {
+                    val clauses =
+                        listOfNotNull(
+                            success.size.takeIf { it > 0 }?.let {
+                                getQuantityString2(eu.darken.sdmse.appcontrol.R.plurals.appcontrol_export_result_message_x, it)
+                            },
+                            failed.size.takeIf { it > 0 }?.let {
+                                getQuantityString2(eu.darken.sdmse.common.R.plurals.result_x_failed, it)
+                            },
+                        )
+                    when {
+                        clauses.isEmpty() ->
+                            getQuantityString2(
+                                eu.darken.sdmse.appcontrol.R.plurals.appcontrol_export_result_message_x,
+                                success.size,
+                            )
 
-                    else -> clauses.joinToString(", ")
+                        else -> clauses.joinToString(", ")
+                    }
                 }
-            }
     }
 }

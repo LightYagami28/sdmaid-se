@@ -34,13 +34,14 @@ class GplayUpgradeScreenHostTest : BaseTest() {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun mockRepo(): UpgradeRepoGplay = mockk<UpgradeRepoGplay>(relaxed = true).apply {
-        every { upgradeInfo } returns MutableStateFlow(UpgradeRepoGplay.Info(false, null, null, isSettled = true))
-        every { wasEverPro } returns MutableStateFlow(false)
-        every { proUnconfirmedSince } returns MutableStateFlow(0L)
-        every { autoRestoreBusy } returns MutableStateFlow(false)
-        every { purchaseLaunchSku } returns MutableStateFlow<Sku?>(null)
-    }
+    private fun mockRepo(): UpgradeRepoGplay =
+        mockk<UpgradeRepoGplay>(relaxed = true).apply {
+            every { upgradeInfo } returns MutableStateFlow(UpgradeRepoGplay.Info(false, null, null, isSettled = true))
+            every { wasEverPro } returns MutableStateFlow(false)
+            every { proUnconfirmedSince } returns MutableStateFlow(0L)
+            every { autoRestoreBusy } returns MutableStateFlow(false)
+            every { purchaseLaunchSku } returns MutableStateFlow<Sku?>(null)
+        }
 
     @Test
     fun `a pending-purchase event puts the informational dialog on screen`() {
@@ -48,12 +49,13 @@ class GplayUpgradeScreenHostTest : BaseTest() {
         // composition proves it reaches a dialog (and survives as a rememberSaveable flag).
         val repo = mockRepo()
         coEvery { repo.querySkus(any()) } returns emptyList()
-        val vm = UpgradeViewModel(
-            handle = SavedStateHandle(mapOf("forced" to false)),
-            dispatcherProvider = TestDispatcherProvider(),
-            upgradeRepo = repo,
-            webpageTool = mockk(relaxed = true),
-        )
+        val vm =
+            UpgradeViewModel(
+                handle = SavedStateHandle(mapOf("forced" to false)),
+                dispatcherProvider = TestDispatcherProvider(),
+                upgradeRepo = repo,
+                webpageTool = mockk(relaxed = true),
+            )
 
         composeRule.setContent {
             PreviewWrapper {
@@ -78,12 +80,13 @@ class GplayUpgradeScreenHostTest : BaseTest() {
             queries++
             throw GplayServiceUnavailableException(RuntimeException("Play hiccup"))
         }
-        val vm = UpgradeViewModel(
-            handle = SavedStateHandle(mapOf("forced" to false)),
-            dispatcherProvider = TestDispatcherProvider(),
-            upgradeRepo = repo,
-            webpageTool = mockk(relaxed = true),
-        )
+        val vm =
+            UpgradeViewModel(
+                handle = SavedStateHandle(mapOf("forced" to false)),
+                dispatcherProvider = TestDispatcherProvider(),
+                upgradeRepo = repo,
+                webpageTool = mockk(relaxed = true),
+            )
 
         // The real ViewModel instance, passed explicitly: hiltViewModel() has nothing to resolve here.
         composeRule.setContent {

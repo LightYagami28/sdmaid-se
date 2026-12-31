@@ -25,33 +25,35 @@ import javax.inject.Singleton
  * App-scoped singleton; recreated on process restart, so a killed run cannot get stuck.
  */
 @Singleton
-class OneTapRunGuard @Inject constructor() {
-    private val _running = MutableStateFlow(false)
-    val running: StateFlow<Boolean> = _running.asStateFlow()
+class OneTapRunGuard
+    @Inject
+    constructor() {
+        private val _running = MutableStateFlow(false)
+        val running: StateFlow<Boolean> = _running.asStateFlow()
 
-    private var runJob: Job? = null
+        private var runJob: Job? = null
 
-    /**
-     * Atomically claim the run and register its [job]. Returns true if it was idle (caller should
-     * proceed), false if a run is already active.
-     */
-    @Synchronized
-    fun tryStart(job: Job): Boolean {
-        if (_running.value) return false
-        runJob = job
-        _running.value = true
-        return true
+        /**
+         * Atomically claim the run and register its [job]. Returns true if it was idle (caller should
+         * proceed), false if a run is already active.
+         */
+        @Synchronized
+        fun tryStart(job: Job): Boolean {
+            if (_running.value) return false
+            runJob = job
+            _running.value = true
+            return true
+        }
+
+        /** Cancel the active run (pending tool submits won't start). No-op when idle. */
+        @Synchronized
+        fun cancelRun() {
+            runJob?.cancel()
+        }
+
+        @Synchronized
+        fun finish() {
+            runJob = null
+            _running.value = false
+        }
     }
-
-    /** Cancel the active run (pending tool submits won't start). No-op when idle. */
-    @Synchronized
-    fun cancelRun() {
-        runJob?.cancel()
-    }
-
-    @Synchronized
-    fun finish() {
-        runJob = null
-        _running.value = false
-    }
-}

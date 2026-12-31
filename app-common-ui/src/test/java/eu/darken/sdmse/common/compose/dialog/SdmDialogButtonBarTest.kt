@@ -65,14 +65,21 @@ class SdmDialogButtonBarTest : BaseComposeRobolectricTest() {
     }
 
     private fun leftOf(label: String) =
-        composeRule.onNodeWithText(label).fetchSemanticsNode().positionInRoot.x
+        composeRule
+            .onNodeWithText(label)
+            .fetchSemanticsNode()
+            .positionInRoot.x
 
     private fun topOf(label: String) =
-        composeRule.onNodeWithText(label).fetchSemanticsNode().positionInRoot.y
+        composeRule
+            .onNodeWithText(label)
+            .fetchSemanticsNode()
+            .positionInRoot.y
 
-    private fun rightOf(label: String) = composeRule.onNodeWithText(label).fetchSemanticsNode().let {
-        it.positionInRoot.x + it.size.width
-    }
+    private fun rightOf(label: String) =
+        composeRule.onNodeWithText(label).fetchSemanticsNode().let {
+            it.positionInRoot.x + it.size.width
+        }
 
     @Test
     fun `horizontal mode places neutral leading and negative-positive trailing`() {
@@ -285,7 +292,9 @@ class SdmDialogButtonBarTest : BaseComposeRobolectricTest() {
     private val outsideTag = "outside.focusable"
 
     /** Lets a test drive the input mode that [SdmDialogButtonBar] reads, independent of the host. */
-    private class FakeInputModeManager(initial: InputMode) : InputModeManager {
+    private class FakeInputModeManager(
+        initial: InputMode,
+    ) : InputModeManager {
         override var inputMode: InputMode by mutableStateOf(initial)
 
         override fun requestInputMode(inputMode: InputMode): Boolean {
@@ -294,16 +303,20 @@ class SdmDialogButtonBarTest : BaseComposeRobolectricTest() {
         }
     }
 
-    private fun setBarWithInputMode(inputModes: FakeInputModeManager, autoFocus: Boolean) {
+    private fun setBarWithInputMode(
+        inputModes: FakeInputModeManager,
+        autoFocus: Boolean,
+    ) {
         composeRule.setContent {
             PreviewWrapper {
                 CompositionLocalProvider(LocalInputModeManager provides inputModes) {
                     Column {
                         Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .focusable()
-                                .testTag(outsideTag),
+                            modifier =
+                                Modifier
+                                    .size(10.dp)
+                                    .focusable()
+                                    .testTag(outsideTag),
                         )
                         Box(modifier = Modifier.width(400.dp)) {
                             SdmDialogButtonBar(

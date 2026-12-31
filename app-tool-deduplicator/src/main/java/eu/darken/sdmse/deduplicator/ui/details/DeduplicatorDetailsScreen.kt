@@ -12,7 +12,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.FormatListBulleted
 import androidx.compose.material.icons.twotone.Folder
-import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -32,11 +31,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.layout.SdmDeleteAction
 import eu.darken.sdmse.common.compose.layout.SdmEmptyState
 import eu.darken.sdmse.common.compose.layout.SdmExcludeAction
 import eu.darken.sdmse.common.compose.layout.SdmLoadingState
+import eu.darken.sdmse.common.compose.layout.SdmScaffold
 import eu.darken.sdmse.common.compose.layout.SdmScrollableTabStrip
 import eu.darken.sdmse.common.compose.layout.SdmSelectAllAction
 import eu.darken.sdmse.common.compose.layout.SdmSelectionTopAppBar
@@ -49,7 +48,6 @@ import eu.darken.sdmse.common.compose.selection.rememberSelectionState
 import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
-import eu.darken.sdmse.deduplicator.R as DeduplicatorR
 import eu.darken.sdmse.deduplicator.core.Duplicate
 import eu.darken.sdmse.deduplicator.ui.DeduplicatorDetailsRoute
 import eu.darken.sdmse.deduplicator.ui.details.DeduplicatorDetailsViewModel.DeleteTarget
@@ -62,6 +60,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.deduplicator.R as DeduplicatorR
 
 private data class PendingDetailsDeletion(
     val event: DeduplicatorDetailsViewModel.Event.ConfirmDeletion,
@@ -105,44 +105,51 @@ fun DeduplicatorDetailsScreenHost(
                     }
                 }
 
-                is DeduplicatorDetailsViewModel.Event.TaskResult -> snackScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = event.result.primaryInfo.get(context),
-                        duration = SnackbarDuration.Short,
-                    )
-                }
-
-                is DeduplicatorDetailsViewModel.Event.ExclusionsCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.count,
-                        event.count,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = undoActionLabel,
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.onUndoExclude(event.undo, event.restoreTarget)
+                is DeduplicatorDetailsViewModel.Event.TaskResult ->
+                    snackScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = event.result.primaryInfo.get(context),
+                            duration = SnackbarDuration.Short,
+                        )
                     }
-                }
 
-                is DeduplicatorDetailsViewModel.Event.SelectionExclusionsCreated -> snackScope.launch {
-                    val message = context.resources.getQuantityString(
-                        CommonR.plurals.exclusion_x_new_exclusions,
-                        event.count,
-                        event.count,
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message = message,
-                        actionLabel = viewActionLabel,
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        vm.onShowExclusions()
+                is DeduplicatorDetailsViewModel.Event.ExclusionsCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.count,
+                                event.count,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = undoActionLabel,
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.onUndoExclude(event.undo, event.restoreTarget)
+                        }
                     }
-                }
+
+                is DeduplicatorDetailsViewModel.Event.SelectionExclusionsCreated ->
+                    snackScope.launch {
+                        val message =
+                            context.resources.getQuantityString(
+                                CommonR.plurals.exclusion_x_new_exclusions,
+                                event.count,
+                                event.count,
+                            )
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = viewActionLabel,
+                                duration = SnackbarDuration.Long,
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            vm.onShowExclusions()
+                        }
+                    }
             }
         }
     }
@@ -173,40 +180,56 @@ fun DeduplicatorDetailsScreenHost(
             onConfirm = { deleteAll ->
                 pendingDeletion = null
                 when (val target = pending.event.target) {
-                    is DeleteTarget.ClusterTarget -> vm.deleteCluster(
-                        clusterId = target.id,
-                        confirmed = true,
-                        deleteAll = deleteAll,
-                    )
+                    is DeleteTarget.ClusterTarget ->
+                        vm.deleteCluster(
+                            clusterId = target.id,
+                            confirmed = true,
+                            deleteAll = deleteAll,
+                        )
 
-                    is DeleteTarget.GroupTarget -> vm.deleteGroup(
-                        clusterId = pending.event.clusterId,
-                        groupId = target.id,
-                        confirmed = true,
-                        deleteAll = deleteAll,
-                    )
+                    is DeleteTarget.GroupTarget ->
+                        vm.deleteGroup(
+                            clusterId = pending.event.clusterId,
+                            groupId = target.id,
+                            confirmed = true,
+                            deleteAll = deleteAll,
+                        )
 
-                    is DeleteTarget.DuplicateTargets -> vm.deleteDuplicates(
-                        clusterId = pending.event.clusterId,
-                        ids = target.ids,
-                        confirmed = true,
-                    )
+                    is DeleteTarget.DuplicateTargets ->
+                        vm.deleteDuplicates(
+                            clusterId = pending.event.clusterId,
+                            ids = target.ids,
+                            confirmed = true,
+                        )
 
-                    is DeleteTarget.DirectoryTarget -> vm.deleteDirectory(
-                        clusterId = pending.event.clusterId,
-                        ids = target.ids,
-                        confirmed = true,
-                        deleteAll = deleteAll,
-                    )
+                    is DeleteTarget.DirectoryTarget ->
+                        vm.deleteDirectory(
+                            clusterId = pending.event.clusterId,
+                            ids = target.ids,
+                            confirmed = true,
+                            deleteAll = deleteAll,
+                        )
                 }
             },
             onDismiss = { pendingDeletion = null },
-            onPreviewClick = { options -> vm.navTo(eu.darken.sdmse.common.previews.PreviewRoute(options = options)) },
+            onPreviewClick = { options ->
+                vm.navTo(
+                    eu.darken.sdmse.common.previews
+                        .PreviewRoute(options = options),
+                )
+            },
             // Single-duplicate delete dialog offers "Open" (open in external app) — legacy parity.
-            onOpen = (pending.event.mode as? eu.darken.sdmse.deduplicator.ui.dialogs.PreviewDeletionMode.Duplicates)
-                ?.takeIf { it.deleteAllDuplicates == null }
-                ?.duplicates?.singleOrNull()
-                ?.let { dupe -> { pendingDeletion = null; vm.openDuplicate(dupe) } },
+            onOpen =
+                (pending.event.mode as? eu.darken.sdmse.deduplicator.ui.dialogs.PreviewDeletionMode.Duplicates)
+                    ?.takeIf { it.deleteAllDuplicates == null }
+                    ?.duplicates
+                    ?.singleOrNull()
+                    ?.let { dupe ->
+                        {
+                            pendingDeletion = null
+                            vm.openDuplicate(dupe)
+                        }
+                    },
         )
     }
 }
@@ -259,14 +282,16 @@ internal fun DeduplicatorDetailsScreen(
     }
 
     val currentCluster = items.getOrNull(pagerState.currentPage)
-    val liveDupeIds = remember(currentCluster) {
-        currentCluster?.groups?.flatMap { g -> g.duplicates.map { it.identifier } }?.toSet() ?: emptySet()
-    }
+    val liveDupeIds =
+        remember(currentCluster) {
+            currentCluster?.groups?.flatMap { g -> g.duplicates.map { it.identifier } }?.toSet() ?: emptySet()
+        }
     val allowDeleteAll = current?.allowDeleteAll == true
-    val maxSelection = remember(currentCluster, allowDeleteAll) {
-        val total = currentCluster?.groups?.sumOf { it.duplicates.size } ?: 0
-        if (allowDeleteAll) total else (total - 1).coerceAtLeast(0)
-    }
+    val maxSelection =
+        remember(currentCluster, allowDeleteAll) {
+            val total = currentCluster?.groups?.sumOf { it.duplicates.size } ?: 0
+            if (allowDeleteAll) total else (total - 1).coerceAtLeast(0)
+        }
     LaunchedEffect(currentCluster?.identifier, liveDupeIds, maxSelection) {
         selection.retainAll(liveDupeIds)
         // Re-apply the keep-one cap: if the cluster shrank under a held selection (e.g. a group/cluster
@@ -277,12 +302,14 @@ internal fun DeduplicatorDetailsScreen(
             // arbitrary) and drop keepers first — a keep-one delete preserves those copies
             // anyway, so deselecting them loses the least of the user's intent.
             val keeperIds = currentCluster?.groups?.mapNotNull { it.keeperIdentifier }?.toSet() ?: emptySet()
-            val ordered = currentCluster?.groups
-                ?.flatMap { it.duplicates }
-                ?.map { it.identifier }
-                ?.filter { it in selection.selected }
-                ?.sortedBy { it in keeperIds } // stable: non-keepers keep live order, keepers go last
-                ?: selection.selected.toList()
+            val ordered =
+                currentCluster
+                    ?.groups
+                    ?.flatMap { it.duplicates }
+                    ?.map { it.identifier }
+                    ?.filter { it in selection.selected }
+                    ?.sortedBy { it in keeperIds } // stable: non-keepers keep live order, keepers go last
+                    ?: selection.selected.toList()
             selection.setSelection(ordered.take(maxSelection).toSet())
         }
     }
@@ -302,24 +329,27 @@ internal fun DeduplicatorDetailsScreen(
     // Dedicated LazyListState for the toured cluster's LazyColumn so prepareDeleteMark can
     // scroll the delete-marker row into view even if it's below the fold.
     val tourListState = rememberLazyListState()
-    val tourDef = remember(items, tourClusterId, tourDeleteMarkRowId) {
-        DeduplicatorDetailsTour.definition(
-            prepareDeleteMark = {
-                val cluster = items.firstOrNull { it.identifier == tourClusterId } ?: return@definition
-                val markId = tourDeleteMarkRowId ?: return@definition
-                val elements = buildClusterElements(
-                    cluster = cluster,
-                    isDirectoryView = false,
-                    collapsed = emptySet(),
-                )
-                val idx = elements.indexOfFirst { el ->
-                    el is eu.darken.sdmse.deduplicator.ui.details.cluster.ClusterElement.DuplicateRow &&
-                        el.duplicate.identifier == markId
-                }
-                if (idx >= 0) tourListState.animateScrollToItem(idx)
-            },
-        )
-    }
+    val tourDef =
+        remember(items, tourClusterId, tourDeleteMarkRowId) {
+            DeduplicatorDetailsTour.definition(
+                prepareDeleteMark = {
+                    val cluster = items.firstOrNull { it.identifier == tourClusterId } ?: return@definition
+                    val markId = tourDeleteMarkRowId ?: return@definition
+                    val elements =
+                        buildClusterElements(
+                            cluster = cluster,
+                            isDirectoryView = false,
+                            collapsed = emptySet(),
+                        )
+                    val idx =
+                        elements.indexOfFirst { el ->
+                            el is eu.darken.sdmse.deduplicator.ui.details.cluster.ClusterElement.DuplicateRow &&
+                                el.duplicate.identifier == markId
+                        }
+                    if (idx >= 0) tourListState.animateScrollToItem(idx)
+                },
+            )
+        }
     val tourEligible = items.isNotEmpty() && current?.isDirectoryView == false
     LaunchedEffect(tourEligible) {
         if (!tourEligible || tourStartAttempted) return@LaunchedEffect
@@ -342,10 +372,11 @@ internal fun DeduplicatorDetailsScreen(
         // Always pin the cluster — the header target is applied only to the pinned page. The
         // delete-mark row is opportunistic: when no group has a keeper-vs-non-keeper split there is
         // nothing to point at, so step 2 simply grace-skips (it no longer suppresses the whole tour).
-        val deleteRow = cluster.groups
-            .sortedByDescending { it.totalSize }
-            .firstOrNull { it.keeperIdentifier != null && it.duplicates.size >= 2 }
-            ?.let { group -> group.duplicates.firstOrNull { it.identifier != group.keeperIdentifier } }
+        val deleteRow =
+            cluster.groups
+                .sortedByDescending { it.totalSize }
+                .firstOrNull { it.keeperIdentifier != null && it.duplicates.size >= 2 }
+                ?.let { group -> group.duplicates.firstOrNull { it.identifier != group.keeperIdentifier } }
         tourClusterId = cluster.identifier
         tourDeleteMarkRowId = deleteRow?.identifier
         tourStartAttempted = true
@@ -360,18 +391,20 @@ internal fun DeduplicatorDetailsScreen(
                     subtitle = stringResource(CommonR.string.general_details_label),
                     onNavigateUp = onNavigateUp,
                     actions = {
-                        val icon = if (current?.isDirectoryView == true) {
-                            Icons.AutoMirrored.TwoTone.FormatListBulleted
-                        } else {
-                            Icons.TwoTone.Folder
-                        }
-                        val label = stringResource(
+                        val icon =
                             if (current?.isDirectoryView == true) {
-                                DeduplicatorR.string.deduplicator_view_mode_groups_label
+                                Icons.AutoMirrored.TwoTone.FormatListBulleted
                             } else {
-                                DeduplicatorR.string.deduplicator_view_mode_directories_label
+                                Icons.TwoTone.Folder
                             }
-                        )
+                        val label =
+                            stringResource(
+                                if (current?.isDirectoryView == true) {
+                                    DeduplicatorR.string.deduplicator_view_mode_groups_label
+                                } else {
+                                    DeduplicatorR.string.deduplicator_view_mode_directories_label
+                                },
+                            )
                         SdmTooltipIconButton(
                             icon = icon,
                             label = label,
@@ -415,9 +448,10 @@ internal fun DeduplicatorDetailsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
         ) {
             ProgressOverlay(
                 data = current?.progress,
@@ -437,10 +471,11 @@ internal fun DeduplicatorDetailsScreen(
                             },
                         ) { index ->
                             Text(
-                                text = stringResource(
-                                    DeduplicatorR.string.deduplicator_cluster_x_label,
-                                    "#${index + 1}",
-                                )
+                                text =
+                                    stringResource(
+                                        DeduplicatorR.string.deduplicator_cluster_x_label,
+                                        "#${index + 1}",
+                                    ),
                             )
                         }
                         HorizontalPager(
@@ -497,13 +532,14 @@ internal fun DeduplicatorDetailsScreen(
 private fun DeduplicatorDetailsScreenEmptyPreview() {
     PreviewWrapper {
         DeduplicatorDetailsScreen(
-            stateSource = MutableStateFlow(
-                DeduplicatorDetailsViewModel.State(
-                    items = emptyList(),
-                    target = null,
-                    progress = null,
-                )
-            ),
+            stateSource =
+                MutableStateFlow(
+                    DeduplicatorDetailsViewModel.State(
+                        items = emptyList(),
+                        target = null,
+                        progress = null,
+                    ),
+                ),
         )
     }
 }

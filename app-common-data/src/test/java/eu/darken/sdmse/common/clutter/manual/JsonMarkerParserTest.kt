@@ -21,6 +21,7 @@ class JsonMarkerParserTest : BaseTest() {
     private val json = SerializationIOModule().json()
 
     @MockK lateinit var context: Context
+
     @MockK lateinit var assetManager: AssetManager
     private var testData: ByteArray? = null
 
@@ -37,7 +38,8 @@ class JsonMarkerParserTest : BaseTest() {
     }
 
     @Test fun `normal marker`() {
-        testData = """
+        testData =
+            """
             [
                 {
                     "pkgs": ["com.justpictures"],
@@ -46,10 +48,10 @@ class JsonMarkerParserTest : BaseTest() {
             ]
         """.toByteArray()
 
-        val markerGroups = JsonMarkerParser(context, json).fromAssets("/data/text.json").apply {
-        }
+        val markerGroups =
+            JsonMarkerParser(context, json).fromAssets("/data/text.json").apply {
+            }
         markerGroups.size shouldBe 1
-
 
         markerGroups[0].apply {
             pkgs shouldBe setOf("com.justpictures")
@@ -69,7 +71,8 @@ class JsonMarkerParserTest : BaseTest() {
     }
 
     @Test fun `regex marker`() {
-        testData = """
+        testData =
+            """
             [
                 {
                     "pkgs": ["com.justpictures"],
@@ -81,10 +84,10 @@ class JsonMarkerParserTest : BaseTest() {
             ]
         """.toByteArray()
 
-        val markerGroups = JsonMarkerParser(context, json).fromAssets("/data/text.json").apply {
-        }
+        val markerGroups =
+            JsonMarkerParser(context, json).fromAssets("/data/text.json").apply {
+            }
         markerGroups.size shouldBe 1
-
 
         markerGroups[0].apply {
             pkgs shouldBe setOf("com.justpictures")
@@ -114,7 +117,8 @@ class JsonMarkerParserTest : BaseTest() {
     }
 
     @Test fun `invalid group`() {
-        testData = """
+        testData =
+            """
             [
                 {
                     "mrks": [{"loc": "SDCARD", "path": "JustPictures", "flags": ["keeper"]}]
@@ -127,7 +131,8 @@ class JsonMarkerParserTest : BaseTest() {
     }
 
     @Test fun `empty marker`() {
-        testData = """
+        testData =
+            """
             [
                 {
                     "pkgs": ["eu.darken.sdmse.justpictures"],
@@ -140,9 +145,9 @@ class JsonMarkerParserTest : BaseTest() {
         }
     }
 
-
     @Test fun `missing marker`() {
-        testData = """
+        testData =
+            """
             [
                 {
                     "pkgs": ["eu.darken.sdmse.justpictures"],
@@ -156,7 +161,8 @@ class JsonMarkerParserTest : BaseTest() {
     }
 
     @Test fun `invalid marker`() {
-        testData = """
+        testData =
+            """
             [
                 {
                     "pkgs": ["eu.darken.sdmse.justpictures"],
@@ -181,5 +187,4 @@ class JsonMarkerParserTest : BaseTest() {
             (size > 1000) shouldBe true
         }
     }
-
 }

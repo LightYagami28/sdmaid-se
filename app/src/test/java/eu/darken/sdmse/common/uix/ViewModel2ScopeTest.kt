@@ -36,25 +36,26 @@ class ViewModel2ScopeTest : BaseTest() {
     }
 
     @Test
-    fun `vmScope catches exceptions from replayingShare flows`() = runTest2(
-        context = testDispatcher,
-    ) {
-        val vm = TestViewModel(TestDispatcherProvider(testDispatcher))
+    fun `vmScope catches exceptions from replayingShare flows`() =
+        runTest2(
+            context = testDispatcher,
+        ) {
+            val vm = TestViewModel(TestDispatcherProvider(testDispatcher))
 
-        vm.state.first()
-        advanceUntilIdle()
+            vm.state.first()
+            advanceUntilIdle()
 
-        val postedError = vm.errorEvents.first()
-        postedError.shouldBeInstanceOf<ReadException>()
-    }
+            val postedError = vm.errorEvents.first()
+            postedError.shouldBeInstanceOf<ReadException>()
+        }
 
     private class TestViewModel(
         dispatcherProvider: DispatcherProvider,
     ) : ViewModel4(dispatcherProvider) {
-        val state = flow<String> {
-            throw ReadException(message = "No matching mode available.")
-        }
-            .onStart { emit("loading") }
-            .replayingShare(vmScope)
+        val state =
+            flow<String> {
+                throw ReadException(message = "No matching mode available.")
+            }.onStart { emit("loading") }
+                .replayingShare(vmScope)
     }
 }

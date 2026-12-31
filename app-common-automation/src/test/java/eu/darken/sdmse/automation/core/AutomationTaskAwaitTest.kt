@@ -31,79 +31,85 @@ class AutomationTaskAwaitTest : BaseTest() {
     private fun TestScope.serviceScope() = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
 
     @Test
-    fun `the service scope dying while we wait is a failure, not a cancellation`() = runTest2 {
-        val serviceScope = serviceScope()
-        val task = serviceScope.async { awaitCancellation() }
-        runCurrent()
+    fun `the service scope dying while we wait is a failure, not a cancellation`() =
+        runTest2 {
+            val serviceScope = serviceScope()
+            val task = serviceScope.async { awaitCancellation() }
+            runCurrent()
 
-        serviceScope.cancel()
-        runCurrent()
+            serviceScope.cancel()
+            runCurrent()
 
-        shouldThrow<AutomationNotRunningException> {
-            task.awaitAutomationResult(tag = tag, logId = logId)
-        }
-    }
-
-    @Test
-    fun `work the task already reported survives the service scope dying`() = runTest2 {
-        val serviceScope = serviceScope()
-        val cleared = mutableListOf<String>()
-        val task = serviceScope.async {
-            cleared.add("eu.thedarken.sdm")
-            awaitCancellation()
-        }
-        runCurrent()
-
-        serviceScope.cancel()
-        runCurrent()
-
-        shouldThrow<AutomationNotRunningException> {
-            task.awaitAutomationResult(tag = tag, logId = logId)
-        }
-        cleared shouldBe listOf("eu.thedarken.sdm")
-    }
-
-    @Test
-    fun `a task cancelled with the user marker stays a cancellation`() = runTest2 {
-        val serviceScope = serviceScope()
-        val task = serviceScope.async { awaitCancellation() }
-        runCurrent()
-
-        task.cancel(UserCancelledAutomationException())
-        runCurrent()
-
-        shouldThrow<UserCancelledAutomationException> {
-            task.awaitAutomationResult(tag = tag, logId = logId)
-        }
-
-        serviceScope.cancel()
-    }
-
-    @Test
-    fun `a cancelled caller cancels and joins the task before the cancellation escapes`() = runTest2 {
-        val serviceScope = serviceScope()
-        val task = serviceScope.async { awaitCancellation() }
-        runCurrent()
-
-        val escaped = CompletableDeferred<Throwable>()
-        var taskDoneWhenThrown: Boolean? = null
-        val caller = launch {
-            try {
+            shouldThrow<AutomationNotRunningException> {
                 task.awaitAutomationResult(tag = tag, logId = logId)
-            } catch (e: Throwable) {
-                taskDoneWhenThrown = task.isCompleted
-                escaped.complete(e)
-                throw e
             }
         }
-        runCurrent()
 
-        caller.cancel()
-        caller.join()
+    @Test
+    fun `work the task already reported survives the service scope dying`() =
+        runTest2 {
+            val serviceScope = serviceScope()
+            val cleared = mutableListOf<String>()
+            val task =
+                serviceScope.async {
+                    cleared.add("eu.thedarken.sdm")
+                    awaitCancellation()
+                }
+            runCurrent()
 
-        escaped.await().shouldBeInstanceOf<CancellationException>()
-        taskDoneWhenThrown shouldBe true
+            serviceScope.cancel()
+            runCurrent()
 
-        serviceScope.cancel()
-    }
+            shouldThrow<AutomationNotRunningException> {
+                task.awaitAutomationResult(tag = tag, logId = logId)
+            }
+            cleared shouldBe listOf("eu.thedarken.sdm")
+        }
+
+    @Test
+    fun `a task cancelled with the user marker stays a cancellation`() =
+        runTest2 {
+            val serviceScope = serviceScope()
+            val task = serviceScope.async { awaitCancellation() }
+            runCurrent()
+
+            task.cancel(UserCancelledAutomationException())
+            runCurrent()
+
+            shouldThrow<UserCancelledAutomationException> {
+                task.awaitAutomationResult(tag = tag, logId = logId)
+            }
+
+            serviceScope.cancel()
+        }
+
+    @Test
+    fun `a cancelled caller cancels and joins the task before the cancellation escapes`() =
+        runTest2 {
+            val serviceScope = serviceScope()
+            val task = serviceScope.async { awaitCancellation() }
+            runCurrent()
+
+            val escaped = CompletableDeferred<Throwable>()
+            var taskDoneWhenThrown: Boolean? = null
+            val caller =
+                launch {
+                    try {
+                        task.awaitAutomationResult(tag = tag, logId = logId)
+                    } catch (e: Throwable) {
+                        taskDoneWhenThrown = task.isCompleted
+                        escaped.complete(e)
+                        throw e
+                    }
+                }
+            runCurrent()
+
+            caller.cancel()
+            caller.join()
+
+            escaped.await().shouldBeInstanceOf<CancellationException>()
+            taskDoneWhenThrown shouldBe true
+
+            serviceScope.cancel()
+        }
 }

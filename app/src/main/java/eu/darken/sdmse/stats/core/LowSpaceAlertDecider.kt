@@ -3,8 +3,13 @@ package eu.darken.sdmse.stats.core
 import eu.darken.sdmse.stats.core.forecast.StorageForecast
 
 sealed interface LowSpaceAction {
-    data class Notify(val forecast: StorageForecast, val freeBytes: Long) : LowSpaceAction
+    data class Notify(
+        val forecast: StorageForecast,
+        val freeBytes: Long,
+    ) : LowSpaceAction
+
     data object Cancel : LowSpaceAction
+
     data object Nothing : LowSpaceAction
 }
 
@@ -37,11 +42,12 @@ object LowSpaceAlertDecider {
     ): LowSpaceDecision {
         if (!enabled || !isPro) return LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
 
-        val isWarning = when (forecast) {
-            is StorageForecast.Filling -> forecast.isUrgent
-            StorageForecast.BelowFloor -> true
-            else -> false
-        }
+        val isWarning =
+            when (forecast) {
+                is StorageForecast.Filling -> forecast.isUrgent
+                StorageForecast.BelowFloor -> true
+                else -> false
+            }
         if (!isWarning || forecast == null) return LowSpaceDecision(LowSpaceAction.Cancel, armedAfter = true)
 
         // Warning state, but the latch is spent: stay quiet without clearing what is on screen.

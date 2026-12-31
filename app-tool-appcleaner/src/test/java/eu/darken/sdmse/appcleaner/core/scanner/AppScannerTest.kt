@@ -9,6 +9,7 @@ import eu.darken.sdmse.appcleaner.core.forensics.ExpendablesFilter
 import eu.darken.sdmse.common.adb.AdbManager
 import eu.darken.sdmse.common.areas.DataArea
 import eu.darken.sdmse.common.areas.DataAreaManager
+import eu.darken.sdmse.common.clutter.ClutterRepo
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.files.APathLookup
 import eu.darken.sdmse.common.files.FileType
@@ -18,13 +19,12 @@ import eu.darken.sdmse.common.files.Segments
 import eu.darken.sdmse.common.files.local.LocalPath
 import eu.darken.sdmse.common.files.local.LocalPathLookup
 import eu.darken.sdmse.common.forensics.AreaInfo
-import eu.darken.sdmse.common.clutter.ClutterRepo
 import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.pkgs.PkgRepo
 import eu.darken.sdmse.common.pkgs.container.NormalPkg
 import eu.darken.sdmse.common.pkgs.features.InstallId
-import eu.darken.sdmse.common.pkgs.features.InstallerInfo
 import eu.darken.sdmse.common.pkgs.features.Installed
+import eu.darken.sdmse.common.pkgs.features.InstallerInfo
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.root.RootManager
@@ -59,9 +59,10 @@ import java.time.Instant
  */
 class AppScannerTest : BaseTest() {
     private val gatewaySwitch = mockk<GatewaySwitch>()
-    private val userManager = mockk<UserManager2>().apply {
-        coEvery { systemUser() } returns UserProfile2(handle = UserHandle2(handleId = 0))
-    }
+    private val userManager =
+        mockk<UserManager2>().apply {
+            coEvery { systemUser() } returns UserProfile2(handle = UserHandle2(handleId = 0))
+        }
     private val settings = mockk<AppCleanerSettings>()
 
     /** Delegates matching to a lambda so tests can match everything or throw. */
@@ -69,7 +70,9 @@ class AppScannerTest : BaseTest() {
         private val onMatch: suspend (APathLookup<APath>) -> ExpendablesFilter.Match?,
     ) : ExpendablesFilter {
         override val progress: Flow<Progress.Data?> = MutableStateFlow(null)
+
         override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {}
+
         override suspend fun initialize() {}
 
         override suspend fun match(
@@ -92,10 +95,12 @@ class AppScannerTest : BaseTest() {
         minCacheAgeMs: Long = 0L,
     ): AppScanner {
         every { settings.minCacheAgeMs } returns mockDataStoreValue(minCacheAgeMs)
-        val factory = object : ExpendablesFilter.Factory {
-            override suspend fun isEnabled(): Boolean = true
-            override suspend fun create(): ExpendablesFilter = filter
-        }
+        val factory =
+            object : ExpendablesFilter.Factory {
+                override suspend fun isEnabled(): Boolean = true
+
+                override suspend fun create(): ExpendablesFilter = filter
+            }
         return AppScanner(
             areaManager = mockk(),
             gatewaySwitch = gatewaySwitch,
@@ -115,21 +120,23 @@ class AppScannerTest : BaseTest() {
         ).also { it.initialize() }
     }
 
-    private val installId = InstallId(
-        pkgId = Pkg.Id(name = "com.test.pkg"),
-        userHandle = UserHandle2(handleId = 0),
-    )
+    private val installId =
+        InstallId(
+            pkgId = Pkg.Id(name = "com.test.pkg"),
+            userHandle = UserHandle2(handleId = 0),
+        )
 
     private fun areaInfo(pkgDir: String = "com.test.pkg"): AreaInfo {
         val prefix = LocalPath.build("/storage/emulated/0/Android/data")
         return AreaInfo(
             file = prefix.child(pkgDir),
             prefix = prefix,
-            dataArea = DataArea(
-                path = prefix,
-                type = DataArea.Type.PUBLIC_DATA,
-                userHandle = UserHandle2(handleId = 0),
-            ),
+            dataArea =
+                DataArea(
+                    path = prefix,
+                    type = DataArea.Type.PUBLIC_DATA,
+                    userHandle = UserHandle2(handleId = 0),
+                ),
             isBlackListLocation = true,
         )
     }
@@ -151,103 +158,115 @@ class AppScannerTest : BaseTest() {
      * while cancellation propagates. Matching runs downstream of a buffer so matcher exceptions
      * must NEVER travel into emit, where this logic would swallow them and skip remaining items.
      */
-    private fun escalatingWalkerLike(vararg items: LocalPathLookup): Flow<LocalPathLookup> = flow {
-        try {
-            items.forEach { emit(it) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Swallowed, like a walk error that escalation would handle
+    private fun escalatingWalkerLike(vararg items: LocalPathLookup): Flow<LocalPathLookup> =
+        flow {
+            try {
+                items.forEach { emit(it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Swallowed, like a walk error that escalation would handle
+            }
         }
-    }
 
-    @Test fun `matcher exceptions fail the scan instead of being swallowed by the walker`() = runTest {
-        val filter = FakeFilter { throw IllegalStateException("filter boom") }
-        val s = scanner(filter)
+    @Test fun `matcher exceptions fail the scan instead of being swallowed by the walker`() =
+        runTest {
+            val filter = FakeFilter { throw IllegalStateException("filter boom") }
+            val s = scanner(filter)
 
-        coEvery { gatewaySwitch.walk(any(), any()) } returns escalatingWalkerLike(
-            lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/junk1"),
-            lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/junk2"),
-        )
+            coEvery { gatewaySwitch.walk(any(), any()) } returns
+                escalatingWalkerLike(
+                    lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/junk1"),
+                    lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/junk2"),
+                )
 
-        val thrown = shouldThrow<IllegalStateException> {
-            s.readAppDirs(mapOf(areaInfo() to listOf(installId)))
+            val thrown =
+                shouldThrow<IllegalStateException> {
+                    s.readAppDirs(mapOf(areaInfo() to listOf(installId)))
+                }
+            thrown.message shouldBe "filter boom"
         }
-        thrown.message shouldBe "filter boom"
-    }
 
-    @Test fun `read errors end the search path but keep prior matches and later paths`() = runTest {
-        val filter = FakeFilter { deletion(it) }
-        val s = scanner(filter)
+    @Test fun `read errors end the search path but keep prior matches and later paths`() =
+        runTest {
+            val filter = FakeFilter { deletion(it) }
+            val s = scanner(filter)
 
-        val area1 = areaInfo("com.test.pkg")
-        val area2 = areaInfo("com.other.pkg")
-        val early = lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/early")
-        val other = lookup("/storage/emulated/0/Android/data/com.other.pkg/cache/junk")
+            val area1 = areaInfo("com.test.pkg")
+            val area2 = areaInfo("com.other.pkg")
+            val early = lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/early")
+            val other = lookup("/storage/emulated/0/Android/data/com.other.pkg/cache/junk")
 
-        coEvery { gatewaySwitch.walk(area1.file, any()) } returns flow {
-            emit(early)
-            throw ReadException(path = area1.file)
+            coEvery { gatewaySwitch.walk(area1.file, any()) } returns
+                flow {
+                    emit(early)
+                    throw ReadException(path = area1.file)
+                }
+            coEvery { gatewaySwitch.walk(area2.file, any()) } returns flowOf(other)
+
+            val otherInstallId = InstallId(Pkg.Id("com.other.pkg"), UserHandle2(handleId = 0))
+            val results =
+                s.readAppDirs(
+                    mapOf(
+                        area1 to listOf(installId),
+                        area2 to listOf(otherInstallId),
+                    ),
+                )
+
+            results[installId]!!.map { it.path } shouldBe listOf(early.lookedUp)
+            results[otherInstallId]!!.map { it.path } shouldBe listOf(other.lookedUp)
         }
-        coEvery { gatewaySwitch.walk(area2.file, any()) } returns flowOf(other)
 
-        val otherInstallId = InstallId(Pkg.Id("com.other.pkg"), UserHandle2(handleId = 0))
-        val results = s.readAppDirs(
-            mapOf(
-                area1 to listOf(installId),
-                area2 to listOf(otherInstallId),
-            )
-        )
+    @Test fun `items newer than the min cache age are skipped`() =
+        runTest {
+            val filter = FakeFilter { deletion(it) }
+            val s = scanner(filter, minCacheAgeMs = 24 * 60 * 60 * 1000L)
 
-        results[installId]!!.map { it.path } shouldBe listOf(early.lookedUp)
-        results[otherInstallId]!!.map { it.path } shouldBe listOf(other.lookedUp)
-    }
+            val oldItem = lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/old", modifiedAt = Instant.EPOCH)
+            val newItem = lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/new", modifiedAt = Instant.now())
+            coEvery { gatewaySwitch.walk(any(), any()) } returns flowOf(oldItem, newItem)
 
-    @Test fun `items newer than the min cache age are skipped`() = runTest {
-        val filter = FakeFilter { deletion(it) }
-        val s = scanner(filter, minCacheAgeMs = 24 * 60 * 60 * 1000L)
+            val results = s.readAppDirs(mapOf(areaInfo() to listOf(installId)))
 
-        val oldItem = lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/old", modifiedAt = Instant.EPOCH)
-        val newItem = lookup("/storage/emulated/0/Android/data/com.test.pkg/cache/new", modifiedAt = Instant.now())
-        coEvery { gatewaySwitch.walk(any(), any()) } returns flowOf(oldItem, newItem)
+            results[installId]!!.map { it.path } shouldBe listOf(oldItem.lookedUp)
+        }
 
-        val results = s.readAppDirs(mapOf(areaInfo() to listOf(installId)))
+    @Test fun `items outside the search path are skipped`() =
+        runTest {
+            val filter = FakeFilter { deletion(it) }
+            val s = scanner(filter)
 
-        results[installId]!!.map { it.path } shouldBe listOf(oldItem.lookedUp)
-    }
+            // Simulates a walk that got redirected (e.g. via links) outside the search path
+            val stray = lookup("/storage/emulated/0/Download/elsewhere")
+            coEvery { gatewaySwitch.walk(any(), any()) } returns flowOf(stray)
 
-    @Test fun `items outside the search path are skipped`() = runTest {
-        val filter = FakeFilter { deletion(it) }
-        val s = scanner(filter)
+            val results = s.readAppDirs(mapOf(areaInfo() to listOf(installId)))
 
-        // Simulates a walk that got redirected (e.g. via links) outside the search path
-        val stray = lookup("/storage/emulated/0/Download/elsewhere")
-        coEvery { gatewaySwitch.walk(any(), any()) } returns flowOf(stray)
-
-        val results = s.readAppDirs(mapOf(areaInfo() to listOf(installId)))
-
-        results.shouldBeEmpty()
-    }
+            results.shouldBeEmpty()
+        }
 
     // ─────────────────────────── scan(): excluded packages ───────────────────────────
 
-    private fun normalPkg(pkgName: String): NormalPkg = NormalPkg(
-        packageInfo = PackageInfo().apply {
-            packageName = pkgName
-            applicationInfo = ApplicationInfo().apply { this.packageName = pkgName }
-        },
-        installerInfo = InstallerInfo(),
-        userHandle = UserHandle2(handleId = 0),
-    )
+    private fun normalPkg(pkgName: String): NormalPkg =
+        NormalPkg(
+            packageInfo =
+                PackageInfo().apply {
+                    packageName = pkgName
+                    applicationInfo = ApplicationInfo().apply { this.packageName = pkgName }
+                },
+            installerInfo = InstallerInfo(),
+            userHandle = UserHandle2(handleId = 0),
+        )
 
-    private fun inaccessibleCache(pkgName: String) = InaccessibleCache(
-        identifier = InstallId(pkgId = pkgName.toPkgId(), userHandle = UserHandle2(handleId = 0)),
-        isSystemApp = false,
-        itemCount = 3,
-        totalSize = 1024L,
-        publicSize = null,
-        theoreticalPaths = emptySet(),
-    )
+    private fun inaccessibleCache(pkgName: String) =
+        InaccessibleCache(
+            identifier = InstallId(pkgId = pkgName.toPkgId(), userHandle = UserHandle2(handleId = 0)),
+            isSystemApp = false,
+            itemCount = 3,
+            totalSize = 1024L,
+            publicSize = null,
+            theoreticalPaths = emptySet(),
+        )
 
     /**
      * The whole `scan()` collaborator set. Data areas are empty, so no search paths and no
@@ -274,125 +293,145 @@ class AppScannerTest : BaseTest() {
         coEvery { userManager.currentUser() } returns UserProfile2(handle = UserHandle2(handleId = 0))
         coEvery { userManager.allUsers() } returns setOf(UserProfile2(handle = UserHandle2(handleId = 0)))
 
-        val packageManager = mockk<PackageManager>().apply {
-            every { getPackageInfo(any<String>(), any<Int>()) } returns PackageInfo()
-        }
-        val context = mockk<Context>().apply {
-            every { this@apply.packageName } returns "eu.darken.sdmse"
-            every { this@apply.packageManager } returns packageManager
-        }
+        val packageManager =
+            mockk<PackageManager>().apply {
+                every { getPackageInfo(any<String>(), any<Int>()) } returns PackageInfo()
+            }
+        val context =
+            mockk<Context>().apply {
+                every { this@apply.packageName } returns "eu.darken.sdmse"
+                every { this@apply.packageManager } returns packageManager
+            }
 
-        val factory = object : ExpendablesFilter.Factory {
-            override suspend fun isEnabled(): Boolean = true
-            override suspend fun create(): ExpendablesFilter = FakeFilter { null }
-        }
+        val factory =
+            object : ExpendablesFilter.Factory {
+                override suspend fun isEnabled(): Boolean = true
+
+                override suspend fun create(): ExpendablesFilter = FakeFilter { null }
+            }
 
         return AppScanner(
-            areaManager = mockk<DataAreaManager>().apply {
-                every { state } returns flowOf(DataAreaManager.State(areas = emptySet()))
-            },
+            areaManager =
+                mockk<DataAreaManager>().apply {
+                    every { state } returns flowOf(DataAreaManager.State(areas = emptySet()))
+                },
             gatewaySwitch = gatewaySwitch,
             filterFactories = setOf(factory),
-            postProcessorModule = mockk<PostProcessorModule>().apply {
-                coEvery { postProcess(any()) } answers { firstArg() }
-            },
+            postProcessorModule =
+                mockk<PostProcessorModule>().apply {
+                    coEvery { postProcess(any()) } answers { firstArg() }
+                },
             context = context,
             fileForensics = mockk(),
-            rootManager = mockk<RootManager>().apply {
-                every { this@apply.useRoot } returns flowOf(useRoot)
-            },
-            exclusionManager = mockk<ExclusionManager>().apply {
-                every { exclusions } returns flowOf(
-                    excluded.map {
-                        UserExclusion(
-                            PkgExclusion(
-                                pkgId = it.toPkgId(),
-                                tags = setOf(Exclusion.Tag.APPCLEANER),
-                            )
+            rootManager =
+                mockk<RootManager>().apply {
+                    every { this@apply.useRoot } returns flowOf(useRoot)
+                },
+            exclusionManager =
+                mockk<ExclusionManager>().apply {
+                    every { exclusions } returns
+                        flowOf(
+                            excluded.map {
+                                UserExclusion(
+                                    PkgExclusion(
+                                        pkgId = it.toPkgId(),
+                                        tags = setOf(Exclusion.Tag.APPCLEANER),
+                                    ),
+                                )
+                            },
                         )
-                    }
-                )
-            },
-            pkgRepo = mockk<PkgRepo>().apply {
-                every { data } returns flowOf(PkgRepo.PkgData.from(pkgs))
-            },
-            clutterRepo = mockk<ClutterRepo>().apply {
-                coEvery { getMarkerForPkg(any()) } returns emptySet()
-            },
+                },
+            pkgRepo =
+                mockk<PkgRepo>().apply {
+                    every { data } returns flowOf(PkgRepo.PkgData.from(pkgs))
+                },
+            clutterRepo =
+                mockk<ClutterRepo>().apply {
+                    coEvery { getMarkerForPkg(any()) } returns emptySet()
+                },
             settings = settings,
-            inaccessibleCacheProvider = mockk<InaccessibleCacheProvider>().apply {
-                coEvery { determineCache(any()) } answers {
-                    val pkgName = firstArg<Installed>().packageName
-                    if (caches.contains(pkgName)) inaccessibleCache(pkgName) else null
-                }
-            },
+            inaccessibleCacheProvider =
+                mockk<InaccessibleCacheProvider>().apply {
+                    coEvery { determineCache(any()) } answers {
+                        val pkgName = firstArg<Installed>().packageName
+                        if (caches.contains(pkgName)) inaccessibleCache(pkgName) else null
+                    }
+                },
             userManager = userManager,
             pkgOps = mockk(),
-            adbManager = mockk<AdbManager>().apply {
-                every { this@apply.useAdb } returns flowOf(useAdb)
-            },
+            adbManager =
+                mockk<AdbManager>().apply {
+                    every { this@apply.useAdb } returns flowOf(useAdb)
+                },
         ).also { it.initialize() }
     }
 
     private val excludedPkg = normalPkg("com.excluded")
     private val includedPkg = normalPkg("com.normal")
 
-    @Test fun `an excluded package is dropped when ADB is unavailable`() = runTest {
-        val s = scanScanner(
-            pkgs = listOf(excludedPkg, includedPkg),
-            excluded = setOf("com.excluded"),
-            caches = setOf("com.excluded", "com.normal"),
-            useAdb = false,
-        )
+    @Test fun `an excluded package is dropped when ADB is unavailable`() =
+        runTest {
+            val s =
+                scanScanner(
+                    pkgs = listOf(excludedPkg, includedPkg),
+                    excluded = setOf("com.excluded"),
+                    caches = setOf("com.excluded", "com.normal"),
+                    useAdb = false,
+                )
 
-        s.scan().map { it.pkg.packageName } shouldContainExactlyInAnyOrder listOf("com.normal")
-    }
+            s.scan().map { it.pkg.packageName } shouldContainExactlyInAnyOrder listOf("com.normal")
+        }
 
-    @Test fun `an excluded package is dropped when the trim preconditions fail`() = runTest {
-        suspend fun scanWith(
-            useRoot: Boolean = false,
-            includeInaccessible: Boolean = true,
-            defaultCachesPublic: Boolean = true,
-            defaultCachesPrivate: Boolean = true,
-        ) = scanScanner(
-            pkgs = listOf(excludedPkg, includedPkg),
-            excluded = setOf("com.excluded"),
-            caches = setOf("com.excluded", "com.normal"),
-            useRoot = useRoot,
-            includeInaccessible = includeInaccessible,
-            defaultCachesPublic = defaultCachesPublic,
-            defaultCachesPrivate = defaultCachesPrivate,
-        ).scan().map { it.pkg.packageName }
+    @Test fun `an excluded package is dropped when the trim preconditions fail`() =
+        runTest {
+            suspend fun scanWith(
+                useRoot: Boolean = false,
+                includeInaccessible: Boolean = true,
+                defaultCachesPublic: Boolean = true,
+                defaultCachesPrivate: Boolean = true,
+            ) = scanScanner(
+                pkgs = listOf(excludedPkg, includedPkg),
+                excluded = setOf("com.excluded"),
+                caches = setOf("com.excluded", "com.normal"),
+                useRoot = useRoot,
+                includeInaccessible = includeInaccessible,
+                defaultCachesPublic = defaultCachesPublic,
+                defaultCachesPrivate = defaultCachesPrivate,
+            ).scan().map { it.pkg.packageName }
 
-        scanWith(useRoot = true) shouldContainExactlyInAnyOrder emptyList()
-        scanWith(includeInaccessible = false) shouldContainExactlyInAnyOrder emptyList()
-        scanWith(defaultCachesPublic = false) shouldContainExactlyInAnyOrder emptyList()
-        scanWith(defaultCachesPrivate = false) shouldContainExactlyInAnyOrder emptyList()
-    }
+            scanWith(useRoot = true) shouldContainExactlyInAnyOrder emptyList()
+            scanWith(includeInaccessible = false) shouldContainExactlyInAnyOrder emptyList()
+            scanWith(defaultCachesPublic = false) shouldContainExactlyInAnyOrder emptyList()
+            scanWith(defaultCachesPrivate = false) shouldContainExactlyInAnyOrder emptyList()
+        }
 
-    @Test fun `an excluded package surfaces as exclusion-limited when the trim would reach it`() = runTest {
-        val s = scanScanner(
-            pkgs = listOf(excludedPkg, includedPkg),
-            excluded = setOf("com.excluded"),
-            caches = setOf("com.excluded", "com.normal"),
-        )
+    @Test fun `an excluded package surfaces as exclusion-limited when the trim would reach it`() =
+        runTest {
+            val s =
+                scanScanner(
+                    pkgs = listOf(excludedPkg, includedPkg),
+                    excluded = setOf("com.excluded"),
+                    caches = setOf("com.excluded", "com.normal"),
+                )
 
-        val junks = s.scan().associateBy { it.pkg.packageName }
+            val junks = s.scan().associateBy { it.pkg.packageName }
 
-        junks.keys.toList() shouldContainExactlyInAnyOrder listOf("com.excluded", "com.normal")
-        junks.getValue("com.excluded").isExclusionLimited shouldBe true
-        junks.getValue("com.excluded").inaccessibleCache shouldBe inaccessibleCache("com.excluded")
-        junks.getValue("com.excluded").expendables shouldBe null
-        junks.getValue("com.normal").isExclusionLimited shouldBe false
-    }
+            junks.keys.toList() shouldContainExactlyInAnyOrder listOf("com.excluded", "com.normal")
+            junks.getValue("com.excluded").isExclusionLimited shouldBe true
+            junks.getValue("com.excluded").inaccessibleCache shouldBe inaccessibleCache("com.excluded")
+            junks.getValue("com.excluded").expendables shouldBe null
+            junks.getValue("com.normal").isExclusionLimited shouldBe false
+        }
 
-    @Test fun `an excluded package is dropped when no other package would trigger the trim`() = runTest {
-        val s = scanScanner(
-            pkgs = listOf(excludedPkg, includedPkg),
-            excluded = setOf("com.excluded"),
-            caches = setOf("com.excluded"),
-        )
+    @Test fun `an excluded package is dropped when no other package would trigger the trim`() =
+        runTest {
+            val s =
+                scanScanner(
+                    pkgs = listOf(excludedPkg, includedPkg),
+                    excluded = setOf("com.excluded"),
+                    caches = setOf("com.excluded"),
+                )
 
-        s.scan() shouldContainExactlyInAnyOrder emptyList()
-    }
+            s.scan() shouldContainExactlyInAnyOrder emptyList()
+        }
 }

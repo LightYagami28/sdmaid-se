@@ -26,10 +26,11 @@ class ArchiveTaskTest : BaseTest() {
 
     @Test
     fun `result reports success correctly`() {
-        val result = ArchiveTask.Result(
-            success = setOf(installId1, installId2),
-            failed = emptySet(),
-        )
+        val result =
+            ArchiveTask.Result(
+                success = setOf(installId1, installId2),
+                failed = emptySet(),
+            )
 
         result.success shouldContainExactly setOf(installId1, installId2)
         result.failed shouldBe emptySet()
@@ -37,10 +38,11 @@ class ArchiveTaskTest : BaseTest() {
 
     @Test
     fun `result reports failures correctly`() {
-        val result = ArchiveTask.Result(
-            success = setOf(installId1),
-            failed = setOf(installId2),
-        )
+        val result =
+            ArchiveTask.Result(
+                success = setOf(installId1),
+                failed = setOf(installId2),
+            )
 
         result.success shouldContainExactly setOf(installId1)
         result.failed shouldContainExactly setOf(installId2)
@@ -48,10 +50,11 @@ class ArchiveTaskTest : BaseTest() {
 
     @Test
     fun `result provides affected pkgs with ARCHIVED action`() {
-        val result = ArchiveTask.Result(
-            success = setOf(installId1, installId2),
-            failed = emptySet(),
-        )
+        val result =
+            ArchiveTask.Result(
+                success = setOf(installId1, installId2),
+                failed = emptySet(),
+            )
 
         result.affectedPkgs[testPkgId1] shouldBe AffectedPkg.Action.ARCHIVED
         result.affectedPkgs[testPkgId2] shouldBe AffectedPkg.Action.ARCHIVED
@@ -59,30 +62,33 @@ class ArchiveTaskTest : BaseTest() {
 
     @Test
     fun `result provides primary info`() {
-        val result = ArchiveTask.Result(
-            success = setOf(installId1),
-            failed = emptySet(),
-        )
+        val result =
+            ArchiveTask.Result(
+                success = setOf(installId1),
+                failed = emptySet(),
+            )
 
         result.primaryInfo shouldNotBe null
     }
 
     @Test
     fun `result has no secondary info even with failures, the count lives in primaryInfo`() {
-        val result = ArchiveTask.Result(
-            success = setOf(installId1),
-            failed = setOf(installId2),
-        )
+        val result =
+            ArchiveTask.Result(
+                success = setOf(installId1),
+                failed = setOf(installId2),
+            )
 
         result.secondaryInfo shouldBe null
     }
 
     @Test
     fun `result secondary info is null when no failures`() {
-        val result = ArchiveTask.Result(
-            success = setOf(installId1),
-            failed = emptySet(),
-        )
+        val result =
+            ArchiveTask.Result(
+                success = setOf(installId1),
+                failed = emptySet(),
+            )
 
         result.secondaryInfo shouldBe null
     }

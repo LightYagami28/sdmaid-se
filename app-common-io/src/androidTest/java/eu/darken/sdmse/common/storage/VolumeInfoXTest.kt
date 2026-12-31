@@ -64,8 +64,8 @@ class VolumeInfoXTest {
             withClue(
                 clue(
                     "volume id=${wrapped.id} type=${wrapped.type} state=${wrapped.state} path=${wrapped.path} " +
-                        "mountUserId=${wrapped.mountUserId} isPrimary=${wrapped.isPrimary}"
-                )
+                        "mountUserId=${wrapped.mountUserId} isPrimary=${wrapped.isPrimary}",
+                ),
             ) {
                 wrapped.id.shouldNotBeNull() shouldBe (raw.probe("getId") as ProbeResult.Returned).value
                 wrapped.type.shouldNotBeNull() shouldBe (raw.probe("getType") as ProbeResult.Returned).value
@@ -150,8 +150,8 @@ class VolumeInfoXTest {
         withClue(
             clue(
                 "disk id=${disk.id} isSd=${disk.isSd} isUsb=${disk.isUsb} isAdoptable=${disk.isAdoptable} " +
-                    "isDefaultPrimary=${disk.isDefaultPrimary}"
-            )
+                    "isDefaultPrimary=${disk.isDefaultPrimary}",
+            ),
         ) {
             disk.id.shouldNotBeNull() shouldBe (rawDisk.probe("getId") as ProbeResult.Returned).value
             disk.description.shouldNotBeNull()

@@ -39,10 +39,12 @@ class RetentionSweepDaoTest : BaseTest() {
 
     @Before
     fun setup() {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), ReportsRoomDb::class.java)
-            .addTypeConverter(APathTypeConverter(Json))
-            .allowMainThreadQueries()
-            .build()
+        db =
+            Room
+                .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), ReportsRoomDb::class.java)
+                .addTypeConverter(APathTypeConverter(Json))
+                .allowMainThreadQueries()
+                .build()
         reports = db.reports()
         paths = db.paths()
         pkgs = db.pkgs()
@@ -53,32 +55,35 @@ class RetentionSweepDaoTest : BaseTest() {
         db.close()
     }
 
-    private fun pathRow(reportId: ReportId) = AffectedPathEntity(
-        reportId = reportId,
-        action = AffectedPath.Action.DELETED,
-        path = LocalPath.build("/data/media/0/$reportId"),
-    )
+    private fun pathRow(reportId: ReportId) =
+        AffectedPathEntity(
+            reportId = reportId,
+            action = AffectedPath.Action.DELETED,
+            path = LocalPath.build("/data/media/0/$reportId"),
+        )
 
-    private fun pkgRow(reportId: ReportId) = AffectedPkgEntity(
-        reportId = reportId,
-        action = AffectedPkg.Action.DELETED,
-        pkgId = "eu.thedarken.sdm".toPkgId(),
-    )
+    private fun pkgRow(reportId: ReportId) =
+        AffectedPkgEntity(
+            reportId = reportId,
+            action = AffectedPkg.Action.DELETED,
+            pkgId = "eu.thedarken.sdm".toPkgId(),
+        )
 
     /** A report plus one path and one pkg child. */
     private fun seed(endAt: Instant): ReportId {
-        val entity = ReportEntity(
-            startAt = endAt.minusSeconds(1),
-            endAt = endAt,
-            tool = SDMTool.Type.APPCLEANER,
-            status = Report.Status.SUCCESS,
-            primaryMessage = null,
-            secondaryMessage = null,
-            errorMessage = null,
-            affectedCount = 1,
-            affectedSpace = 1L,
-            extra = null,
-        )
+        val entity =
+            ReportEntity(
+                startAt = endAt.minusSeconds(1),
+                endAt = endAt,
+                tool = SDMTool.Type.APPCLEANER,
+                status = Report.Status.SUCCESS,
+                primaryMessage = null,
+                secondaryMessage = null,
+                errorMessage = null,
+                affectedCount = 1,
+                affectedSpace = 1L,
+                extra = null,
+            )
         reports.insert(entity)
         paths.insert(listOf(pathRow(entity.reportId)))
         pkgs.insert(listOf(pkgRow(entity.reportId)))
@@ -111,34 +116,36 @@ class RetentionSweepDaoTest : BaseTest() {
         }
 
     @Test
-    fun `orphan deletes reclaim children whose report is already gone`() = runBlocking<Unit> {
-        val live = seed(now.plusSeconds(600))
-        val ghost: ReportId = UUID.randomUUID()
-        paths.insert(listOf(pathRow(ghost)))
-        pkgs.insert(listOf(pkgRow(ghost)))
+    fun `orphan deletes reclaim children whose report is already gone`() =
+        runBlocking<Unit> {
+            val live = seed(now.plusSeconds(600))
+            val ghost: ReportId = UUID.randomUUID()
+            paths.insert(listOf(pathRow(ghost)))
+            pkgs.insert(listOf(pkgRow(ghost)))
 
-        paths.deleteOrphans() shouldBe 1
-        pkgs.deleteOrphans() shouldBe 1
+            paths.deleteOrphans() shouldBe 1
+            pkgs.deleteOrphans() shouldBe 1
 
-        paths.getById(ghost).shouldBeEmpty()
-        pkgs.getById(ghost).shouldBeEmpty()
-        paths.getById(live).size shouldBe 1
-        pkgs.getById(live).size shouldBe 1
-    }
+            paths.getById(ghost).shouldBeEmpty()
+            pkgs.getById(ghost).shouldBeEmpty()
+            paths.getById(live).size shouldBe 1
+            pkgs.getById(live).size shouldBe 1
+        }
 
     @Test
-    fun `a history far beyond the SQLite bind parameter limit sweeps in one go`() = runBlocking<Unit> {
-        // An ID-keyed delete would bind one parameter per report and trip SQLite's 999 limit here.
-        val count = 1100
-        val seeded = mutableListOf<ReportId>()
-        db.runInTransaction(Runnable { repeat(count) { seeded += seed(now.minusSeconds(600)) } })
+    fun `a history far beyond the SQLite bind parameter limit sweeps in one go`() =
+        runBlocking<Unit> {
+            // An ID-keyed delete would bind one parameter per report and trip SQLite's 999 limit here.
+            val count = 1100
+            val seeded = mutableListOf<ReportId>()
+            db.runInTransaction(Runnable { repeat(count) { seeded += seed(now.minusSeconds(600)) } })
 
-        sweep(now) shouldBe count * 3
+            sweep(now) shouldBe count * 3
 
-        seeded.forEach { id ->
-            reports.getById(id).shouldBeNull()
-            paths.getById(id).shouldBeEmpty()
-            pkgs.getById(id).shouldBeEmpty()
+            seeded.forEach { id ->
+                reports.getById(id).shouldBeNull()
+                paths.getById(id).shouldBeEmpty()
+                pkgs.getById(id).shouldBeEmpty()
+            }
         }
-    }
 }

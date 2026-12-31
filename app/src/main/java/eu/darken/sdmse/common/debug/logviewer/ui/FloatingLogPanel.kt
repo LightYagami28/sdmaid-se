@@ -37,7 +37,6 @@ import androidx.compose.material.icons.twotone.PlayArrow
 import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material.icons.twotone.Share
 import androidx.compose.material.icons.twotone.Tune
-import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -72,6 +71,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.sdmse.R
+import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.debug.logging.Logging
@@ -102,9 +102,10 @@ internal fun FloatingLogPanel(
     // Inset into the safe-drawing area: the activity is edge-to-edge, so without this the header
     // (drag handle) would sit under the status bar where the system steals the drag gesture.
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         val density = LocalDensity.current
         val containerW = with(density) { maxWidth.toPx() }
@@ -144,54 +145,58 @@ internal fun FloatingLogPanel(
         }
 
         // Move: only from the title/header.
-        val dragModifier = Modifier.pointerInput(containerW, containerH, collapsed) {
-            detectDragGestures { change, drag ->
-                change.consume()
-                val maxX = (containerW - activeW).coerceAtLeast(0f)
-                val maxY = (containerH - activeH).coerceAtLeast(0f)
-                offsetX = (offsetX + drag.x).coerceIn(0f, maxX)
-                offsetY = (offsetY + drag.y).coerceIn(0f, maxY)
+        val dragModifier =
+            Modifier.pointerInput(containerW, containerH, collapsed) {
+                detectDragGestures { change, drag ->
+                    change.consume()
+                    val maxX = (containerW - activeW).coerceAtLeast(0f)
+                    val maxY = (containerH - activeH).coerceAtLeast(0f)
+                    offsetX = (offsetX + drag.x).coerceIn(0f, maxX)
+                    offsetY = (offsetY + drag.y).coerceIn(0f, maxY)
+                }
             }
-        }
 
         // Resize from the bottom-end grip: right & bottom edges follow the pointer, top-left pinned.
-        val resizeRightModifier = Modifier.pointerInput(containerW, containerH) {
-            detectDragGestures { change, drag ->
-                change.consume()
-                val curW = if (widthState.isNaN()) defaultWpx else widthState
-                val curH = if (heightState.isNaN()) defaultHpx else heightState
-                val ox = if (offsetX.isNaN()) 0f else offsetX
-                val oy = if (offsetY.isNaN()) 0f else offsetY
-                widthState = (curW + drag.x).coerceIn(minWpx, (containerW - ox).coerceAtLeast(minWpx))
-                heightState = (curH + drag.y).coerceIn(minHpx, (containerH - oy).coerceAtLeast(minHpx))
+        val resizeRightModifier =
+            Modifier.pointerInput(containerW, containerH) {
+                detectDragGestures { change, drag ->
+                    change.consume()
+                    val curW = if (widthState.isNaN()) defaultWpx else widthState
+                    val curH = if (heightState.isNaN()) defaultHpx else heightState
+                    val ox = if (offsetX.isNaN()) 0f else offsetX
+                    val oy = if (offsetY.isNaN()) 0f else offsetY
+                    widthState = (curW + drag.x).coerceIn(minWpx, (containerW - ox).coerceAtLeast(minWpx))
+                    heightState = (curH + drag.y).coerceIn(minHpx, (containerH - oy).coerceAtLeast(minHpx))
+                }
             }
-        }
 
         // Resize from the bottom-start grip: left edge follows the pointer (right edge pinned),
         // bottom edge follows as usual.
-        val resizeLeftModifier = Modifier.pointerInput(containerW, containerH) {
-            detectDragGestures { change, drag ->
-                change.consume()
-                val curW = if (widthState.isNaN()) defaultWpx else widthState
-                val curH = if (heightState.isNaN()) defaultHpx else heightState
-                val ox = if (offsetX.isNaN()) 0f else offsetX
-                val oy = if (offsetY.isNaN()) 0f else offsetY
-                // Clamp the horizontal delta so the left edge stays on-screen and width >= min.
-                val effDx = drag.x.coerceIn(-ox, curW - minWpx)
-                offsetX = ox + effDx
-                widthState = curW - effDx
-                heightState = (curH + drag.y).coerceIn(minHpx, (containerH - oy).coerceAtLeast(minHpx))
+        val resizeLeftModifier =
+            Modifier.pointerInput(containerW, containerH) {
+                detectDragGestures { change, drag ->
+                    change.consume()
+                    val curW = if (widthState.isNaN()) defaultWpx else widthState
+                    val curH = if (heightState.isNaN()) defaultHpx else heightState
+                    val ox = if (offsetX.isNaN()) 0f else offsetX
+                    val oy = if (offsetY.isNaN()) 0f else offsetY
+                    // Clamp the horizontal delta so the left edge stays on-screen and width >= min.
+                    val effDx = drag.x.coerceIn(-ox, curW - minWpx)
+                    offsetX = ox + effDx
+                    widthState = curW - effDx
+                    heightState = (curH + drag.y).coerceIn(minHpx, (containerH - oy).coerceAtLeast(minHpx))
+                }
             }
-        }
 
-        val positionModifier = Modifier
-            .align(Alignment.TopStart)
-            .offset {
-                IntOffset(
-                    x = if (offsetX.isNaN()) 0 else offsetX.roundToInt(),
-                    y = if (offsetY.isNaN()) 0 else offsetY.roundToInt(),
-                )
-            }
+        val positionModifier =
+            Modifier
+                .align(Alignment.TopStart)
+                .offset {
+                    IntOffset(
+                        x = if (offsetX.isNaN()) 0 else offsetX.roundToInt(),
+                        y = if (offsetY.isNaN()) 0 else offsetY.roundToInt(),
+                    )
+                }
 
         if (collapsed) {
             CollapsedBubble(
@@ -371,11 +376,12 @@ private fun ExpandedPanel(
 
                 if (state.isPaused) {
                     Text(
-                        text = if (state.pausedDropCount > 0) {
-                            stringResource(R.string.debug_logview_paused_dropped_msg, state.pausedDropCount)
-                        } else {
-                            stringResource(R.string.debug_logview_paused_msg)
-                        },
+                        text =
+                            if (state.pausedDropCount > 0) {
+                                stringResource(R.string.debug_logview_paused_dropped_msg, state.pausedDropCount)
+                            } else {
+                                stringResource(R.string.debug_logview_paused_msg)
+                            },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
@@ -441,8 +447,8 @@ private fun OverflowMenu(
                 text = {
                     Text(
                         stringResource(
-                            if (state.isPaused) R.string.debug_logview_resume_action else R.string.debug_logview_pause_action
-                        )
+                            if (state.isPaused) R.string.debug_logview_resume_action else R.string.debug_logview_pause_action,
+                        ),
                     )
                 },
                 leadingIcon = {
@@ -525,17 +531,17 @@ private fun LogLevelDialog(
             Column {
                 LEVELS.forEach { level ->
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = level == current,
-                                role = Role.RadioButton,
-                                onClick = {
-                                    onSelect(level)
-                                    onDismiss()
-                                },
-                            )
-                            .heightIn(min = 48.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = level == current,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        onSelect(level)
+                                        onDismiss()
+                                    },
+                                ).heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -603,10 +609,11 @@ private fun CompactSearchField(
                 textStyle = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp)
-                    .focusRequester(focusRequester),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
+                        .focusRequester(focusRequester),
                 decorationBox = { innerTextField ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
@@ -623,9 +630,10 @@ private fun CompactSearchField(
             Icon(
                 imageVector = Icons.TwoTone.Close,
                 contentDescription = stringResource(CommonR.string.general_close_action),
-                modifier = Modifier
-                    .size(16.dp)
-                    .clickable { if (query.isEmpty()) onClose() else onQueryChange("") },
+                modifier =
+                    Modifier
+                        .size(16.dp)
+                        .clickable { if (query.isEmpty()) onClose() else onQueryChange("") },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -634,13 +642,14 @@ private fun CompactSearchField(
 
 private fun Logging.Priority.displayName(): String = name.lowercase().replaceFirstChar { it.uppercase() }
 
-private val LEVELS = listOf(
-    Logging.Priority.VERBOSE,
-    Logging.Priority.DEBUG,
-    Logging.Priority.INFO,
-    Logging.Priority.WARN,
-    Logging.Priority.ERROR,
-)
+private val LEVELS =
+    listOf(
+        Logging.Priority.VERBOSE,
+        Logging.Priority.DEBUG,
+        Logging.Priority.INFO,
+        Logging.Priority.WARN,
+        Logging.Priority.ERROR,
+    )
 
 private val BUBBLE_SIZE = 48.dp
 private val MIN_WIDTH = 200.dp
@@ -653,20 +662,22 @@ private val DEFAULT_MAX_HEIGHT = 280.dp
 private fun FloatingLogPanelPreview() {
     PreviewWrapper {
         FloatingLogPanel(
-            stateSource = flowOf(
-                FloatingLogPanelViewModel.State(
-                    lines = listOf(
-                        LogLine(1, Logging.Priority.DEBUG, "AppCleaner", "Scanning /data/data"),
-                        LogLine(2, Logging.Priority.INFO, "CorpseFinder", "Found 3 corpses"),
-                        LogLine(3, Logging.Priority.WARN, "GatewaySwitch", "Skipped Android/obb"),
-                        LogLine(4, Logging.Priority.ERROR, "RootService", "Connection failed"),
+            stateSource =
+                flowOf(
+                    FloatingLogPanelViewModel.State(
+                        lines =
+                            listOf(
+                                LogLine(1, Logging.Priority.DEBUG, "AppCleaner", "Scanning /data/data"),
+                                LogLine(2, Logging.Priority.INFO, "CorpseFinder", "Found 3 corpses"),
+                                LogLine(3, Logging.Priority.WARN, "GatewaySwitch", "Skipped Android/obb"),
+                                LogLine(4, Logging.Priority.ERROR, "RootService", "Connection failed"),
+                            ),
+                        query = "found",
+                        matchCount = 1,
+                        currentOrdinal = 1,
+                        currentMatchLineId = 2,
                     ),
-                    query = "found",
-                    matchCount = 1,
-                    currentOrdinal = 1,
-                    currentMatchLineId = 2,
-                )
-            ),
+                ),
         )
     }
 }

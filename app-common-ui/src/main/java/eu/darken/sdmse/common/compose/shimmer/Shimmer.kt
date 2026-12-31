@@ -33,34 +33,38 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
  * Animated loading placeholder: a highlight band sweeping across a tonal background.
  * Use on fixed-size boxes standing in for values that haven't loaded yet.
  */
-fun Modifier.shimmer(shape: Shape = RoundedCornerShape(4.dp)): Modifier = composed {
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
-        ),
-        label = "shimmerProgress",
-    )
-    val baseColor = MaterialTheme.colorScheme.surfaceVariant
-    val highlightColor = MaterialTheme.colorScheme.onSurfaceVariant
-        .copy(alpha = 0.15f)
-        .compositeOver(baseColor)
-
-    clip(shape).drawBehind {
-        drawRect(baseColor)
-        val band = size.width
-        val start = progress * (size.width + band) - band
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(Color.Transparent, highlightColor, Color.Transparent),
-                start = Offset(start, 0f),
-                end = Offset(start + band, size.height),
-            ),
+fun Modifier.shimmer(shape: Shape = RoundedCornerShape(4.dp)): Modifier =
+    composed {
+        val transition = rememberInfiniteTransition(label = "shimmer")
+        val progress by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec =
+                infiniteRepeatable(
+                    animation = tween(durationMillis = 1200, easing = LinearEasing),
+                ),
+            label = "shimmerProgress",
         )
+        val baseColor = MaterialTheme.colorScheme.surfaceVariant
+        val highlightColor =
+            MaterialTheme.colorScheme.onSurfaceVariant
+                .copy(alpha = 0.15f)
+                .compositeOver(baseColor)
+
+        clip(shape).drawBehind {
+            drawRect(baseColor)
+            val band = size.width
+            val start = progress * (size.width + band) - band
+            drawRect(
+                brush =
+                    Brush.linearGradient(
+                        colors = listOf(Color.Transparent, highlightColor, Color.Transparent),
+                        start = Offset(start, 0f),
+                        end = Offset(start + band, size.height),
+                    ),
+            )
+        }
     }
-}
 
 @Composable
 fun ShimmerLine(
@@ -69,9 +73,10 @@ fun ShimmerLine(
     height: Dp = 14.dp,
 ) {
     Box(
-        modifier = modifier
-            .size(width = width, height = height)
-            .shimmer(),
+        modifier =
+            modifier
+                .size(width = width, height = height)
+                .shimmer(),
     )
 }
 

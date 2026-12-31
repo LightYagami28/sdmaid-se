@@ -16,20 +16,25 @@ import kotlinx.coroutines.plus
 import javax.inject.Inject
 
 @Reusable
-class ComponentToggler @Inject constructor(
-    @AppScope private val appScope: CoroutineScope,
-    dispatcherProvider: DispatcherProvider,
-    private val pkgOps: PkgOps,
-) : HasSharedResource<Any> {
-    override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
+class ComponentToggler
+    @Inject
+    constructor(
+        @AppScope private val appScope: CoroutineScope,
+        dispatcherProvider: DispatcherProvider,
+        private val pkgOps: PkgOps,
+    ) : HasSharedResource<Any> {
+        override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
-    suspend fun changePackageState(installId: InstallId, enabled: Boolean) {
-        log(TAG, INFO) { "changePackageState($installId,$enabled)" }
-        adoptChildResource(pkgOps)
-        pkgOps.changePackageState(installId, enabled)
-    }
+        suspend fun changePackageState(
+            installId: InstallId,
+            enabled: Boolean,
+        ) {
+            log(TAG, INFO) { "changePackageState($installId,$enabled)" }
+            adoptChildResource(pkgOps)
+            pkgOps.changePackageState(installId, enabled)
+        }
 
-    companion object {
-        private val TAG = logTag("AppControl", "ComponentToggler")
+        companion object {
+            private val TAG = logTag("AppControl", "ComponentToggler")
+        }
     }
-}

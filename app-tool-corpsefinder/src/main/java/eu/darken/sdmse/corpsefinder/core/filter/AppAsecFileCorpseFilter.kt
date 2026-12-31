@@ -18,45 +18,50 @@ import eu.darken.sdmse.exclusion.core.ExclusionManager
 import javax.inject.Inject
 import javax.inject.Provider
 
-
 @Reusable
-class AppAsecFileCorpseFilter @Inject constructor(
-    areaManager: DataAreaManager,
-    gatewaySwitch: GatewaySwitch,
-    fileForensics: FileForensics,
-    corpseFinderSettings: CorpseFinderSettings,
-    exclusionManager: ExclusionManager,
-) : StandardCorpseFilter(
-    filterTag = TAG,
-    areaType = DataArea.Type.APP_ASEC,
-    defaultProgressLabel = R.string.corpsefinder_filter_appasec_label,
-    scanProgressLabel = R.string.corpsefinder_filter_appasec_label,
-    capabilityPolicy = CapabilityPolicy.AlwaysRoot,
-    // Unseen (exists, but empty) on Android 15+
-    // https://github.com/d4rken-org/sdmaid-se/issues/1612
-    apiBailAt = 35,
-    areaManager = areaManager,
-    gatewaySwitch = gatewaySwitch,
-    fileForensics = fileForensics,
-    corpseFinderSettings = corpseFinderSettings,
-    exclusionManager = exclusionManager,
-) {
-    @Reusable
-    class Factory @Inject constructor(
-        private val settings: CorpseFinderSettings,
-        private val filterProvider: Provider<AppAsecFileCorpseFilter>
-    ) : CorpseFilter.Factory {
-        override suspend fun isEnabled(): Boolean = settings.filterAppSourceAsecEnabled.value()
-        override suspend fun create(): CorpseFilter = filterProvider.get()
-    }
+class AppAsecFileCorpseFilter
+    @Inject
+    constructor(
+        areaManager: DataAreaManager,
+        gatewaySwitch: GatewaySwitch,
+        fileForensics: FileForensics,
+        corpseFinderSettings: CorpseFinderSettings,
+        exclusionManager: ExclusionManager,
+    ) : StandardCorpseFilter(
+            filterTag = TAG,
+            areaType = DataArea.Type.APP_ASEC,
+            defaultProgressLabel = R.string.corpsefinder_filter_appasec_label,
+            scanProgressLabel = R.string.corpsefinder_filter_appasec_label,
+            capabilityPolicy = CapabilityPolicy.AlwaysRoot,
+            // Unseen (exists, but empty) on Android 15+
+            // https://github.com/d4rken-org/sdmaid-se/issues/1612
+            apiBailAt = 35,
+            areaManager = areaManager,
+            gatewaySwitch = gatewaySwitch,
+            fileForensics = fileForensics,
+            corpseFinderSettings = corpseFinderSettings,
+            exclusionManager = exclusionManager,
+        ) {
+        @Reusable
+        class Factory
+            @Inject
+            constructor(
+                private val settings: CorpseFinderSettings,
+                private val filterProvider: Provider<AppAsecFileCorpseFilter>,
+            ) : CorpseFilter.Factory {
+                override suspend fun isEnabled(): Boolean = settings.filterAppSourceAsecEnabled.value()
 
-    @InstallIn(SingletonComponent::class)
-    @Module
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: Factory): CorpseFilter.Factory
-    }
+                override suspend fun create(): CorpseFilter = filterProvider.get()
+            }
 
-    companion object {
-        val TAG: String = logTag("CorpseFinder", "Filter", "App", "Asec")
+        @InstallIn(SingletonComponent::class)
+        @Module
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: Factory): CorpseFilter.Factory
+        }
+
+        companion object {
+            val TAG: String = logTag("CorpseFinder", "Filter", "App", "Asec")
+        }
     }
-}

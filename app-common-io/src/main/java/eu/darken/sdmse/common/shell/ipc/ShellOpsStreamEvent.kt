@@ -6,12 +6,17 @@ import android.os.Parcelable
 sealed class ShellOpsStreamEvent : Parcelable {
     abstract val estimatedParcelSize: Int
 
-    data class Stdout(val line: String) : ShellOpsStreamEvent() {
+    data class Stdout(
+        val line: String,
+    ) : ShellOpsStreamEvent() {
         constructor(parcel: Parcel) : this(parcel.readString()!!)
 
         override val estimatedParcelSize: Int get() = OVERHEAD + line.length * 2
 
-        override fun writeToParcel(parcel: Parcel, flags: Int) {
+        override fun writeToParcel(
+            parcel: Parcel,
+            flags: Int,
+        ) {
             parcel.writeString(line)
         }
 
@@ -19,16 +24,22 @@ sealed class ShellOpsStreamEvent : Parcelable {
 
         companion object CREATOR : Parcelable.Creator<Stdout> {
             override fun createFromParcel(parcel: Parcel): Stdout = Stdout(parcel)
+
             override fun newArray(size: Int): Array<Stdout?> = arrayOfNulls(size)
         }
     }
 
-    data class Stderr(val line: String) : ShellOpsStreamEvent() {
+    data class Stderr(
+        val line: String,
+    ) : ShellOpsStreamEvent() {
         constructor(parcel: Parcel) : this(parcel.readString()!!)
 
         override val estimatedParcelSize: Int get() = OVERHEAD + line.length * 2
 
-        override fun writeToParcel(parcel: Parcel, flags: Int) {
+        override fun writeToParcel(
+            parcel: Parcel,
+            flags: Int,
+        ) {
             parcel.writeString(line)
         }
 
@@ -36,16 +47,22 @@ sealed class ShellOpsStreamEvent : Parcelable {
 
         companion object CREATOR : Parcelable.Creator<Stderr> {
             override fun createFromParcel(parcel: Parcel): Stderr = Stderr(parcel)
+
             override fun newArray(size: Int): Array<Stderr?> = arrayOfNulls(size)
         }
     }
 
-    data class Exit(val exitCode: Int) : ShellOpsStreamEvent() {
+    data class Exit(
+        val exitCode: Int,
+    ) : ShellOpsStreamEvent() {
         constructor(parcel: Parcel) : this(parcel.readInt())
 
         override val estimatedParcelSize: Int get() = OVERHEAD
 
-        override fun writeToParcel(parcel: Parcel, flags: Int) {
+        override fun writeToParcel(
+            parcel: Parcel,
+            flags: Int,
+        ) {
             parcel.writeInt(exitCode)
         }
 
@@ -53,16 +70,22 @@ sealed class ShellOpsStreamEvent : Parcelable {
 
         companion object CREATOR : Parcelable.Creator<Exit> {
             override fun createFromParcel(parcel: Parcel): Exit = Exit(parcel)
+
             override fun newArray(size: Int): Array<Exit?> = arrayOfNulls(size)
         }
     }
 
-    data class Error(val message: String) : ShellOpsStreamEvent() {
+    data class Error(
+        val message: String,
+    ) : ShellOpsStreamEvent() {
         constructor(parcel: Parcel) : this(parcel.readString()!!)
 
         override val estimatedParcelSize: Int get() = OVERHEAD + message.length * 2
 
-        override fun writeToParcel(parcel: Parcel, flags: Int) {
+        override fun writeToParcel(
+            parcel: Parcel,
+            flags: Int,
+        ) {
             parcel.writeString(message)
         }
 
@@ -70,11 +93,15 @@ sealed class ShellOpsStreamEvent : Parcelable {
 
         companion object CREATOR : Parcelable.Creator<Error> {
             override fun createFromParcel(parcel: Parcel): Error = Error(parcel)
+
             override fun newArray(size: Int): Array<Error?> = arrayOfNulls(size)
         }
     }
 
-    override fun writeToParcel(parcel: Parcel, flags: Int) {
+    override fun writeToParcel(
+        parcel: Parcel,
+        flags: Int,
+    ) {
         when (this) {
             is Stdout -> {
                 parcel.writeInt(TYPE_STDOUT)
@@ -103,13 +130,14 @@ sealed class ShellOpsStreamEvent : Parcelable {
 
         private const val OVERHEAD = 16
 
-        override fun createFromParcel(parcel: Parcel): ShellOpsStreamEvent = when (parcel.readInt()) {
-            TYPE_STDOUT -> Stdout.createFromParcel(parcel)
-            TYPE_STDERR -> Stderr.createFromParcel(parcel)
-            TYPE_EXIT -> Exit.createFromParcel(parcel)
-            TYPE_ERROR -> Error.createFromParcel(parcel)
-            else -> throw IllegalArgumentException("Unknown ShellOpsStreamEvent type")
-        }
+        override fun createFromParcel(parcel: Parcel): ShellOpsStreamEvent =
+            when (parcel.readInt()) {
+                TYPE_STDOUT -> Stdout.createFromParcel(parcel)
+                TYPE_STDERR -> Stderr.createFromParcel(parcel)
+                TYPE_EXIT -> Exit.createFromParcel(parcel)
+                TYPE_ERROR -> Error.createFromParcel(parcel)
+                else -> throw IllegalArgumentException("Unknown ShellOpsStreamEvent type")
+            }
 
         override fun newArray(size: Int): Array<ShellOpsStreamEvent?> = arrayOfNulls(size)
     }

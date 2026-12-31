@@ -97,11 +97,12 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
         composeRule.setContent {
             PreviewWrapper {
                 CorpseFinderSettingsScreen(
-                    state = CorpseFinderSettingsViewModel.State(
-                        filterPrivateDataEnabled = true,
-                        isFilterPrivateDataAvailable = true,
-                        rootFilterGate = FeatureGateState.AVAILABLE,
-                    ),
+                    state =
+                        CorpseFinderSettingsViewModel.State(
+                            filterPrivateDataEnabled = true,
+                            isFilterPrivateDataAvailable = true,
+                            rootFilterGate = FeatureGateState.AVAILABLE,
+                        ),
                     onFilterPrivateDataChanged = { filterToggled = it },
                     onRootFilterBadgeClick = { badgeClicked++ },
                 )
@@ -128,10 +129,11 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
         composeRule.setContent {
             PreviewWrapper {
                 CorpseFinderSettingsScreen(
-                    state = CorpseFinderSettingsViewModel.State(
-                        filterPrivateDataEnabled = true,
-                        isFilterPrivateDataAvailable = false,
-                    ),
+                    state =
+                        CorpseFinderSettingsViewModel.State(
+                            filterPrivateDataEnabled = true,
+                            isFilterPrivateDataAvailable = false,
+                        ),
                     onFilterPrivateDataChanged = { filterToggled = it },
                     onRootFilterBadgeClick = { badgeClicked++ },
                 )
@@ -143,8 +145,11 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
         // Gated case: the SettingsBadgedSwitchItem renders a "Set up" icon
         // (contentDescription comes from CommonR.string.general_set_up_action). Multiple root-
         // gated rows render the same icon, so we just assert at least one is present.
-        val badgeCount = composeRule.onAllNodesWithContentDescription("Set up")
-            .fetchSemanticsNodes().size
+        val badgeCount =
+            composeRule
+                .onAllNodesWithContentDescription("Set up")
+                .fetchSemanticsNodes()
+                .size
         if (badgeCount < 1) {
             throw AssertionError("Expected at least one `Set up` badge but found 0")
         }

@@ -16,20 +16,20 @@ data class PackageInfoPayload(
 ) : Parcelable {
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     constructor(parcel: Parcel) : this(
-        parcel.readParcelableArray(PackageInfo::class.java.classLoader)!!.toList() as List<PackageInfo>
+        parcel.readParcelableArray(PackageInfo::class.java.classLoader)!!.toList() as List<PackageInfo>,
     )
 
-    override fun writeToParcel(parcel: Parcel, flags: Int) {
+    override fun writeToParcel(
+        parcel: Parcel,
+        flags: Int,
+    ) {
         parcel.writeParcelableArray(payload.toTypedArray(), flags)
     }
 
     override fun describeContents(): Int = 0
 
     companion object CREATOR : Parcelable.Creator<PackageInfoPayload> {
-        override fun createFromParcel(parcel: Parcel): PackageInfoPayload {
-
-            return PackageInfoPayload(parcel)
-        }
+        override fun createFromParcel(parcel: Parcel): PackageInfoPayload = PackageInfoPayload(parcel)
 
         override fun newArray(size: Int): Array<PackageInfoPayload?> = arrayOfNulls(size)
     }

@@ -18,20 +18,22 @@ object SchedulerManagerTour : GuidedTour {
      * grace-skip for exactly the audience this tour targets. The centerless intro carries the
      * "what scheduling does" explanation.
      */
-    fun definition(): TourDefinition = TourDefinition(
-        id = id,
-        clickProtection = true,
-        steps = listOf(
-            TourStep(
-                stepId = "intro",
-                targetId = null,
-                body = R.string.tour_scheduler_intro_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "create",
-                targetId = ADD_TARGET,
-                body = R.string.tour_scheduler_create_body.toCaString(),
-            ),
-        ),
-    )
+    fun definition(): TourDefinition =
+        TourDefinition(
+            id = id,
+            clickProtection = true,
+            steps =
+                listOf(
+                    TourStep(
+                        stepId = "intro",
+                        targetId = null,
+                        body = R.string.tour_scheduler_intro_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "create",
+                        targetId = ADD_TARGET,
+                        body = R.string.tour_scheduler_create_body.toCaString(),
+                    ),
+                ),
+        )
 }

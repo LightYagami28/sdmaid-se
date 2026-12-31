@@ -39,38 +39,43 @@ private fun previewSnapshots(storageId: String): List<SpaceSnapshotEntity> {
 fun AnalyzerScreenshot() {
     PreviewWrapper {
         DeviceStorageScreen(
-            stateSource = MutableStateFlow(
-                DeviceStorageViewModel.State(
-                    storages = listOf(
-                        DeviceStorageViewModel.Row(
-                            storage = previewDeviceStorage(
-                                label = "Internal Storage",
-                                type = DeviceStorage.Type.PRIMARY,
-                                hardware = DeviceStorage.Hardware.BUILT_IN,
-                                spaceCapacity = 128L * 1024 * 1024 * 1024,
-                                spaceFree = 42L * 1024 * 1024 * 1024,
-                            ),
-                            snapshots = previewSnapshots("primary"),
-                            isPro = true,
-                        ),
-                        DeviceStorageViewModel.Row(
-                            storage = previewDeviceStorage(
-                                id = previewStorageId(
-                                    internalId = "secondary",
-                                    externalId = UUID.fromString("00000000-0000-0000-0000-000000000002"),
+            stateSource =
+                MutableStateFlow(
+                    DeviceStorageViewModel.State(
+                        storages =
+                            listOf(
+                                DeviceStorageViewModel.Row(
+                                    storage =
+                                        previewDeviceStorage(
+                                            label = "Internal Storage",
+                                            type = DeviceStorage.Type.PRIMARY,
+                                            hardware = DeviceStorage.Hardware.BUILT_IN,
+                                            spaceCapacity = 128L * 1024 * 1024 * 1024,
+                                            spaceFree = 42L * 1024 * 1024 * 1024,
+                                        ),
+                                    snapshots = previewSnapshots("primary"),
+                                    isPro = true,
                                 ),
-                                label = "SD Card",
-                                type = DeviceStorage.Type.SECONDARY,
-                                hardware = DeviceStorage.Hardware.SDCARD,
-                                spaceCapacity = 64L * 1024 * 1024 * 1024,
-                                spaceFree = 18L * 1024 * 1024 * 1024,
+                                DeviceStorageViewModel.Row(
+                                    storage =
+                                        previewDeviceStorage(
+                                            id =
+                                                previewStorageId(
+                                                    internalId = "secondary",
+                                                    externalId = UUID.fromString("00000000-0000-0000-0000-000000000002"),
+                                                ),
+                                            label = "SD Card",
+                                            type = DeviceStorage.Type.SECONDARY,
+                                            hardware = DeviceStorage.Hardware.SDCARD,
+                                            spaceCapacity = 64L * 1024 * 1024 * 1024,
+                                            spaceFree = 18L * 1024 * 1024 * 1024,
+                                        ),
+                                    snapshots = previewSnapshots("secondary"),
+                                    isPro = true,
+                                ),
                             ),
-                            snapshots = previewSnapshots("secondary"),
-                            isPro = true,
-                        ),
                     ),
                 ),
-            ),
         )
     }
 }

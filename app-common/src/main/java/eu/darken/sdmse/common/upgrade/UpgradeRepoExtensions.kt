@@ -32,38 +32,40 @@ suspend fun UpgradeRepo.isPro(): Boolean = upgradeInfo.first().isPro
  *
  * The FOSS flavor reads from a synchronous cache, so the fast path resolves immediately there.
  */
-suspend fun UpgradeRepo.isProSettled(timeout: Duration = 5.seconds): Boolean = try {
-    if (upgradeInfo.first().isPro) {
-        true
-    } else {
-        // One budget for the WHOLE reconciliation: refresh + wait. Waiting only for isPro (not
-        // isSettled) is deliberate — replayed emissions are already settled, so a settled-predicate
-        // would return the stale pre-refresh state instead of the refresh outcome.
-        val proAppeared = withTimeoutOrNull(timeout) {
-            refresh()
-            upgradeInfo.first { it.isPro }
-            true
-        } == true
-        if (proAppeared) {
+suspend fun UpgradeRepo.isProSettled(timeout: Duration = 5.seconds): Boolean =
+    try {
+        if (upgradeInfo.first().isPro) {
             true
         } else {
-            // Full window elapsed after the refresh started — the pipeline has caught up by now.
-            val current = upgradeInfo.first()
-            when {
-                current.isPro -> true           // pro landed as the window closed: never deny a known pro
-                current.error != null -> true   // settled error state: fail open
-                current.isSettled -> false      // settled and still no purchase: the documented deny
-                else -> true                    // never settled within the budget: documented fail-open
+            // One budget for the WHOLE reconciliation: refresh + wait. Waiting only for isPro (not
+            // isSettled) is deliberate — replayed emissions are already settled, so a settled-predicate
+            // would return the stale pre-refresh state instead of the refresh outcome.
+            val proAppeared =
+                withTimeoutOrNull(timeout) {
+                    refresh()
+                    upgradeInfo.first { it.isPro }
+                    true
+                } == true
+            if (proAppeared) {
+                true
+            } else {
+                // Full window elapsed after the refresh started — the pipeline has caught up by now.
+                val current = upgradeInfo.first()
+                when {
+                    current.isPro -> true // pro landed as the window closed: never deny a known pro
+                    current.error != null -> true // settled error state: fail open
+                    current.isSettled -> false // settled and still no purchase: the documented deny
+                    else -> true // never settled within the budget: documented fail-open
+                }
             }
         }
+    } catch (e: CancellationException) {
+        // A cancelled caller must not continue down the Pro path via the fail-open below.
+        throw e
+    } catch (e: Exception) {
+        log(TAG, WARN) { "isProSettled() failed, failing open (allowing): ${e.asLog()}" }
+        true
     }
-} catch (e: CancellationException) {
-    // A cancelled caller must not continue down the Pro path via the fail-open below.
-    throw e
-} catch (e: Exception) {
-    log(TAG, WARN) { "isProSettled() failed, failing open (allowing): ${e.asLog()}" }
-    true
-}
 
 /**
  * Pro check for UI gates: tap handlers that route between a gated action and the upgrade screen.
@@ -78,20 +80,21 @@ suspend fun UpgradeRepo.isProSettled(timeout: Duration = 5.seconds): Boolean = t
  * current state: the UI route is recoverable, and the backend [isProSettled] gate remains the
  * enforcement safety net.
  */
-suspend fun UpgradeRepo.isProForUi(timeout: Duration = 3.seconds): Boolean = try {
-    val current = upgradeInfo.first()
-    when {
-        current.isPro -> true
-        current.isSettled -> false
-        else -> {
-            val settled = withTimeoutOrNull(timeout) { upgradeInfo.first { it.isSettled } }
-            (settled ?: upgradeInfo.first()).isPro
+suspend fun UpgradeRepo.isProForUi(timeout: Duration = 3.seconds): Boolean =
+    try {
+        val current = upgradeInfo.first()
+        when {
+            current.isPro -> true
+            current.isSettled -> false
+            else -> {
+                val settled = withTimeoutOrNull(timeout) { upgradeInfo.first { it.isSettled } }
+                (settled ?: upgradeInfo.first()).isPro
+            }
         }
+    } catch (e: CancellationException) {
+        // A cancelled caller must not continue down the Pro path via the fail-open below.
+        throw e
+    } catch (e: Exception) {
+        log(TAG, WARN) { "isProForUi() failed, failing open (allowing): ${e.asLog()}" }
+        true
     }
-} catch (e: CancellationException) {
-    // A cancelled caller must not continue down the Pro path via the fail-open below.
-    throw e
-} catch (e: Exception) {
-    log(TAG, WARN) { "isProForUi() failed, failing open (allowing): ${e.asLog()}" }
-    true
-}

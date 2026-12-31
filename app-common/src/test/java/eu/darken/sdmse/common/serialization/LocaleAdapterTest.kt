@@ -17,13 +17,15 @@ class LocaleAdapterTest : BaseTest() {
 
     @Test
     fun `serialize matches golden JSON`() {
-        val obj = TestContainer(
-            value = Locale.forLanguageTag("en-US"),
-        )
+        val obj =
+            TestContainer(
+                value = Locale.forLanguageTag("en-US"),
+            )
 
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
 
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "en-US"
             }
@@ -41,7 +43,8 @@ class LocaleAdapterTest : BaseTest() {
     fun `serialize language only`() {
         val obj = TestContainer(value = Locale.forLanguageTag("de"))
         val rawJson = json.encodeToString(TestContainer.serializer(), obj)
-        rawJson.toComparableJson() shouldBe """
+        rawJson.toComparableJson() shouldBe
+            """
             {
                 "value": "de"
             }
@@ -50,9 +53,10 @@ class LocaleAdapterTest : BaseTest() {
 
     @Test
     fun `round trip preserves value`() {
-        val original = TestContainer(
-            value = Locale.forLanguageTag("zh-Hans-CN"),
-        )
+        val original =
+            TestContainer(
+                value = Locale.forLanguageTag("zh-Hans-CN"),
+            )
         val jsonStr = json.encodeToString(TestContainer.serializer(), original)
         val restored = json.decodeFromString(TestContainer.serializer(), jsonStr)
         restored shouldBe original

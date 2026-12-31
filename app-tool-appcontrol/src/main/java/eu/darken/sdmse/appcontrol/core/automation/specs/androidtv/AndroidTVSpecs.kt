@@ -39,114 +39,127 @@ import eu.darken.sdmse.main.core.GeneralSettings
 import javax.inject.Inject
 
 @Reusable
-open class AndroidTVSpecs @Inject constructor(
-    private val ipcFunnel: IPCFunnel,
-    private val deviceDetective: DeviceDetective,
-    private val tvLabels: AndroidTVLabels,
-    private val generalSettings: GeneralSettings,
-    private val stepper: Stepper,
-) : AppControlSpecGenerator {
-    override val tag: String = TAG
-
-    override suspend fun isResponsible(pkg: Installed): Boolean {
-        val romType = generalSettings.romTypeDetection.value()
-        if (romType == RomType.ANDROID_TV) return true
-        if (romType != RomType.AUTO) return false
-
-        return deviceDetective.getROMType() == RomType.ANDROID_TV
-    }
-
-    override suspend fun getForceStop(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
+open class AndroidTVSpecs
+    @Inject
+    constructor(
+        private val ipcFunnel: IPCFunnel,
+        private val deviceDetective: DeviceDetective,
+        private val tvLabels: AndroidTVLabels,
+        private val generalSettings: GeneralSettings,
+        private val stepper: Stepper,
+    ) : AppControlSpecGenerator {
         override val tag: String = TAG
-        override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
-            mainPlan(pkg)
+
+        override suspend fun isResponsible(pkg: Installed): Boolean {
+            val romType = generalSettings.romTypeDetection.value()
+            if (romType == RomType.ANDROID_TV) return true
+            if (romType != RomType.AUTO) return false
+
+            return deviceDetective.getROMType() == RomType.ANDROID_TV
         }
-    }
 
-    override suspend fun getArchive(pkg: Installed): AutomationSpec {
-        throw UnsupportedOperationException("Archive automation not yet supported on Android TV")
-    }
+        override suspend fun getForceStop(pkg: Installed): AutomationSpec =
+            object : AutomationSpec.Explorer {
+                override val tag: String = TAG
 
-    override suspend fun getRestore(pkg: Installed): AutomationSpec {
-        throw UnsupportedOperationException("Restore automation not yet supported on Android TV")
-    }
-
-    private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
-        log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
-
-        var wasDisabled = false
-
-        run {
-            val forceStopLabels = tvLabels.getForceStopButtonDynamic(this)
-
-            val action: suspend StepContext.() -> Boolean = action@{
-                val target = findNode { it.textMatchesAny(forceStopLabels) } ?: return@action false
-                val mapped = findClickableParent(node = target) ?: return@action false
-                if (mapped.isEnabled) {
-                    clickNormal(node = mapped)
-                } else {
-                    wasDisabled = true
-                    true
-                }
+                override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit =
+                    {
+                        mainPlan(pkg)
+                    }
             }
 
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Force stop button for $pkg",
-                label = eu.darken.sdmse.appcontrol.R.string.appcontrol_automation_progress_find_force_stop.toCaString(forceStopLabels),
-                windowLaunch = windowLauncherDefaultSettings(pkg),
-                windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
-                nodeRecovery = defaultNodeRecovery(pkg),
-                nodeAction = action,
-            )
-            stepper.withProgress(this) { process(this@plan, step) }
-        }
+        override suspend fun getArchive(pkg: Installed): AutomationSpec =
+            throw UnsupportedOperationException("Archive automation not yet supported on Android TV")
 
-        if (wasDisabled) {
-            log(TAG) { "Force stop button was disabled, app is already stopped." }
-            return@plan
-        }
+        override suspend fun getRestore(pkg: Installed): AutomationSpec =
+            throw UnsupportedOperationException("Restore automation not yet supported on Android TV")
 
-        run {
-            val okLbl = tvLabels.getForceStopDialogOkDynamic(this)
-            val cancelLbl = tvLabels.getForceStopDialogCancelDynamic(this)
+        private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
+            log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
 
-            val windowCheck = windowCheck { _, root ->
-                if (root.pkgId != SETTINGS_PKG) return@windowCheck false
-                root.crawl().map { it.node }.any { subNode ->
-                    subNode.viewIdResourceName?.contains("guidance_container") == true
-                }
-            }
+            var wasDisabled = false
 
-            val action = defaultFindAndClick(
-                finder = {
-                    findNode { node ->
-                        when (Bugs.isDryRun) {
-                            true -> node.textMatchesAny(cancelLbl)
-                            false -> node.textMatchesAny(okLbl)
-                        }
+            run {
+                val forceStopLabels = tvLabels.getForceStopButtonDynamic(this)
+
+                val action: suspend StepContext.() -> Boolean = action@{
+                    val target = findNode { it.textMatchesAny(forceStopLabels) } ?: return@action false
+                    val mapped = findClickableParent(node = target) ?: return@action false
+                    if (mapped.isEnabled) {
+                        clickNormal(node = mapped)
+                    } else {
+                        wasDisabled = true
+                        true
                     }
                 }
-            )
 
-            val step = AutomationStep(
-                source = TAG,
-                descriptionInternal = "Confirm force stop for $pkg",
-                label = eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation.toCaString(okLbl),
-                windowCheck = windowCheck,
-                nodeAction = action,
-            )
-            stepper.withProgress(this) { process(this@plan, step) }
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Force stop button for $pkg",
+                        label =
+                            eu.darken.sdmse.appcontrol.R.string.appcontrol_automation_progress_find_force_stop
+                                .toCaString(forceStopLabels),
+                        windowLaunch = windowLauncherDefaultSettings(pkg),
+                        windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
+                        nodeRecovery = defaultNodeRecovery(pkg),
+                        nodeAction = action,
+                    )
+                stepper.withProgress(this) { process(this@plan, step) }
+            }
+
+            if (wasDisabled) {
+                log(TAG) { "Force stop button was disabled, app is already stopped." }
+                return@plan
+            }
+
+            run {
+                val okLbl = tvLabels.getForceStopDialogOkDynamic(this)
+                val cancelLbl = tvLabels.getForceStopDialogCancelDynamic(this)
+
+                val windowCheck =
+                    windowCheck { _, root ->
+                        if (root.pkgId != SETTINGS_PKG) return@windowCheck false
+                        root.crawl().map { it.node }.any { subNode ->
+                            subNode.viewIdResourceName?.contains("guidance_container") == true
+                        }
+                    }
+
+                val action =
+                    defaultFindAndClick(
+                        finder = {
+                            findNode { node ->
+                                when (Bugs.isDryRun) {
+                                    true -> node.textMatchesAny(cancelLbl)
+                                    false -> node.textMatchesAny(okLbl)
+                                }
+                            }
+                        },
+                    )
+
+                val step =
+                    AutomationStep(
+                        source = TAG,
+                        descriptionInternal = "Confirm force stop for $pkg",
+                        label =
+                            eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation
+                                .toCaString(okLbl),
+                        windowCheck = windowCheck,
+                        nodeAction = action,
+                    )
+                stepper.withProgress(this) { process(this@plan, step) }
+            }
+        }
+
+        @Module
+        @InstallIn(SingletonComponent::class)
+        abstract class DIM {
+            @Binds @IntoSet
+            abstract fun mod(mod: AndroidTVSpecs): AppControlSpecGenerator
+        }
+
+        companion object {
+            val SETTINGS_PKG = "com.android.tv.settings".toPkgId()
+            val TAG: String = logTag("AppControl", "Automation", "AndroidTV", "Specs")
         }
     }
-
-    @Module @InstallIn(SingletonComponent::class)
-    abstract class DIM {
-        @Binds @IntoSet abstract fun mod(mod: AndroidTVSpecs): AppControlSpecGenerator
-    }
-
-    companion object {
-        val SETTINGS_PKG = "com.android.tv.settings".toPkgId()
-        val TAG: String = logTag("AppControl", "Automation", "AndroidTV", "Specs")
-    }
-}

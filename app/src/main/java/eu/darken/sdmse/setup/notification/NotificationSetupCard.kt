@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.Notifications
 import androidx.compose.material.icons.twotone.CheckCircle
+import androidx.compose.material.icons.twotone.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,9 +46,10 @@ internal fun NotificationSetupCard(
         Text(
             text = stringResource(R.string.setup_notification_body),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
         if (item.state.missingPermission.isEmpty()) {
             GrantStateLabel(
@@ -59,9 +60,10 @@ internal fun NotificationSetupCard(
         if (!item.state.isComplete) {
             Button(
                 onClick = item.onGrantAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
             ) {
                 Text(stringResource(CommonR.string.general_grant_access_action))
             }
@@ -71,9 +73,10 @@ internal fun NotificationSetupCard(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         )
     }
 }
@@ -107,13 +110,15 @@ internal fun GrantStateLabel(
 private fun NotificationSetupCardPreview() {
     PreviewWrapper {
         NotificationSetupCard(
-            item = NotificationSetupCardItem(
-                state = NotificationSetupModule.Result(
-                    missingPermission = setOf(Permission.POST_NOTIFICATIONS),
+            item =
+                NotificationSetupCardItem(
+                    state =
+                        NotificationSetupModule.Result(
+                            missingPermission = setOf(Permission.POST_NOTIFICATIONS),
+                        ),
+                    onGrantAction = {},
+                    onHelp = {},
                 ),
-                onGrantAction = {},
-                onHelp = {},
-            ),
         )
     }
 }

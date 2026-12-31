@@ -37,7 +37,8 @@ class CorpseFinderRoutesSerializationTest : BaseTest() {
         val original = CorpseDetailsRoute(corpsePath = null)
 
         val serialized = json.encodeToString(original)
-        serialized.toComparableKotlinxJson() shouldBe """
+        serialized.toComparableKotlinxJson() shouldBe
+            """
             {}
         """.toComparableKotlinxJson()
 

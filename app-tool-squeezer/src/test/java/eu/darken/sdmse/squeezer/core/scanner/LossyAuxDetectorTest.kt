@@ -9,7 +9,10 @@ import java.io.File
 class LossyAuxDetectorTest : BaseTest() {
     private val detector = LossyAuxDetector()
 
-    private fun tmp(bytes: ByteArray, ext: String): File =
+    private fun tmp(
+        bytes: ByteArray,
+        ext: String,
+    ): File =
         File.createTempFile("lossyaux_", ".$ext").apply {
             writeBytes(bytes)
             deleteOnExit()
@@ -18,25 +21,35 @@ class LossyAuxDetectorTest : BaseTest() {
     /** Minimal JPEG: SOI, one APP1 per payload, then SOS. */
     private fun jpeg(vararg app1Payloads: String): ByteArray {
         val out = ArrayList<Byte>()
-        out += 0xFF.toByte(); out += 0xD8.toByte() // SOI
+        out += 0xFF.toByte()
+        out += 0xD8.toByte() // SOI
         for (p in app1Payloads) {
             val payload = p.toByteArray(Charsets.ISO_8859_1)
             val segLen = payload.size + 2
-            out += 0xFF.toByte(); out += 0xE1.toByte() // APP1
-            out += (segLen ushr 8 and 0xFF).toByte(); out += (segLen and 0xFF).toByte()
+            out += 0xFF.toByte()
+            out += 0xE1.toByte() // APP1
+            out += (segLen ushr 8 and 0xFF).toByte()
+            out += (segLen and 0xFF).toByte()
             out += payload.toList()
         }
-        out += 0xFF.toByte(); out += 0xDA.toByte() // SOS
+        out += 0xFF.toByte()
+        out += 0xDA.toByte() // SOS
         return out.toByteArray()
     }
 
     /** Minimal ISOBMFF: an `ftyp` box followed by a `meta` FullBox holding [metaContent]. */
     private fun heif(metaContent: String): ByteArray {
         val out = ArrayList<Byte>()
-        fun box(type: String, content: ByteArray) {
+
+        fun box(
+            type: String,
+            content: ByteArray,
+        ) {
             val size = 8 + content.size
-            out += (size ushr 24 and 0xFF).toByte(); out += (size ushr 16 and 0xFF).toByte()
-            out += (size ushr 8 and 0xFF).toByte(); out += (size and 0xFF).toByte()
+            out += (size ushr 24 and 0xFF).toByte()
+            out += (size ushr 16 and 0xFF).toByte()
+            out += (size ushr 8 and 0xFF).toByte()
+            out += (size and 0xFF).toByte()
             out += type.toByteArray(Charsets.ISO_8859_1).toList()
             out += content.toList()
         }
@@ -47,11 +60,16 @@ class LossyAuxDetectorTest : BaseTest() {
     }
 
     private fun ascii(s: String) = s.toByteArray(Charsets.ISO_8859_1)
+
     private fun leU16(v: Int) = byteArrayOf((v and 0xFF).toByte(), (v ushr 8 and 0xFF).toByte())
-    private fun leU32(v: Long) = byteArrayOf(
-        (v and 0xFF).toByte(), (v ushr 8 and 0xFF).toByte(),
-        (v ushr 16 and 0xFF).toByte(), (v ushr 24 and 0xFF).toByte(),
-    )
+
+    private fun leU32(v: Long) =
+        byteArrayOf(
+            (v and 0xFF).toByte(),
+            (v ushr 8 and 0xFF).toByte(),
+            (v ushr 16 and 0xFF).toByte(),
+            (v ushr 24 and 0xFF).toByte(),
+        )
 
     /** Real ISOBMFF (big-endian boxes): `ftyp` + `meta{ iinf[one infe of itemType], iloc }`. */
     private fun heifWithItemType(
@@ -60,17 +78,27 @@ class LossyAuxDetectorTest : BaseTest() {
         brokenIinfSize: Boolean = false,
     ): ByteArray {
         require(itemType.length == 4)
-        fun beU32(v: Int) = byteArrayOf(
-            (v ushr 24 and 0xFF).toByte(), (v ushr 16 and 0xFF).toByte(),
-            (v ushr 8 and 0xFF).toByte(), (v and 0xFF).toByte(),
-        )
+
+        fun beU32(v: Int) =
+            byteArrayOf(
+                (v ushr 24 and 0xFF).toByte(),
+                (v ushr 16 and 0xFF).toByte(),
+                (v ushr 8 and 0xFF).toByte(),
+                (v and 0xFF).toByte(),
+            )
+
         fun beU16(v: Int) = byteArrayOf((v ushr 8 and 0xFF).toByte(), (v and 0xFF).toByte())
-        fun box(type: String, payload: ByteArray) = beU32(8 + payload.size) + ascii(type) + payload
+
+        fun box(
+            type: String,
+            payload: ByteArray,
+        ) = beU32(8 + payload.size) + ascii(type) + payload
         // infe version+flags, item_id (2 bytes @v2 / 4 bytes @v3), item_protection_index, item_type
-        val infePayload = when (infeVersion) {
-            3 -> beU32(0x03000000) + beU32(1) + beU16(0) + ascii(itemType)
-            else -> beU32(0x02000000) + beU16(1) + beU16(0) + ascii(itemType)
-        }
+        val infePayload =
+            when (infeVersion) {
+                3 -> beU32(0x03000000) + beU32(1) + beU16(0) + ascii(itemType)
+                else -> beU32(0x02000000) + beU16(1) + beU16(0) + ascii(itemType)
+            }
         val infe = box("infe", infePayload)
         var iinf = box("iinf", beU32(0) + beU16(1) + infe) // iinf v0, entry_count=1
         if (brokenIinfSize) iinf = beU32(0) + iinf.copyOfRange(4, iinf.size) // size 0 -> malformed
@@ -98,12 +126,16 @@ class LossyAuxDetectorTest : BaseTest() {
     }
 
     /** Minimal JPEG (SOI+EOI, or a broken head when [soi]=false) followed by an SEF trailer. */
-    private fun jpegWithSef(blockName: String, soi: Boolean = true): ByteArray {
-        val head = if (soi) {
-            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())
-        } else {
-            byteArrayOf(0x00, 0x00, 0xFF.toByte(), 0xD9.toByte())
-        }
+    private fun jpegWithSef(
+        blockName: String,
+        soi: Boolean = true,
+    ): ByteArray {
+        val head =
+            if (soi) {
+                byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())
+            } else {
+                byteArrayOf(0x00, 0x00, 0xFF.toByte(), 0xD9.toByte())
+            }
         return head + sefTrailer(blockName)
     }
 
@@ -250,8 +282,9 @@ class LossyAuxDetectorTest : BaseTest() {
     @Test
     fun `short SEF directory fails open to false`() {
         // Tail claims a 4-byte directory (< the 12-byte SEFH minimum).
-        val bytes = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()) +
-            ByteArray(8) + leU32(4) + ascii("SEFT")
+        val bytes =
+            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()) +
+                ByteArray(8) + leU32(4) + ascii("SEFT")
         detector.hasLossyAux(tmp(bytes, "jpg"), jpeg) shouldBe false
     }
 
@@ -259,17 +292,25 @@ class LossyAuxDetectorTest : BaseTest() {
     fun `malformed APP segment does not prevent SEF depth detection`() {
         // APP1 declares a bogus over-long length (the XMP scan throws/bails); the isolated SEF
         // trailer check must still run and find the depth block.
-        val brokenApp1 = byteArrayOf(
-            0xFF.toByte(), 0xD8.toByte(), // SOI
-            0xFF.toByte(), 0xE1.toByte(), // APP1 marker
-            0xFF.toByte(), 0xFF.toByte(), // length = 65535 (payload far exceeds the file)
-        )
+        val brokenApp1 =
+            byteArrayOf(
+                0xFF.toByte(),
+                0xD8.toByte(), // SOI
+                0xFF.toByte(),
+                0xE1.toByte(), // APP1 marker
+                0xFF.toByte(),
+                0xFF.toByte(), // length = 65535 (payload far exceeds the file)
+            )
         detector.hasLossyAux(tmp(brokenApp1 + sefTrailer("DualShot_DepthMap_1"), "jpg"), jpeg) shouldBe true
     }
 
     @Test
     fun `jpeg with a Google MotionPhoto flag has motion video`() {
-        detector.hasMotionVideo(tmp(jpeg("<x:xmpmeta xmlns:GCamera=\"http://ns.google.com/photos/1.0/camera/\" GCamera:MotionPhoto=\"1\"/>"), "jpg"), jpeg) shouldBe true
+        detector.hasMotionVideo(
+            tmp(jpeg("<x:xmpmeta xmlns:GCamera=\"http://ns.google.com/photos/1.0/camera/\" GCamera:MotionPhoto=\"1\"/>"), "jpg"),
+            jpeg,
+        ) shouldBe
+            true
     }
 
     @Test

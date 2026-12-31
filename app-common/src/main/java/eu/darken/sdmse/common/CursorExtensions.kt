@@ -10,6 +10,4 @@ fun <T : Closeable?> T.closeQuietly() {
     }
 }
 
-fun <T : Cursor> T.asSequence(): Sequence<T> {
-    return generateSequence { if (moveToNext()) this else null }
-}
+fun <T : Cursor> T.asSequence(): Sequence<T> = generateSequence { if (moveToNext()) this else null }

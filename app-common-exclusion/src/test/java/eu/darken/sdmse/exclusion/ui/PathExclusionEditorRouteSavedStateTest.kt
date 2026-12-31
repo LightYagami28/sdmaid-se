@@ -20,12 +20,14 @@ import testhelpers.TestApplication
 class PathExclusionEditorRouteSavedStateTest : BaseTest() {
     @Test
     fun `PathExclusionEditorRoute saved state round-trip`() {
-        val original = PathExclusionEditorRoute(
-            exclusionId = "exc-123",
-            initial = PathExclusionEditorOptions(
-                targetPath = LocalPath.build("/storage/emulated/0/DCIM"),
-            ),
-        )
+        val original =
+            PathExclusionEditorRoute(
+                exclusionId = "exc-123",
+                initial =
+                    PathExclusionEditorOptions(
+                        targetPath = LocalPath.build("/storage/emulated/0/DCIM"),
+                    ),
+            )
 
         val savedState = encodeToSavedState(PathExclusionEditorRoute.serializer(), original)
         decodeFromSavedState(PathExclusionEditorRoute.serializer(), savedState) shouldBe original

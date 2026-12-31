@@ -42,9 +42,12 @@ internal fun AppCategoryCard(
     val context = LocalContext.current
     val storage = row.storage
     val content = row.category
-    val percentUsed: Int = if (storage.spaceUsed > 0L) {
-        ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
-    } else 0
+    val percentUsed: Int =
+        if (storage.spaceUsed > 0L) {
+            ((content.spaceUsed.toDouble() / storage.spaceUsed.toDouble()) * 100).toInt()
+        } else {
+            0
+        }
     val usedText = Formatter.formatShortFileSize(context, content.spaceUsed)
 
     Card(
@@ -72,9 +75,10 @@ internal fun AppCategoryCard(
                 modifier = Modifier.padding(top = 4.dp),
             )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -107,13 +111,15 @@ private fun AppCategoryCardPreview() {
     val pkgStat = previewPkgStat()
     PreviewWrapper {
         AppCategoryCard(
-            row = StorageContentViewModel.Row.Apps(
-                storage = storage,
-                category = AppCategory(
-                    storageId = storage.id,
-                    pkgStats = mapOf(pkgStat.id to pkgStat),
+            row =
+                StorageContentViewModel.Row.Apps(
+                    storage = storage,
+                    category =
+                        AppCategory(
+                            storageId = storage.id,
+                            pkgStats = mapOf(pkgStat.id to pkgStat),
+                        ),
                 ),
-            ),
             onClick = {},
         )
     }

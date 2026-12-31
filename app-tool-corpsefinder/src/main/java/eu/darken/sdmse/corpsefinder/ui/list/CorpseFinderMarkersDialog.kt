@@ -17,22 +17,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.dialog.SdmConfirmDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.corpsefinder.R
+import eu.darken.sdmse.common.R as CommonR
 
 @Composable
 internal fun CorpseFinderMarkersDialog(onDismiss: () -> Unit) {
     SdmConfirmDialog(
         title = stringResource(R.string.corpsefinder_markers_dialog_title),
         onDismissRequest = onDismiss,
-        positive = SdmDialogAction(
-            label = stringResource(CommonR.string.general_close_action),
-            onClick = onDismiss,
-        ),
+        positive =
+            SdmDialogAction(
+                label = stringResource(CommonR.string.general_close_action),
+                onClick = onDismiss,
+            ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             MarkerExplanation(
@@ -74,9 +75,10 @@ private fun MarkerExplanation(
 ) {
     Row(verticalAlignment = Alignment.Top) {
         Box(
-            modifier = Modifier
-                .size(width = 84.dp, height = 22.dp)
-                .padding(end = 12.dp, top = 2.dp),
+            modifier =
+                Modifier
+                    .size(width = 84.dp, height = 22.dp)
+                    .padding(end = 12.dp, top = 2.dp),
             contentAlignment = Alignment.CenterStart,
         ) { marker() }
         Column(modifier = Modifier.padding(top = 1.dp)) {
@@ -97,14 +99,18 @@ private fun MarkerExplanation(
 @Composable
 private fun MarkerSwatch(color: Color) {
     Box(
-        modifier = Modifier
-            .size(width = 28.dp, height = 18.dp)
-            .border(width = 1.dp, color = color, shape = RoundedCornerShape(6.dp)),
+        modifier =
+            Modifier
+                .size(width = 28.dp, height = 18.dp)
+                .border(width = 1.dp, color = color, shape = RoundedCornerShape(6.dp)),
     )
 }
 
 @Composable
-private fun MarkerPill(label: String, accent: Color) {
+private fun MarkerPill(
+    label: String,
+    accent: Color,
+) {
     Surface(
         color = accent.copy(alpha = 0.18f),
         contentColor = accent,

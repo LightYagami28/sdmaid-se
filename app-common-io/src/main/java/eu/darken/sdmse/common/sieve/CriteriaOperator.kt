@@ -10,13 +10,14 @@ sealed interface CriteriaOperator : Criterium {
     ) : CriteriaOperator {
         constructor(vararg crits: Criterium) : this(crits.asList())
 
-        override fun match(target: Segments): Boolean = criteria.all { crit ->
-            when (crit) {
-                is NameCriterium -> crit.match(target.last())
-                is SegmentCriterium -> crit.match(target)
-                is CriteriaOperator -> crit.match(target)
+        override fun match(target: Segments): Boolean =
+            criteria.all { crit ->
+                when (crit) {
+                    is NameCriterium -> crit.match(target.last())
+                    is SegmentCriterium -> crit.match(target)
+                    is CriteriaOperator -> crit.match(target)
+                }
             }
-        }
     }
 
     data class Or(
@@ -24,12 +25,13 @@ sealed interface CriteriaOperator : Criterium {
     ) : CriteriaOperator {
         constructor(vararg crits: Criterium) : this(crits.asList())
 
-        override fun match(target: Segments): Boolean = criteria.any { crit ->
-            when (crit) {
-                is NameCriterium -> crit.match(target.last())
-                is SegmentCriterium -> crit.match(target)
-                is CriteriaOperator -> crit.match(target)
+        override fun match(target: Segments): Boolean =
+            criteria.any { crit ->
+                when (crit) {
+                    is NameCriterium -> crit.match(target.last())
+                    is SegmentCriterium -> crit.match(target)
+                    is CriteriaOperator -> crit.match(target)
+                }
             }
-        }
     }
 }

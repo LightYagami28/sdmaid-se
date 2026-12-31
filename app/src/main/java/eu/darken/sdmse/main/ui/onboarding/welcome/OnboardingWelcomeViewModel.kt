@@ -10,19 +10,21 @@ import eu.darken.sdmse.main.ui.navigation.VersusSetupRoute
 import javax.inject.Inject
 
 @HiltViewModel
-class OnboardingWelcomeViewModel @Inject constructor(
-    @Suppress("unused") private val handle: SavedStateHandle,
-    dispatcherProvider: DispatcherProvider,
-) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-    fun onContinue(isLegacySdmInstalled: Boolean) {
-        if (isLegacySdmInstalled) {
-            navTo(VersusSetupRoute)
-        } else {
-            navTo(OnboardingPrivacyRoute)
+class OnboardingWelcomeViewModel
+    @Inject
+    constructor(
+        @Suppress("unused") private val handle: SavedStateHandle,
+        dispatcherProvider: DispatcherProvider,
+    ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
+        fun onContinue(isLegacySdmInstalled: Boolean) {
+            if (isLegacySdmInstalled) {
+                navTo(VersusSetupRoute)
+            } else {
+                navTo(OnboardingPrivacyRoute)
+            }
+        }
+
+        companion object {
+            private val TAG = logTag("Onboarding", "Welcome", "ViewModel")
         }
     }
-
-    companion object {
-        private val TAG = logTag("Onboarding", "Welcome", "ViewModel")
-    }
-}

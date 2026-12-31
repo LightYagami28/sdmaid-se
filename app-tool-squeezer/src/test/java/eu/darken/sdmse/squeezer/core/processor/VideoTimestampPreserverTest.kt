@@ -61,10 +61,11 @@ class VideoTimestampPreserverTest : BaseTest() {
         // 2026-05-10T12:34:56Z → MP4 seconds = 3_861_606_496 (> Int.MAX_VALUE)
         val creation = unixToMp4(1_778_761_696L)
         val modification = creation + 60L
-        val file = writeMp4(testDir, "v0_modern.mp4") {
-            +ftyp()
-            +moov(mvhdV0(creation, modification))
-        }
+        val file =
+            writeMp4(testDir, "v0_modern.mp4") {
+                +ftyp()
+                +moov(mvhdV0(creation, modification))
+            }
 
         val result = subject.extractFromMvhd(file)
 
@@ -77,10 +78,11 @@ class VideoTimestampPreserverTest : BaseTest() {
     fun `v1 mvhd with modern timestamp roundtrips`() {
         val creation = unixToMp4(1_778_761_696L)
         val modification = creation + 120L
-        val file = writeMp4(testDir, "v1_modern.mp4") {
-            +ftyp()
-            +moov(mvhdV1(creation, modification))
-        }
+        val file =
+            writeMp4(testDir, "v1_modern.mp4") {
+                +ftyp()
+                +moov(mvhdV1(creation, modification))
+            }
 
         val result = subject.extractFromMvhd(file)
 
@@ -92,10 +94,11 @@ class VideoTimestampPreserverTest : BaseTest() {
         // 2050-01-01T00:00:00Z → MP4 seconds = 4_607_452_800 (> 32-bit unsigned max)
         val creation = unixToMp4(2_524_608_000L)
         val modification = creation
-        val file = writeMp4(testDir, "v1_2050.mp4") {
-            +ftyp()
-            +moov(mvhdV1(creation, modification))
-        }
+        val file =
+            writeMp4(testDir, "v1_2050.mp4") {
+                +ftyp()
+                +moov(mvhdV1(creation, modification))
+            }
 
         val result = subject.extractFromMvhd(file)
 
@@ -105,11 +108,12 @@ class VideoTimestampPreserverTest : BaseTest() {
     @Test
     fun `moov after mdat is found by walker`() {
         val creation = unixToMp4(1_778_761_696L)
-        val file = writeMp4(testDir, "moov_after_mdat.mp4") {
-            +ftyp()
-            +box("mdat", ByteArray(1024) { it.toByte() })
-            +moov(mvhdV0(creation, creation))
-        }
+        val file =
+            writeMp4(testDir, "moov_after_mdat.mp4") {
+                +ftyp()
+                +box("mdat", ByteArray(1024) { it.toByte() })
+                +moov(mvhdV0(creation, creation))
+            }
 
         val result = subject.extractFromMvhd(file)
 
@@ -119,10 +123,11 @@ class VideoTimestampPreserverTest : BaseTest() {
     @Test
     fun `top-level largesize moov is parsed correctly`() {
         val creation = unixToMp4(1_778_761_696L)
-        val file = writeMp4(testDir, "largesize_moov.mp4") {
-            +ftyp()
-            +largesizeBox("moov", mvhdV0(creation, creation))
-        }
+        val file =
+            writeMp4(testDir, "largesize_moov.mp4") {
+                +ftyp()
+                +largesizeBox("moov", mvhdV0(creation, creation))
+            }
 
         val result = subject.extractFromMvhd(file)
 
@@ -134,11 +139,14 @@ class VideoTimestampPreserverTest : BaseTest() {
     @Test
     fun `largesize less than 16 is rejected`() {
         // Manually construct a moov box with size==1 and largesize < 16 (header is 16 bytes).
-        val malformedMoov = ByteBuffer.allocate(16).apply {
-            putInt(1) // size = 1 → largesize follows
-            put("moov".toByteArray(Charsets.US_ASCII))
-            putLong(8L) // largesize < 16, malformed
-        }.array()
+        val malformedMoov =
+            ByteBuffer
+                .allocate(16)
+                .apply {
+                    putInt(1) // size = 1 → largesize follows
+                    put("moov".toByteArray(Charsets.US_ASCII))
+                    putLong(8L) // largesize < 16, malformed
+                }.array()
         val file = File(testDir, "bad_largesize.mp4").apply { writeBytes(ftyp() + malformedMoov) }
 
         subject.extractFromMvhd(file).shouldBeNull()
@@ -146,10 +154,13 @@ class VideoTimestampPreserverTest : BaseTest() {
 
     @Test
     fun `box with size less than 8 is rejected`() {
-        val bad = ByteBuffer.allocate(8).apply {
-            putInt(4) // size < MIN_HEADER_SIZE=8
-            put("moov".toByteArray(Charsets.US_ASCII))
-        }.array()
+        val bad =
+            ByteBuffer
+                .allocate(8)
+                .apply {
+                    putInt(4) // size < MIN_HEADER_SIZE=8
+                    put("moov".toByteArray(Charsets.US_ASCII))
+                }.array()
         val file = File(testDir, "tiny_box.mp4").apply { writeBytes(ftyp() + bad) }
 
         subject.extractFromMvhd(file).shouldBeNull()
@@ -158,14 +169,18 @@ class VideoTimestampPreserverTest : BaseTest() {
     @Test
     fun `child box larger than parent is rejected`() {
         // mvhd claims a size that overruns the moov payload.
-        val mvhdHeader = ByteBuffer.allocate(8).apply {
-            putInt(9999) // bigger than moov can hold
-            put("mvhd".toByteArray(Charsets.US_ASCII))
-        }.array()
-        val file = writeMp4(testDir, "child_overruns.mp4") {
-            +ftyp()
-            +moov(mvhdHeader)
-        }
+        val mvhdHeader =
+            ByteBuffer
+                .allocate(8)
+                .apply {
+                    putInt(9999) // bigger than moov can hold
+                    put("mvhd".toByteArray(Charsets.US_ASCII))
+                }.array()
+        val file =
+            writeMp4(testDir, "child_overruns.mp4") {
+                +ftyp()
+                +moov(mvhdHeader)
+            }
 
         subject.extractFromMvhd(file).shouldBeNull()
     }
@@ -173,40 +188,49 @@ class VideoTimestampPreserverTest : BaseTest() {
     @Test
     fun `size equals zero inside moov is rejected`() {
         // size==0 means "extends to EOF" — only valid at top level.
-        val badChild = ByteBuffer.allocate(12).apply {
-            putInt(0) // size == 0
-            put("mvhd".toByteArray(Charsets.US_ASCII))
-            putInt(0) // would-be version+flags
-        }.array()
-        val file = writeMp4(testDir, "size_zero_in_moov.mp4") {
-            +ftyp()
-            +moov(badChild)
-        }
+        val badChild =
+            ByteBuffer
+                .allocate(12)
+                .apply {
+                    putInt(0) // size == 0
+                    put("mvhd".toByteArray(Charsets.US_ASCII))
+                    putInt(0) // would-be version+flags
+                }.array()
+        val file =
+            writeMp4(testDir, "size_zero_in_moov.mp4") {
+                +ftyp()
+                +moov(badChild)
+            }
 
         subject.extractFromMvhd(file).shouldBeNull()
     }
 
     @Test
     fun `unknown FullBox version is rejected`() {
-        val mvhdV2 = ByteBuffer.allocate(20).apply {
-            putInt(2 shl 24) // version=2, flags=0
-            putLong(0L)
-            putLong(0L)
-        }.array()
-        val file = writeMp4(testDir, "mvhd_v2.mp4") {
-            +ftyp()
-            +moov(box("mvhd", mvhdV2))
-        }
+        val mvhdV2 =
+            ByteBuffer
+                .allocate(20)
+                .apply {
+                    putInt(2 shl 24) // version=2, flags=0
+                    putLong(0L)
+                    putLong(0L)
+                }.array()
+        val file =
+            writeMp4(testDir, "mvhd_v2.mp4") {
+                +ftyp()
+                +moov(box("mvhd", mvhdV2))
+            }
 
         subject.extractFromMvhd(file).shouldBeNull()
     }
 
     @Test
     fun `creation time of zero is rejected`() {
-        val file = writeMp4(testDir, "zero_creation.mp4") {
-            +ftyp()
-            +moov(mvhdV0(creationMp4Seconds = 0L, modificationMp4Seconds = 0L))
-        }
+        val file =
+            writeMp4(testDir, "zero_creation.mp4") {
+                +ftyp()
+                +moov(mvhdV0(creationMp4Seconds = 0L, modificationMp4Seconds = 0L))
+            }
 
         subject.extractFromMvhd(file).shouldBeNull()
     }
@@ -215,20 +239,22 @@ class VideoTimestampPreserverTest : BaseTest() {
     fun `truncated mvhd payload is rejected`() {
         // mvhd box with payload smaller than required (only version+flags, no times).
         val truncatedMvhdPayload = ByteArray(4) // FullBox header only
-        val file = writeMp4(testDir, "truncated_mvhd.mp4") {
-            +ftyp()
-            +moov(box("mvhd", truncatedMvhdPayload))
-        }
+        val file =
+            writeMp4(testDir, "truncated_mvhd.mp4") {
+                +ftyp()
+                +moov(box("mvhd", truncatedMvhdPayload))
+            }
 
         subject.extractFromMvhd(file).shouldBeNull()
     }
 
     @Test
     fun `moov without mvhd is rejected`() {
-        val file = writeMp4(testDir, "no_mvhd.mp4") {
-            +ftyp()
-            +moov(box("udta", ByteArray(8))) // sibling box, but no mvhd
-        }
+        val file =
+            writeMp4(testDir, "no_mvhd.mp4") {
+                +ftyp()
+                +moov(box("udta", ByteArray(8))) // sibling box, but no mvhd
+            }
 
         subject.extractFromMvhd(file).shouldBeNull()
     }
@@ -242,53 +268,73 @@ class VideoTimestampPreserverTest : BaseTest() {
 
     // ----- helpers -----
 
-    private fun unixToMp4(unixSeconds: Long): Long =
-        unixSeconds + VideoTimestampPreserver.MP4_EPOCH_OFFSET_SECONDS
+    private fun unixToMp4(unixSeconds: Long): Long = unixSeconds + VideoTimestampPreserver.MP4_EPOCH_OFFSET_SECONDS
 
     /** Build an `ftyp` box: type "ftyp" with a minimal payload. */
     private fun ftyp(): ByteArray = box("ftyp", ByteArray(8) { 0 })
 
     /** Build a `moov` container box wrapping the given children. */
-    private fun moov(vararg children: ByteArray): ByteArray =
-        box("moov", concat(*children))
+    private fun moov(vararg children: ByteArray): ByteArray = box("moov", concat(*children))
 
     /** Build a v0 `mvhd` box with the given creation and modification times (MP4 seconds). */
-    private fun mvhdV0(creationMp4Seconds: Long, modificationMp4Seconds: Long): ByteArray {
-        val payload = ByteBuffer.allocate(12).apply {
-            putInt(0) // version=0, flags=0
-            putInt((creationMp4Seconds and 0xffffffffL).toInt())
-            putInt((modificationMp4Seconds and 0xffffffffL).toInt())
-        }.array()
+    private fun mvhdV0(
+        creationMp4Seconds: Long,
+        modificationMp4Seconds: Long,
+    ): ByteArray {
+        val payload =
+            ByteBuffer
+                .allocate(12)
+                .apply {
+                    putInt(0) // version=0, flags=0
+                    putInt((creationMp4Seconds and 0xffffffffL).toInt())
+                    putInt((modificationMp4Seconds and 0xffffffffL).toInt())
+                }.array()
         return box("mvhd", payload)
     }
 
     /** Build a v1 `mvhd` box with 64-bit creation and modification times. */
-    private fun mvhdV1(creationMp4Seconds: Long, modificationMp4Seconds: Long): ByteArray {
-        val payload = ByteBuffer.allocate(20).apply {
-            putInt(1 shl 24) // version=1, flags=0
-            putLong(creationMp4Seconds)
-            putLong(modificationMp4Seconds)
-        }.array()
+    private fun mvhdV1(
+        creationMp4Seconds: Long,
+        modificationMp4Seconds: Long,
+    ): ByteArray {
+        val payload =
+            ByteBuffer
+                .allocate(20)
+                .apply {
+                    putInt(1 shl 24) // version=1, flags=0
+                    putLong(creationMp4Seconds)
+                    putLong(modificationMp4Seconds)
+                }.array()
         return box("mvhd", payload)
     }
 
-    private fun box(type: String, payload: ByteArray): ByteArray {
+    private fun box(
+        type: String,
+        payload: ByteArray,
+    ): ByteArray {
         val totalSize = 8 + payload.size
-        return ByteBuffer.allocate(totalSize).apply {
-            putInt(totalSize)
-            put(type.toByteArray(Charsets.US_ASCII))
-            put(payload)
-        }.array()
+        return ByteBuffer
+            .allocate(totalSize)
+            .apply {
+                putInt(totalSize)
+                put(type.toByteArray(Charsets.US_ASCII))
+                put(payload)
+            }.array()
     }
 
-    private fun largesizeBox(type: String, payload: ByteArray): ByteArray {
+    private fun largesizeBox(
+        type: String,
+        payload: ByteArray,
+    ): ByteArray {
         val totalSize = 16 + payload.size
-        return ByteBuffer.allocate(totalSize).apply {
-            putInt(1) // size==1 → largesize follows
-            put(type.toByteArray(Charsets.US_ASCII))
-            putLong(totalSize.toLong())
-            put(payload)
-        }.array()
+        return ByteBuffer
+            .allocate(totalSize)
+            .apply {
+                putInt(1) // size==1 → largesize follows
+                put(type.toByteArray(Charsets.US_ASCII))
+                putLong(totalSize.toLong())
+                put(payload)
+            }.array()
     }
 
     private fun concat(vararg arrays: ByteArray): ByteArray {
@@ -305,12 +351,17 @@ class VideoTimestampPreserverTest : BaseTest() {
     /** Tiny DSL so the test reads top-down like an MP4 file structure. */
     private class FileBuilder {
         val parts = mutableListOf<ByteArray>()
+
         operator fun ByteArray.unaryPlus() {
             parts += this
         }
     }
 
-    private fun writeMp4(dir: File, name: String, block: FileBuilder.() -> Unit): File {
+    private fun writeMp4(
+        dir: File,
+        name: String,
+        block: FileBuilder.() -> Unit,
+    ): File {
         val builder = FileBuilder().apply(block)
         val file = File(dir, name)
         file.outputStream().use { out ->

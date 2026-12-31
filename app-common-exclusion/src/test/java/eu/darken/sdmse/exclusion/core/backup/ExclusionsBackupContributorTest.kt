@@ -26,50 +26,55 @@ class ExclusionsBackupContributorTest : BaseTest() {
     private val containerJson = """{"exclusionRaw":"[]","version":1}"""
 
     @Test
-    fun `replace mode atomically replaces user exclusions`() = runTest {
-        val restored = setOf(mockk<Exclusion>())
-        coEvery { exclusionImporter.import("payload") } returns restored
+    fun `replace mode atomically replaces user exclusions`() =
+        runTest {
+            val restored = setOf(mockk<Exclusion>())
+            coEvery { exclusionImporter.import("payload") } returns restored
 
-        // Legacy quoted-string shape is still accepted.
-        contributor.restore(JsonPrimitive("payload"), RestoreMode.REPLACE)
+            // Legacy quoted-string shape is still accepted.
+            contributor.restore(JsonPrimitive("payload"), RestoreMode.REPLACE)
 
-        coVerify { exclusionManager.replaceUserExclusions(restored) }
-        coVerify(exactly = 0) { exclusionManager.save(any()) }
-    }
-
-    @Test
-    fun `merge mode saves without clearing`() = runTest {
-        val restored = setOf(mockk<Exclusion>())
-        coEvery { exclusionImporter.import("payload") } returns restored
-
-        contributor.restore(JsonPrimitive("payload"), RestoreMode.MERGE)
-
-        coVerify { exclusionManager.save(restored) }
-        coVerify(exactly = 0) { exclusionManager.replaceUserExclusions(any()) }
-    }
+            coVerify { exclusionManager.replaceUserExclusions(restored) }
+            coVerify(exactly = 0) { exclusionManager.save(any()) }
+        }
 
     @Test
-    fun `restore accepts the json object shape`() = runTest {
-        val restored = setOf(mockk<Exclusion>())
-        coEvery { exclusionImporter.import(containerJson) } returns restored
+    fun `merge mode saves without clearing`() =
+        runTest {
+            val restored = setOf(mockk<Exclusion>())
+            coEvery { exclusionImporter.import("payload") } returns restored
 
-        contributor.restore(json.parseToJsonElement(containerJson), RestoreMode.MERGE)
+            contributor.restore(JsonPrimitive("payload"), RestoreMode.MERGE)
 
-        coVerify { exclusionManager.save(restored) }
-    }
-
-    @Test
-    fun `snapshot stores the importer output as a json object`() = runTest {
-        val current = setOf(mockk<Exclusion>())
-        coEvery { exclusionStorage.load() } returns current
-        coEvery { exclusionImporter.export(current) } returns containerJson
-
-        contributor.snapshot() shouldBe json.parseToJsonElement(containerJson)
-    }
+            coVerify { exclusionManager.save(restored) }
+            coVerify(exactly = 0) { exclusionManager.replaceUserExclusions(any()) }
+        }
 
     @Test
-    fun `snapshot is null when there are no exclusions`() = runTest {
-        coEvery { exclusionStorage.load() } returns emptySet()
-        contributor.snapshot() shouldBe null
-    }
+    fun `restore accepts the json object shape`() =
+        runTest {
+            val restored = setOf(mockk<Exclusion>())
+            coEvery { exclusionImporter.import(containerJson) } returns restored
+
+            contributor.restore(json.parseToJsonElement(containerJson), RestoreMode.MERGE)
+
+            coVerify { exclusionManager.save(restored) }
+        }
+
+    @Test
+    fun `snapshot stores the importer output as a json object`() =
+        runTest {
+            val current = setOf(mockk<Exclusion>())
+            coEvery { exclusionStorage.load() } returns current
+            coEvery { exclusionImporter.export(current) } returns containerJson
+
+            contributor.snapshot() shouldBe json.parseToJsonElement(containerJson)
+        }
+
+    @Test
+    fun `snapshot is null when there are no exclusions`() =
+        runTest {
+            coEvery { exclusionStorage.load() } returns emptySet()
+            contributor.snapshot() shouldBe null
+        }
 }

@@ -41,136 +41,147 @@ import javax.inject.Inject
 import kotlin.math.roundToLong
 
 @Reusable
-class Uninstaller @Inject constructor(
-    @AppScope private val appScope: CoroutineScope,
-    dispatcherProvider: DispatcherProvider,
-    @ApplicationContext private val context: Context,
-    private val pkgRepo: PkgRepo,
-    private val shellOps: ShellOps,
-    private val rootManager: RootManager,
-    private val adbManager: AdbManager,
-    private val userManager2: UserManager2,
-) : HasSharedResource<Any> {
-    override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
+class Uninstaller
+    @Inject
+    constructor(
+        @AppScope private val appScope: CoroutineScope,
+        dispatcherProvider: DispatcherProvider,
+        @ApplicationContext private val context: Context,
+        private val pkgRepo: PkgRepo,
+        private val shellOps: ShellOps,
+        private val rootManager: RootManager,
+        private val adbManager: AdbManager,
+        private val userManager2: UserManager2,
+    ) : HasSharedResource<Any> {
+        override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
-    // TODO Uninstalling for archived apps
-    suspend fun uninstall(app: AppInfo) {
-        log(TAG, VERBOSE) { "uninstall($app)" }
+        // TODO Uninstalling for archived apps
+        suspend fun uninstall(app: AppInfo) {
+            log(TAG, VERBOSE) { "uninstall($app)" }
 
-        val isCurrentUser = app.installId.userHandle == userManager2.currentUser()
+            val isCurrentUser = app.installId.userHandle == userManager2.currentUser()
 
-        when {
-            app.pkg.isUpdatedSystemApp -> {
-                log(TAG, INFO) { "Uninstalling system app update... (${app.pkg.versionName}[${app.pkg.versionCode}])" }
-            }
+            when {
+                app.pkg.isUpdatedSystemApp -> {
+                    log(TAG, INFO) { "Uninstalling system app update... (${app.pkg.versionName}[${app.pkg.versionCode}])" }
+                }
 
-            app.pkg.isSystemApp -> {
-                log(TAG, INFO) { "Uninstalling system app..." }
-            }
-        }
-
-        when {
-            rootManager.canUseRootNow() -> {
-                log(TAG) { "Using ROOT to uninstall ${app.installId}" }
-
-                val userId = app.installId.userHandle.handleId
-                val pkgName = app.installId.pkgId.name
-                val shellCmd = ShellOpsCmd("pm uninstall --user $userId $pkgName")
-
-                adoptChildResource(shellOps)
-                val result = shellOps.execute(shellCmd, mode = ShellOps.Mode.ROOT)
-                log(TAG) { "Uninstall command via ROOT result: $result" }
-                if (!result.isSuccess) {
-                    throw UninstallException(
-                        installId = app.installId,
-                        cause = IllegalStateException(result.errors.joinToString())
-                    )
+                app.pkg.isSystemApp -> {
+                    log(TAG, INFO) { "Uninstalling system app..." }
                 }
             }
 
-            adbManager.canUseAdbNow() -> {
-                log(TAG) { "Using ADB to uninstall ${app.installId}" }
+            when {
+                rootManager.canUseRootNow() -> {
+                    log(TAG) { "Using ROOT to uninstall ${app.installId}" }
 
-                val userId = app.installId.userHandle.handleId
-                val pkgName = app.installId.pkgId.name
-                val shellCmd = ShellOpsCmd("pm uninstall --user $userId $pkgName")
+                    val userId = app.installId.userHandle.handleId
+                    val pkgName = app.installId.pkgId.name
+                    val shellCmd = ShellOpsCmd("pm uninstall --user $userId $pkgName")
 
-                adoptChildResource(shellOps)
-                val result = shellOps.execute(shellCmd, mode = ShellOps.Mode.ADB)
-                log(TAG) { "Uninstall command via ADB result: $result" }
-                if (!result.isSuccess) {
-                    throw UninstallException(
-                        installId = app.installId,
-                        cause = IllegalStateException(result.errors.joinToString())
-                    )
-                }
-            }
-
-            else -> {
-                log(TAG) { "Using normal intent to uninstall ${app.installId}" }
-                val appSettingsIntent = Intent(Intent.ACTION_DELETE).apply {
-                    data = "package:${app.installId.pkgId.name}".toUri()
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(appSettingsIntent)
-            }
-        }
-
-        try {
-            val timeoutSeconds = maxOf(
-                // Default
-                60,
-                // 15s per 100MB
-                app.sizes?.total?.let { 15 * (it / (100f * 1048576)) }?.roundToLong() ?: 0L
-            )
-            log(TAG) { "Waiting for system uninstall process (timeout=$timeoutSeconds)" }
-            var downgrade: Installed? = null
-
-            // Wait until the app or update is no longer installed
-            withTimeout(timeoutSeconds * 1000) {
-                val postUninstallPkgs = if (isCurrentUser) {
-                    pkgRepo.pkgs().first { pkgs ->
-                        pkgs.none { it.installId == app.installId && it.versionCode == app.pkg.versionCode }
+                    adoptChildResource(shellOps)
+                    val result = shellOps.execute(shellCmd, mode = ShellOps.Mode.ROOT)
+                    log(TAG) { "Uninstall command via ROOT result: $result" }
+                    if (!result.isSuccess) {
+                        throw UninstallException(
+                            installId = app.installId,
+                            cause = IllegalStateException(result.errors.joinToString()),
+                        )
                     }
-                } else {
-                    delay(3000)
+                }
 
-                    val getMatchingPackages = suspend {
-                        pkgRepo.refresh()
-                        pkgRepo.pkgs().first().filter {
-                            it.installId == app.installId && it.versionCode == app.pkg.versionCode
-                        }.also {
-                            log(TAG) { "Refreshed: $it" }
+                adbManager.canUseAdbNow() -> {
+                    log(TAG) { "Using ADB to uninstall ${app.installId}" }
+
+                    val userId = app.installId.userHandle.handleId
+                    val pkgName = app.installId.pkgId.name
+                    val shellCmd = ShellOpsCmd("pm uninstall --user $userId $pkgName")
+
+                    adoptChildResource(shellOps)
+                    val result = shellOps.execute(shellCmd, mode = ShellOps.Mode.ADB)
+                    log(TAG) { "Uninstall command via ADB result: $result" }
+                    if (!result.isSuccess) {
+                        throw UninstallException(
+                            installId = app.installId,
+                            cause = IllegalStateException(result.errors.joinToString()),
+                        )
+                    }
+                }
+
+                else -> {
+                    log(TAG) { "Using normal intent to uninstall ${app.installId}" }
+                    val appSettingsIntent =
+                        Intent(Intent.ACTION_DELETE).apply {
+                            data = "package:${app.installId.pkgId.name}".toUri()
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
-                    }
-
-                    val initial = getMatchingPackages()
-                    var current = initial
-
-                    while (currentCoroutineContext().isActive && current == initial && !current.isEmpty()) {
-                        delay(3000)
-                        current = getMatchingPackages()
-                    }
-                    current
+                    context.startActivity(appSettingsIntent)
                 }
-
-                downgrade = postUninstallPkgs.firstOrNull { it.installId == app.installId }
             }
-            log(TAG) { "Successfully uninstalled ${app.installId}" }
 
-            downgrade?.let {
-                log(TAG, INFO) { "Uninstalled, but still exists. DOWNGRADE to ${it.versionName} (${it.versionCode})" }
+            try {
+                val timeoutSeconds =
+                    maxOf(
+                        // Default
+                        60,
+                        // 15s per 100MB
+                        app.sizes
+                            ?.total
+                            ?.let { 15 * (it / (100f * 1048576)) }
+                            ?.roundToLong() ?: 0L,
+                    )
+                log(TAG) { "Waiting for system uninstall process (timeout=$timeoutSeconds)" }
+                var downgrade: Installed? = null
+
+                // Wait until the app or update is no longer installed
+                withTimeout(timeoutSeconds * 1000) {
+                    val postUninstallPkgs =
+                        if (isCurrentUser) {
+                            pkgRepo.pkgs().first { pkgs ->
+                                pkgs.none { it.installId == app.installId && it.versionCode == app.pkg.versionCode }
+                            }
+                        } else {
+                            delay(3000)
+
+                            val getMatchingPackages =
+                                suspend {
+                                    pkgRepo.refresh()
+                                    pkgRepo
+                                        .pkgs()
+                                        .first()
+                                        .filter {
+                                            it.installId == app.installId && it.versionCode == app.pkg.versionCode
+                                        }.also {
+                                            log(TAG) { "Refreshed: $it" }
+                                        }
+                                }
+
+                            val initial = getMatchingPackages()
+                            var current = initial
+
+                            while (currentCoroutineContext().isActive && current == initial && !current.isEmpty()) {
+                                delay(3000)
+                                current = getMatchingPackages()
+                            }
+                            current
+                        }
+
+                    downgrade = postUninstallPkgs.firstOrNull { it.installId == app.installId }
+                }
+                log(TAG) { "Successfully uninstalled ${app.installId}" }
+
+                downgrade?.let {
+                    log(TAG, INFO) { "Uninstalled, but still exists. DOWNGRADE to ${it.versionName} (${it.versionCode})" }
+                }
+            } catch (e: Exception) {
+                log(TAG, ERROR) { "Failed to uninstall ${app.installId}: ${e.asLog()}" }
+                throw UninstallException(installId = app.installId, cause = e)
             }
-        } catch (e: Exception) {
-            log(TAG, ERROR) { "Failed to uninstall ${app.installId}: ${e.asLog()}" }
-            throw UninstallException(installId = app.installId, cause = e)
+
+            AppControl.lastUninstalledPkg = app.installId.pkgId
         }
 
-        AppControl.lastUninstalledPkg = app.installId.pkgId
+        companion object {
+            private val TAG = logTag("AppControl", "Uninstaller")
+        }
     }
-
-    companion object {
-        private val TAG = logTag("AppControl", "Uninstaller")
-    }
-
-}

@@ -15,6 +15,5 @@ interface AffectedPkg {
         DELETED,
         ARCHIVED,
         RESTORED,
-        ;
     }
 }

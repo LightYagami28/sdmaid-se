@@ -4,7 +4,7 @@ import okio.FileHandle
 
 class FileHandleWithCallbacks(
     private val wrapped: FileHandle,
-    private val onPostClosed: () -> Unit
+    private val onPostClosed: () -> Unit,
 ) : FileHandle(wrapped.readWrite) {
     override fun protectedFlush() = wrapped.flush()
 
@@ -16,14 +16,14 @@ class FileHandleWithCallbacks(
         fileOffset: Long,
         array: ByteArray,
         arrayOffset: Int,
-        byteCount: Int
+        byteCount: Int,
     ): Int = wrapped.read(fileOffset, array, arrayOffset, byteCount)
 
     override fun protectedWrite(
         fileOffset: Long,
         array: ByteArray,
         arrayOffset: Int,
-        byteCount: Int
+        byteCount: Int,
     ) = wrapped.write(fileOffset, array, arrayOffset, byteCount)
 
     override fun protectedClose() {

@@ -44,31 +44,35 @@ internal fun fakeMatch(
     parent: Array<String> = arrayOf("storage", "emulated", "0", "Android", "data"),
     size: Long = 1024L,
     fileType: FileType = FileType.FILE,
-): SystemCleanerFilter.Match.Deletion = SystemCleanerFilter.Match.Deletion(
-    lookup = LocalPathLookup(
-        lookedUp = LocalPath.build(*parent, name),
-        fileType = fileType,
-        size = size,
-        modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
-        target = null,
-    ),
-)
+): SystemCleanerFilter.Match.Deletion =
+    SystemCleanerFilter.Match.Deletion(
+        lookup =
+            LocalPathLookup(
+                lookedUp = LocalPath.build(*parent, name),
+                fileType = fileType,
+                size = size,
+                modifiedAt = Instant.parse("2026-04-01T12:00:00Z"),
+                target = null,
+            ),
+    )
 
 internal fun fakeFilterContent(
     identifier: FilterIdentifier = "fake.filter.${FilterContentCounter.next()}",
     label: String = "Fake filter",
     description: String = "Fake description",
     items: Collection<SystemCleanerFilter.Match> = listOf(fakeMatch()),
-): FilterContent = FilterContent(
-    identifier = identifier,
-    icon = Icons.TwoTone.Delete,
-    label = label.toCaString(),
-    description = description.toCaString(),
-    items = items,
-)
+): FilterContent =
+    FilterContent(
+        identifier = identifier,
+        icon = Icons.TwoTone.Delete,
+        label = label.toCaString(),
+        description = description.toCaString(),
+        items = items,
+    )
 
 private object FilterContentCounter {
     private var n = 0
+
     fun next(): Int = ++n
 }
 
@@ -90,10 +94,15 @@ internal class FakeSystemCleanerFilter(
     override val icon = Icons.TwoTone.Delete
 
     override suspend fun getLabel() = "Fake $identifier".toCaString()
+
     override suspend fun getDescription() = "Fake description for $identifier".toCaString()
+
     override suspend fun targetAreas() = emptySet<DataArea.Type>()
+
     override suspend fun initialize() = Unit
+
     override suspend fun match(item: APathLookup<*>) = null
+
     override suspend fun process(matches: Collection<SystemCleanerFilter.Match>): Collection<SystemCleanerFilter.Processed> {
         processInvocations++
         lastProcessInput = matches
@@ -109,19 +118,27 @@ internal class FakeThrowingFilter(
         private set
 
     override val icon = Icons.TwoTone.Delete
+
     override suspend fun getLabel() = "Throwing $identifier".toCaString()
+
     override suspend fun getDescription() = "Throws on process".toCaString()
+
     override suspend fun targetAreas() = emptySet<DataArea.Type>()
+
     override suspend fun initialize() = Unit
+
     override suspend fun match(item: APathLookup<*>) = null
+
     override suspend fun process(matches: Collection<SystemCleanerFilter.Match>): Collection<SystemCleanerFilter.Processed> {
         processInvocations++
         throw toThrow
     }
 }
 
-internal fun keepAliveSharedResource(tag: String, scope: CoroutineScope) =
-    SharedResource.createKeepAlive(tag, scope)
+internal fun keepAliveSharedResource(
+    tag: String,
+    scope: CoroutineScope,
+) = SharedResource.createKeepAlive(tag, scope)
 
 /**
  * A writable mocked `DataStoreValue`. The shared `mockDataStoreValue` only stubs `.flow`;
@@ -132,13 +149,13 @@ internal fun keepAliveSharedResource(tag: String, scope: CoroutineScope) =
 internal fun <T> rwDataStoreValue(
     initial: T,
     flow: Flow<T> = flowOf(initial),
-): DataStoreValue<T> = mockk<DataStoreValue<T>>().apply {
-    every { this@apply.flow } returns flow
-    coEvery { update(any()) } returns DataStoreValue.Updated(old = initial, new = initial)
-}
+): DataStoreValue<T> =
+    mockk<DataStoreValue<T>>().apply {
+        every { this@apply.flow } returns flow
+        coEvery { update(any()) } returns DataStoreValue.Updated(old = initial, new = initial)
+    }
 
-internal suspend fun SystemCleaner.dataFromState(): SystemCleaner.Data? =
-    state.map { it.data }.first()
+internal suspend fun SystemCleaner.dataFromState(): SystemCleaner.Data? = state.map { it.data }.first()
 
 /**
  * Shared engine-test harness. Wires the heavy `SharedResource` dependencies (fileForensics,

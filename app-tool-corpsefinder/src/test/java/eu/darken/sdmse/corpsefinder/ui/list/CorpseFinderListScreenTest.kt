@@ -25,15 +25,20 @@ class CorpseFinderListScreenTest : BaseComposeRobolectricTest() {
     // to false, so no tour starts) — these tests stay focused on the list UI.
     private val mockTourController: GuidedTourController = mockk(relaxed = true)
 
-    private fun row(name: String, size: Long = 1024L): CorpseFinderListViewModel.Row =
+    private fun row(
+        name: String,
+        size: Long = 1024L,
+    ): CorpseFinderListViewModel.Row =
         CorpseFinderListViewModel.Row(
-            corpse = previewCorpse(
-                lookup = previewLocalPathLookup(
-                    pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", name),
-                    size = size,
+            corpse =
+                previewCorpse(
+                    lookup =
+                        previewLocalPathLookup(
+                            pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", name),
+                            size = size,
+                        ),
+                    content = emptyList(),
                 ),
-                content = emptyList(),
-            ),
         )
 
     private fun ComposeContentTestRule.setListScreen(
@@ -108,9 +113,10 @@ class CorpseFinderListScreenTest : BaseComposeRobolectricTest() {
             CompositionLocalProvider(LocalGuidedTourController provides mockTourController) {
                 PreviewWrapper {
                     CorpseFinderListScreen(
-                        stateSource = MutableStateFlow(
-                            CorpseFinderListViewModel.State(rows = listOf(first, second)),
-                        ),
+                        stateSource =
+                            MutableStateFlow(
+                                CorpseFinderListViewModel.State(rows = listOf(first, second)),
+                            ),
                         onRowClick = { clicked.add(it) },
                     )
                 }
@@ -120,7 +126,9 @@ class CorpseFinderListScreenTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithText("second.dat").performClick()
 
         clicked.size shouldBeAtLeastInt 1
-        clicked.last().corpse.lookup.lookedUp shouldBeEqual second.corpse.lookup.lookedUp
+        clicked
+            .last()
+            .corpse.lookup.lookedUp shouldBeEqual second.corpse.lookup.lookedUp
     }
 
     @Test

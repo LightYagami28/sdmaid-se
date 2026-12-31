@@ -81,10 +81,11 @@ class CompressionHistoryTest : BaseTest() {
         val content2 = "content of image 2"
         val content3 = "content of image 3"
 
-        val compressedHashes = setOf(
-            contentToHash(content1),
-            contentToHash(content2),
-        )
+        val compressedHashes =
+            setOf(
+                contentToHash(content1),
+                contentToHash(content2),
+            )
 
         // content1 and content2 should be found, content3 should not
         (contentToHash(content1) in compressedHashes) shouldBe true
@@ -242,10 +243,11 @@ class CompressionHistoryTest : BaseTest() {
 
     @Test
     fun `entity can be tagged as TRIED_NO_SAVINGS`() {
-        val entry = CompressionHistoryEntity(
-            contentHash = "h",
-            outcome = CompressionHistoryEntity.Outcome.TRIED_NO_SAVINGS,
-        )
+        val entry =
+            CompressionHistoryEntity(
+                contentHash = "h",
+                outcome = CompressionHistoryEntity.Outcome.TRIED_NO_SAVINGS,
+            )
         entry.outcome shouldBe CompressionHistoryEntity.Outcome.TRIED_NO_SAVINGS
     }
 

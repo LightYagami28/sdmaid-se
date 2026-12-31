@@ -29,9 +29,12 @@ private val SPACES_PATTERN = Pattern.compile("\\s+")
 
 // stupid method for getting the pid, but it actually works
 internal val Process.processPid: Int?
-    get() = PID_PATTERN.matcher(this.toString())
-        .takeIf { it.matches() }
-        ?.group(1)?.toInt()
+    get() =
+        PID_PATTERN
+            .matcher(this.toString())
+            .takeIf { it.matches() }
+            ?.group(1)
+            ?.toInt()
 
 suspend fun Process.killViaPid(shell: String = "sh"): Boolean {
     if (isDebug) log(TAG, VERBOSE) { "killViaPid($this,$shell)" }
@@ -52,123 +55,135 @@ suspend fun Process.killViaPid(shell: String = "sh"): Boolean {
 }
 
 // use 'ps' to get this pid and all pids that are related to it (e.g. spawned by it)
-internal suspend fun Process.pidFamily(shell: String = "sh"): PidFamily? = withContext(Dispatchers.IO) {
-    val parentPid = processPid ?: return@withContext null
-    var process: Process? = null
-    val childPids = try {
-        process = ProcessBuilder(shell).start()
+internal suspend fun Process.pidFamily(shell: String = "sh"): PidFamily? =
+    withContext(Dispatchers.IO) {
+        val parentPid = processPid ?: return@withContext null
+        var process: Process? = null
+        val childPids =
+            try {
+                process = ProcessBuilder(shell).start()
 
-        val rawPidLines = coroutineScope {
-            val output = mutableListOf<String>()
-            val error = mutableListOf<String>()
-            val outJob = process.errorStream.miniHarvester().onEach { output.add(it) }.launchIn(this)
-            val errJob = process.inputStream.miniHarvester().onEach { error.add(it) }.launchIn(this)
+                val rawPidLines =
+                    coroutineScope {
+                        val output = mutableListOf<String>()
+                        val error = mutableListOf<String>()
+                        val outJob =
+                            process.errorStream
+                                .miniHarvester()
+                                .onEach { output.add(it) }
+                                .launchIn(this)
+                        val errJob =
+                            process.inputStream
+                                .miniHarvester()
+                                .onEach { error.add(it) }
+                                .launchIn(this)
 
-            OutputStreamWriter(process.outputStream).apply {
-                write("ps -o pid,ppid${System.lineSeparator()}")
-                write("exit${System.lineSeparator()}")
-                flush()
-                close()
+                        OutputStreamWriter(process.outputStream).apply {
+                            write("ps -o pid,ppid${System.lineSeparator()}")
+                            write("exit${System.lineSeparator()}")
+                            flush()
+                            close()
+                        }
+
+                        if (process.waitFor(HELPER_SHELL_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+                            // Process exited -> streams are at EOF. Join the harvesters BEFORE reading so we don't
+                            // copy `output`/`error` while a reader is still draining the last lines (the parsed
+                            // `ps` output must be complete).
+                            outJob.join()
+                            errJob.join()
+                            if (process.exitValue() == 0) output + error else null
+                        } else {
+                            log(TAG, WARN) { "pidFamily helper '$shell' did not exit in ${HELPER_SHELL_TIMEOUT_MS}ms, destroying" }
+                            process.destroyForcibly()
+                            // destroyForcibly() closes the streams -> harvester reads EOF and unblock; cancel so
+                            // the coroutineScope can return even if a read is wedged.
+                            outJob.cancel()
+                            errJob.cancel()
+                            null
+                        }
+                    }
+
+                rawPidLines
+                    ?.asSequence()
+                    ?.drop(1) // Title line
+                    ?.map { SPACES_PATTERN.split(it) }
+                    ?.filter { it.size >= 3 }
+                    ?.filter { parentPid == it[2].toInt() }
+                    ?.mapNotNull { line ->
+                        try {
+                            line[1].toInt()
+                        } catch (e: NumberFormatException) {
+                            if (isDebug) log(TAG, WARN) { "pidFamily(parentPid) parse failure: $line" }
+                            null
+                        }
+                    }?.toSet()
+            } catch (interrupt: InterruptedException) {
+                if (isDebug) log(TAG, WARN) { "Interrupted" }
+                return@withContext null
+            } catch (e: IOException) {
+                if (isDebug) log(TAG, WARN) { "IOException, pipe broke?" }
+                return@withContext null
+            } finally {
+                process?.destroy()
             }
 
-            if (process.waitFor(HELPER_SHELL_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-                // Process exited -> streams are at EOF. Join the harvesters BEFORE reading so we don't
-                // copy `output`/`error` while a reader is still draining the last lines (the parsed
-                // `ps` output must be complete).
-                outJob.join()
-                errJob.join()
-                if (process.exitValue() == 0) output + error else null
-            } else {
-                log(TAG, WARN) { "pidFamily helper '$shell' did not exit in ${HELPER_SHELL_TIMEOUT_MS}ms, destroying" }
-                process.destroyForcibly()
-                // destroyForcibly() closes the streams -> harvester reads EOF and unblock; cancel so
-                // the coroutineScope can return even if a read is wedged.
-                outJob.cancel()
-                errJob.cancel()
-                null
-            }
+        return@withContext PidFamily(parentPid, childPids ?: emptySet()).also {
+            if (isDebug) log(TAG, VERBOSE) { "pidFamily($parentPid) is $it" }
         }
-
-        rawPidLines
-            ?.asSequence()
-            ?.drop(1) // Title line
-            ?.map { SPACES_PATTERN.split(it) }
-            ?.filter { it.size >= 3 }
-            ?.filter { parentPid == it[2].toInt() }
-            ?.mapNotNull { line ->
-                try {
-                    line[1].toInt()
-                } catch (e: NumberFormatException) {
-                    if (isDebug) log(TAG, WARN) { "pidFamily(parentPid) parse failure: $line" }
-                    null
-                }
-            }
-            ?.toSet()
-    } catch (interrupt: InterruptedException) {
-        if (isDebug) log(TAG, WARN) { "Interrupted" }
-        return@withContext null
-    } catch (e: IOException) {
-        if (isDebug) log(TAG, WARN) { "IOException, pipe broke?" }
-        return@withContext null
-    } finally {
-        process?.destroy()
     }
-
-    return@withContext PidFamily(parentPid, childPids ?: emptySet()).also {
-        if (isDebug) log(TAG, VERBOSE) { "pidFamily($parentPid) is $it" }
-    }
-}
 
 internal data class PidFamily(
     val parent: Int,
-    val children: Set<Int>
+    val children: Set<Int>,
 ) {
-    suspend fun kill(shell: String = "sh"): Boolean = withContext(Dispatchers.IO) {
-        val pids = listOf(parent) + children
-        var process: Process? = null
-        try {
-            process = ProcessBuilder(shell).start()
+    suspend fun kill(shell: String = "sh"): Boolean =
+        withContext(Dispatchers.IO) {
+            val pids = listOf(parent) + children
+            var process: Process? = null
+            try {
+                process = ProcessBuilder(shell).start()
 
-            // waitFor() lives inside the coroutineScope so a bounded, force-destroyable wait can
-            // release the harvester jobs (otherwise the scope blocks forever waiting for EOF if the
-            // helper shell hangs).
-            val killed = coroutineScope {
-                val outJob = process.errorStream.miniHarvester().launchIn(this)
-                val errJob = process.inputStream.miniHarvester().launchIn(this)
+                // waitFor() lives inside the coroutineScope so a bounded, force-destroyable wait can
+                // release the harvester jobs (otherwise the scope blocks forever waiting for EOF if the
+                // helper shell hangs).
+                val killed =
+                    coroutineScope {
+                        val outJob = process.errorStream.miniHarvester().launchIn(this)
+                        val errJob = process.inputStream.miniHarvester().launchIn(this)
 
-                OutputStreamWriter(process.outputStream).apply {
-                    pids.forEach { write("kill -9 $it${System.lineSeparator()}") }
-                    write("exit${System.lineSeparator()}")
-                    flush()
-                    close()
-                }
+                        OutputStreamWriter(process.outputStream).apply {
+                            pids.forEach { write("kill -9 $it${System.lineSeparator()}") }
+                            write("exit${System.lineSeparator()}")
+                            flush()
+                            close()
+                        }
 
-                if (process.waitFor(HELPER_SHELL_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-                    process.exitValue() == 0
-                } else {
-                    log(TAG, WARN) { "kill helper '$shell' did not exit in ${HELPER_SHELL_TIMEOUT_MS}ms, destroying" }
-                    process.destroyForcibly()
-                    outJob.cancel()
-                    errJob.cancel()
-                    false
-                }
+                        if (process.waitFor(HELPER_SHELL_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+                            process.exitValue() == 0
+                        } else {
+                            log(TAG, WARN) { "kill helper '$shell' did not exit in ${HELPER_SHELL_TIMEOUT_MS}ms, destroying" }
+                            process.destroyForcibly()
+                            outJob.cancel()
+                            errJob.cancel()
+                            false
+                        }
+                    }
+                if (isDebug) log(TAG, VERBOSE) { "kill(pids=$pids) -> success: $killed" }
+                killed
+            } catch (interrupt: InterruptedException) {
+                log(TAG, WARN) { "kill(pids=$pids) Interrupted!" }
+                false
+            } catch (e: IOException) {
+                log(TAG, WARN) { "kill(pids=$pids) IOException, command failed? not found?" }
+                false
+            } finally {
+                process?.destroy()
             }
-            if (isDebug) log(TAG, VERBOSE) { "kill(pids=$pids) -> success: $killed" }
-            killed
-
-        } catch (interrupt: InterruptedException) {
-            log(TAG, WARN) { "kill(pids=$pids) Interrupted!" }
-            false
-        } catch (e: IOException) {
-            log(TAG, WARN) { "kill(pids=$pids) IOException, command failed? not found?" }
-            false
-        } finally {
-            process?.destroy()
         }
-    }
 }
 
-private fun InputStream.miniHarvester() = flow {
-    val reader = this@miniHarvester.reader().buffered()
-    reader.lineSequence().forEach { emit(it) }
-}
+private fun InputStream.miniHarvester() =
+    flow {
+        val reader = this@miniHarvester.reader().buffered()
+        reader.lineSequence().forEach { emit(it) }
+    }

@@ -24,11 +24,17 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class UninstallWatcherReceiver : BroadcastReceiver() {
-    @Inject @AppScope lateinit var appScope: CoroutineScope
+    @Inject @AppScope
+    lateinit var appScope: CoroutineScope
+
     @Inject lateinit var taskSubmitter: TaskSubmitter
+
     @Inject lateinit var corpseFinderSettings: CorpseFinderSettings
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         log(TAG) { "onReceive($context,$intent)" }
         if (intent.action != Intent.ACTION_PACKAGE_FULLY_REMOVED) {
             log(TAG, ERROR) { "Unknown intent: $intent" }
@@ -54,10 +60,11 @@ class UninstallWatcherReceiver : BroadcastReceiver() {
                 return@launch
             }
 
-            val task = UninstallWatcherTask(
-                target = pkg,
-                autoDelete = corpseFinderSettings.isWatcherAutoDeleteEnabled.value()
-            )
+            val task =
+                UninstallWatcherTask(
+                    target = pkg,
+                    autoDelete = corpseFinderSettings.isWatcherAutoDeleteEnabled.value(),
+                )
             try {
                 log(TAG) { "Submitting task: $task" }
                 taskSubmitter.submit(task, notifyOnFinish = false)

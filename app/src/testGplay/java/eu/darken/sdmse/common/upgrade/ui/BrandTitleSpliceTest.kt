@@ -16,12 +16,13 @@ class BrandTitleSpliceTest : BaseTest() {
     private val brandColor = Color.Red
 
     // "SD Maid SE Pro" with the postfix (11..14) colored, like upgradeScreenTitle(upgraded = true).
-    private val brand: AnnotatedString = buildAnnotatedString {
-        append("SD Maid SE ")
-        pushStyle(SpanStyle(color = brandColor))
-        append("Pro")
-        pop()
-    }
+    private val brand: AnnotatedString =
+        buildAnnotatedString {
+            append("SD Maid SE ")
+            pushStyle(SpanStyle(color = brandColor))
+            append("Pro")
+            pop()
+        }
 
     @Test
     fun `marker in the middle shifts the styled postfix by the prefix`() {
@@ -29,7 +30,9 @@ class BrandTitleSpliceTest : BaseTest() {
 
         result.text shouldBe "Get SD Maid SE Pro"
         result.spanStyles.size shouldBe 1
-        result.spanStyles.single().item.color shouldBe brandColor
+        result.spanStyles
+            .single()
+            .item.color shouldBe brandColor
         result.spanStyles.single().start shouldBe 15
         result.spanStyles.single().end shouldBe 18
         result.text.substring(15, 18) shouldBe "Pro"
@@ -65,7 +68,9 @@ class BrandTitleSpliceTest : BaseTest() {
 
         result.text shouldBe "Get Pro SD Maid SE Pro"
         result.spanStyles.size shouldBe 1
-        result.spanStyles.single().item.color shouldBe brandColor
+        result.spanStyles
+            .single()
+            .item.color shouldBe brandColor
         result.spanStyles.single().start shouldBe 19
         result.spanStyles.single().end shouldBe 22
     }

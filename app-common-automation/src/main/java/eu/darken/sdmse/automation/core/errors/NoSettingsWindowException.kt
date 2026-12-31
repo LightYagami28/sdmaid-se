@@ -7,10 +7,12 @@ import eu.darken.sdmse.common.error.LocalizedError
 
 class NoSettingsWindowException(
     message: String,
-) : PlanAbortException(message), HasLocalizedError {
-    override fun getLocalizedError() = LocalizedError(
-        throwable = this,
-        label = R.string.automation_error_no_settings_title.toCaString(),
-        description = R.string.automation_error_no_settings_body.toCaString()
-    )
+) : PlanAbortException(message),
+    HasLocalizedError {
+    override fun getLocalizedError() =
+        LocalizedError(
+            throwable = this,
+            label = R.string.automation_error_no_settings_title.toCaString(),
+            description = R.string.automation_error_no_settings_body.toCaString(),
+        )
 }

@@ -6,13 +6,16 @@ import okio.Timeout
 
 class SinkWithCallbacks(
     private val wrappedSink: Sink,
-    private val onPostClosed: () -> Unit
+    private val onPostClosed: () -> Unit,
 ) : Sink {
     override fun flush() = wrappedSink.flush()
 
     override fun timeout(): Timeout = wrappedSink.timeout()
 
-    override fun write(source: Buffer, byteCount: Long) = wrappedSink.write(source, byteCount)
+    override fun write(
+        source: Buffer,
+        byteCount: Long,
+    ) = wrappedSink.write(source, byteCount)
 
     override fun close() {
         try {
@@ -21,7 +24,6 @@ class SinkWithCallbacks(
             onPostClosed()
         }
     }
-
 }
 
 fun Sink.callbacks(onPostClosed: () -> Unit): Sink = SinkWithCallbacks(this, onPostClosed)

@@ -26,35 +26,37 @@ object SwiperSwipeTour : GuidedTour {
      * The remaining steps anchor on-screen affordances that are all present once a swipe session
      * is loaded (front-card corner buttons, action bar, review badge), so none risk grace-skipping.
      */
-    fun definition(): TourDefinition = TourDefinition(
-        id = id,
-        clickProtection = true,
-        steps = listOf(
-            TourStep(
-                stepId = "gestures",
-                targetId = null,
-                body = R.string.tour_swiper_gestures_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "openIn",
-                targetId = OPEN_IN_TARGET,
-                body = R.string.tour_swiper_openin_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "preview",
-                targetId = FULLSCREEN_PREVIEW_TARGET,
-                body = R.string.tour_swiper_preview_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "actions",
-                targetId = ACTIONS_TARGET,
-                body = R.string.tour_swiper_actions_body.toCaString(),
-            ),
-            TourStep(
-                stepId = "review",
-                targetId = REVIEW_TARGET,
-                body = R.string.tour_swiper_review_body.toCaString(),
-            ),
-        ),
-    )
+    fun definition(): TourDefinition =
+        TourDefinition(
+            id = id,
+            clickProtection = true,
+            steps =
+                listOf(
+                    TourStep(
+                        stepId = "gestures",
+                        targetId = null,
+                        body = R.string.tour_swiper_gestures_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "openIn",
+                        targetId = OPEN_IN_TARGET,
+                        body = R.string.tour_swiper_openin_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "preview",
+                        targetId = FULLSCREEN_PREVIEW_TARGET,
+                        body = R.string.tour_swiper_preview_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "actions",
+                        targetId = ACTIONS_TARGET,
+                        body = R.string.tour_swiper_actions_body.toCaString(),
+                    ),
+                    TourStep(
+                        stepId = "review",
+                        targetId = REVIEW_TARGET,
+                        body = R.string.tour_swiper_review_body.toCaString(),
+                    ),
+                ),
+        )
 }

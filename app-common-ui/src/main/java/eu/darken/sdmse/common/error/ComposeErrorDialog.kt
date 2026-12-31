@@ -5,7 +5,6 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
-import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.R
 import eu.darken.sdmse.common.ca.CaString
+import eu.darken.sdmse.common.compose.dialog.SdmAlertDialog
 import eu.darken.sdmse.common.compose.dialog.SdmDialogAction
 import eu.darken.sdmse.common.compose.dialog.SdmDialogButtonBar
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
@@ -43,8 +43,9 @@ fun ComposeErrorDialog(
     val context = LocalContext.current
     val activity = LocalActivity.current
 
-    val localizedError = errorDialogCustomizer?.invoke(throwable, activity ?: return)
-        ?: throwable.localized(context)
+    val localizedError =
+        errorDialogCustomizer?.invoke(throwable, activity ?: return)
+            ?: throwable.localized(context)
 
     val hasFix = localizedError.fixActionRoute != null || localizedError.fixAction != null
     val hasInfo = localizedError.infoActionRoute != null || localizedError.infoAction != null
@@ -112,48 +113,53 @@ fun ComposeErrorDialog(
         },
         confirmButton = {
             SdmDialogButtonBar(
-                positive = if (hasFix) {
-                    SdmDialogAction(
-                        label = localizedError.fixActionLabel?.get(context)
-                            ?: stringResource(android.R.string.ok),
-                        onClick = {
-                            dispatchAndDismiss(
-                                route = localizedError.fixActionRoute,
-                                action = localizedError.fixAction,
-                                errorMessage = localizedError.fixActionErrorMessage,
-                            )
-                        },
-                    )
-                } else {
-                    SdmDialogAction(
-                        label = stringResource(android.R.string.ok),
-                        onClick = onDismiss,
-                    )
-                },
-                negative = if (hasFix) {
-                    SdmDialogAction(
-                        label = stringResource(R.string.general_dismiss_action),
-                        onClick = onDismiss,
-                    )
-                } else {
-                    null
-                },
-                neutral = if (hasInfo) {
-                    SdmDialogAction(
-                        label = localizedError.infoActionLabel?.get(context)
-                            ?: stringResource(R.string.general_show_details_action),
-                        // No errorMessage: the info action has no failure copy of its own, and it
-                        // must never borrow the fix action's.
-                        onClick = {
-                            dispatchAndDismiss(
-                                route = localizedError.infoActionRoute,
-                                action = localizedError.infoAction,
-                            )
-                        },
-                    )
-                } else {
-                    null
-                },
+                positive =
+                    if (hasFix) {
+                        SdmDialogAction(
+                            label =
+                                localizedError.fixActionLabel?.get(context)
+                                    ?: stringResource(android.R.string.ok),
+                            onClick = {
+                                dispatchAndDismiss(
+                                    route = localizedError.fixActionRoute,
+                                    action = localizedError.fixAction,
+                                    errorMessage = localizedError.fixActionErrorMessage,
+                                )
+                            },
+                        )
+                    } else {
+                        SdmDialogAction(
+                            label = stringResource(android.R.string.ok),
+                            onClick = onDismiss,
+                        )
+                    },
+                negative =
+                    if (hasFix) {
+                        SdmDialogAction(
+                            label = stringResource(R.string.general_dismiss_action),
+                            onClick = onDismiss,
+                        )
+                    } else {
+                        null
+                    },
+                neutral =
+                    if (hasInfo) {
+                        SdmDialogAction(
+                            label =
+                                localizedError.infoActionLabel?.get(context)
+                                    ?: stringResource(R.string.general_show_details_action),
+                            // No errorMessage: the info action has no failure copy of its own, and it
+                            // must never borrow the fix action's.
+                            onClick = {
+                                dispatchAndDismiss(
+                                    route = localizedError.infoActionRoute,
+                                    action = localizedError.infoAction,
+                                )
+                            },
+                        )
+                    } else {
+                        null
+                    },
             )
         },
     )

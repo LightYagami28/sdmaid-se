@@ -17,5 +17,4 @@ class ByteStringExtensionsTest : BaseTest() {
         gzipped shouldBe expected
         gzipped.fromGzip() shouldBe testData
     }
-
 }
