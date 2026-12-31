@@ -25,7 +25,6 @@ import java.io.IOException
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class BillingCacheTest : BaseTest() {
-
     // One test method on purpose: BillingCache is a @Singleton in production, and DataStore
     // forbids two active instances on the same file — a second BillingCache in this process
     // would crash, not exercise anything real.

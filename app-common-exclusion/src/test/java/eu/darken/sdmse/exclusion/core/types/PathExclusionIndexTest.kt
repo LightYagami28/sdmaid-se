@@ -16,7 +16,6 @@ import java.io.File
  * `any { it.match(...) }` it replaces.
  */
 class PathExclusionIndexTest : BaseTest() {
-
     private suspend fun assertMatch(exclusion: PathExclusion, candidate: APath, expected: Boolean) {
         val reference = listOf<Exclusion.Path>(exclusion).any { it.match(candidate) }
         reference shouldBe expected

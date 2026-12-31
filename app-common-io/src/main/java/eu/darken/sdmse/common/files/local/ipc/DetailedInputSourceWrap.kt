@@ -10,7 +10,6 @@ data class DetailedInputSourceWrap(
     val input: Source,
     val length: Long = -1
 ) : DetailedInputSource.Stub() {
-
     override fun path(): LocalPath = path
 
     override fun input(): RemoteInputStream = input.remoteInputStream()

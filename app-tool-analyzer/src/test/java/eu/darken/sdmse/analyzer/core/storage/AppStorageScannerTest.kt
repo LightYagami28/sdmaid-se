@@ -26,7 +26,6 @@ import java.io.File
 import java.util.UUID
 
 class AppStorageScannerTest : BaseTest() {
-
     private val storageManager2 = mockk<StorageManager2>()
     private val statsManager = mockk<StorageStatsManager2>()
     private val gatewaySwitch = mockk<GatewaySwitch>()

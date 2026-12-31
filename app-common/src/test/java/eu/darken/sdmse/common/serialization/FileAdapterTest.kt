@@ -8,7 +8,6 @@ import testhelpers.json.toComparableJson
 import java.io.File
 
 class FileAdapterTest : BaseTest() {
-
     private val json = SerializationCommonModule().json()
 
     @Serializable

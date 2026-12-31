@@ -29,7 +29,6 @@ class PublicDataCSI @Inject constructor(
     private val pkgRepo: PkgRepo,
     private val areaManager: DataAreaManager,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.PUBLIC_DATA
 
     @Suppress("SimplifiableCallChain")

@@ -10,7 +10,6 @@ import javax.inject.Inject
 class OddOnesCheck @Inject constructor(
     private val runtimeTool: RuntimeTool,
 ) : DalvikCheck {
-
     suspend fun check(areaInfo: AreaInfo): DalvikCheck.Result {
         val fileName: String = areaInfo.file.name
         var unknownOwner = false

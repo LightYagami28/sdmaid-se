@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.compose.tour.TourId
 import eu.darken.sdmse.common.compose.tour.TourStep
 
 object AppControlListTour : GuidedTour {
-
     override val id: TourId = TourId("tour.appcontrol.list")
 
     const val SEARCH_TARGET = "appcontrol.search"

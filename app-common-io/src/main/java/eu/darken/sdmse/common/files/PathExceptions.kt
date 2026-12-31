@@ -21,7 +21,6 @@ open class ReadException @JvmOverloads constructor(
     path: APath? = null,
     cause: Throwable? = null,
 ) : PathException(message = message, cause = cause, path = path), HasLocalizedError {
-
     override fun getLocalizedError() = LocalizedError(
         throwable = this,
         label = "ReadException".toCaString(),

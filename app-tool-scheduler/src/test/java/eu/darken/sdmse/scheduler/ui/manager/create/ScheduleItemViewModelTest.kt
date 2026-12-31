@@ -18,7 +18,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Duration
 
 class ScheduleItemViewModelTest : BaseTest() {
-
     private val existingSchedule = Schedule(
         id = "schedule-1",
         label = "Daily clean",

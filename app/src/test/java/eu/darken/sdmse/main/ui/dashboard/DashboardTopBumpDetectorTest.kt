@@ -4,7 +4,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.Test
 
 class DashboardTopBumpDetectorTest {
-
     @Test
     fun `returning to the top after a large scroll emits one bump`() {
         val detector = DashboardTopBumpDetector(largeScrollDistancePx = 100)

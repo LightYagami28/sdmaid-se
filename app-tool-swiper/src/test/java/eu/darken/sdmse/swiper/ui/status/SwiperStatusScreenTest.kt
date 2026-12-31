@@ -18,7 +18,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SwiperStatusScreenTest : BaseComposeRobolectricTest() {
-
     private fun item(id: Long, name: String): SwipeItem = previewSwipeItem(
         id = id,
         itemIndex = id.toInt(),

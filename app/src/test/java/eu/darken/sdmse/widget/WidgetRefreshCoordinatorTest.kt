@@ -13,7 +13,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class WidgetRefreshCoordinatorTest : BaseTest() {
-
     private val widgetUpdater = mockk<WidgetUpdater>(relaxed = true)
     private val widgetDataProvider = mockk<WidgetDataProvider>()
 

@@ -15,7 +15,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
 class CustomFilterListScreenTest : BaseComposeRobolectricTest() {
-
     private fun row(id: String, label: String): CustomFilterListViewModel.FilterRow =
         CustomFilterListViewModel.FilterRow(
             config = CustomFilterConfig(

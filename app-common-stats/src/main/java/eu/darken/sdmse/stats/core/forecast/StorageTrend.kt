@@ -22,7 +22,6 @@ data class DailyTrend(
 )
 
 sealed interface StorageForecast {
-
     data class Filling(
         val daysUntilFloor: Long,
         val bytesPerDay: Long,

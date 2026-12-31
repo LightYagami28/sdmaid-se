@@ -23,7 +23,6 @@ import testhelpers.livedata.InstantExecutorExtension
 
 @ExtendWith(InstantExecutorExtension::class)
 class ViewModel2ScopeTest : BaseTest() {
-
     private val testDispatcher = StandardTestDispatcher()
 
     @BeforeEach

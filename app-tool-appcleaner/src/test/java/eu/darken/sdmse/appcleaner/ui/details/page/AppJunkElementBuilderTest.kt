@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AppJunkElementBuilderTest : BaseTest() {
-
     private fun mockMatch(path: String, gain: Long): ExpendablesFilter.Match {
         val mockPath = mockk<APath> {
             every { this@mockk.path } returns path

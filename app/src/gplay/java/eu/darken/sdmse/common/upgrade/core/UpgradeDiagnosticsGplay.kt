@@ -28,7 +28,6 @@ class UpgradeDiagnosticsGplay @Inject constructor(
     private val billingCache: BillingCache,
     private val curriculumVitae: CurriculumVitae,
 ) : UpgradeDiagnostics {
-
     // Test seam: the bounded read below runs on real dispatchers, so a virtual-time test cannot
     // advance the production bound. Same pattern as BillingCache.cacheTimeoutMs.
     internal var historyTimeoutMs: Long = HISTORY_TIMEOUT_MS

@@ -12,7 +12,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class CorpseContentTest : BaseComposeRobolectricTest() {
-
     private val corpse: Corpse = previewCorpse()
 
     private fun setContent(

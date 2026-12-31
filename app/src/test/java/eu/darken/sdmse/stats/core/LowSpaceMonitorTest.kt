@@ -29,7 +29,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class LowSpaceMonitorTest : BaseTest() {
-
     private val primaryId = "primary"
     private val secondaryId = "secondary"
     private val capacity = 100_000_000_000L

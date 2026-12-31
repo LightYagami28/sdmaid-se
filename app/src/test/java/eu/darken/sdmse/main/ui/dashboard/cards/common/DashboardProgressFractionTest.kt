@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DashboardProgressFractionTest : BaseTest() {
-
     @Test
     fun `size stays determinate`() {
         // Regression guard: the shared overlay helper excludes Size, the card must not — every

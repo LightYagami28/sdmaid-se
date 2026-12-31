@@ -17,7 +17,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class AppSourceAsecCSITest : BaseCSITest() {
-
     private val appSourcesArea = DataArea(
         type = DataArea.Type.APP_ASEC,
         path = LocalPath.build("/data/app-asec"),

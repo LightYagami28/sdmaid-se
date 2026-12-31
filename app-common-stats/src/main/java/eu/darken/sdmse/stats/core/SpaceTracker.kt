@@ -30,7 +30,6 @@ class SpaceTracker @Inject constructor(
     private val spaceHistoryRepo: SpaceHistoryRepo,
     private val statsSettings: StatsSettings,
 ) {
-
     suspend fun recordSnapshot(force: Boolean = false) = withContext(dispatcherProvider.IO) {
         try {
             val now = Instant.now()

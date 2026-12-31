@@ -5,7 +5,6 @@ import javax.inject.Inject
 
 @Reusable
 class LibcoreTool @Inject constructor() {
-
     private fun getLibCoreOS(): Any? {
         val clazz = Class.forName("libcore.io.Libcore")
         val field = clazz.getDeclaredField("os")

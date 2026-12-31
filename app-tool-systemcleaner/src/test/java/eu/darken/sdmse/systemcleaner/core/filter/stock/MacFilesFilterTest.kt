@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class MacFilesFilterTest : SystemCleanerFilterTest() {
-
     private val volumeRootAreas = setOf(
         DataArea.Type.SDCARD,
         DataArea.Type.PORTABLE,

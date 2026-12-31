@@ -7,7 +7,6 @@ import testhelpers.BaseTest
 import java.util.UUID
 
 class SuspendingLazyTest : BaseTest() {
-
     @Test
     fun `value is cached`() = runTest {
         val suspendingLazy = SuspendingLazy { UUID.randomUUID().toString() }

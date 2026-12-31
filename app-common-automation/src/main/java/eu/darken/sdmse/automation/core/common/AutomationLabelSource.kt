@@ -15,7 +15,6 @@ import eu.darken.sdmse.common.pkgs.Pkg
 import java.util.Locale
 
 interface AutomationLabelSource {
-
     fun AutomationExplorer.Context.getStrings(pkgId: Pkg.Id, keys: Set<String>): Set<String> {
         return getLocales()
             .map { locale -> keys.map { locale to it } }

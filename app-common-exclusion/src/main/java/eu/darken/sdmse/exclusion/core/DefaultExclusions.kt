@@ -21,7 +21,6 @@ import javax.inject.Inject
 class DefaultExclusions @Inject constructor(
     private val exclusionSettings: ExclusionSettings,
 ) {
-
     // IDs of the built-in defaults. IDs ignore tags/settings, so this is also the identity used to
     // detect whether a default is still effective (not removed and not shadowed by a user exclusion).
     val defaultIds: Set<ExclusionId> = DATA.map { it.id }.toSet()

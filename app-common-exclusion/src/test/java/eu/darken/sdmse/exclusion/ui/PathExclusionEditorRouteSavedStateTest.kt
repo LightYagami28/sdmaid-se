@@ -18,7 +18,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class PathExclusionEditorRouteSavedStateTest : BaseTest() {
-
     @Test
     fun `PathExclusionEditorRoute saved state round-trip`() {
         val original = PathExclusionEditorRoute(

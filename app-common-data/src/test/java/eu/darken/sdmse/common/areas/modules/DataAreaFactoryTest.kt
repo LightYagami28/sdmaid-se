@@ -23,7 +23,6 @@ import testhelpers.BaseTest
 import java.io.IOException
 
 class DataAreaFactoryTest : BaseTest() {
-
     private val pkgOps: PkgOps = mockk()
     private val gatewaySwitch: GatewaySwitch = mockk()
     private val shellOps: ShellOps = mockk()

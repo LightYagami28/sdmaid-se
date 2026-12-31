@@ -43,7 +43,6 @@ class OtherUserStorageScanner @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
     private val statsManager: StorageStatsManager2,
 ) {
-
     suspend fun scan(
         storage: DeviceStorage,
         users: Collection<UserProfile2>,

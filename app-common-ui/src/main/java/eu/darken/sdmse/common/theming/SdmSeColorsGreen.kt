@@ -6,7 +6,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 object SdmSeColorsGreen {
-
     val LightDefault = lightColorScheme(
         primary = Color(0xFF006D36),
         onPrimary = Color(0xFFFFFFFF),

@@ -36,7 +36,6 @@ import testhelpers.mockDataStoreValue
  * neighbouring boolean landing in the wrong slot is the failure mode) and its toggle writes it.
  */
 internal class GeneralSettingsViewModelTest : BaseTest() {
-
     private class Harness(
         val vm: GeneralSettingsViewModel,
         val autoShowSetting: DataStoreValue<Boolean>,

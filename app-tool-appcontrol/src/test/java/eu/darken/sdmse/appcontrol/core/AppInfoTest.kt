@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AppInfoTest : BaseTest() {
-
     private val userHandle = UserHandle2(0)
 
     private fun appInfo(pkg: Installed) = AppInfo(

@@ -12,7 +12,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class ImageProcessorResultTest : BaseTest() {
-
     private fun createImage(
         path: String,
         size: Long = 1024 * 1024L,

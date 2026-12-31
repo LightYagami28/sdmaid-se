@@ -8,7 +8,6 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 object RegexSerializer : KSerializer<Regex> {
-
     @Serializable
     private data class Surrogate(
         val pattern: String,

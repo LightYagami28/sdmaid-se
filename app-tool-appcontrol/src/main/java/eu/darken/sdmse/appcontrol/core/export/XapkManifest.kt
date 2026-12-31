@@ -29,7 +29,6 @@ data class XapkManifest(
     @SerialName("split_apks") val splitApks: List<SplitApk>,
     @SerialName("split_configs") val splitConfigs: List<String>,
 ) {
-
     @Serializable
     data class SplitApk(
         @SerialName("file") val file: String,

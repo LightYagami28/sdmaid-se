@@ -58,7 +58,6 @@ import java.time.Instant
  * [AppScanner.scan] treats excluded packages when the ADB cache trim can reach them anyway.
  */
 class AppScannerTest : BaseTest() {
-
     private val gatewaySwitch = mockk<GatewaySwitch>()
     private val userManager = mockk<UserManager2>().apply {
         coEvery { systemUser() } returns UserProfile2(handle = UserHandle2(handleId = 0))

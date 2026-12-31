@@ -28,7 +28,6 @@ import java.io.IOException
  * These are all things that are invisible in the corpse results, so they need explicit coverage.
  */
 class CorpseFilterContractTest : CorpseFilterTest() {
-
     @MockK lateinit var context: Context
     @MockK lateinit var packageManager: PackageManager
 

@@ -13,7 +13,6 @@ data class InaccessibleCache(
     val publicSize: Long?,
     val theoreticalPaths: Set<APath>,
 ) {
-
     val pkgId: Pkg.Id
         get() = identifier.pkgId
 

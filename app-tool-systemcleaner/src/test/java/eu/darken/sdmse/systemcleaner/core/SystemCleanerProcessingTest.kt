@@ -22,7 +22,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class SystemCleanerProcessingTest : BaseTest() {
-
     private val keepAliveScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @AfterEach

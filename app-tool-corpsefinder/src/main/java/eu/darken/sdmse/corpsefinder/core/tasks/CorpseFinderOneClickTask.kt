@@ -13,7 +13,6 @@ import kotlinx.parcelize.Parcelize
 data class CorpseFinderOneClickTask(
     val noop: Boolean = true,
 ) : CorpseFinderTask, Reportable {
-
     sealed interface Result : CorpseFinderTask.Result
 
     @Parcelize

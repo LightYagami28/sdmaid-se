@@ -5,7 +5,6 @@ import eu.darken.sdmse.deduplicator.core.scanner.phash.phash.PHasher
 import javax.inject.Inject
 
 class MediaComparator @Inject constructor() {
-
     data class MediaInfo(
         val audioResult: AudioFingerprinter.Result?,
         val frameHashes: List<PHasher.Result>,

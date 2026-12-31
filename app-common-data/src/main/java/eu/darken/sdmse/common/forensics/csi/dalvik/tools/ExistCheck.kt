@@ -11,7 +11,6 @@ import javax.inject.Inject
 class ExistCheck @Inject constructor(
     private val gatewaySwitch: GatewaySwitch
 ) : DalvikCheck {
-
     suspend fun check(candidates: Collection<LocalPath>): DalvikCheck.Result {
         return DalvikCheck.Result(
             hasKnownUnknownOwner = candidates.any {

@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PkgRepoExtensionsTest : BaseTest() {
-
     private fun normalPkg(
         pkgId: String,
         uid: Int,

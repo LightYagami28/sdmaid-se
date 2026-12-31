@@ -26,7 +26,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class PickerRouteSavedStateTest : BaseTest() {
-
     private val route = PickerRoute(
         request = PickerRequest(
             requestKey = "test-key",

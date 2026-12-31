@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DefaultExclusionsTest : BaseTest() {
-
     private val removedValue = mockk<DataStoreValue<Set<String>>>(relaxed = true)
     private val settings = mockk<ExclusionSettings>().apply {
         every { removedDefaultExclusions } returns removedValue

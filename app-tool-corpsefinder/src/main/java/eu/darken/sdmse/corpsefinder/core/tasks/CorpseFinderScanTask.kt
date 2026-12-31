@@ -11,7 +11,6 @@ import kotlinx.parcelize.Parcelize
 data class CorpseFinderScanTask(
     val pkgIdFilter: Set<Pkg.Id> = emptySet(),
 ) : CorpseFinderTask {
-
     sealed interface Result : CorpseFinderTask.Result
 
     @Parcelize

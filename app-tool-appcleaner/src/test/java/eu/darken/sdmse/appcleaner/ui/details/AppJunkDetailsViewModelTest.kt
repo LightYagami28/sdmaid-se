@@ -35,7 +35,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class AppJunkDetailsViewModelTest : BaseTest() {
-
     private fun installId(pkgName: String): InstallId =
         InstallId(pkgId = Pkg.Id(name = pkgName), userHandle = UserHandle2(handleId = 0))
 

@@ -9,7 +9,6 @@ data class AppSieveJsonDb(
     @SerialName("schemaVersion") val schemaVersion: Int,
     @SerialName("appFilter") val appFilters: List<AppFilter>,
 ) {
-
     init {
         if (appFilters.isEmpty()) throw IllegalStateException("App filters are empty")
     }

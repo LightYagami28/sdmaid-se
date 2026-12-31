@@ -19,7 +19,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.launch
 
 class UpgradeRepoExtensionsTest : BaseTest() {
-
     private class FakeInfo(
         override val isPro: Boolean,
         override val isSettled: Boolean,

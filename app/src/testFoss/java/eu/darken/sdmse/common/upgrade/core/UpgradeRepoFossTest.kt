@@ -31,7 +31,6 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 class UpgradeRepoFossTest : BaseTest() {
-
     @BeforeEach
     fun setup() {
 

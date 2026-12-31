@@ -59,7 +59,6 @@ class SwiperSwipeViewModel @Inject constructor(
     private val exclusionManager: ExclusionManager,
     private val viewIntentTool: ViewIntentTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     // Nav3 + Hilt SavedStateHandle deserialization is unreliable for routes with multi-arg
     // primitives (the SwiperSwipeRoute.from(handle) crashed on missing 'sessionId' on-device).
     // The Host composable receives the deserialized route from the entry lambda and binds it

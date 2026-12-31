@@ -6,7 +6,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class SetupManagerStateTest : BaseTest() {
-
     private fun loading(at: Instant = Instant.EPOCH) = object : SetupModule.State.Loading {
         override val startAt: Instant = at
         override val type: SetupModule.Type = SetupModule.Type.ROOT

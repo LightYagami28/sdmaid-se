@@ -14,7 +14,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Duration
 
 class StatsSettingsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setScreen(
         onRetentionSnapshotsSaved: (Duration) -> Unit = {},
         onRetentionSnapshotsReset: () -> Unit = {},

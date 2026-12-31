@@ -16,7 +16,6 @@ class SystemSettingsProvider @Inject constructor(
     @ApplicationContext private val context: Context,
     val contentResolver: ContentResolver,
 ) {
-
     suspend fun hasSecureWriteAccess(): Boolean = Permission.WRITE_SECURE_SETTINGS.isGranted(context)
 
     suspend inline fun <reified T : Any> get(type: Type, key: String): T? = when (val valueType = T::class) {

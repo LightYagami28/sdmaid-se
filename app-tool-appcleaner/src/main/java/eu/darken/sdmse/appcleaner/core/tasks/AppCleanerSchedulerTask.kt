@@ -14,7 +14,6 @@ data class AppCleanerSchedulerTask(
     val scheduleId: String,
     val useAutomation: Boolean,
 ) : AppCleanerTask, Reportable {
-
     sealed interface Result : AppCleanerTask.Result
 
     @Parcelize

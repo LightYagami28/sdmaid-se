@@ -64,7 +64,6 @@ class Swiper @Inject constructor(
     private val upgradeRepo: UpgradeRepo,
     private val deletedPathsListener: DeletedPathsListener,
 ) : SDMTool, Progress.Client, SwiperSessionCreator {
-
     override val type: SDMTool.Type = SDMTool.Type.SWIPER
 
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)

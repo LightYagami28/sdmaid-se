@@ -21,7 +21,6 @@ import java.nio.file.Files
  * directories. [isSymbolicLink] is NIO-based ([Files.isSymbolicLink]) and is tested directly.
  */
 class FileExtensionsBaseTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "symlink-delete-test")
 
     @BeforeEach

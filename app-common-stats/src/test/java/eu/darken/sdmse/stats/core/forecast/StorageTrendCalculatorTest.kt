@@ -11,7 +11,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class StorageTrendCalculatorTest : BaseTest() {
-
     private val base = LocalDate.parse("2026-06-01")
     private val capacity = 1_000_000L
 

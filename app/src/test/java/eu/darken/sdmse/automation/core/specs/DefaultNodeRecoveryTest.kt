@@ -26,7 +26,6 @@ import testhelpers.TestACSNodeInfo
 import testhelpers.automation.TestAutomationHost
 
 class DefaultNodeRecoveryTest : BaseTest() {
-
     private val testSpec = object : SpecGenerator {
         override val tag: String = "TestSpec"
         override suspend fun isResponsible(pkg: Installed): Boolean = true

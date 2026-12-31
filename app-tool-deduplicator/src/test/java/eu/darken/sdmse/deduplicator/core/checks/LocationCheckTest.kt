@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class LocationCheckTest : BaseTest() {
-
     private val pathIntern = LocalPath.build("intern")
     private val dupeIntern = mockk<Duplicate>().apply {
         every { path } returns pathIntern

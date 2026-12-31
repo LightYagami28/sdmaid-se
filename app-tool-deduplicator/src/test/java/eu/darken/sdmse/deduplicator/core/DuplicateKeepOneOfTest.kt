@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DuplicateKeepOneOfTest : BaseTest() {
-
     private fun mockChecksumDupe(id: String): ChecksumDuplicate = mockk {
         every { identifier } returns Duplicate.Id(id)
     }

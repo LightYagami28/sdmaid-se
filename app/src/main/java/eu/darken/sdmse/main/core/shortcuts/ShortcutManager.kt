@@ -25,7 +25,6 @@ class ShortcutManager @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
     private val generalSettings: GeneralSettings,
 ) {
-
     private val shortcutManager: ShortcutManager by lazy {
         context.getSystemService(ShortcutManager::class.java)
     }

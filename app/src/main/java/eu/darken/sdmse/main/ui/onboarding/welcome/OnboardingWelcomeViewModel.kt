@@ -14,7 +14,6 @@ class OnboardingWelcomeViewModel @Inject constructor(
     @Suppress("unused") private val handle: SavedStateHandle,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-
     fun onContinue(isLegacySdmInstalled: Boolean) {
         if (isLegacySdmInstalled) {
             navTo(VersusSetupRoute)

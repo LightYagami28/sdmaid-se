@@ -7,7 +7,6 @@ import io.mockk.unmockkAll
 import org.junit.AfterClass
 
 abstract class BaseTestInstrumentation {
-
     init {
         Logging.clearAll()
         Logging.install(testhelper.JUnitLogger())

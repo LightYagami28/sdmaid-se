@@ -10,7 +10,6 @@ import javax.inject.Inject
 @Reusable class DeviceAdminManager @Inject constructor(
     private val devicePolicyManager: DevicePolicyManager,
 ) {
-
     suspend fun getDeviceAdmins(): Set<Pkg.Id> = devicePolicyManager
         .activeAdmins
         ?.map { it.packageName.toPkgId() }

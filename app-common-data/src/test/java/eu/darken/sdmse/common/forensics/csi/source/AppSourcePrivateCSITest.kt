@@ -27,7 +27,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class AppSourcePrivateCSITest : BaseCSITest() {
-
     private val appSourcesArea = DataArea(
         type = DataArea.Type.APP_APP_PRIVATE,
         path = LocalPath.build("/data/app-private"),

@@ -39,7 +39,6 @@ class PortableModule @Inject constructor(
     private val adbManager: AdbManager,
     private val rootManager: RootManager,
 ) : DataAreaModule {
-
     override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {
         val volumeInfos = storageManager2.volumes ?: emptySet()
         log(TAG) { "VolumeInfos: $volumeInfos" }

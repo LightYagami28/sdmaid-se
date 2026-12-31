@@ -20,7 +20,6 @@ import java.time.Instant
  * [DashboardMainActionEngine.buildHeroSummary].
  */
 class DashboardHeroSummaryTest : BaseTest() {
-
     private fun corpse(size: Long, count: Int) = mockk<CorpseFinder.Data> {
         every { corpses } returns setOf(mockk())
         every { totalSize } returns size

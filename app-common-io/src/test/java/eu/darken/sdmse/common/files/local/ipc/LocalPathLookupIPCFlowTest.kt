@@ -38,7 +38,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class LocalPathLookupIPCFlowTest : BaseTest() {
-
     private fun makeScope() = CoroutineScope(Job() + Dispatchers.IO)
 
     private fun lookup(name: String, size: Long = 16) = LocalPathLookup(

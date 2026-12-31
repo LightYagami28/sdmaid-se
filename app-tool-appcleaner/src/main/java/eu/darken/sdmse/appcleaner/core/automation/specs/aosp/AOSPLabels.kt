@@ -12,7 +12,6 @@ class AOSPLabels @Inject constructor(
     private val labels14Plus: AOSPLabels14Plus,
     private val labels29Plus: AOSPLabels29Plus,
 ) : AppCleanerLabelSource {
-
     fun getSettingsTitleDynamic(
         acsContext: AutomationExplorer.Context,
     ): Set<String> = labels29Plus.getSettingsTitleDynamic(acsContext)

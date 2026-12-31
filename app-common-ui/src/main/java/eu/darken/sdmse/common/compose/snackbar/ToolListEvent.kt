@@ -10,7 +10,6 @@ import eu.darken.sdmse.main.core.SDMTool
  * sub-interface; tool-specific events fall through to the host's own handler.
  */
 sealed interface ToolListEvent {
-
     interface ShowTaskResult : ToolListEvent {
         val result: SDMTool.Task.Result
     }

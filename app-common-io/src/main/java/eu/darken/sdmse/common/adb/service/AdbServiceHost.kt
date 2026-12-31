@@ -28,7 +28,6 @@ class AdbServiceHost @Inject constructor(
     private val pkgOpsHost: Lazy<PkgOpsHost>,
     private val shellOpsHost: Lazy<ShellOpsHost>,
 ) : AdbServiceConnection.Stub() {
-
     init {
         log(TAG, INFO) { "init()" }
     }

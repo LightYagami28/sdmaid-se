@@ -27,7 +27,6 @@ class CodeCacheFilter @Inject constructor(
     environment: StorageEnvironment,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseExpendablesFilter() {
-
     private val cacheFolderPrefixes = environment.ourCodeCacheDirs.map { it.name }
 
     override suspend fun initialize() {

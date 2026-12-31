@@ -11,7 +11,6 @@ import kotlinx.serialization.Serializable
 data class UserHandle2(
     val handleId: Int = 0
 ) : Parcelable {
-
     fun asUserHandle(): UserHandle {
         val userParcel = Parcel.obtain().apply {
             writeInt(handleId)

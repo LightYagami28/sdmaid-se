@@ -45,7 +45,6 @@ class FilterContentDetailsViewModel @Inject constructor(
     private val systemCleaner: SystemCleaner,
     private val taskSubmitter: TaskSubmitter,
 ) : PagedDetailsViewModel<FilterContentDetailsRoute, FilterIdentifier>(handle, dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     init {

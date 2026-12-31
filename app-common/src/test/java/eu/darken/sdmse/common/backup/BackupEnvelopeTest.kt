@@ -10,7 +10,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class BackupEnvelopeTest : BaseTest() {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun sample() = BackupEnvelope(

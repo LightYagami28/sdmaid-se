@@ -4,7 +4,6 @@ import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 
 interface ACSNodeInfo {
-
     // Basic properties
     val text: CharSequence?
     val contentDescription: CharSequence?

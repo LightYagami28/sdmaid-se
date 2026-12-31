@@ -8,7 +8,6 @@ data class ChecksumDuplicate(
     override val lookup: APathLookup<*>,
     val hash: Hasher.Result,
 ) : Duplicate {
-
     override val type: Duplicate.Type
         get() = Duplicate.Type.CHECKSUM
 

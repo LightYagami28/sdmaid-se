@@ -7,7 +7,6 @@ import javax.inject.Inject
 
 @Reusable
 class MimeTypeTool @Inject constructor() {
-
     suspend fun determineMimeType(lookup: APathLookup<*>): String = fromExtension(lookup.name.substringAfterLast('.', ""))
 
     /**

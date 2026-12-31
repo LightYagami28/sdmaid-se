@@ -8,7 +8,6 @@ import java.util.Locale
 
 
 class ByteFormatterTest : BaseTest() {
-
     @Test fun `unit stripping`() {
         val ds = DecimalFormatSymbols(Locale.getDefault()).decimalSeparator
         ByteFormatter.stripSizeUnit("14 GB") shouldBe 14.0

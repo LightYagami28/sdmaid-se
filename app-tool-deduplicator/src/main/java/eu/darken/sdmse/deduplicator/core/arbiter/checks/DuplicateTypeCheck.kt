@@ -8,7 +8,6 @@ import javax.inject.Inject
 
 @Reusable
 class DuplicateTypeCheck @Inject constructor() : ArbiterCheck {
-
     suspend fun favorite(
         before: List<Duplicate>,
         criterium: ArbiterCriterium.DuplicateType,

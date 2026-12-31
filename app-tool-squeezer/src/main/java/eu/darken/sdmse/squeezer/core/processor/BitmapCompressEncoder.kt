@@ -14,7 +14,6 @@ import javax.inject.Inject
  * the [ExifPreserver] path.
  */
 class BitmapCompressEncoder @Inject constructor() : ImageEncoder {
-
     override fun encode(
         bitmap: Bitmap,
         mimeType: String,

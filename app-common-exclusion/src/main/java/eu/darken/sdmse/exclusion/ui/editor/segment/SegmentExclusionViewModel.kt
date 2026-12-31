@@ -30,7 +30,6 @@ class SegmentExclusionViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val exclusionManager: ExclusionManager,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private data class RouteArgs(val exclusionId: String?, val initial: SegmentExclusionEditorOptions?)

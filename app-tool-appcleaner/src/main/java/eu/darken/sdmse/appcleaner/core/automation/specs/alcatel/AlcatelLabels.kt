@@ -11,7 +11,6 @@ import javax.inject.Inject
 class AlcatelLabels @Inject constructor(
     private val labels14Plus: AOSPLabels14Plus,
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = labels14Plus.getStorageEntryDynamic(acsContext)

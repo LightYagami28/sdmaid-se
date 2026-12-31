@@ -6,7 +6,6 @@ import eu.darken.sdmse.deduplicator.core.Duplicate
 import kotlinx.coroutines.flow.Flow
 
 interface Sleuth : Progress.Host, Progress.Client {
-
     suspend fun investigate(searchFlow: Flow<APathLookup<*>>): Set<Duplicate.Group>
 
     interface Factory {

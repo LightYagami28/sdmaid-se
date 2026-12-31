@@ -44,7 +44,6 @@ import java.io.IOException
 import java.time.Instant
 
 class SwiperSwipeViewModelTest : BaseTest() {
-
     private fun session(
         id: String = "session-1",
         currentIndex: Int = 0,

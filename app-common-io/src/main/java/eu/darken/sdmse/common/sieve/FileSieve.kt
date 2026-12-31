@@ -3,7 +3,6 @@ package eu.darken.sdmse.common.sieve
 import eu.darken.sdmse.common.files.Segments
 
 interface FileSieve {
-
     fun Collection<Criterium>.match(target: Segments): Boolean = any { crit ->
         when (crit) {
             is NameCriterium -> crit.match(target.last())

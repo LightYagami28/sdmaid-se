@@ -20,7 +20,6 @@ import java.time.Duration
  * relaunching Settings for nine apps before its give-up heuristic tripped.
  */
 class AutomationExplorerTest : BaseTest() {
-
     private val host = mockk<AutomationHost>(relaxed = true)
 
     private fun spec(

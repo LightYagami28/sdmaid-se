@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class RomTypeTest : BaseTest() {
-
     private val json: Json = SerializationCommonModule().json()
 
     @Test

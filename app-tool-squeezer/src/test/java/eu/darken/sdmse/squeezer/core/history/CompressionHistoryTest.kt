@@ -8,7 +8,6 @@ import testhelpers.BaseTest
 import java.security.MessageDigest
 
 class CompressionHistoryTest : BaseTest() {
-
     /**
      * Replicate content hashing logic for testing.
      * In real code, this reads file bytes - here we simulate with a string.

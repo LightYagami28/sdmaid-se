@@ -30,7 +30,6 @@ class FakeDocumentsProvider(
      */
     val opaqueFixtureIds: Boolean = false,
 ) : DocumentsProvider() {
-
     /**
      * How ids for newly created documents are minted. Real providers differ, and a caller must not
      * be able to reconstruct an id instead of using the one the provider handed back.

@@ -7,7 +7,6 @@ import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContract
 
 class SafGrantPrimaryContract : ActivityResultContract<SAFSetupModule.Result.PathAccess, Uri?>() {
-
     override fun createIntent(
         context: Context,
         input: SAFSetupModule.Result.PathAccess

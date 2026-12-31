@@ -22,7 +22,6 @@ class LabelDebugger @Inject constructor(
     @ApplicationContext private val context: Context,
     private val deviceDetective: DeviceDetective,
 ) : AutomationLabelSource {
-
     suspend fun logAllLabels() {
         log(TAG) { "logAllStorageLabels()" }
         val romType = deviceDetective.getROMType()

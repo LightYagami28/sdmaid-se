@@ -4,7 +4,6 @@ import eu.darken.sdmse.common.areas.DataArea
 import eu.darken.sdmse.common.files.APath
 
 interface CSIProcessor {
-
     suspend fun hasJurisdiction(type: DataArea.Type): Boolean
 
     suspend fun identifyArea(target: APath): AreaInfo?

@@ -60,7 +60,6 @@ class DeduplicatorDetailsViewModel @Inject constructor(
     dispatcherProvider = dispatcherProvider,
     tag = TAG,
 ) {
-
     private val collapsedDirsFlow = MutableStateFlow<Map<Duplicate.Cluster.Id, Set<DirectoryGroup.Id>>>(emptyMap())
 
     val events = SingleEventFlow<Event>()

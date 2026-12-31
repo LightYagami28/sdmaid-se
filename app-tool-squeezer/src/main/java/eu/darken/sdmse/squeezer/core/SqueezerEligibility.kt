@@ -16,7 +16,6 @@ import java.io.File
  * actual transcode. The processors call [check] again as a preflight to catch that drift.
  */
 object SqueezerEligibility {
-
     enum class Verdict {
         /** Ready to process via java.io.File. */
         OK,

@@ -39,7 +39,6 @@ class GeneralSettingsViewModel @Inject constructor(
     private val localeManager: LocaleManager,
     private val guidedTourController: GuidedTourController,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     val state: StateFlow<State> = combine(
         upgradeRepo.upgradeInfo.map { it.isPro },
         flow { emit(updateChecker.isCheckSupported()) },

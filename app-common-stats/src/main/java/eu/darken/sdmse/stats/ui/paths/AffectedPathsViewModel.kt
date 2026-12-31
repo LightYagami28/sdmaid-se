@@ -22,7 +22,6 @@ class AffectedPathsViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val statsRepo: StatsRepo,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val reportIdFlow = MutableStateFlow<UUID?>(null)
 
     fun setReportId(id: UUID) {

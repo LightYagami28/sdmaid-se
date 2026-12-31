@@ -45,7 +45,6 @@ import kotlin.math.abs
  * layout assertion here therefore runs against the unmerged tree.
  */
 class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `value renders below the title, not beside it`() {
         composeRule.setContent {

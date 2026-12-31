@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.flowOf
 import java.io.File
 
 class MarkerSourceTestTool(private val assetPath: String) {
-
     private val json = SerializationIOModule().json()
 
     private val context: Context = mockk()

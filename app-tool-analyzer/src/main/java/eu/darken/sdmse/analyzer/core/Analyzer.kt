@@ -94,7 +94,6 @@ class Analyzer @Inject constructor(
     private val spaceTracker: SpaceTracker,
     private val pathMapper: PathMapper,
 ) : SDMTool, Progress.Client, DeletedPathsListener {
-
     override val type: SDMTool.Type = SDMTool.Type.ANALYZER
 
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)

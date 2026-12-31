@@ -30,7 +30,6 @@ import java.util.UUID
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class RetentionSweepDaoTest : BaseTest() {
-
     private lateinit var db: ReportsRoomDb
     private lateinit var reports: ReportsDao
     private lateinit var paths: AffectedPathsDao

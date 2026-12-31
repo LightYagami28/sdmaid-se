@@ -24,7 +24,6 @@ class AppIconFetcher @Inject constructor(
     private val data: Pkg,
     private val options: Options,
 ) : Fetcher {
-
     override suspend fun fetch(): FetchResult {
         log(TAG, VERBOSE) { "Fetching $data" }
         val baseIcon = ipcFunnel.use {

@@ -18,7 +18,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SegmentExclusionEditorScreenTest : BaseComposeRobolectricTest() {
-
     private fun readyState(tags: Set<Exclusion.Tag>) = SegmentExclusionViewModel.State.Ready(
         current = SegmentExclusion(
             segments = segs("cache"),

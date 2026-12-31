@@ -48,7 +48,6 @@ abstract class RoomDbBackupContributor(
     /** Restore writes bypass Room, so this has to tell Room to re-check its tables (`InvalidationTracker.refreshAsync()`). */
     private val onRestored: () -> Unit = {},
 ) : DatabaseBackupContributor {
-
     override suspend fun exportTo(target: File) {
         val db = sqliteProvider()
         checkpoint(db)

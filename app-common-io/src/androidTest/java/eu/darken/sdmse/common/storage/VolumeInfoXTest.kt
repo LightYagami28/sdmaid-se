@@ -23,7 +23,6 @@ import java.io.File
  */
 @RunWith(AndroidJUnit4::class)
 class VolumeInfoXTest {
-
     @get:Rule
     val logCapture = LogCaptureRule()
 

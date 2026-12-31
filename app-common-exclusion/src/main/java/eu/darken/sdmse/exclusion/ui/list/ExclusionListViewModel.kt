@@ -64,7 +64,6 @@ class ExclusionListViewModel @Inject constructor(
     private val legacyImporter: LegacyImporter,
     private val exclusionImporter: ExclusionImporter,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private val showDefaults = MutableStateFlow(handle["showDefaults"] ?: false)

@@ -36,7 +36,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class GuidedTourHostTest : BaseComposeRobolectricTest() {
-
     private val protectedDef = TourDefinition(
         id = TourId("test.protected"),
         steps = listOf(

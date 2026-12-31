@@ -13,7 +13,6 @@ import testhelpers.BaseTest
  * the right offsets no matter where the pattern put the placeholder.
  */
 class BrandTitleSpliceTest : BaseTest() {
-
     private val brandColor = Color.Red
 
     // "SD Maid SE Pro" with the postfix (11..14) colored, like upgradeScreenTitle(upgraded = true).

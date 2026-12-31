@@ -42,7 +42,6 @@ class PickerViewModel @Inject constructor(
     private val navCtrl: NavigationController,
     private val gatewaySwitch: GatewaySwitch,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     /** Set once via [setRequest] — Navigation3 passes the route through the entry composable. */
     private val requestFlow = MutableStateFlow<PickerRequest?>(null)
     private val request: PickerRequest

@@ -8,7 +8,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableKotlinxJson
 
 class SystemCleanerRoutesSerializationTest : BaseTest() {
-
     private val json = Json
 
     @Test

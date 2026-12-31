@@ -28,7 +28,6 @@ private val Context.billingCacheDataStore by preferencesDataStore(name = "settin
 class BillingCache internal constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
-
     @Inject constructor(@ApplicationContext context: Context) : this(context.billingCacheDataStore)
 
     // Test seam: the bounded reads/writes below run on real dispatchers, so a virtual-time test

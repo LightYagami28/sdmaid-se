@@ -10,7 +10,6 @@ import testhelpers.BaseTest
  * The estimation function calculates expected file sizes based on quality settings.
  */
 class MediaScannerEstimationTest : BaseTest() {
-
     /**
      * Replicate the estimation logic from CompressionEstimator for testing purposes.
      * This ensures our test expectations match the actual implementation.

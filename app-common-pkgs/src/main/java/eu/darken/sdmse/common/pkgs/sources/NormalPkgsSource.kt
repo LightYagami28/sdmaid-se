@@ -41,7 +41,6 @@ class NormalPkgsSource @Inject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : PkgDataSource {
-
     override suspend fun getPkgs(): Collection<Installed> = pkgOps.useRes {
         log(TAG, VERBOSE) { "getPkgs()" }
 

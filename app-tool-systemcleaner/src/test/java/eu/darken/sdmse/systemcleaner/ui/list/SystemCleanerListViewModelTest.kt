@@ -39,7 +39,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class SystemCleanerListViewModelTest : BaseTest() {
-
     private class Harness(
         val vm: SystemCleanerListViewModel,
         val systemCleaner: SystemCleaner,

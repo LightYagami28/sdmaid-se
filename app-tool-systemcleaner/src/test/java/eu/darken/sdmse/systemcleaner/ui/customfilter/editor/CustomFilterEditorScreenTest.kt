@@ -22,7 +22,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class CustomFilterEditorScreenTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `loading state shows progress indicator and no save button`() {
         composeRule.setEditorContent {

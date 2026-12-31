@@ -18,7 +18,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * actually (re)composed, so counter deltas measure recompositions.
  */
 class SelectionStateIsolationTest : BaseComposeRobolectricTest() {
-
     @Composable
     private fun ProbeRow(id: Int, holder: SelectionState<Int>, counters: MutableMap<Int, Int>) {
         val selected = holder.isSelected(id)

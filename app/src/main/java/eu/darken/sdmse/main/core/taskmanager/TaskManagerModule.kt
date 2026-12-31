@@ -9,7 +9,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class TaskManagerModule {
-
     @Binds
     @Singleton
     abstract fun taskSubmitter(taskManager: TaskManager): TaskSubmitter

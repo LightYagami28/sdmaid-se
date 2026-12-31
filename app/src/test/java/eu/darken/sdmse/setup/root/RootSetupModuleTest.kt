@@ -28,7 +28,6 @@ import testhelpers.BaseTest
 import testhelpers.flow.test
 
 class RootSetupModuleTest : BaseTest() {
-
     private val rootSettings: RootSettings = mockk()
     private val rootManager: RootManager = mockk()
     private val dataAreaManager: DataAreaManager = mockk(relaxed = true)

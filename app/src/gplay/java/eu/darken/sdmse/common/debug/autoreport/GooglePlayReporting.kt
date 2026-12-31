@@ -7,7 +7,6 @@ import javax.inject.Singleton
 
 @Singleton
 class GooglePlayReporting @Inject constructor() : AutomaticBugReporter {
-
     override fun setup(application: Application) {
         // NOOP
     }

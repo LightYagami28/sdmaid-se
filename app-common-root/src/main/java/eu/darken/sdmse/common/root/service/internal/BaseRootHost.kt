@@ -21,7 +21,6 @@ abstract class BaseRootHost(
     val iTag: String,
     private val _args: List<String>
 ) {
-
     val hostScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val logCatLogger = LogCatLogger()

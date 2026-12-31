@@ -31,7 +31,6 @@ class PkgExclusionViewModel @Inject constructor(
     private val exclusionManager: ExclusionManager,
     private val pkgRepo: PkgRepo,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private data class RouteArgs(val exclusionId: String?, val initial: PkgExclusionEditorOptions?)

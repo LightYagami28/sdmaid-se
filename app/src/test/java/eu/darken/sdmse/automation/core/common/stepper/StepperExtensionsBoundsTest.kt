@@ -21,7 +21,6 @@ import testhelpers.automation.TestAutomationHost
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], application = TestApplication::class)
 class StepperExtensionsBoundsTest : BaseTest() {
-
     private fun createStepContext(): StepContext {
         val mockHostContext = mockk<AutomationExplorer.Context>()
         return StepContext(

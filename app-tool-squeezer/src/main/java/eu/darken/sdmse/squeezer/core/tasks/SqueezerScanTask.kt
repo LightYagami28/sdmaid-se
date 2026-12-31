@@ -11,7 +11,6 @@ import kotlinx.parcelize.Parcelize
 data class SqueezerScanTask(
     val paths: Set<APath>? = null,
 ) : SqueezerTask {
-
     sealed interface Result : SqueezerTask.Result
 
     @Parcelize

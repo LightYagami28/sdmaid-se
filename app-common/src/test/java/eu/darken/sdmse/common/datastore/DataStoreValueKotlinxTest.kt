@@ -17,7 +17,6 @@ import testhelpers.json.toComparableJson
 import java.io.File
 
 class DataStoreValueKotlinxTest : BaseTest() {
-
     private val testFile = File(IO_TEST_BASEDIR, DataStoreValueTest::class.java.simpleName + ".preferences_pb")
     private fun createDataStore(scope: TestScope) = PreferenceDataStoreFactory.create(
         scope = scope,

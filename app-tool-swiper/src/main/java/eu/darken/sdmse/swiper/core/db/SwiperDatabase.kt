@@ -18,7 +18,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class SwiperDatabaseModule {
-
     @Provides
     @Singleton
     fun provideDatabase(

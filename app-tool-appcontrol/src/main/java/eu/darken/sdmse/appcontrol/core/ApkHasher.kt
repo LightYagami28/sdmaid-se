@@ -38,7 +38,6 @@ class ApkHasher @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val gatewaySwitch: GatewaySwitch,
 ) {
-
     suspend fun sha256(path: APath): Hasher.Result = withContext(dispatcherProvider.IO) {
         gatewaySwitch.file(path, readWrite = false).use { handle ->
             handle.source().buffer().use { sha256Chunked(it, coroutineContext) }

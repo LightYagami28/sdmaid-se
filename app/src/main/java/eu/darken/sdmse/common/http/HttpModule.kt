@@ -21,7 +21,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 class HttpModule {
-
     @Reusable
     @Provides
     fun loggingInterceptor(): HttpLoggingInterceptor {

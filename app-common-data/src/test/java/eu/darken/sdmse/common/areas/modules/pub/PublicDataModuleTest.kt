@@ -20,7 +20,6 @@ import testhelpers.BaseTest
 import java.io.IOException
 
 class PublicDataModuleTest : BaseTest() {
-
     private val gatewaySwitch: GatewaySwitch = mockk()
 
     private val failingParent = DataArea(

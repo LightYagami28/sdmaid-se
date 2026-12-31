@@ -11,7 +11,6 @@ import javax.inject.Inject
 class MediaProviderCheck @Inject constructor(
     private val mediaStoreTool: MediaStoreTool,
 ) : ArbiterCheck {
-
     suspend fun favorite(
         before: List<Duplicate>,
         criterium: ArbiterCriterium.MediaProvider,

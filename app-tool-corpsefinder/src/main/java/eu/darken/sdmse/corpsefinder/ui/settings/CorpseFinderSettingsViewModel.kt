@@ -32,7 +32,6 @@ class CorpseFinderSettingsViewModel @Inject constructor(
     rootManager: RootManager,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private data class FilterToggles(
         val sdcard: Boolean,
         val publicMedia: Boolean,

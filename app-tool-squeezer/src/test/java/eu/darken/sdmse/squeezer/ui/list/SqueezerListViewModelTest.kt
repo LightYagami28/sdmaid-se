@@ -39,7 +39,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class SqueezerListViewModelTest : BaseTest() {
-
     private fun image(name: String, size: Long = 1024L): CompressibleImage = CompressibleImage(
         lookup = LocalPathLookup(
             lookedUp = LocalPath(File("/storage/$name")),

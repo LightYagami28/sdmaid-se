@@ -30,7 +30,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class WidgetContentLowStateTest : BaseTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

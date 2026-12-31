@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CompressionEstimatorTest : BaseTest() {
-
     private val subject = CompressionEstimator()
 
     @Test

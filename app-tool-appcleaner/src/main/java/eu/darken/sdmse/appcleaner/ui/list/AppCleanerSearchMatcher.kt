@@ -3,7 +3,6 @@ package eu.darken.sdmse.appcleaner.ui.list
 import java.text.Normalizer
 
 internal object AppCleanerSearchMatcher {
-
     private val combiningMarks = Regex("\\p{InCombiningDiacriticalMarks}+")
 
     /** Trim, lowercase, and strip diacritics so `Café` matches a `cafe` query. */

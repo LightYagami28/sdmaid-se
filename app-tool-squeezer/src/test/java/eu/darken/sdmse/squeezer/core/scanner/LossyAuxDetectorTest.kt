@@ -7,7 +7,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class LossyAuxDetectorTest : BaseTest() {
-
     private val detector = LossyAuxDetector()
 
     private fun tmp(bytes: ByteArray, ext: String): File =

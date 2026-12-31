@@ -25,7 +25,6 @@ import testhelpers.BaseTest
  *  - [resolveScanCardResult]'s state-resolution branches
  */
 class DashboardCardResultTest : BaseTest() {
-
     // --- Per-tool Data.toScanSuccess() mappings ---------------------------------------------------
 
     @Test

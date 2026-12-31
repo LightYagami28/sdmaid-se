@@ -20,7 +20,6 @@ class DexStringsCheck @Inject constructor(
     private val shellOps: ShellOps,
     private val pkgRepo: PkgRepo,
 ) : DalvikCheck {
-
     suspend fun check(areaInfo: AreaInfo): DalvikCheck.Result? {
         val path: String = areaInfo.file.path
         val dexTarget = when {

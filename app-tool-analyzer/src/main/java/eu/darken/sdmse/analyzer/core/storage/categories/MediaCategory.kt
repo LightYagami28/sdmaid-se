@@ -9,7 +9,6 @@ data class MediaCategory(
     val spaceUsedOverride: Long? = null,
     val isReadOnly: Boolean = false,
 ) : ContentCategory {
-
     override val spaceUsed: Long
         get() = spaceUsedOverride ?: groups.sumOf { it.groupSize }
 }

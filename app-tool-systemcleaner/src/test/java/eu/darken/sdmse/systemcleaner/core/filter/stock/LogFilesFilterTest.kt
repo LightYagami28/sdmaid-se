@@ -18,7 +18,6 @@ import java.time.Duration
 import java.time.Instant
 
 class LogFilesFilterTest : SystemCleanerFilterTest() {
-
     @BeforeEach
     override fun setup() {
         super.setup()

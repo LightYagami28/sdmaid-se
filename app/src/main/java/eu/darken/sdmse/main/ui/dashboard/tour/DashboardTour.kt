@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.compose.tour.TourId
 import eu.darken.sdmse.common.compose.tour.TourStep
 
 object DashboardTour : GuidedTour {
-
     override val id: TourId = TourId("tour.dashboard")
 
     const val SETUP_TARGET = "dashboard.setup"

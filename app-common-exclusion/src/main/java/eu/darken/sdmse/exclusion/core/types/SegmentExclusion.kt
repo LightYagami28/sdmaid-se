@@ -21,7 +21,6 @@ data class SegmentExclusion(
     @SerialName("ignoreCase") val ignoreCase: Boolean,
     @SerialName("tags") override val tags: Set<Exclusion.Tag> = setOf(Exclusion.Tag.GENERAL)
 ) : Exclusion.Path {
-
     override val id: ExclusionId
         get() = createId(segments)
 

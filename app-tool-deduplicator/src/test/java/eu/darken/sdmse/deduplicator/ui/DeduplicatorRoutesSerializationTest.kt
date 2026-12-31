@@ -9,7 +9,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableKotlinxJson
 
 class DeduplicatorRoutesSerializationTest : BaseTest() {
-
     private val json = Json
 
     @Test

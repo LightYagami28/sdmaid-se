@@ -13,7 +13,6 @@ import javax.inject.Inject
 class CommonFilesCheck @Inject constructor(
     private val mimeTypeTool: MimeTypeTool,
 ) {
-
     suspend fun isCommon(lookup: APathLookup<*>): Boolean {
         val mimeType = mimeTypeTool.determineMimeType(lookup)
         return when {

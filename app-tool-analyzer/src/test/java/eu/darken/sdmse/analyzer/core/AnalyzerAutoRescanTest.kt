@@ -44,7 +44,6 @@ import javax.inject.Provider
  * containment and the trigger conditions.
  */
 class AnalyzerAutoRescanTest : BaseTest() {
-
     private val setupState = MutableStateFlow<SetupModule.State>(setupModuleState(isComplete = false))
 
     private fun setupModuleState(isComplete: Boolean): SetupModule.State.Current = mockk {

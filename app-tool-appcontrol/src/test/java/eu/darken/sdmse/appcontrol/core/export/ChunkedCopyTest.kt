@@ -18,7 +18,6 @@ import java.io.InputStream
  * Both tests cancel from inside the first read, i.e. while the copy is under way.
  */
 class ChunkedCopyTest : BaseTest() {
-
     private val chunk = Zipper.BUFFER
 
     @Test

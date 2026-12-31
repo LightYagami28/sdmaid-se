@@ -33,7 +33,6 @@ import java.time.Instant
  * harness, so it is covered by on-device verification rather than this JVM test.
  */
 class DebugLogSessionsScreenTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private fun finishedSessions(count: Int): List<DebugLogSession> = (0 until count).map { i ->

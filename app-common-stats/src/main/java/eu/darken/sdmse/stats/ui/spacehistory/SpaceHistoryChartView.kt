@@ -32,7 +32,6 @@ class SpaceHistoryChartView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
-
     fun interface OnMarkerTapListener {
         fun onMarkerTapped(report: ReportEntity, screenX: Int, screenY: Int)
     }

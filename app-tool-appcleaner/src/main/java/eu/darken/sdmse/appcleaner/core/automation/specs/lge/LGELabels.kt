@@ -14,7 +14,6 @@ import javax.inject.Inject
 class LGELabels @Inject constructor(
     private val aospLabels: AOSPLabels,
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("storage_settings"))

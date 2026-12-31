@@ -6,7 +6,6 @@ import testhelpers.BaseTest
 import java.util.UUID
 
 class ReportIdTypeConverterTest : BaseTest() {
-
     private val converter = ReportIdTypeConverter()
 
     @Test

@@ -19,7 +19,6 @@ import testhelpers.BaseTest
  * actually free, so the button never offers a deletion that provably does nothing.
  */
 class DashboardMainActionTest : BaseTest() {
-
     private val idle = TaskSubmitter.State()
 
     private fun corpse() = mockk<CorpseFinder.Data> {

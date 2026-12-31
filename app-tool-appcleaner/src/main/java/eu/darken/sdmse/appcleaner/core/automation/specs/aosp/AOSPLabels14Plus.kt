@@ -10,7 +10,6 @@ import javax.inject.Inject
 
 @Reusable
 class AOSPLabels14Plus @Inject constructor() : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("storage_settings"))

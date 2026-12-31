@@ -18,7 +18,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class SystemCleanerScanTest : BaseTest() {
-
     // SystemCleaner.submit() wraps work in keepResourceHoldersAlive(...), which calls
     // addChild(sharedResource) + sharedResource.get(). Wire each dependency to a real
     // SharedResource.createKeepAlive backed by a long-lived scope.

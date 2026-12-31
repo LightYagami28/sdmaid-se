@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ArchivableCheckTest : BaseTest() {
-
     @Test
     fun `responsible installer prefers a non-empty update owner`() {
         ArchivableCheck.responsibleInstaller("eu.thlab.owner", "eu.thlab.installer") shouldBe "eu.thlab.owner"

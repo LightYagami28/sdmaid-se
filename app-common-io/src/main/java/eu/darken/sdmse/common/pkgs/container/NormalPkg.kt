@@ -23,7 +23,6 @@ data class NormalPkg(
     override val installerInfo: InstallerInfo,
     override val userHandle: UserHandle2,
 ) : Installed, InstallDetails, SourceAvailable, PermissionDetails, ApiDetails {
-
     override val label: CaString = caString { context ->
         context.packageManager.getLabel2(id)
             ?: id.name

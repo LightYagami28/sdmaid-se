@@ -14,7 +14,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class SerializationAppModule {
-
     @Provides
     @Singleton
     fun json(

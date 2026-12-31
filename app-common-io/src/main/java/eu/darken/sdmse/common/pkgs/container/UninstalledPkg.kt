@@ -19,7 +19,6 @@ data class UninstalledPkg(
     override val packageInfo: PackageInfo,
     override val userHandle: UserHandle2
 ) : Installed {
-
     override val id: Pkg.Id = packageInfo.packageName.toPkgId()
 
     override val label: CaString = caString { context ->

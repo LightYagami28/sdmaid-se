@@ -13,7 +13,6 @@ import javax.inject.Inject
 class ExclusionImporter @Inject constructor(
     private val json: Json,
 ) {
-
     suspend fun import(raw: String): Set<Exclusion> {
         if (raw.isEmpty()) throw IllegalArgumentException("Exclusion data was empty")
 

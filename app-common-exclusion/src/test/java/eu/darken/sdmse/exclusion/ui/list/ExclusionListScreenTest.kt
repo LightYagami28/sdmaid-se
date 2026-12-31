@@ -17,7 +17,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class ExclusionListScreenTest : BaseComposeRobolectricTest() {
-
     private fun pkgRow(
         label: String,
         pkgName: String,

@@ -11,7 +11,6 @@ class PartialResultException(
     override val cause: Throwable,
     val partialResult: SDMTool.Task.Result,
 ) : Exception("Partial result before failure: $partialResult", cause) {
-
     init {
         // Wrapping a cancellation would let TaskManager consume it as an ordinary failure and
         // publish a partial result for a cancelled task.

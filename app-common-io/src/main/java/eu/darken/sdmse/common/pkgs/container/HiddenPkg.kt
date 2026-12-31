@@ -25,7 +25,6 @@ data class HiddenPkg(
     override val installerInfo: InstallerInfo = InstallerInfo(),
     val apkPath: APath? = null,
 ) : Installed, InstallDetails {
-
     override val id: Pkg.Id = packageInfo.packageName.toPkgId()
 
     override val isSystemApp: Boolean

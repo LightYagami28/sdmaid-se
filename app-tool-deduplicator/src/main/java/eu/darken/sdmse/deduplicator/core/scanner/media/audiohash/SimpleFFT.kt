@@ -13,7 +13,6 @@ import kotlin.math.sin
  * in the butterfly loop. Tables are instance-scoped and freed with the instance.
  */
 class SimpleFFT @Inject constructor() {
-
     // Instance-scoped trig table cache — built on first use per size, freed when instance is GC'd
     private val tableCache = HashMap<Int, Pair<DoubleArray, DoubleArray>>()
 

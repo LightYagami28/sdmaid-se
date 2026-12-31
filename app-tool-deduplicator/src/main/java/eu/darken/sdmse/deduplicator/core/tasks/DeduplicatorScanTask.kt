@@ -11,7 +11,6 @@ import kotlinx.parcelize.Parcelize
 data class DeduplicatorScanTask(
     val paths: Set<APath>? = null,
 ) : DeduplicatorTask {
-
     sealed interface Result : DeduplicatorTask.Result
 
     @Parcelize

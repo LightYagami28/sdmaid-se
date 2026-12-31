@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.mockDataStoreValue
 
 class ANRFilterTest : SystemCleanerFilterTest() {
-
     @BeforeEach
     override fun setup() {
         super.setup()

@@ -10,7 +10,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class GeneralSettingsScreenSummaryAutoShowRowTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `Show summary automatically row renders and toggling it reports the new value`() {
         val values = mutableListOf<Boolean>()

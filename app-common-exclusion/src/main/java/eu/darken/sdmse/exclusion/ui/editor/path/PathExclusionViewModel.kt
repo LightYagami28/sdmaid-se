@@ -39,7 +39,6 @@ class PathExclusionViewModel @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
     private val navCtrl: NavigationController,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private data class RouteArgs(val exclusionId: String?, val initial: PathExclusionEditorOptions?)

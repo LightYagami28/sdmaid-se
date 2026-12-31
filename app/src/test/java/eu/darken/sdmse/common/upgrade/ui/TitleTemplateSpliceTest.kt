@@ -15,7 +15,6 @@ import testhelpers.BaseTest
  * highlight sitting on the wrong word.
  */
 class TitleTemplateSpliceTest : BaseTest() {
-
     private val qualifierColor = Color.Red
 
     private val name = AnnotatedString("SD Maid SE")

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SizeBarRatioTest : BaseTest() {
-
     @Test
     fun `ratio is itemSize divided by maxSiblingSize`() {
         val ratio = computeSizeBarRatio(itemSize = 30L, maxSiblingSize = 54L)

@@ -21,7 +21,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class SqueezerSettingsViewModelTest : BaseTest() {
-
     private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =
         mockk<DataStoreValue<T>>().apply {
             every { this@apply.flow } returns flow

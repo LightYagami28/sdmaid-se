@@ -13,7 +13,6 @@ import javax.inject.Singleton
 class SchedulerTaskFactoryImpl @Inject constructor(
     private val schedulerSettings: SchedulerSettings,
 ) : SchedulerTaskFactory {
-
     override suspend fun createTasks(
         scheduleId: String,
         enabledTools: Set<SDMTool.Type>,

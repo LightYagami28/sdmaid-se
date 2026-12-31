@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class StorageIdTest : BaseTest() {
-
     @Test
     fun `null fsUuid returns null`() {
         StorageId.parseVolumeUuid(null).shouldBeNull()

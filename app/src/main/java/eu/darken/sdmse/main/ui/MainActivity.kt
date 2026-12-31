@@ -73,7 +73,6 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
     private val vm: MainViewModel by viewModels()
 
     @Inject lateinit var curriculumVitae: CurriculumVitae

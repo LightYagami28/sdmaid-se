@@ -16,7 +16,6 @@ import javax.inject.Inject
 class DalvikClutterCheck @Inject constructor(
     private val clutterRepo: ClutterRepo,
 ) : DalvikCheck {
-
     suspend fun process(areaInfo: AreaInfo): DalvikCheck.Result {
         val dirName: String = areaInfo.prefixFreeSegments.first()
         val matches = clutterRepo.match(areaInfo.type, listOf(dirName))

@@ -16,7 +16,6 @@ import testhelpers.BaseTest
  * never reach the hero from a real scan but the property must still not crash or over-count.
  */
 class DuplicateRedundantCountTest : BaseTest() {
-
     private fun mockChecksumDupe(id: String, size: Long = 1L): ChecksumDuplicate = mockk {
         every { identifier } returns Duplicate.Id(id)
         every { this@mockk.size } returns size

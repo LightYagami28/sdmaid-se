@@ -50,7 +50,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * DOWN from the bar buttons jumps back into the grid. Mid-list UP must keep navigating cards.
  */
 class DashboardScreenDpadWrapTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val settingsLabel get() = context.getString(CommonR.string.general_settings_title)
     private val upgradeLabel get() = context.getString(R.string.upgrades_dashcard_upgrade_action)

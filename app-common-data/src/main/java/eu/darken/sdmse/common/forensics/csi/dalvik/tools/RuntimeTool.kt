@@ -9,7 +9,6 @@ import javax.inject.Singleton
 
 @Singleton
 class RuntimeTool @Inject constructor() {
-
     private val mutex = Mutex()
     private var _cache: Info? = null
 

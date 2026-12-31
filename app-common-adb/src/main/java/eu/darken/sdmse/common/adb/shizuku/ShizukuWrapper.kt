@@ -27,7 +27,6 @@ class ShizukuWrapper @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val gateway: PorterGateway,
 ) {
-
     /**
      * Packages that declare a manager permission of EITHER family, in [ALL_MANAGER_PERMISSIONS] order.
      *

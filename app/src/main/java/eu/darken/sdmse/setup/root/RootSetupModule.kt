@@ -31,7 +31,6 @@ class RootSetupModule @Inject constructor(
     private val rootManager: RootManager,
     private val dataAreaManager: DataAreaManager,
 ) : SetupModule {
-
     // Last known concrete Result, kept so re-subscription (e.g. returning to the dashboard) can emit it
     // immediately instead of regressing to Loading and flickering the setup card while the availability
     // probe re-runs (acquiring the root host can cold-bind a su session). Only ever holds a real Result.

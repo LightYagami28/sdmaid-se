@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class FileTypeFilterTest : BaseTest() {
-
     @Test
     fun `empty filter matches all extensions`() {
         val filter = FileTypeFilter.EMPTY

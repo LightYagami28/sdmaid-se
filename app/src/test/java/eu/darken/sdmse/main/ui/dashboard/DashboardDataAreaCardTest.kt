@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DashboardDataAreaCardTest : BaseTest() {
-
     private val area = DataArea(
         path = LocalPath.build("storage", "emulated", "0"),
         type = DataArea.Type.SDCARD,

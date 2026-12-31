@@ -18,7 +18,6 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 
 class LocalPathExtensionsTest : BaseTest() {
-
     @Test fun `test chunking`() {
         val parent = LocalPath.build("/the/parent")
         val child = LocalPath.build("/the/parent/has/a/child")

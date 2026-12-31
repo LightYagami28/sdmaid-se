@@ -27,7 +27,6 @@ class UninstallWatcherNotifications @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
 ) : WatcherNotifications {
-
     private val builder: NotificationCompat.Builder by lazy {
         val openIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val openPi = openIntent?.let {

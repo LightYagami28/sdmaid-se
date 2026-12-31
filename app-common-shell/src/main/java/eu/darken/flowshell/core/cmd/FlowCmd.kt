@@ -5,7 +5,6 @@ import eu.darken.flowshell.core.process.FlowProcess
 data class FlowCmd(
     val instructions: List<String>,
 ) {
-
     constructor(vararg instrs: String) : this(instrs.toList())
 
     data class Result(

@@ -13,7 +13,6 @@ import javax.inject.Inject
 class HyperOsLabels @Inject constructor(
     private val aospLabels: AOSPLabels,
 ) : AppControlLabelSource {
-
     fun getForceStopButtonDynamic(acsContext: AutomationExplorer.Context): Set<String> {
         val labels = mutableSetOf<String>()
         // `menu_item_force_stop` is the actual SecurityCenter key; `force_stop` doesn't exist there

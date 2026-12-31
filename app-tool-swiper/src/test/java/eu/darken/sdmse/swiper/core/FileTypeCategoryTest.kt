@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class FileTypeCategoryTest : BaseTest() {
-
     @Test
     fun `fromExtension returns correct category for known extensions`() {
         FileTypeCategory.fromExtension("jpg") shouldBe FileTypeCategory.IMAGES

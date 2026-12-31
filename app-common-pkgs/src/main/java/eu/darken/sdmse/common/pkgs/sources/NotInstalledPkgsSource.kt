@@ -45,7 +45,6 @@ class NotInstalledPkgsSource @Inject constructor(
     private val adbManager: AdbManager,
     private val userManager: UserManager2,
 ) : PkgDataSource {
-
     private val targetFlags = MATCH_ARCHIVED_PACKAGES or PackageManager.MATCH_UNINSTALLED_PACKAGES.toLong()
     private val cachedZeroFlagPkgs = mutableMapOf<UserHandle2, Set<PackageInfo>>()
 

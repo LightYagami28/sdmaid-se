@@ -43,7 +43,6 @@ class AdbHostLauncher @Inject constructor(
     private val seam: AdbHostLauncherSeam,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     fun <Service : IInterface, Host : AdbConnection> createConnection(
         serviceClass: KClass<Service>,
         hostClass: KClass<Host>,

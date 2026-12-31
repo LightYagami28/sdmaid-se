@@ -8,7 +8,6 @@ import testhelpers.json.toComparableJson
 import java.util.Locale
 
 class LocaleAdapterTest : BaseTest() {
-
     private val json = SerializationCommonModule().json()
 
     @Serializable

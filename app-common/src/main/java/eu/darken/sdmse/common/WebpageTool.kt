@@ -18,7 +18,6 @@ import javax.inject.Inject
 class WebpageTool @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     // Returns whether an activity was actually started, so callers that gate behaviour on the page
     // having opened (e.g. the FOSS sponsor unlock heuristic) don't fire when no browser handled it.
     fun open(address: String): Boolean = open(context, address)

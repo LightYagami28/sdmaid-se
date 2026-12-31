@@ -19,7 +19,6 @@ class InputInjector @Inject constructor(
     private val rootManager: RootManager,
     private val shellOps: ShellOps,
 ) {
-
     sealed class Event(
         val command: String,
         val delayAfter: Long = 100L,

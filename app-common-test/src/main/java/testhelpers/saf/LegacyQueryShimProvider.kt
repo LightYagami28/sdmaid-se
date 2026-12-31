@@ -32,7 +32,6 @@ import eu.darken.sdmse.common.files.saf.SAFDocFile
  * implements as final + throwing).
  */
 class LegacyQueryShimProvider : ContentProvider() {
-
     override fun onCreate(): Boolean = true
 
     @Suppress("DEPRECATION")

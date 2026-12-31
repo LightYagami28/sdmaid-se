@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DuplicateTypeCheckTest : BaseTest() {
-
     private val dupeChecksum = mockk<Duplicate>().apply {
         every { type } returns Duplicate.Type.CHECKSUM
     }

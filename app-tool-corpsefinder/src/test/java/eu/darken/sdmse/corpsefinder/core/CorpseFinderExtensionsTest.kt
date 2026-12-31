@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CorpseFinderExtensionsTest : BaseTest() {
-
     @Test
     fun `hasData is false when Data is null`() {
         val data: CorpseFinder.Data? = null

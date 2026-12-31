@@ -33,7 +33,6 @@ class DataAreaManager @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
     private val areaFactory: DataAreaFactory,
 ) {
-
     private val refreshTrigger = MutableStateFlow(0L)
     private val _internalStateCache = MutableStateFlow<State?>(null)
     val latestState: Flow<State?> = _internalStateCache

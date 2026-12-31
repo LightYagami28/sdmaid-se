@@ -25,7 +25,6 @@ import testhelpers.BaseTest
 
 @ExtendWith(MockKExtension::class)
 class GuidedTourControllerTest : BaseTest() {
-
     @MockK lateinit var generalSettings: GeneralSettings
 
     private lateinit var prefsFlow: MutableStateFlow<TourPreferences>

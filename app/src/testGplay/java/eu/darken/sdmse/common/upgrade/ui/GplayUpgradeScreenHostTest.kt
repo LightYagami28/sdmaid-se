@@ -31,7 +31,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class GplayUpgradeScreenHostTest : BaseTest() {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 

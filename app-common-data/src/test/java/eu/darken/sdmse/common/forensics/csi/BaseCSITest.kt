@@ -33,7 +33,6 @@ import org.junit.jupiter.api.BeforeEach
 import testhelpers.BaseTest
 
 abstract class BaseCSITest : BaseTest() {
-
     @MockK lateinit var pkgRepo: PkgRepo
     @MockK lateinit var areaManager: DataAreaManager
     @MockK lateinit var clutterRepo: ClutterRepo

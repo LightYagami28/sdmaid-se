@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ClusterElementBuilderTest : BaseTest() {
-
     private fun mockChecksum(id: String, parent: List<String> = listOf("storage"), name: String = id): ChecksumDuplicate {
         val segments = parent + name
         val mockPath = mockk<APath> {

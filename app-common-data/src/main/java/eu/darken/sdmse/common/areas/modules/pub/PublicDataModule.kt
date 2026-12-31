@@ -38,7 +38,6 @@ class PublicDataModule @Inject constructor(
     private val adbManager: AdbManager,
     private val rootManager: RootManager,
 ) : DataAreaModule {
-
     override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {
         val sdcardAreas = firstPass.filter { it.type == DataArea.Type.SDCARD }
 

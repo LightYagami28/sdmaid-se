@@ -12,7 +12,6 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class UnarchiveReceiver : BroadcastReceiver() {
-
     @Inject lateinit var unarchiveManager: UnarchiveManager
 
     override fun onReceive(context: Context, intent: Intent) {

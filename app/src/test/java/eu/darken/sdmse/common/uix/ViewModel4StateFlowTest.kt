@@ -24,7 +24,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class ViewModel4StateFlowTest : BaseTest() {
-
     private val testDispatcher = StandardTestDispatcher()
 
     @BeforeEach

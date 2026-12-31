@@ -8,7 +8,6 @@ import kotlinx.coroutines.CoroutineScope
 abstract class AutomationModule(
     val host: AutomationHost
 ) : Progress.Client {
-
     val context: Context get() = host.service
 
     val service: AccessibilityService get() = host.service

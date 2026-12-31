@@ -61,7 +61,6 @@ class CustomFilterEditorViewModel @Inject constructor(
     private val filterFactory: CustomFilter.Factory,
     private val settings: SystemCleanerSettings,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val routeFlow = MutableStateFlow<CustomFilterEditorRoute?>(null)
 
     /** Set the route exactly once. Subsequent calls are no-ops so recompositions don't reset state. */

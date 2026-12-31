@@ -45,7 +45,6 @@ import java.util.zip.ZipInputStream
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AppExporterTest : BaseTest() {
-
     private val mimeTypeTool = MimeTypeTool()
     private val json = Json {
         ignoreUnknownKeys = true

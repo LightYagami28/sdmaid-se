@@ -23,7 +23,6 @@ import testhelpers.json.toComparableJson
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class SAFPathTest : BaseTest() {
-
     val testUri = "content://com.android.externalstorage.documents/tree/primary%3Asafstor"
 
     private val json = SerializationIOModule().json()

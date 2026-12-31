@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CorpseFinderListTourTest : BaseTest() {
-
     @Test
     fun `definition is a centerless intro followed by the corpse-row step`() {
         val def = CorpseFinderListTour.definition()

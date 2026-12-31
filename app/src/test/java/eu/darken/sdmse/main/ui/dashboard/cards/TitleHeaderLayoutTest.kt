@@ -31,7 +31,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * card, and an optional badge. Robolectric's stub text metrics never enter into it.
  */
 class TitleHeaderLayoutTest : BaseComposeRobolectricTest() {
-
     private fun setLayout(
         width: Dp = CARD_WIDTH,
         withBadge: Boolean = false,

@@ -26,7 +26,6 @@ import java.time.Instant
 class FileOpsClient @AssistedInject constructor(
     @Assisted private val fileOpsConnection: FileOpsConnection
 ) : IpcClientModule {
-
     /**
      * Doesn't run into IPC buffer overflows on large directories.
      * The IPC stream is only opened once the flow is collected.

@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.TestACSNodeInfo
 
 class OxygenOSSpecsTest : BaseAppCleanerSpecTest<OxygenOSSpecs, OxygenOSLabels>() {
-
     override val romType = RomType.OXYGENOS
 
     override fun createLabels(): OxygenOSLabels = mockk()

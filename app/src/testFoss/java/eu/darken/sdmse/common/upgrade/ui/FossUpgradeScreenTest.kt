@@ -23,7 +23,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 class FossUpgradeScreenTest : BaseComposeRobolectricTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

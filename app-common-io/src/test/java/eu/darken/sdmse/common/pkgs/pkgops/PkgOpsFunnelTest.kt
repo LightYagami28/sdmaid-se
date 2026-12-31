@@ -30,7 +30,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class PkgOpsFunnelTest : BaseTest() {
-
     private val testPkgId = "test.pkg".toPkgId()
     private val testUser = UserHandle2(0)
 

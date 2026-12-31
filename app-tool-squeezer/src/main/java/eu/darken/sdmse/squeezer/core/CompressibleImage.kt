@@ -55,7 +55,6 @@ data class CompressibleImage(
     /** Over the encoder's size ceiling, so the re-encode also halves the resolution. */
     val willDownscale: Boolean = false,
 ) : CompressibleMedia {
-
     val isJpeg: Boolean
         get() = mimeType == MIME_TYPE_JPEG
 

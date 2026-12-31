@@ -20,7 +20,6 @@ import testhelpers.BaseTest
 import java.nio.file.Path
 
 class DataStoreValueTest : BaseTest() {
-
     @Test
     fun `reading and writing strings`(@TempDir tempDir: Path) = runTest {
         val testStore = PreferenceDataStoreFactory.create(

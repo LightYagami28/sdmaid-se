@@ -10,7 +10,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableKotlinxJson
 
 class CorpseFinderRoutesSerializationTest : BaseTest() {
-
     private val json = Json
 
     private val testPath = LocalPath.build("/storage/emulated/0/Android/data/com.test")

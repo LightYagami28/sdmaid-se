@@ -34,7 +34,6 @@ class ScheduleItemViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val schedulerManager: SchedulerManager,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val scheduleIdFlow = MutableStateFlow<String?>(null)
     private val draft = MutableStateFlow<FormDraft?>(null)
     private val isCreateMode = MutableStateFlow<Boolean?>(null)

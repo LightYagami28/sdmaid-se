@@ -14,7 +14,6 @@ import javax.inject.Singleton
 class CorpseFinderSettings @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_corpsefinder")
 
     val dataStore: DataStore<Preferences>

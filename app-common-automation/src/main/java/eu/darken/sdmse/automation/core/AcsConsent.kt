@@ -23,7 +23,6 @@ class AcsConsent(
     source: Flow<Boolean?>,
     scope: CoroutineScope,
 ) {
-
     /** The stored consent can legitimately be `null`, so "not loaded yet" needs its own wrapper level. */
     data class Cached(val consent: Boolean?)
 

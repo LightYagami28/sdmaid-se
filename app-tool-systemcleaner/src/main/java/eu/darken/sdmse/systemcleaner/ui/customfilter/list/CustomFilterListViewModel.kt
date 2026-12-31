@@ -41,7 +41,6 @@ class CustomFilterListViewModel @Inject constructor(
     private val upgradeRepo: UpgradeRepo,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     val state: StateFlow<State> = combine(

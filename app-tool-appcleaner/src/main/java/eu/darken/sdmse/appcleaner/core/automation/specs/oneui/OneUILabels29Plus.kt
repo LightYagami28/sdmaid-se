@@ -10,7 +10,6 @@ import javax.inject.Inject
 class OneUILabels29Plus @Inject constructor(
     private val oneUILabels14Plus: OneUILabels14Plus,
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("storage_settings"))

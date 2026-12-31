@@ -22,7 +22,6 @@ import javax.inject.Inject
 class FileToPkgCheck @Inject constructor(
     private val pkgRepo: PkgRepo,
 ) : AppSourceCheck {
-
     override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
         val pkgId = CODESOURCE_FILE.matchEntire(areaInfo.file.name)
             ?.groupValues?.get(1)

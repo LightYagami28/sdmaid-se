@@ -41,7 +41,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class AppCleanerListViewModelTest : BaseTest() {
-
     private fun installId(pkgName: String): InstallId =
         InstallId(pkgId = Pkg.Id(name = pkgName), userHandle = UserHandle2(handleId = 0))
 

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AutomationCompatibilityExceptionTest : BaseTest() {
-
     @Test
     fun `without the ADB suggestion there is no setup action`() {
         val error = AutomationCompatibilityException().getLocalizedError()

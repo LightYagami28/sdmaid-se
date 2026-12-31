@@ -52,7 +52,6 @@ class PkgOpsHost @Inject constructor(
     private val sharedShell: SharedShell,
     private val processScanner: ProcessScanner,
 ) : PkgOpsConnection.Stub(), IpcHostModule {
-
     private val pm: PackageManager
         get() = context.packageManager
 

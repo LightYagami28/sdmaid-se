@@ -17,7 +17,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class LeaveCancelGuardTest : BaseTest() {
-
     private val home = setOf("com.android.tv.launcher", "com.google.android.tvlauncher")
     private val launcher: Pkg.Id = "com.android.tv.launcher".toPkgId()
     private val settings: Pkg.Id = "com.android.tv.settings".toPkgId()

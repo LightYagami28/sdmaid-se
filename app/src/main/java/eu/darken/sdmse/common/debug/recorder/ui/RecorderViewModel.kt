@@ -51,7 +51,6 @@ class RecorderViewModel @Inject constructor(
     private val debugLogZipper: DebugLogZipper,
     generalSettings: GeneralSettings,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val sessionId = SessionId(
         handle.get<String>(RecorderActivity.EXTRA_SESSION_ID)
             ?: throw IllegalStateException("No session ID provided")

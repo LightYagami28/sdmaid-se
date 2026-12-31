@@ -21,7 +21,6 @@ import javax.inject.Inject
 class PortableCSI @Inject constructor(
     private val areaManager: DataAreaManager,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.PORTABLE
 
     override suspend fun identifyArea(target: APath): AreaInfo? = areaManager.currentAreas()

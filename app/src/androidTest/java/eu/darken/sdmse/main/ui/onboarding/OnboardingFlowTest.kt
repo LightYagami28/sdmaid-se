@@ -15,7 +15,6 @@ import eu.darken.sdmse.common.R as CommonR
 
 @RunWith(AndroidJUnit4::class)
 class OnboardingFlowTest : BaseAppFlowTest() {
-
     @Test
     fun freshInstallWalksOnboardingIntoSetup() {
         ActivityScenario.launch(MainActivity::class.java).use {

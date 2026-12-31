@@ -49,7 +49,6 @@ class Archiver @Inject constructor(
     private val automation: AutomationSubmitter,
     @SetupBinding(SetupModule.Type.AUTOMATION) private val automationSetupModule: SetupModule,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
     suspend fun archive(app: AppInfo) {

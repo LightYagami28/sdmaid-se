@@ -16,7 +16,6 @@ import javax.inject.Inject
 class AppSourceClutterCheck @Inject constructor(
     private val clutterRepo: ClutterRepo,
 ) : AppSourceCheck {
-
     override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
         val dirName: String = areaInfo.prefixFreeSegments.first()
         val matches = clutterRepo.match(areaInfo.type, listOf(dirName))

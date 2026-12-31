@@ -8,7 +8,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableJson
 
 class AnimationStateTest : BaseTest() {
-
     private val json: Json = SerializationAppModule().json()
 
     @Test

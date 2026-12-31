@@ -8,7 +8,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SdmWholeScopeActionsTest : BaseComposeRobolectricTest() {
-
     private fun setActions(enabled: Boolean) {
         composeRule.setContent {
             PreviewWrapper {

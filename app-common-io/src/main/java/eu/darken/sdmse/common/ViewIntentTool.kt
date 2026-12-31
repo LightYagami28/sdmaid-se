@@ -25,7 +25,6 @@ class ViewIntentTool @Inject constructor(
     private val mimeTypeTool: MimeTypeTool,
     private val pathMapper: PathMapper,
 ) {
-
     suspend fun create(lookup: APathLookup<*>): Intent? {
         log(TAG) { "create(): Creating intent for $lookup" }
 

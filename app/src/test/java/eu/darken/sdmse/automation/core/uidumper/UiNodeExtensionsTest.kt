@@ -13,7 +13,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class UiNodeExtensionsTest : BaseTest() {
-
     private fun createNode(
         text: String? = null,
         contentDesc: String? = null,

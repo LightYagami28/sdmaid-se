@@ -52,7 +52,6 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class GplayUpgradeViewModelTest : BaseTest() {
-
     private val testDispatcher = StandardTestDispatcher()
 
     @Before

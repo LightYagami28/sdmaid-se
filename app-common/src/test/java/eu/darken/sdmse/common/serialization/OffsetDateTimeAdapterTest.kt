@@ -9,7 +9,6 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
 class OffsetDateTimeAdapterTest : BaseTest() {
-
     private val json = SerializationCommonModule().json()
 
     @Serializable

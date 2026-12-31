@@ -33,7 +33,6 @@ class PublicMediaModule @Inject constructor(
     private val storageEnv: StorageEnvironment,
     private val userManager2: UserManager2,
 ) : DataAreaModule {
-
     override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {
         val areas = mutableSetOf<DataArea>()
 

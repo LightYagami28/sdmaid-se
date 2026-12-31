@@ -29,7 +29,6 @@ class NotificationSetupModule @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
     @ApplicationContext private val context: Context,
 ) : SetupModule {
-
     private val refreshTrigger = MutableStateFlow(rngString)
     override val state: Flow<SetupModule.State> = refreshTrigger
         .mapLatest {

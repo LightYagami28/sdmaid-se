@@ -21,7 +21,6 @@ import testhelpers.coroutine.runTest2
 import javax.inject.Provider
 
 class PurchaseAckSchedulerTest : BaseTest() {
-
     // The enqueue is awaited: hand back an already-settled future so await() takes its fast path.
     private val enqueueFuture = mockk<ListenableFuture<Operation.State.SUCCESS>>().apply {
         every { isDone } returns true

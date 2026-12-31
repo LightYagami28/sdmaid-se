@@ -23,7 +23,6 @@ import testhelpers.coroutine.runTest2
 
 @ExtendWith(MockKExtension::class)
 class DataAreasViewModelTest : BaseTest() {
-
     @MockK lateinit var dataAreaManager: DataAreaManager
     @MockK lateinit var taskManager: TaskManager
     @MockK lateinit var webpageTool: WebpageTool

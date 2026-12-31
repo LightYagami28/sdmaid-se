@@ -37,7 +37,6 @@ import java.time.Duration
  */
 @OptIn(ExperimentalTestApi::class)
 class DpadFieldEscapeTest : BaseComposeRobolectricTest() {
-
     private val aboveTag = "above"
     private val belowTag = "below"
 

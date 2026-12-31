@@ -85,7 +85,6 @@ class AppActionViewModel @Inject constructor(
     private val userManager2: UserManager2,
     private val apkHasher: ApkHasher,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     // Bound by the host via [setInstallId] (Picker-style entry-arg binding).
     // SavedStateHandle.toRoute<>() is unreliable for non-nullable serializable args under Nav3 —
     // see project memory `feedback_nav3_route_binding`.

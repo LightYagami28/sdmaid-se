@@ -11,7 +11,6 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 class FingerprintCalculatorTest : BaseTest() {
-
     private fun create() = FingerprintCalculator(SimpleFFT())
 
     private fun generateSineWave(

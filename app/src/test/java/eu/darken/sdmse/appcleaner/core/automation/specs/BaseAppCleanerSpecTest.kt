@@ -52,7 +52,6 @@ import kotlin.time.ComparableTimeMark
  * ```
  */
 abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : BaseTest() {
-
     // Common mocks - available to all spec tests
     protected lateinit var ipcFunnel: IPCFunnel
     protected lateinit var deviceDetective: DeviceDetective

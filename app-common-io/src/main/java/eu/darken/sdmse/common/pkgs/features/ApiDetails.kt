@@ -4,7 +4,6 @@ import android.os.Build
 import eu.darken.sdmse.common.hasApiLevel
 
 interface ApiDetails : PkgInfo {
-
     val apiTargetLevel: Int?
         get() = applicationInfo?.targetSdkVersion
 

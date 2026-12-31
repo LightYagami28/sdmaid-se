@@ -13,7 +13,6 @@ data class BillingData(
     val purchases: Collection<Purchase>,
     val pendingPurchases: Collection<Purchase> = emptyList(),
 ) {
-
     companion object {
         // The one place raw Play data becomes a BillingData: splitting here (instead of at each
         // consumer) is what keeps "pending never grants Pro" a property of the type. Anything

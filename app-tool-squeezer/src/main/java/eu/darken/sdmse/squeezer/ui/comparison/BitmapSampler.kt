@@ -9,7 +9,6 @@ import java.io.File
 import java.io.IOException
 
 object BitmapSampler {
-
     private val TAG = logTag("Squeezer", "BitmapSampler")
     private const val MAX_DIMENSION = 2048
 

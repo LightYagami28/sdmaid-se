@@ -10,7 +10,6 @@ import androidx.core.graphics.createBitmap
 
 @Reusable
 class TextPreviewRenderer @Inject constructor() {
-
     fun render(
         text: String,
         width: Int,

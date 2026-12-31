@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AnalyzerStorageTourTest : BaseTest() {
-
     @Test
     fun `definition has a centerless intro followed by the storage-card step`() {
         val def = AnalyzerStorageTour.definition()

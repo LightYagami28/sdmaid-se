@@ -32,7 +32,6 @@ import eu.darken.sdmse.common.R as CommonR
 
 @RunWith(AndroidJUnit4::class)
 class StorageCleanupFlowTest : BaseAppFlowTest() {
-
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val pkg: String get() = context.packageName
     private val plantFile = Paths.get(PLANT_FILE)

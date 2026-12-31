@@ -61,7 +61,6 @@ import java.util.UUID
  * "freed" chip opens that tool's report (or the reports list when no report is resolvable).
  */
 internal class DashboardHeroToolRoutingTest : BaseTest() {
-
     private fun TestScope.harness(statsRepo: StatsRepo): DashboardViewModel {
         val taskManager = mockk<TaskManager>(relaxed = true).apply {
             every { state } returns MutableStateFlow(TaskSubmitter.State())

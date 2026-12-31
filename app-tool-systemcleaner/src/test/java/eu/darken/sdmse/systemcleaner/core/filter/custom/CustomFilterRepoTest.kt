@@ -21,7 +21,6 @@ import java.time.Instant
 import java.util.UUID
 
 class CustomFilterRepoTest : BaseTest() {
-
     private lateinit var tempDir: File
 
     @BeforeEach

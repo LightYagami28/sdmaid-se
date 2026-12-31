@@ -41,7 +41,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class SystemCrawlerTest : BaseTest() {
-
     private val keepAliveScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     private val areaManager: DataAreaManager = mockk()

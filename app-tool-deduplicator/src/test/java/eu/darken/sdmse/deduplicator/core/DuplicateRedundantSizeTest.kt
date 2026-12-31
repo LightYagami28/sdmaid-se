@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DuplicateRedundantSizeTest : BaseTest() {
-
     private fun mockChecksumDupe(id: String, size: Long): ChecksumDuplicate = mockk {
         every { identifier } returns Duplicate.Id(id)
         every { this@mockk.size } returns size

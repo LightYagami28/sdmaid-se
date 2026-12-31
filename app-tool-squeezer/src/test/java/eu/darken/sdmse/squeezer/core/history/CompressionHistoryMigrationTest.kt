@@ -14,7 +14,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class CompressionHistoryMigrationTest : BaseTest() {
-
     @get:Rule
     val helper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),

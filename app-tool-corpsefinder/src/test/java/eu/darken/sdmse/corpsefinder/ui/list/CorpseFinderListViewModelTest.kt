@@ -38,7 +38,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class CorpseFinderListViewModelTest : BaseTest() {
-
     private fun corpse(name: String, size: Long): Corpse = previewCorpse(
         lookup = previewLocalPathLookup(
             pathSegments = arrayOf("storage", "emulated", "0", "Android", "data", name),

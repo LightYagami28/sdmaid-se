@@ -19,7 +19,6 @@ import eu.darken.sdmse.common.theming.SdmSeTheme
 
 @AndroidEntryPoint
 class RecorderActivity : ComponentActivity() {
-
     private val vm: RecorderViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {

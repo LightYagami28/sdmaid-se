@@ -22,7 +22,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class CurriculumVitaeProHistoryTest : BaseTest() {
-
     // One test method on purpose: DataStore forbids two active instances on the same file, and
     // CurriculumVitae is a @Singleton in production.
     @Test

@@ -42,7 +42,6 @@ class OneTapCleaner @Inject constructor(
     private val upgradeRepo: UpgradeRepo,
     private val oneTapRunGuard: OneTapRunGuard,
 ) {
-
     sealed interface Outcome {
         /** Not a Pro user — the caller should route to the upgrade screen. */
         data object NotPro : Outcome

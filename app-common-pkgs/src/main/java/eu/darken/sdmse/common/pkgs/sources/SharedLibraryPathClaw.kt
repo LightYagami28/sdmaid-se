@@ -17,7 +17,6 @@ import javax.inject.Inject
  */
 @Reusable
 class SharedLibraryPathClaw @Inject constructor() {
-
     fun clawOutPath(libraryInfo: SharedLibraryInfo): LocalPath? {
         val rawParcel = try {
             val parcel = Parcel.obtain().apply {

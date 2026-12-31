@@ -12,7 +12,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class CustomFilterExtensionsTest : BaseTest() {
-
     private class Harness(
         val settings: SystemCleanerSettings,
         val enabledValue: eu.darken.sdmse.common.datastore.DataStoreValue<Set<String>>,

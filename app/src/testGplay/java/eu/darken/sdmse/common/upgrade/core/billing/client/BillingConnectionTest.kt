@@ -45,7 +45,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class BillingConnectionTest : BaseTest() {
-
     @BeforeEach
     fun setup() {
         // launchBillingFlow() hops to the main thread (documented BillingClient contract) --

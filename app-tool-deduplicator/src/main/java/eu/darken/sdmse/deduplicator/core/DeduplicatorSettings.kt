@@ -25,7 +25,6 @@ class DeduplicatorSettings @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_deduplicator")
 
     val dataStore: DataStore<Preferences>

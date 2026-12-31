@@ -49,7 +49,6 @@ private fun Intent.targetIntent(): Intent = getParcelableExtra<Intent>(Intent.EX
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ViewIntentToolTest : BaseTest() {
-
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val pathMapper = mockk<PathMapper>()
     private val subject = ViewIntentTool(

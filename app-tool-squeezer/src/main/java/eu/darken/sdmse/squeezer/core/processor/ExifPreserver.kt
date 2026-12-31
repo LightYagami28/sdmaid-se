@@ -12,7 +12,6 @@ import javax.inject.Inject
 
 @Reusable
 class ExifPreserver @Inject constructor() {
-
     data class GpsCoords(
         val lat: Double,
         val lon: Double,

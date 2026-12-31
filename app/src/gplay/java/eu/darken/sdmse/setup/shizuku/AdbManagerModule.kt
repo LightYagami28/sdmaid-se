@@ -9,7 +9,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class AdbManagerModule {
-
     @Binds
     @Singleton
     abstract fun installGuide(guide: GplayAdbManagerInstallGuide): AdbManagerInstallGuide

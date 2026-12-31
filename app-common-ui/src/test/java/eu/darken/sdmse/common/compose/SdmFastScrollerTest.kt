@@ -29,7 +29,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SdmFastScrollerTest : BaseComposeRobolectricTest() {
-
     private val cd = "Fast scroller"
 
     @Composable

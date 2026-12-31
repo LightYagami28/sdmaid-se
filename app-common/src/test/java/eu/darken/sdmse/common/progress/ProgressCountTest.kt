@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ProgressCountTest : BaseTest() {
-
     private val context = mockk<Context>(relaxed = true)
 
     @Test

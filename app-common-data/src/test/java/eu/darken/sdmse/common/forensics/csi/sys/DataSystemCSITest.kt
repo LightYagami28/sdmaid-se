@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class DataSystemCSITest : BaseCSITest() {
-
     private val baseDataPath1 = LocalPath.build("/data")
     private val baseDataPath2 = LocalPath.build("/mnt/expand", rngString)
 

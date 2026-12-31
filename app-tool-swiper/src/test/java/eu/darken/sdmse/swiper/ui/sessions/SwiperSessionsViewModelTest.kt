@@ -49,7 +49,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class SwiperSessionsViewModelTest : BaseTest() {
-
     private fun session(
         id: String = "session-1",
         sourcePaths: List<APath> = listOf(LocalPath.build("storage", "emulated", "0", "DCIM")),

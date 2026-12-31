@@ -61,7 +61,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class AppControlListViewModelTest : BaseTest() {
-
     // ─────────────────────────── helpers ───────────────────────────
 
     private val systemUserHandle = UserHandle2(handleId = 0)

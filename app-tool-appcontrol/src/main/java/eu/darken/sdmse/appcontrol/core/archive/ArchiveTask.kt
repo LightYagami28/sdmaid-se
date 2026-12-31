@@ -15,7 +15,6 @@ import kotlinx.parcelize.Parcelize
 data class ArchiveTask(
     val targets: Set<InstallId> = emptySet(),
 ) : AppControlTask, Reportable {
-
     @Parcelize
     data class Result(
         val success: Set<InstallId>,

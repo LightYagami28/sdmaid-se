@@ -31,7 +31,6 @@ class MemoryMonitor @Inject constructor(
     @ApplicationContext private val context: Context,
     @AppScope private val appScope: CoroutineScope,
 ) : ComponentCallbacks2 {
-
     private val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     private val runtime = Runtime.getRuntime()
 

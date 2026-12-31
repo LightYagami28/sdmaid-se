@@ -32,7 +32,6 @@ import testhelpers.coroutine.runTest2
 import testhelpers.flow.test
 
 class RootManagerTest : BaseTest() {
-
     private val context: Context = mockk(relaxed = true)
     private val serviceClient: RootServiceClient = mockk()
     private val settings: RootSettings = mockk()

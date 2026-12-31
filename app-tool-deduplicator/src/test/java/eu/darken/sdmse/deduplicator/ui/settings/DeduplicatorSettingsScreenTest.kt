@@ -14,7 +14,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class DeduplicatorSettingsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setSettingsScreen(
         state: DeduplicatorSettingsViewModel.State = DeduplicatorSettingsViewModel.State(),
         onAllowDeleteAllChanged: (Boolean) -> Unit = {},

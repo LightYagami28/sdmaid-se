@@ -26,7 +26,6 @@ import java.io.IOException
 import java.security.MessageDigest
 
 class ApkHasherTest : BaseTest() {
-
     private val chunk = Zipper.BUFFER
     private val testDir = File(IO_TEST_BASEDIR, "apk-hasher")
     private val unreadable = mutableSetOf<String>()

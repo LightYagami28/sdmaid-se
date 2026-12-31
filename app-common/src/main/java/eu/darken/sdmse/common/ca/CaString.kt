@@ -18,7 +18,6 @@ interface CaString {
 }
 
 internal class CachedCaString(val resolv: (Context) -> String) : CaString {
-
     private lateinit var cache: String
 
     override fun get(context: Context): String {

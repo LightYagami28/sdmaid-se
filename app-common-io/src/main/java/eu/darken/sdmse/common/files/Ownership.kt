@@ -9,7 +9,6 @@ data class Ownership(
     val userName: String? = null,
     val groupName: String? = null
 ) : Parcelable {
-
     constructor(userId: Int, groupId: Int, userName: String? = null, groupName: String? = null)
             : this(userId.toLong(), groupId.toLong(), userName, groupName)
 

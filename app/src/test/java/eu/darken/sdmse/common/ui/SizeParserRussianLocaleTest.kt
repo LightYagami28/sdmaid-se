@@ -13,7 +13,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class, qualifiers = "ru")
 class SizeParserRussianLocaleTest : BaseTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

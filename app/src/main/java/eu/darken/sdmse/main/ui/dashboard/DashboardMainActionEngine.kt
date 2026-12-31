@@ -97,7 +97,6 @@ class DashboardMainActionEngine(
      */
     private val onStateError: (Throwable) -> Unit,
 ) {
-
     /** Cold per-setting combine; [oneClickOptionsState] is the single shared collection of it. */
     private val oneClickOptions: Flow<OneClickOptionsState> = combine(
         generalSettings.oneClickCorpseFinderEnabled.flow,

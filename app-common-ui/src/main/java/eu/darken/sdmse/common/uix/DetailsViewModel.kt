@@ -50,7 +50,6 @@ abstract class PagedDetailsViewModel<TRoute, TId>(
     dispatcherProvider: DispatcherProvider,
     tag: String,
 ) : ViewModel4(dispatcherProvider, tag = tag) {
-
     private val _routeFlow = MutableStateFlow<TRoute?>(null)
     protected val routeFlow: StateFlow<TRoute?> = _routeFlow
 

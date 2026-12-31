@@ -48,7 +48,6 @@ import testhelpers.coroutine.runTest2
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AppScanTest : BaseTest() {
-
     // AppScan owns a SharedResource.createKeepAlive(...) and adopts pkgOps' resource as a child,
     // so both need a scope that outlives the individual test coroutine. Mirrors AppControlTest.
     private val keepAliveScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

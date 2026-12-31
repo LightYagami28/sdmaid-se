@@ -23,7 +23,6 @@ class TaskResultNotifications @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
 ) {
-
     private val openPendingIntent: PendingIntent by lazy {
         val openIntent = Intent(context, MainActivity::class.java)
         PendingIntent.getActivity(

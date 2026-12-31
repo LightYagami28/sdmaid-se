@@ -26,7 +26,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class AnalyzerSettingsViewModelTest : BaseTest() {
-
     private val capacity = 128_000_000_000L
 
     private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =

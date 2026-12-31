@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DirectApkCheckTest : BaseTest() {
-
     @MockK lateinit var pkgOps: PkgOps
 
     @BeforeEach fun setup() {

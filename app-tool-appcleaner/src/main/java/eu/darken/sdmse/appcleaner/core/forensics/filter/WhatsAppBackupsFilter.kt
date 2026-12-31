@@ -31,7 +31,6 @@ import javax.inject.Provider
 class WhatsAppBackupsFilter @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseExpendablesFilter() {
-
     override suspend fun initialize() {
         log(TAG) { "initialize()" }
     }

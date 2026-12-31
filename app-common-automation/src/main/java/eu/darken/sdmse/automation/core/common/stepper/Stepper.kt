@@ -46,7 +46,6 @@ import kotlin.time.TimeSource
 class Stepper @Inject constructor(
     private val screenState: ScreenState,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(
         Progress.Data(primary = eu.darken.sdmse.common.R.string.general_progress_preparing.toCaString())
     )

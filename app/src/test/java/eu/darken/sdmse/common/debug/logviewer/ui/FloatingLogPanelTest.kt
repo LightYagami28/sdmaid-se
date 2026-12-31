@@ -17,7 +17,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import eu.darken.sdmse.common.R as CommonR
 
 class FloatingLogPanelTest : BaseComposeRobolectricTest() {
-
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private fun str(id: Int) = context.getString(id)
 

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class NestingCheckTest : BaseTest() {
-
     private fun create() = NestingCheck()
 
     private val dupeShallow = mockk<Duplicate>().apply {

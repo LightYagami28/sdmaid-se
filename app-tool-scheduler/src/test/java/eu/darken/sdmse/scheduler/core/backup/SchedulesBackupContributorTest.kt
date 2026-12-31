@@ -18,7 +18,6 @@ import testhelpers.BaseTest
 import java.time.Duration
 
 class SchedulesBackupContributorTest : BaseTest() {
-
     private val storage = mockk<ScheduleStorage>()
     private val manager = mockk<SchedulerManager>(relaxed = true)
     private val json = Json

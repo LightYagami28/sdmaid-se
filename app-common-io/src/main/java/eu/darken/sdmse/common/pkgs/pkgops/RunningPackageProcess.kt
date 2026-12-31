@@ -19,7 +19,6 @@ import javax.inject.Inject
 class ProcessScanner @Inject constructor(
     private val sharedShell: SharedShell,
 ) {
-
     suspend fun getRunningPackages(): List<PkgProcess> = sharedShell.useRes { shell ->
         val result = FlowCmd("ps -A | grep -E 'u[0-9]+_a[0-9]+'").execute(shell)
         if (!result.isSuccessful) {

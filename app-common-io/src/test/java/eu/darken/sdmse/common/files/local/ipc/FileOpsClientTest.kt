@@ -42,7 +42,6 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class FileOpsClientTest : BaseTest() {
-
     private fun path(name: String) = LocalPath.build("test", name)
 
     private fun lookup(name: String) = LocalPathLookup(

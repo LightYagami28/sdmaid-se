@@ -10,7 +10,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class GeneralSettingsScreenTourRowTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `Reset guided tours row is visible and click invokes the lambda`() {
         var invoked = 0

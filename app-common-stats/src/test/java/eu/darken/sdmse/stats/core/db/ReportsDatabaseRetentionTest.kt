@@ -33,7 +33,6 @@ import java.time.temporal.ChronoUnit
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ReportsDatabaseRetentionTest : BaseTest() {
-
     private lateinit var context: Context
     private lateinit var appScope: CoroutineScope
     private lateinit var database: ReportsDatabase

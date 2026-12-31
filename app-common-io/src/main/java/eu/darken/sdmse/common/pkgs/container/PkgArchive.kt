@@ -19,7 +19,6 @@ data class PkgArchive(
     override val id: Pkg.Id,
     override val packageInfo: PackageInfo
 ) : PkgInfo, PermissionDetails {
-
     override val label: CaString = caString { context ->
         context.packageManager.getLabel2(id)?.let { return@caString it }
 

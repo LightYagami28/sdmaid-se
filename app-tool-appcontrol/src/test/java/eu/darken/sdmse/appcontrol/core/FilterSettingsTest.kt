@@ -8,7 +8,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableJson
 
 class FilterSettingsTest : BaseTest() {
-
     private val json: Json = SerializationIOModule().json()
 
     @Test

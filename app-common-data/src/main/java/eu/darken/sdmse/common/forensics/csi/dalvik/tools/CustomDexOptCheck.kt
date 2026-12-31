@@ -14,7 +14,6 @@ import javax.inject.Inject
 class CustomDexOptCheck @Inject constructor(
     private val pkgRepo: PkgRepo,
 ) : DalvikCheck {
-
     suspend fun check(
         areaInfo: AreaInfo,
     ): Pair<DalvikCheck.Result, LocalPath?> {

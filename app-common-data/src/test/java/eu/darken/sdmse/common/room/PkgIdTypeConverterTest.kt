@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PkgIdTypeConverterTest : BaseTest() {
-
     private val converter = PkgIdTypeConverter()
 
     @Test

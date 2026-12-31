@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AppCleanerSearchMatcherTest : BaseTest() {
-
     @Test
     fun `normalize trims and lowercases`() {
         AppCleanerSearchMatcher.normalizeQuery("  WhatsApp  ") shouldBe "whatsapp"

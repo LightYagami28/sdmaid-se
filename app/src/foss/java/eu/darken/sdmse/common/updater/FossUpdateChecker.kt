@@ -24,7 +24,6 @@ class FossUpdateChecker @Inject constructor(
     private val webpageTool: WebpageTool,
     private val settings: FossUpdateSettings,
 ) : UpdateChecker {
-
     override suspend fun getLatest(channel: UpdateChecker.Channel): UpdateChecker.Update? {
         log(TAG) { "getLatest($channel) checking..." }
 

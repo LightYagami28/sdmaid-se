@@ -14,7 +14,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SqueezerSettingsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setSettingsScreen(
         state: SqueezerSettingsViewModel.State,
         onIncludeJpegChanged: (Boolean) -> Unit = {},

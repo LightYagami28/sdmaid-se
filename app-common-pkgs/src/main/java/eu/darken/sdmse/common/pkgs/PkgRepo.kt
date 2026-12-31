@@ -46,7 +46,6 @@ class PkgRepo @Inject constructor(
     private val shellOps: ShellOps,
     private val userManager: UserManager2,
 ) {
-
     private val cache = DynamicStateFlow(if (Bugs.isTrace) TAG else null, appScope + dispatcherProvider.IO) {
         log(TAG, INFO) { "Initializing pkg cache" }
         generateCacheContainer()

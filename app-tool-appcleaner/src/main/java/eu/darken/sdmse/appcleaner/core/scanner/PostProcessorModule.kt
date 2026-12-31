@@ -40,7 +40,6 @@ class PostProcessorModule @Inject constructor(
     private val exclusionManager: ExclusionManager,
     private val settings: AppCleanerSettings,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(null)
     override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(250)
 

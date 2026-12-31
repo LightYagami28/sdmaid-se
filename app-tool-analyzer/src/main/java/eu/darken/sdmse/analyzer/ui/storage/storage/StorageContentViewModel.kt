@@ -44,7 +44,6 @@ class StorageContentViewModel @Inject constructor(
     private val analyzer: Analyzer,
     private val taskSubmitter: TaskSubmitter,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val routeFlow = MutableStateFlow<StorageContentRoute?>(null)
 
     fun bindRoute(route: StorageContentRoute) {

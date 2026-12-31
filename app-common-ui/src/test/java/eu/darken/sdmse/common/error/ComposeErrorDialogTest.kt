@@ -33,7 +33,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * the UI - or the dialog's exit - down with it.
  */
 class ComposeErrorDialogTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val dismissLabel: String get() = context.getString(R.string.general_dismiss_action)
     private val okLabel: String get() = context.getString(android.R.string.ok)

@@ -7,7 +7,6 @@ import testhelpers.BaseTest
 import java.io.IOException
 
 class FailureReasonTest : BaseTest() {
-
     @Test
     fun `InsufficientStorageException maps to INSUFFICIENT_STORAGE`() {
         val e = InsufficientStorageException(requiredBytes = 1_000L, availableBytes = 100L)

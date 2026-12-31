@@ -42,7 +42,6 @@ import javax.inject.Provider
  * deletion happened.
  */
 class AnalyzerDeleteGuardTest : BaseTest() {
-
     // The Analyzer's sharedResource + init collector need a long-lived scope.
     private val gateScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 

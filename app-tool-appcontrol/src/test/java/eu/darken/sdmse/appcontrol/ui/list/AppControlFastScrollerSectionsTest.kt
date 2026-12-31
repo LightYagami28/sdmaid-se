@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AppControlFastScrollerSectionsTest : BaseTest() {
-
     private fun row(name: String, pkg: String): AppControlListViewModel.Row = AppControlListViewModel.Row(
         appInfo = mockk<AppInfo>(relaxed = true),
         sectionKeyName = name,

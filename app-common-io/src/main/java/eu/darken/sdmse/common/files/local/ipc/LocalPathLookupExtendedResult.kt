@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.files.local.LocalPath
 import eu.darken.sdmse.common.files.local.LocalPathLookupExtended
 
 sealed class LocalPathLookupExtendedResult : Parcelable {
-
     data class Success(
         val lookup: LocalPathLookupExtended
     ) : LocalPathLookupExtendedResult() {

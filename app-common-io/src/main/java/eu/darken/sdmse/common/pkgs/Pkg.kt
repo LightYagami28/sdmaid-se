@@ -8,7 +8,6 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
 interface Pkg {
-
     val id: Id
 
     val packageName: String

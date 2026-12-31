@@ -36,7 +36,6 @@ class LogFilesFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.AutoMirrored.TwoTone.FormatListBulleted
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_logfiles_label.toCaString()

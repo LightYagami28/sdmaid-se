@@ -12,7 +12,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AutomationManagerTest : BaseTest() {
-
     private val ourComp = ComponentName("eu.darken.sdmse", "eu.darken.sdmse.automation.core.AutomationService")
     private val otherComp = ComponentName("com.other.app", "com.other.app.SomeService")
 

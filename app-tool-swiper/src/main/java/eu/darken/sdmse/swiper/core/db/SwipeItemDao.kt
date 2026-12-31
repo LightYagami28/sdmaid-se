@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SwipeItemDao {
-
     @Transaction
     @Query("SELECT * FROM swipe_items WHERE session_id = :sessionId ORDER BY item_index ASC")
     fun getItemsForSession(sessionId: String): Flow<List<SwipeItemEntity>>

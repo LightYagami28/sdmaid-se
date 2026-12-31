@@ -76,7 +76,6 @@ class CorpseFinder @Inject constructor(
     settings: CorpseFinderSettings,
     @SetupBinding(SetupModule.Type.INVENTORY) private val inventorySetupCheck: SetupHeartbeat,
 ) : SDMTool, Progress.Client {
-
     override val type: SDMTool.Type = SDMTool.Type.CORPSEFINDER
 
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)

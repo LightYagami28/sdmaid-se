@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SqueezerTasksTest : BaseTest() {
-
     // === SqueezerScanTask Tests ===
 
     @Test

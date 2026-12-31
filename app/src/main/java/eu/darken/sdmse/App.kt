@@ -43,7 +43,6 @@ import kotlin.system.exitProcess
 
 @HiltAndroidApp
 open class App : Application(), Configuration.Provider {
-
     @Inject @AppScope lateinit var appScope: CoroutineScope
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var bugReporter: AutomaticBugReporter

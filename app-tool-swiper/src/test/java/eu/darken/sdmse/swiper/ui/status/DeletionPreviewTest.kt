@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DeletionPreviewTest : BaseTest() {
-
     private fun lookup(path: APath, size: Long): APathLookup<APath> = mockk(relaxed = true) {
         every { segments } returns path.segments
         every { this@mockk.size } returns size

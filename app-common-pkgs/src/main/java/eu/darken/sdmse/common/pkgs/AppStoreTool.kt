@@ -18,7 +18,6 @@ class AppStoreTool @Inject constructor(
     @ApplicationContext private val context: Context,
     private val webpageTool: WebpageTool,
 ) {
-
     fun openAppStoreFor(target: Pkg, installer: Pkg) {
         if (hasApiLevel(24)) {
             val generic = Intent(Intent.ACTION_SHOW_APP_INFO).apply {

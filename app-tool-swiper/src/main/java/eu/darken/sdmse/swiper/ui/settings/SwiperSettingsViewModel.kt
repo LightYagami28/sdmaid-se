@@ -17,7 +17,6 @@ class SwiperSettingsViewModel @Inject constructor(
     private val settings: SwiperSettings,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-
     val state: StateFlow<State> = combine(
         settings.swapSwipeDirections.flow,
         settings.showFileDetailsOverlay.flow,

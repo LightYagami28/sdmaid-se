@@ -14,7 +14,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class UninstallWatcherTaskResultTextTest : BaseTest() {
-
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     private fun success(

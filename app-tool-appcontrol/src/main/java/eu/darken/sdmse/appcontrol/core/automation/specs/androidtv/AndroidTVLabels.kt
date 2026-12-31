@@ -9,7 +9,6 @@ import javax.inject.Inject
 
 @Reusable
 open class AndroidTVLabels @Inject constructor() : AppControlLabelSource {
-
     fun getForceStopButtonDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("device_apps_app_management_force_stop"))

@@ -6,7 +6,6 @@ import testhelpers.BaseTest
 import java.util.Locale
 
 class DocsUrlsTest : BaseTest() {
-
     private fun localize(address: String, vararg tags: String) =
         DocsUrls.localize(address, tags.map { Locale.forLanguageTag(it) })
 

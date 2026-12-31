@@ -18,7 +18,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setSettingsScreen(
         state: CorpseFinderSettingsViewModel.State,
         onFilterSdcardChanged: (Boolean) -> Unit = {},

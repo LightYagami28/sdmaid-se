@@ -13,7 +13,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.TestDispatcherProvider
 
 class VideoContentHasherTest : BaseTest() {
-
     private val testDir = java.io.File(IO_TEST_BASEDIR, "VideoContentHasherTest")
     private lateinit var subject: VideoContentHasher
 

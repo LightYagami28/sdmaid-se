@@ -14,7 +14,6 @@ data class AppControlScanTask(
     val loadInfoActive: Boolean,
     val includeMultiUser: Boolean,
 ) : AppControlTask {
-
     @Parcelize
     data class Result(
         private val itemCount: Int,

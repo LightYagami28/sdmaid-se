@@ -38,7 +38,6 @@ class RecentTasksFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.History
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_recenttasks_label.toCaString()

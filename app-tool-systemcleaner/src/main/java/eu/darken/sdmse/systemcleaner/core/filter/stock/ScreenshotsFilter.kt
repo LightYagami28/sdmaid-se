@@ -38,7 +38,6 @@ class ScreenshotsFilter @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
     private val settings: SystemCleanerSettings,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.Screenshot
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_screenshots_label.toCaString()

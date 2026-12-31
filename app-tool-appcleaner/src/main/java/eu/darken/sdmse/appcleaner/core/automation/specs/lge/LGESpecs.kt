@@ -45,7 +45,6 @@ class LGESpecs @Inject constructor(
     private val romTypeProvider: RomTypeProvider,
     private val stepper: Stepper,
 ) : AppCleanerSpecGenerator {
-
     override val tag = TAG
 
     override suspend fun isResponsible(pkg: Installed): Boolean {

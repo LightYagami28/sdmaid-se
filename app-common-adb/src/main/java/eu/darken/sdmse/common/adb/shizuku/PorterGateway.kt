@@ -16,7 +16,6 @@ import javax.inject.Singleton
 
 /** The only way into the Porter SDK, so everything above it can be tested without it. */
 interface PorterGateway {
-
     /**
      * The current link, null before a server delivered a binder and after it died. A restarting
      * server usually publishes null before its new link.

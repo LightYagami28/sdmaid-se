@@ -16,7 +16,6 @@ data class ContentItem(
     val children: Collection<ContentItem> = emptySet(),
     val inaccessible: Boolean,
 ) {
-
     val size: Long? = when (type) {
         FileType.FILE -> itemSize
         FileType.DIRECTORY -> itemSize?.let { item ->

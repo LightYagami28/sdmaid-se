@@ -16,7 +16,6 @@ import javax.inject.Inject
 class SimilarityFilter @Inject constructor(
     private val pkgRepo: PkgRepo,
 ) {
-
     suspend fun filterFalsePositives(areaInfo: AreaInfo, toCheck: Collection<Owner>): Collection<Owner> {
         // com.mxtech.ffmpeg.x86-3 || com.mxtech.ffmpeg.x86-tmEGrx2zM5CeRFI72KWLSA==
         val firstDirName = areaInfo.prefixFreeSegments.first()

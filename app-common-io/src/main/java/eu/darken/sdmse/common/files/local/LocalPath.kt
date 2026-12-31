@@ -22,7 +22,6 @@ import java.io.File
 data class LocalPath(
     @SerialName("file") @Serializable(with = FileSerializer::class) val file: File,
 ) : APath {
-
     override var pathType: APath.PathType
         get() = APath.PathType.LOCAL
         set(value) {

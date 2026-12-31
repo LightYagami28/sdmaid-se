@@ -17,7 +17,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
 class SwiperSessionsScreenTest : BaseComposeRobolectricTest() {
-
     private fun session(
         id: String = "session-1",
         label: String? = null,

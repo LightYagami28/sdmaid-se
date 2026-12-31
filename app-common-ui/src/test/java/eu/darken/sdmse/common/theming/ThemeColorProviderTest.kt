@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ThemeColorProviderTest : BaseTest() {
-
     @Test
     fun `every color x style combination resolves to a non-null light scheme`() {
         for (color in ThemeColor.entries) {

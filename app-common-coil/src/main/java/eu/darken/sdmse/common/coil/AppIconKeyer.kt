@@ -9,7 +9,6 @@ import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.features.PkgInfo
 
 class AppIconKeyer : Keyer<Pkg> {
-
     override fun key(data: Pkg, options: Options): String {
         val configuration = options.context.resources.configuration
         val (width, height) = options.resolveAppIconSize()

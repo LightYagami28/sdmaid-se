@@ -20,7 +20,6 @@ import eu.darken.sdmse.common.ui.R as CommonUiR
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestApplication::class)
 class StorageRingColorTest : BaseTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

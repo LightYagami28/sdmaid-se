@@ -20,7 +20,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class DeviceStorageScannerTest : BaseTest() {
-
     private val setupModule = mockk<SetupModule>()
     private val environment = mockk<StorageEnvironment>(relaxed = true)
     private val storageManager2 = mockk<StorageManager2>()

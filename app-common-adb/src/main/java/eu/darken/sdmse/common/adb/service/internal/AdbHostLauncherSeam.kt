@@ -21,7 +21,6 @@ import kotlin.reflect.KClass
  * [UserServiceArgs] needs [ComponentName] and [BuildConfigWrap], the handshake needs a real binder.
  */
 interface AdbHostLauncherSeam {
-
     fun <Host : AdbConnection> userServiceArgs(hostClass: KClass<Host>, options: AdbHostOptions): UserServiceArgs
 
     /**

@@ -4,7 +4,6 @@ import android.app.Activity
 import kotlinx.coroutines.flow.Flow
 
 interface ReviewTool {
-
     val state: Flow<State>
 
     data class State(

@@ -16,7 +16,6 @@ class ImageCompressor @Inject constructor(
     private val heifExifExtractor: HeifExifExtractor,
     private val heifTransformInspector: HeifTransformInspector,
 ) {
-
     fun compress(
         inputFile: File,
         outputFile: File,

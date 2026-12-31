@@ -20,7 +20,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class ContentScreenTest : BaseComposeRobolectricTest() {
-
     private val itemPath = LocalPath.build("storage", "emulated", "0", "DCIM")
 
     private val item = ContentViewModel.Item(

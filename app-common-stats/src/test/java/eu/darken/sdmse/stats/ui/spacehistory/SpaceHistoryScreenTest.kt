@@ -20,7 +20,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SpaceHistoryScreenTest : BaseComposeRobolectricTest() {
-
     private val storageA = SpaceHistoryViewModel.StorageOption(
         id = "storage-a",
         label = "Storage Alpha".toCaString(),

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SwiperSwipeTourTest : BaseTest() {
-
     @Test
     fun `definition opens with the centerless gesture intro then anchors the affordances`() {
         val def = SwiperSwipeTour.definition()

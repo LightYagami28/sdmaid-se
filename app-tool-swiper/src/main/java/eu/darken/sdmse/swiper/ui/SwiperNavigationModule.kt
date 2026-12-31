@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SwiperNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun swiperNavigation(entry: SwiperNavigation): NavigationEntry

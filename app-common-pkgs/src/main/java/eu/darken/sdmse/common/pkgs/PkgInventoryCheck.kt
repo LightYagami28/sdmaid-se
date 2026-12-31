@@ -1,7 +1,6 @@
 package eu.darken.sdmse.common.pkgs
 
 object PkgInventoryCheck {
-
     val SANITY_PKGS = setOf(
         "android",
         "com.android.cts.ctsshim",

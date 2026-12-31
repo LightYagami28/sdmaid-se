@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class MediaComparisonTest : BaseTest() {
-
     private val comparator = MediaComparator()
 
     private fun audioResult(vararg fingerprint: Long, durationMs: Long = 10000L) = AudioFingerprinter.Result(

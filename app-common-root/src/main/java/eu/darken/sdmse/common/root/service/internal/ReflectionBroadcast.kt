@@ -10,7 +10,6 @@ import java.lang.reflect.Method
 import javax.inject.Inject
 
 class ReflectionBroadcast @Inject constructor() {
-
     /**
      * Retrieve value of Intent.FLAG_RECEIVER_FROM_SHELL, if it exists<br></br>
      * <br></br>

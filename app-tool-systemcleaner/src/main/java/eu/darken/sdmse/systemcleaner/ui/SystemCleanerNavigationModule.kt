@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SystemCleanerNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun systemCleanerNavigation(entry: SystemCleanerNavigation): NavigationEntry

@@ -10,7 +10,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class StorageForecasterTest : BaseTest() {
-
     private val base = LocalDate.parse("2026-06-01")
     private val capacity = 100_000_000_000L
     private val floor = 2_147_483_648L

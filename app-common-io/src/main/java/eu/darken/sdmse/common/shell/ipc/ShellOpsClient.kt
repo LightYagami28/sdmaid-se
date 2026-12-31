@@ -19,7 +19,6 @@ class ShellOpsClient @AssistedInject constructor(
     @Assisted private val connection: ShellOpsConnection,
     private val dispatcherProvider: DispatcherProvider,
 ) : IpcClientModule {
-
     suspend fun execute(cmd: ShellOpsCmd): ShellOpsResult = try {
         withContext(dispatcherProvider.IO) {
             connection.execute(cmd)

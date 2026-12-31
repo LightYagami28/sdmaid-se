@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ContentItemTest : BaseTest() {
-
     @Test
     fun `inaccessible directory with no size returns null`() {
         val item = ContentItem.fromInaccessible(LocalPath.build("test"))

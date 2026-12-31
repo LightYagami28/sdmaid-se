@@ -17,7 +17,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * `mainAction` — which is what keeps the hero's auto-expand armed by FAB-initiated runs only.
  */
 class DashboardMainActionDialogTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private fun setDialog(onConfirmMainAction: (BottomBarState.Action) -> Unit) {

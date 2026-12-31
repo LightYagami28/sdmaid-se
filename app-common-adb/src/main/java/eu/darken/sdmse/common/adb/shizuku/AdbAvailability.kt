@@ -2,7 +2,6 @@ package eu.darken.sdmse.common.adb.shizuku
 
 /** How far away the ADB manager is, see [PorterGateway.availability]. */
 sealed interface AdbAvailability {
-
     /** No installed package declares a manager permission this app can use. */
     data object NotInstalled : AdbAvailability
 

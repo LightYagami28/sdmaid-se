@@ -25,7 +25,6 @@ import javax.inject.Inject
 class DirToPkgCheck @Inject constructor(
     private val pkgRepo: PkgRepo,
 ) : AppSourceCheck {
-
     override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
         val potPkgNames = areaInfo.prefixFreeSegments
         if (potPkgNames.isEmpty()) return AppSourceCheck.Result()

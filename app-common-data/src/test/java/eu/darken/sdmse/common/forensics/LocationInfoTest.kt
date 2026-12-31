@@ -11,7 +11,6 @@ import testhelpers.BaseTest
 
 
 class LocationInfoTest : BaseTest() {
-
     @Test fun `test equals`() {
         val area = DataArea(
             path = LocalPath.build("/area"),

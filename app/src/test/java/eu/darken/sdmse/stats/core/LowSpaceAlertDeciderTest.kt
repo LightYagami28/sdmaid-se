@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class LowSpaceAlertDeciderTest : BaseTest() {
-
     private val free = 1_000_000_000L
     private val urgent = StorageForecast.Filling(daysUntilFloor = 3, bytesPerDay = 1_000_000_000L, isUrgent = true)
     private val calm = StorageForecast.Filling(daysUntilFloor = 90, bytesPerDay = 1_000_000L, isUrgent = false)

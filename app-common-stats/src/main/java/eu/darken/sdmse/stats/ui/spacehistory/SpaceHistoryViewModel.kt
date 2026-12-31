@@ -41,7 +41,6 @@ class SpaceHistoryViewModel @Inject constructor(
     private val storageManager2: StorageManager2,
     statsSettings: StatsSettings,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val selectedStorageId = MutableStateFlow<String?>(null)
     private val requestedRange = MutableStateFlow(Range.DAYS_7)
     private var initialStorageConsumed = false

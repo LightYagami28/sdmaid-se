@@ -8,7 +8,6 @@ import testhelpers.json.toComparableJson
 import java.time.Instant
 
 class InstantAdapterTest : BaseTest() {
-
     private val json = SerializationCommonModule().json()
 
     @Serializable

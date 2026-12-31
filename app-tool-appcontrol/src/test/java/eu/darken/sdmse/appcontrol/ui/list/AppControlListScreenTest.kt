@@ -36,7 +36,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import kotlin.math.abs
 
 class AppControlListScreenTest : BaseComposeRobolectricTest() {
-
     private fun row(
         pkgName: String,
         label: String = pkgName,

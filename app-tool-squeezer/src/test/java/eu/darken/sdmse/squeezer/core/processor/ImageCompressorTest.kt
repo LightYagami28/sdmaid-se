@@ -15,7 +15,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class ImageCompressorTest : BaseTest() {
-
     private val exifPreserver = mockk<ExifPreserver>(relaxed = true)
     private val encoderFactory = mockk<ImageEncoderFactory>(relaxed = true)
     private val heifExifExtractor = mockk<HeifExifExtractor>()

@@ -26,7 +26,6 @@ class PathMapper @Inject constructor(
     private val contentResolver: ContentResolver,
     private val storageManager2: StorageManager2,
 ) {
-
     suspend fun toSAFPath(localPath: LocalPath): SAFPath? {
         return try {
             // StorageVolumeX.directory is a live reflection backed getter, a second read can race an unmount

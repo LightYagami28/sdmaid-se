@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SchedulerAppCleanerAdvisorImplTest : BaseTest() {
-
     private fun classify(
         includeInaccessible: Boolean = true,
         filterPublic: Boolean = true,

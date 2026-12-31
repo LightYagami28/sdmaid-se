@@ -6,7 +6,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 import javax.inject.Inject
 
 class PreviewNavigation @Inject constructor() : NavigationEntry {
-
     override fun EntryProviderScope<NavKey>.setup() {
         entry<PreviewRoute> { route -> PreviewScreenHost(route = route) }
     }

@@ -8,7 +8,6 @@ import retrofit2.http.Path
 import java.time.OffsetDateTime
 
 interface GithubApi {
-
     @Serializable
     data class ReleaseInfo(
         @SerialName("name") val name: String,

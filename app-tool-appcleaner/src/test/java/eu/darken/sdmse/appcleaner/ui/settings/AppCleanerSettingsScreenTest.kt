@@ -15,7 +15,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AppCleanerSettingsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setSettingsScreen(
         state: AppCleanerSettingsViewModel.State,
         onIncludeSystemAppsChanged: (Boolean) -> Unit = {},

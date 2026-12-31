@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ReportStatusConverterTest : BaseTest() {
-
     private val converter = ReportStatusConverter()
 
     // Changing any string below is a breaking DB schema change.

@@ -41,7 +41,6 @@ class WidgetDataProvider @Inject constructor(
     private val taskSubmitter: TaskSubmitter,
     private val oneTapRunGuard: OneTapRunGuard,
 ) {
-
     /**
      * Reactive render state, collected INSIDE the widget composition ([SdmHomeWidget.provideGlance]'s
      * `provideContent` block). This must be a flow: Glance keeps a widget session alive for a while

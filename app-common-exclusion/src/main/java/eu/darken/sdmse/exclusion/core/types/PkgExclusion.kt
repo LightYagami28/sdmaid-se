@@ -17,7 +17,6 @@ data class PkgExclusion(
     @SerialName("pkgId") val pkgId: Pkg.Id,
     @SerialName("tags") override val tags: Set<Exclusion.Tag> = setOf(Exclusion.Tag.GENERAL)
 ) : Exclusion.Pkg {
-
     override val id: ExclusionId
         get() = createId(pkgId)
 

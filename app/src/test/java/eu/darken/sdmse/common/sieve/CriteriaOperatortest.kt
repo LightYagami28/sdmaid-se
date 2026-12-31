@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CriteriaOperatortest : BaseTest() {
-
     @Test
     fun `and operator - names`() = runTest {
         val operator = CriteriaOperator.And(

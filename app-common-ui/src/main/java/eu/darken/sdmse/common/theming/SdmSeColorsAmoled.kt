@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.Color
 // AMOLED palette: pure-black dark backgrounds for OLED battery savings, with a teal
 // primary + magenta tertiary so it doesn't overlap visually with Sunset.
 object SdmSeColorsAmoled {
-
     val LightDefault = lightColorScheme(
         primary = Color(0xFF00695C),
         onPrimary = Color(0xFFFFFFFF),

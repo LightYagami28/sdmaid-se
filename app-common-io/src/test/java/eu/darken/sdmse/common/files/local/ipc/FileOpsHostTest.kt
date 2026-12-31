@@ -47,7 +47,6 @@ import java.nio.file.Files
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class FileOpsHostTest : BaseTest() {
-
     private val testDir = Files.createTempDirectory("fileopshost-test").toFile()
     private val hostJob = Job()
     private val hostScope = CoroutineScope(hostJob + Dispatchers.IO)

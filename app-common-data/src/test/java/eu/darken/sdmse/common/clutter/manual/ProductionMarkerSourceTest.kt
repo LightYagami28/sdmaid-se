@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ProductionMarkerSourceTest : BaseTest() {
-
     private var markerTestTool = MarkerSourceTestTool("./src/main/assets/clutter/db_clutter_markers.json")
 
     @BeforeEach

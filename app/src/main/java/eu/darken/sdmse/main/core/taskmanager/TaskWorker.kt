@@ -37,7 +37,6 @@ class TaskWorker @AssistedInject constructor(
     private val taskWorkerNotifications: TaskWorkerNotifications,
     private val notificationManager: NotificationManager,
 ) : CoroutineWorker(context, params) {
-
     private val workerScope = CoroutineScope(dispatcherProvider.Default + SupervisorJob())
     private var finishedWithError = false
 

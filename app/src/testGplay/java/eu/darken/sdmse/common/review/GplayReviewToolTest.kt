@@ -40,7 +40,6 @@ import java.time.Duration
 import java.time.Instant
 
 class GplayReviewToolTest : BaseTest() {
-
     private val manager = mockk<ReviewManager>()
     private val settings = mockk<ReviewSettings>()
     private val upgradeRepo = mockk<UpgradeRepo>()

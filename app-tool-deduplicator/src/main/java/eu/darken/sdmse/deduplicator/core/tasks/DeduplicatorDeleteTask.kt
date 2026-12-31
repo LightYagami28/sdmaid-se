@@ -17,7 +17,6 @@ import java.util.UUID
 data class DeduplicatorDeleteTask(
     val mode: TargetMode = TargetMode.All(),
 ) : DeduplicatorTask, Reportable {
-
     sealed interface TargetMode : Parcelable {
 
         @Parcelize

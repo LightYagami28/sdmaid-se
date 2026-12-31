@@ -42,7 +42,6 @@ class AutomationSetupModule @Inject constructor(
     private val deviceDetective: DeviceDetective,
     rootManager: RootManager,
 ) : SetupModule {
-
     private val refreshTrigger = MutableStateFlow(rngString)
     override val state: Flow<SetupModule.State> = combine(
         rootManager.useRoot,

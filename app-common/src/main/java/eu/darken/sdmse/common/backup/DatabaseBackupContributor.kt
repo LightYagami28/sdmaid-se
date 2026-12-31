@@ -11,7 +11,6 @@ import java.io.File
  * and copies rows at the SQLite level.
  */
 interface DatabaseBackupContributor {
-
     /** Stable id, also the zip entry name under `databases/`. */
     val key: String
 

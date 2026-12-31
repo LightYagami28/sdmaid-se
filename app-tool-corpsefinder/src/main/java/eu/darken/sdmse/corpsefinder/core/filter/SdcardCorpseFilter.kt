@@ -67,7 +67,6 @@ class SdcardCorpseFilter @Inject constructor(
     private val clutterRepo: ClutterRepo,
     private val pkgRepo: PkgRepo,
 ) : CorpseFilter(TAG, Progress.Data(primary = R.string.corpsefinder_filter_sdcard_summary.toCaString())) {
-
     private val markerThatExistCache: MutableMap<CacheKey, Collection<AreaInfo>> = HashMap()
 
     override suspend fun doScan(): Collection<Corpse> {

@@ -33,7 +33,6 @@ class AnniversaryProvider @Inject constructor(
     private val upgradeRepo: UpgradeRepo,
     private val statsRepo: StatsRepo,
 ) {
-
     val item: Flow<AnniversaryDashboardCardItem?> = combine(
         generalSettings.anniversaryDismissedOrdinal.flow,
         curriculumVitae.installedAt,

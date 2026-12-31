@@ -37,7 +37,6 @@ class VideoProcessor @Inject constructor(
     private val videoContentHasher: VideoContentHasher,
     private val fileTransaction: FileTransaction,
 ) : Progress.Host, Progress.Client {
-
     // Progress.Data()'s default primary is "Loading". withProgress() starts forwarding before it
     // calls action() and a StateFlow replays its current value to a new collector, so a bare
     // default would flash "Loading" before the pre-loop publish below lands.

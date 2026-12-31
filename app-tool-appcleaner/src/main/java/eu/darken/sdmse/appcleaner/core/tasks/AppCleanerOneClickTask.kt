@@ -13,7 +13,6 @@ import kotlinx.parcelize.Parcelize
 data class AppCleanerOneClickTask(
     val shortcutMode: Boolean = false,
 ) : AppCleanerTask, Reportable {
-
     sealed interface Result : AppCleanerTask.Result
 
     @Parcelize

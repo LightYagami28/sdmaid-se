@@ -11,7 +11,6 @@ import testhelpers.BaseTest
 import kotlin.time.Duration.Companion.hours
 
 class TaskTimeoutExceptionTest : BaseTest() {
-
     @Test
     fun `is not a CancellationException`() {
         val exception = TaskTimeoutException(SDMTool.Type.APPCLEANER, 4.hours)

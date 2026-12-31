@@ -27,7 +27,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class LogHistoryRecorder @Inject constructor() : Logging.Logger {
-
     private val lock = Any()
     private val buffer = ArrayDeque<LogLine>(BUFFER_CAP)
     private var idCounter = 0L

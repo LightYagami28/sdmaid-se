@@ -32,7 +32,6 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class FossUpgradeScreenHostTest : BaseTest() {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 

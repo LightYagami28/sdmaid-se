@@ -20,7 +20,6 @@ import eu.darken.sdmse.common.R as CommonR
  * visual, and no press length that silently drops the action.
  */
 class DashboardMainActionFabTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private val deleteLabel: String get() = context.getString(CommonR.string.general_delete_action)

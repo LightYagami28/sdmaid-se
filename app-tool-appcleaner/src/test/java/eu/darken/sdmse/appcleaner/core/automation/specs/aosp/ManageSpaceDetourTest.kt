@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ManageSpaceDetourTest : BaseTest() {
-
     @Test
     fun `detour when CENTER was sent and the target app owns the window`() {
         isManageSpaceDetour(centerSent = true, windowPkg = VANADIUM, targetPkg = VANADIUM) shouldBe true

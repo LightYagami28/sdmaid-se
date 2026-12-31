@@ -16,7 +16,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
 class SwiperSessionRowTest : BaseComposeRobolectricTest() {
-
     private fun unscannedSession(): Swiper.SessionWithStats = Swiper.SessionWithStats(
         session = SwipeSession(
             sessionId = "session-1",

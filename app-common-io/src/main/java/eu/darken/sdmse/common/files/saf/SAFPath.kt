@@ -19,7 +19,6 @@ data class SAFPath(
     @SerialName("treeRoot") internal val treeRoot: String,
     @SerialName("segments") override val segments: List<String>,
 ) : APath {
-
     val treeRootUri: Uri
         get() = treeRoot.toUri()
 

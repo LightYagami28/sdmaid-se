@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SessionStateConverterTest : BaseTest() {
-
     private val converter = SessionStateConverter()
 
     // Changing any string below is a breaking DB schema change.

@@ -19,7 +19,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 // HorizontalPager + ScrollableTabRow are known to interact poorly with Robolectric for
 // multi-page assertions. Tests stay on single-item / empty states.
 class FilterContentDetailsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setDetailsScreen(state: FilterContentDetailsViewModel.State) {
         setContent {
             PreviewWrapper {

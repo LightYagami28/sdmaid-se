@@ -9,7 +9,6 @@ import eu.darken.sdmse.common.progress.Progress
 import kotlin.reflect.KClass
 
 interface ExpendablesFilter : Progress.Host, Progress.Client {
-
     val identifier: ExpendablesFilterIdentifier
         get() = this.javaClass.kotlin
 

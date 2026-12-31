@@ -14,7 +14,6 @@ import javax.inject.Inject
  */
 @Reusable
 class ImageDimensionProbe @Inject constructor() {
-
     data class Dimensions(val width: Int, val height: Int)
 
     fun read(file: File): Dimensions? = try {

@@ -15,7 +15,6 @@ import testhelpers.json.toComparableKotlinxJson
 import java.util.UUID
 
 class AnalyzerRoutesSerializationTest : BaseTest() {
-
     private val json = Json
 
     private val testStorageId = StorageId(

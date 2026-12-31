@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SubDirToPkgCheckTest : BaseTest() {
-
     @MockK lateinit var gatewaySwitch: GatewaySwitch
 
     private lateinit var check: SubDirToPkgCheck

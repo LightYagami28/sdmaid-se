@@ -23,7 +23,6 @@ import javax.inject.Inject
 class InaccessibleCacheProvider @Inject constructor(
     private val storageStatsManager: StorageStatsManager2,
 ) {
-
     suspend fun determineCache(pkg: Installed): InaccessibleCache? {
         val applicationInfo = pkg.applicationInfo
 

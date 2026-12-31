@@ -18,7 +18,6 @@ abstract class CorpseFilter(
     private val tag: String,
     private val defaultProgress: Progress.Data
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(defaultProgress)
     override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(500)
 

@@ -12,7 +12,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import java.io.File
 
 class FileTransactionTest : BaseTest() {
-
     /**
      * Real-filesystem-backed FileOps with predicate-based injection points for simulating
      * specific failures. Tests that need a vanilla FileOps use this with no blockers

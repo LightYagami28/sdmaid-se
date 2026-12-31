@@ -4,7 +4,6 @@ import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.files.local.LocalPath
 
 interface SourceAvailable : Installed {
-
     val sourceDir: APath?
         get() = applicationInfo?.sourceDir?.let { LocalPath.build(it) }
 

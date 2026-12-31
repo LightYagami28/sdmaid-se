@@ -23,7 +23,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class SystemCrawlerSieveTest : BaseTest() {
-
     private val basePath = LocalPath.build("sdcard")
     private val fileForensics: FileForensics = mockk<FileForensics>().apply {
         coEvery { identifyArea(any()) } answers {

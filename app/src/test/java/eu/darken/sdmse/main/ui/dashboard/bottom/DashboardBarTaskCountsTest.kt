@@ -28,7 +28,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * merged node would match both counts and prove nothing about them being separate.
  */
 class DashboardBarTaskCountsTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private fun setDock(activeTasks: Int, queuedTasks: Int) {

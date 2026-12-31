@@ -17,7 +17,6 @@ class StatsSettings @Inject constructor(
     @ApplicationContext private val context: Context,
     private val json: Json,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_stats")
 
     val dataStore: DataStore<Preferences>

@@ -60,7 +60,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class SAFSetupModuleTest {
-
     private lateinit var contentResolver: ContentResolver
     private lateinit var storageManager2: StorageManager2
     private lateinit var storageEnvironment: StorageEnvironment

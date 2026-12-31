@@ -18,7 +18,6 @@ import javax.inject.Inject
 class LegacyImporter @Inject constructor(
     private val json: Json,
 ) {
-
     private fun String.isValidPkgName(): Boolean {
         if (this.isEmpty()) return false
         if (this.startsWith(".")) return false

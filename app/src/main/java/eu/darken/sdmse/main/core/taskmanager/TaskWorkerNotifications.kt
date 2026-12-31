@@ -26,7 +26,6 @@ class TaskWorkerNotifications @Inject constructor(
     @ApplicationContext private val context: Context,
     notificationManager: NotificationManager,
 ) {
-
     private val builder: NotificationCompat.Builder
 
     init {

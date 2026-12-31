@@ -41,7 +41,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
 class DashboardHeroCardTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private fun summary(

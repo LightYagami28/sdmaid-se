@@ -25,7 +25,6 @@ import java.io.File
  * over every exclusion subset of size one to three drawn from a small tree, in every order.
  */
 class ExclusionExtensionsDifferentialTest : BaseTest() {
-
     @Test
     fun `local - excludeNested agrees with the pre-index fold in every order`() = runTest {
         val pool: List<Exclusion.Path> = LOCAL_TREE.map { PathExclusion(it) } +

@@ -18,7 +18,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = TestApplication::class)
 class StorageVolumeXRootUriTest : BaseTest() {
-
     private fun volume(isEmulated: Boolean, uuid: String?, platformRootUri: String? = null) = StorageVolumeX(
         mockk<StorageVolume> {
             every { this@mockk.isEmulated } returns isEmulated

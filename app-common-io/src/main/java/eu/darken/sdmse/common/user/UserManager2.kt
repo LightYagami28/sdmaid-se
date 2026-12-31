@@ -26,7 +26,6 @@ class UserManager2 @Inject constructor(
     private val adbManager: AdbManager,
     private val shellOps: ShellOps,
 ) {
-
     suspend fun currentUser(): UserProfile2 = UserProfile2(
         handle = if (!hasMultiUserSupport) UserHandle2(handleId = 0) else Process.myUserHandle().toUserHandle2(),
     )

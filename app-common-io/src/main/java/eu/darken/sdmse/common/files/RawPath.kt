@@ -13,7 +13,6 @@ import java.io.File
 data class RawPath(
     @SerialName("path") override val path: String,
 ) : APath {
-
     override var pathType: APath.PathType
         get() = APath.PathType.RAW
         set(value) {

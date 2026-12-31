@@ -34,7 +34,6 @@ data class SAFDocFile(
     private val resolver: ContentResolver,
     val uri: Uri
 ) {
-
     val name: String?
         get() = queryForString(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
 

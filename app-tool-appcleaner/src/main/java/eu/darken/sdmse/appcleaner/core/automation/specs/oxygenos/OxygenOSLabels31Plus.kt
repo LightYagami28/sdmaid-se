@@ -12,7 +12,6 @@ import javax.inject.Inject
 class OxygenOSLabels31Plus @Inject constructor(
     private val oxygenOSLabels29Plus: OxygenOSLabels29Plus,
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context,
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("storage_use"))

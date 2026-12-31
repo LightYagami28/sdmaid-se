@@ -27,7 +27,6 @@ class SdcardCSI @Inject constructor(
     private val clutterRepo: ClutterRepo,
     private val areaManager: DataAreaManager,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.SDCARD
 
     @Suppress("SimplifiableCallChain")

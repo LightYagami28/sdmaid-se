@@ -45,7 +45,6 @@ sealed class AppShortcut(
         @StringRes longLabel: Int,
         @DrawableRes iconRes: Int,
     ) : AppShortcut(id, shortLabel, longLabel, iconRes) {
-
         override fun createIntent(context: Context): Intent = Intent(context, ShortcutActivity::class.java).apply {
             action = ShortcutActivity.ACTION_SCAN_DELETE
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

@@ -35,7 +35,6 @@ class TombstonesFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = SdmIcons.Tombstone
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_tombstones_label.toCaString()

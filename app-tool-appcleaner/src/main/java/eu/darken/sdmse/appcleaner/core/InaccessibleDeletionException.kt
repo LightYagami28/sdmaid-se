@@ -11,7 +11,6 @@ import eu.darken.sdmse.setup.SetupScreenOptions
 class InaccessibleDeletionException(
     override val cause: Throwable
 ) : IllegalStateException(), HasLocalizedError {
-
     override fun getLocalizedError(): LocalizedError = LocalizedError(
         throwable = this,
         label = eu.darken.sdmse.appcleaner.R.string.appcleaner_automation_unavailable_title.toCaString(),

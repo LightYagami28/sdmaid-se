@@ -14,7 +14,6 @@ import testhelpers.coroutine.runTest2
 import java.io.IOException
 
 class AcsConsentTest : BaseTest() {
-
     @Test
     fun `current is null and await suspends until the first emission`() = runTest2 {
         val source = MutableSharedFlow<Boolean?>()

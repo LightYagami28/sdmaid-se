@@ -30,7 +30,6 @@ class ArtProfileModule @Inject constructor(
     private val userManager2: UserManager2,
     private val gatewaySwitch: GatewaySwitch,
 ) : DataAreaModule {
-
     private val mirrorArea = LocalPath.build("/data_mirror")
 
     override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {

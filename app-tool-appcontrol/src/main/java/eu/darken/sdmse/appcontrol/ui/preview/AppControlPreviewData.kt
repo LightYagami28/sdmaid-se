@@ -33,7 +33,6 @@ private class PreviewInstalled(
     sourceDirPath: String?,
     override val userHandle: UserHandle2 = UserHandle2(handleId = 0),
 ) : Installed, InstallDetails, SourceAvailable {
-
     @SuppressLint("NewApi") // Preview-only fake data; longVersionCode (API 28) never runs on-device
     override val packageInfo: PackageInfo = PackageInfo().apply {
         packageName = pkgName

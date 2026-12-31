@@ -55,7 +55,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.flow.test
 
 class ShizukuSetupModuleTest : BaseTest() {
-
     private val context: Context = mockk()
     private val packageManager: PackageManager = mockk()
     private val adbSettings: AdbSettings = mockk()

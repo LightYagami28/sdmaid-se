@@ -8,7 +8,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableKotlinxJson
 
 class SchedulerRoutesSerializationTest : BaseTest() {
-
     private val json = Json
 
     @Test

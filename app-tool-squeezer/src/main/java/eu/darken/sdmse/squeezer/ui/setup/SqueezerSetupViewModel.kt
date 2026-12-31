@@ -60,7 +60,6 @@ class SqueezerSetupViewModel @Inject constructor(
     private val navCtrl: NavigationController,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private val isLoadingExample = MutableStateFlow(false)

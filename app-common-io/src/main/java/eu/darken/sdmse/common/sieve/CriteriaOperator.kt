@@ -3,7 +3,6 @@ package eu.darken.sdmse.common.sieve
 import eu.darken.sdmse.common.files.Segments
 
 sealed interface CriteriaOperator : Criterium {
-
     fun match(target: Segments): Boolean
 
     data class And(

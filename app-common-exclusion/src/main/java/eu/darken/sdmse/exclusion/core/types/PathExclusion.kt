@@ -18,7 +18,6 @@ data class PathExclusion(
     @SerialName("path") @Serializable(with = APathSerializer::class) val path: APath,
     @SerialName("tags") override val tags: Set<Exclusion.Tag> = setOf(Exclusion.Tag.GENERAL)
 ) : Exclusion.Path {
-
     override val id: ExclusionId
         get() = createId(path)
 

@@ -11,7 +11,6 @@ import javax.inject.Inject
 
 @Reusable
 class HyperOsLabels @Inject constructor() : AppCleanerLabelSource {
-
     fun getDialogTitles(
         acsContext: AutomationExplorer.Context
     ): Set<String> = getDialogTitlesDynamic(acsContext) + getDialogTitlesFallback(acsContext)

@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.coroutine.runTest2
 
 class DalvikCorpseFilterTest : CorpseFilterTest() {
-
     @MockK lateinit var context: Context
     @MockK lateinit var packageManager: PackageManager
 

@@ -44,7 +44,6 @@ class SqueezerListViewModel @Inject constructor(
     private val taskSubmitter: TaskSubmitter,
     private val upgradeRepo: UpgradeRepo,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     init {
         squeezer.state
             .map { it.data }

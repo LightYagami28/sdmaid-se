@@ -69,7 +69,6 @@ class SetupViewModel @Inject constructor(
     private val deviceDetective: DeviceDetective,
     private val adbManagerInstallGuide: AdbManagerInstallGuide,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     // Options are driven from the Host via setScreenOptions() (the SetupRoute entry forwards the
     // route object). Do NOT read SavedStateHandle.toRoute<>() here — it crashes under Nav3.
     private val screenOptionsFlow: MutableStateFlow<SetupScreenOptions> =

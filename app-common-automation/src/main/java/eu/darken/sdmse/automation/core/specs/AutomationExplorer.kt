@@ -31,7 +31,6 @@ import kotlinx.coroutines.withTimeout
 class AutomationExplorer @AssistedInject constructor(
     @Assisted private val host: AutomationHost,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(
         Progress.Data(primary = eu.darken.sdmse.common.R.string.general_progress_preparing.toCaString())
     )

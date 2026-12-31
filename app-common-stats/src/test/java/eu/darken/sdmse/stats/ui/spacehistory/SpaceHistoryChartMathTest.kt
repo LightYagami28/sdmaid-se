@@ -11,7 +11,6 @@ import java.time.LocalDate
 import kotlin.math.floor
 
 class SpaceHistoryChartMathTest : BaseTest() {
-
     private fun downsample(xs: List<Float>, values: List<Long>): List<Int> =
         SpaceHistoryChartMath.downsampleIndices(xs.toFloatArray(), values.toLongArray()).toList()
 

@@ -29,7 +29,6 @@ import testhelpers.coroutine.runTest2
 import java.io.File
 
 class SdcardCorpseFilterTest : CorpseFilterTest() {
-
     @MockK lateinit var clutterRepo: ClutterRepo
     @MockK lateinit var pkgRepo: PkgRepo
 

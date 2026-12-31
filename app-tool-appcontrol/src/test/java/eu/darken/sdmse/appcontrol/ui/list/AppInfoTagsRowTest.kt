@@ -23,7 +23,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AppInfoTagsRowTest : BaseComposeRobolectricTest() {
-
     private val userHandle = UserHandle2(0)
 
     private fun appInfo(pkg: Installed) = AppInfo(

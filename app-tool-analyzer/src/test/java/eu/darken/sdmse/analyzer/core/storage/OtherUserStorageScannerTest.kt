@@ -34,7 +34,6 @@ import java.time.Instant
 import java.util.UUID
 
 class OtherUserStorageScannerTest : BaseTest() {
-
     private val gatewaySwitch = mockk<GatewaySwitch>()
     private val statsManager = mockk<StorageStatsManager2>()
 

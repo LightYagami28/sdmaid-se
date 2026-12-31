@@ -24,7 +24,6 @@ import testhelpers.coroutine.runTest2
 
 @ExtendWith(MockKExtension::class)
 class OnboardingSetupViewModelTest : BaseTest() {
-
     @MockK lateinit var generalSettings: GeneralSettings
     @MockK(relaxed = true) lateinit var navController: NavigationController
 

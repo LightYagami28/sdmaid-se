@@ -12,7 +12,6 @@ open class AutomationOverlayException(
     "Couldn't show overlay. This sometimes happens on certain devices — a reboot usually helps.",
     cause,
 ), HasLocalizedError {
-
     override fun getLocalizedError(): LocalizedError = LocalizedError(
         throwable = this,
         label = R.string.automation_error_overlay_title.toCaString(),

@@ -45,7 +45,6 @@ import java.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class SAFGatewayTest : BaseTest() {
-
     @After
     fun tearDown() {
         // BaseTest's cleanup is a JUnit5 @AfterAll and doesn't run here.

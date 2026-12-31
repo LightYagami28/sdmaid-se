@@ -19,7 +19,6 @@ import kotlin.time.Duration.Companion.seconds
 class BatteryHelper @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     private val powerManager: PowerManager
         get() = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 

@@ -14,7 +14,6 @@ import javax.inject.Singleton
 class SwiperSettings @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_swiper")
 
     val dataStore: DataStore<Preferences>

@@ -9,7 +9,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class HeifTransformInspectorTest : BaseTest() {
-
     private lateinit var testDir: File
     private val subject = HeifTransformInspector()
     private var counter = 0

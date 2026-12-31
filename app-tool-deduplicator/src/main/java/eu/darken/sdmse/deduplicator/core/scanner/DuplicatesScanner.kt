@@ -65,7 +65,6 @@ class DuplicatesScanner @Inject constructor(
     private val fileForensics: FileForensics,
     private val arbiter: DuplicatesArbiter,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(Progress.Data())
     override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(250)
 

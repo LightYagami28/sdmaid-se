@@ -34,7 +34,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AnimationToolTest : BaseTest() {
-
     private val context: Context = mockk(relaxed = true)
     private val adbManager: AdbManager = mockk()
     private val rootManager: RootManager = mockk()

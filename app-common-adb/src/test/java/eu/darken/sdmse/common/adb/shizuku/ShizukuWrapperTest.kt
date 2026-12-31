@@ -35,7 +35,6 @@ import testhelpers.BaseTest
  * backend's family and "any manager at all", and the bounded, never-throwing calls on the link.
  */
 class ShizukuWrapperTest : BaseTest() {
-
     private val context = mockk<Context>()
     private val packageManager = mockk<PackageManager>()
 

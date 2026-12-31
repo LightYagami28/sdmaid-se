@@ -11,7 +11,6 @@ import javax.inject.Inject
 
 @Reusable
 class ColorOSLabels @Inject constructor() : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("storage_use"))

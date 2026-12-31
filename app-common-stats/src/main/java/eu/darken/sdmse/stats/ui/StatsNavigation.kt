@@ -11,7 +11,6 @@ import eu.darken.sdmse.stats.ui.spacehistory.SpaceHistoryScreenHost
 import javax.inject.Inject
 
 class StatsNavigation @Inject constructor() : NavigationEntry {
-
     override fun EntryProviderScope<NavKey>.setup() {
         entry<StatsSettingsRoute> { StatsSettingsScreenHost() }
         entry<ReportsRoute> { ReportsScreenHost() }

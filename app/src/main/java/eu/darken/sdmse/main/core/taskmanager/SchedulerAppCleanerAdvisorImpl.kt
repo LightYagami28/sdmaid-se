@@ -14,7 +14,6 @@ class SchedulerAppCleanerAdvisorImpl @Inject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : SchedulerAppCleanerAdvisor {
-
     // Reactive over both the AppCleaner settings and root/ADB availability, so the warning refreshes when the user
     // grants/loses Shizuku or root mid-session, not just when an AppCleaner setting changes.
     override val acsScheduleRisk: Flow<AcsScheduleRisk> = combine(

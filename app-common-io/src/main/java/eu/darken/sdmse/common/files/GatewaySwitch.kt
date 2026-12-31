@@ -31,7 +31,6 @@ class GatewaySwitch @Inject constructor(
     private val localGateway: LocalGateway,
     private val mapper: PathMapper,
 ) : APathGateway<APath, APathLookup<APath>, APathLookupExtended<APath>> {
-
     private suspend fun <T : APath, R> useGateway(
         path: T,
         action: suspend APathGateway<T, APathLookup<T>, APathLookupExtended<T>>.() -> R

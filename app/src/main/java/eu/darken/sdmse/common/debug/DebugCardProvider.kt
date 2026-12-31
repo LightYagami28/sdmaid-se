@@ -62,7 +62,6 @@ class DebugCardProvider @Inject constructor(
     private val fileForensics: FileForensics,
     private val gatewaySwitch: GatewaySwitch,
 ) {
-
     private val rootTestState = MutableStateFlow<RootTestResult?>(null)
     private val shizukuTestState = MutableStateFlow<ShizukuTestResult?>(null)
     private val isCheckingFolders = MutableStateFlow(false)

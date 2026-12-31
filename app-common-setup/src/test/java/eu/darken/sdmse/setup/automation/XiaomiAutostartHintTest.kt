@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class XiaomiAutostartHintTest : BaseTest() {
-
     @Test
     fun `hint shows on HyperOS`() {
         needsXiaomiAutostartHint(

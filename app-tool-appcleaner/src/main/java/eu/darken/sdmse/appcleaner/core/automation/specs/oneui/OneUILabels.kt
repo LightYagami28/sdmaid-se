@@ -12,7 +12,6 @@ open class OneUILabels @Inject constructor(
     private val labels14Plus: OneUILabels14Plus,
     private val labels29Plus: OneUILabels29Plus,
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(acsContext: AutomationExplorer.Context): Set<String> = when {
         hasApiLevel(29) -> labels29Plus.getStorageEntryDynamic(acsContext)
         else -> labels14Plus.getStorageEntryDynamic(acsContext)

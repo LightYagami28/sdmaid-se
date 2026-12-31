@@ -8,7 +8,6 @@ import testhelpers.json.toComparableJson
 import java.time.Duration
 
 class DurationAdapterTest : BaseTest() {
-
     private val json = SerializationCommonModule().json()
 
     @Serializable

@@ -18,7 +18,6 @@ import eu.darken.sdmse.common.storage.PathMapper
  * unit-tested without a Hilt graph or a ViewModel.
  */
 object SqueezerPathNormalizer {
-
     data class Result(
         val accepted: Set<APath>,
         val dropped: List<APath>,

@@ -29,7 +29,6 @@ internal fun File.fileHandle(readWrite: Boolean): FileHandle {
  * Use this on the root side
  */
 internal fun FileHandle.remoteFileHandle(): RemoteFileHandle.Stub = object : RemoteFileHandle.Stub() {
-
     override fun readWrite(): Boolean = this@remoteFileHandle.readWrite
 
     override fun read(fileOffset: Long, array: ByteArray, arrayOffset: Int, byteCount: Int): Int = try {

@@ -44,7 +44,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class RestorerTest : BaseTest() {
-
     // Restorer creates a keep-alive SharedResource on the injected scope.
     private val keepAliveScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 

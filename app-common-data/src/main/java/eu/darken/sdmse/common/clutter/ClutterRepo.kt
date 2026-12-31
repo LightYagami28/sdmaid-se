@@ -11,7 +11,6 @@ import javax.inject.Singleton
 class ClutterRepo @Inject constructor(
     _markerSources: Set<@JvmSuppressWildcards MarkerSource>,
 ) : MarkerSource {
-
     private val markerSources = _markerSources.onEach { log(TAG) { "Loaded clutter source: $it" } }
 
     val sourceCount: Int = markerSources.size

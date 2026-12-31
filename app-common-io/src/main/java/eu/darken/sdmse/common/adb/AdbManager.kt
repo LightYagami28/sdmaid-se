@@ -12,7 +12,6 @@ class AdbManager @Inject constructor(
     private val shizukuManager: ShizukuManager,
     val serviceClient: AdbServiceClient,
 ) {
-
     suspend fun managerIds(): Set<Pkg.Id> = shizukuManager.managerIds()
 
     val useAdb = shizukuManager.useShizuku

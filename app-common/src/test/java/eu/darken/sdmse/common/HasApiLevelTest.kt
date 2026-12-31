@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class HasApiLevelTest : BaseTest() {
-
     @BeforeEach
     fun setup() {
         mockkObject(BuildWrap)

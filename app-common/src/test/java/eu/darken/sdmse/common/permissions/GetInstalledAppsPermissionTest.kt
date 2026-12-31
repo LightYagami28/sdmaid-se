@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class GetInstalledAppsPermissionTest : BaseTest() {
-
     private val mockContext = mockk<Context>()
     private val mockPm = mockk<PackageManager>()
 

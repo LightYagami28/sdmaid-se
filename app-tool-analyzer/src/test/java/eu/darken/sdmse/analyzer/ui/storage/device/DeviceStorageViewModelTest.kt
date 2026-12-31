@@ -29,7 +29,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class DeviceStorageViewModelTest : BaseTest() {
-
     private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =
         mockk<DataStoreValue<T>>().apply {
             every { this@apply.flow } returns flow

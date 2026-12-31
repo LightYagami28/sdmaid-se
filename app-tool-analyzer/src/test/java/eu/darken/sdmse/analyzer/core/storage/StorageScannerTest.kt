@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class StorageScannerTest : BaseTest() {
-
     private val currentUser = UserHandle2(handleId = 0)
 
     private fun volume(

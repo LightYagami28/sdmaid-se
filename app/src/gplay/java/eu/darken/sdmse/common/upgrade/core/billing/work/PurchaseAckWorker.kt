@@ -34,7 +34,6 @@ class PurchaseAckWorker @AssistedInject constructor(
     @Assisted private val params: WorkerParameters,
     private val billingManager: BillingManager,
 ) : CoroutineWorker(context, params) {
-
     override suspend fun doWork(): Result {
         val expiresAt = inputData.getLong(KEY_EXPIRES_AT, 0L)
         val mode = inputData.getString(KEY_MODE)

@@ -25,7 +25,6 @@ import javax.inject.Provider
 class ShortcutServiceFilter @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseExpendablesFilter() {
-
     override suspend fun initialize() {
         log(TAG) { "initialize()" }
     }

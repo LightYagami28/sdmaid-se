@@ -13,7 +13,6 @@ data class SystemCleanerScanTask(
     val pkgIdFilter: Set<Pkg.Id> = emptySet(),
     val isWatcherTask: Boolean = false,
 ) : SystemCleanerTask {
-
     sealed interface Result : SystemCleanerTask.Result {
         override val type: SDMTool.Type get() = SDMTool.Type.SYSTEMCLEANER
     }

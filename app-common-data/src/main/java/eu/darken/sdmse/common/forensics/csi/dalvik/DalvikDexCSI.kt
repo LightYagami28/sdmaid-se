@@ -38,7 +38,6 @@ class DalvikDexCSI @Inject constructor(
     private val oddOnesCheck: OddOnesCheck,
     private val dexStringsCheck: DexStringsCheck,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.DALVIK_DEX
 
     override suspend fun identifyArea(target: APath): AreaInfo? = areaManager.currentAreas()

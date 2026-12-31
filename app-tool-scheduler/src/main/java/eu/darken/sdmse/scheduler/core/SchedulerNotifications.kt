@@ -27,7 +27,6 @@ class SchedulerNotifications @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
 ) {
-
     init {
         NotificationChannel(
             CHANNEL_ID,

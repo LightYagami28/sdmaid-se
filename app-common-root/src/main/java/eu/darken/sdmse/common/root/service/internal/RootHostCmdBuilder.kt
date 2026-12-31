@@ -32,7 +32,6 @@ class RootHostCmdBuilder<Host : BaseRootHost>(
     private val context: Context,
     private val rootHost: KClass<Host>,
 ) {
-
     private val currentInstructionSet by lazy {
         val classVMRuntime = Class.forName("dalvik.system.VMRuntime")
         val runtime = classVMRuntime.getDeclaredMethod("getRuntime").invoke(null)

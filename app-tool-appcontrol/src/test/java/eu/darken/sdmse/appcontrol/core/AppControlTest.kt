@@ -61,7 +61,6 @@ import java.time.Instant
 import javax.inject.Provider
 
 class AppControlTest : BaseTest() {
-
     // AppControl wraps work in keepResourceHoldersAlive(appScan), which calls
     // addChild(sharedResource) + sharedResource.get() on it. Plain MockK mocks fail at those
     // calls — so we wire appScan to a real SharedResource.createKeepAlive(...) backed by a

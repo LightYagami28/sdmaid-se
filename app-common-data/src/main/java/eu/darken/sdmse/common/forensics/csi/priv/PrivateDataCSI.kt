@@ -43,7 +43,6 @@ class PrivateDataCSI @Inject constructor(
     private val storageEnvironment: StorageEnvironment,
     private val gatewaySwitch: GatewaySwitch,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.PRIVATE_DATA
 
     override suspend fun identifyArea(target: APath): AreaInfo? {

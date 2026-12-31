@@ -65,7 +65,6 @@ class SystemCleaner @Inject constructor(
     private val pkgOps: PkgOps,
     rootManager: RootManager,
 ) : SDMTool, Progress.Client {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)
 
     private val progressPub = MutableStateFlow<Progress.Data?>(null)

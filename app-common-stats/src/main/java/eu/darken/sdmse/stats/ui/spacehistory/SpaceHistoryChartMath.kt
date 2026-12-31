@@ -7,7 +7,6 @@ import kotlin.math.max
 import kotlin.math.min
 
 internal object SpaceHistoryChartMath {
-
     /** Per 1-px column keeps the first, min-value, max-value and last point, in original order. */
     fun downsampleIndices(xs: FloatArray, values: LongArray): IntArray {
         val size = xs.size

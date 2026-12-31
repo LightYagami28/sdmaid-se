@@ -74,7 +74,6 @@ class AutomationManager @Inject constructor(
     private val pkgOps: PkgOps,
     private val userManager: UserManager2,
 ) : AutomationSubmitter {
-
     init {
         appScope.launch {
             try {

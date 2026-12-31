@@ -51,7 +51,6 @@ import eu.darken.sdmse.systemcleaner.R as SystemCleanerR
 
 @OptIn(ExperimentalTestApi::class)
 class TaggedInputFieldTest : BaseComposeRobolectricTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

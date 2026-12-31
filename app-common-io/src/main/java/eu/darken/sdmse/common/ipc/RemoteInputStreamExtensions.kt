@@ -33,7 +33,6 @@ import java.io.InputStream
 internal fun InputStream.remoteInputStream(): RemoteInputStream.Stub = RemoteInputStreamStub(this)
 
 private class RemoteInputStreamStub(initial: InputStream) : RemoteInputStream.Stub() {
-
     // Dropped on close() so the Stub, which the client may hold on to, stops pinning the stream
     // and whatever buffer it owns.
     @Volatile private var stream: InputStream? = initial

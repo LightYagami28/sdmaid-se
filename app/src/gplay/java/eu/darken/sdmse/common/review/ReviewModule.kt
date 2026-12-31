@@ -14,7 +14,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class ReviewModule {
-
     @Binds
     @Singleton
     abstract fun reviewTool(tool: GplayReviewTool): ReviewTool

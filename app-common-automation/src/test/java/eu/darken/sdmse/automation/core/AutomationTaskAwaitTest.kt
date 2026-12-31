@@ -25,7 +25,6 @@ import testhelpers.coroutine.runTest2
  * [SupervisorJob] scope that can die independently of the awaiting coroutine.
  */
 class AutomationTaskAwaitTest : BaseTest() {
-
     private val tag = "Test"
     private val logId = "submit(1)"
 

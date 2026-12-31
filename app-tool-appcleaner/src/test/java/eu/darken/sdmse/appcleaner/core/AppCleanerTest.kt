@@ -78,7 +78,6 @@ import java.time.Instant
 import javax.inject.Provider
 
 class AppCleanerTest : BaseTest() {
-
     // AppCleaner.submit wraps work in `keepResourceHoldersAlive(fileForensics, gatewaySwitch,
     // pkgOps, shellOps)`, each call hits `addChild(sharedResource)` + `sharedResource.get()`.
     // Plain MockK mocks would fail at those calls, so each holder gets a real

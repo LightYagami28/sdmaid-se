@@ -29,7 +29,6 @@ class EditorOptionsCreator @Inject constructor(
     @ApplicationContext private val context: Context,
     private val fileForensics: FileForensics,
 ) : FilterEditorOptionsCreator {
-
     override suspend fun createOptions(targets: Set<APathLookup<*>>): Parcelable {
         log(TAG, VERBOSE) { "Determining options for ${targets.size} targets:\n${targets.joinToString("\n")}" }
 

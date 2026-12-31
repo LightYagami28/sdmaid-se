@@ -28,7 +28,6 @@ class SetupHelper @Inject constructor(
     private val pkgOps: PkgOps,
     private val userManager2: UserManager2,
 ) {
-
     suspend fun checkGrantPermissions(): Boolean {
         if (adbManager.canUseAdbNow()) {
             log(TAG, VERBOSE) { "ensureGrantPermission() available via ADB" }

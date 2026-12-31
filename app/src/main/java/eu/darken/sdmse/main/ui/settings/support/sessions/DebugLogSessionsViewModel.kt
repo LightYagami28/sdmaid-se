@@ -18,7 +18,6 @@ class DebugLogSessionsViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val sessionManager: DebugLogSessionManager,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     data class State(
         val sessions: List<DebugLogSession> = emptyList(),
     ) {

@@ -7,7 +7,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 class AcsDebugParserTest : BaseTest() {
-
     @Test
     fun `parseLine extracts level from dashes`() {
         val level0 = AcsDebugParser.parseLine(

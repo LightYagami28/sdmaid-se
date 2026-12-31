@@ -21,7 +21,6 @@ class PHashAlgorithm constructor(
     private val size: Int = 64,
     private val smallerSize: Int = 12,
 ) {
-
     init {
         require(size > 1) { "size must be > 1, was $size" }
         require(smallerSize in 2..size) { "smallerSize must be in 2..$size, was $smallerSize" }

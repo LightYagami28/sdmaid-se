@@ -24,7 +24,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class APathSerializerSavedStateTest : BaseTest() {
-
     private val treeUri = "content://com.android.externalstorage.documents/tree/primary%3A"
 
     private val localPath = LocalPath.build("/storage/emulated/0/DCIM")

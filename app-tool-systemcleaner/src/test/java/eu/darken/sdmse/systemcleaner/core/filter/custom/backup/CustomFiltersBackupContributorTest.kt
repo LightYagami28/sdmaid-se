@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CustomFiltersBackupContributorTest : BaseTest() {
-
     private val repo = mockk<CustomFilterRepo>(relaxed = true)
     private val json = Json
     private val serializer = SetSerializer(CustomFilterConfig.serializer())

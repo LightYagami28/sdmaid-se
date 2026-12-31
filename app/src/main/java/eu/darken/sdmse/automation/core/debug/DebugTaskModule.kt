@@ -33,7 +33,6 @@ class DebugTaskModule @AssistedInject constructor(
     @Assisted private val moduleScope: CoroutineScope,
     val ipcFunnel: IPCFunnel
 ) : AutomationModule(automationHost) {
-
     override suspend fun process(task: AutomationTask): AutomationTask.Result {
         log(TAG) { "process(): $task" }
         updateProgressPrimary("Debug: Accessibility service")

@@ -13,7 +13,6 @@ import kotlinx.parcelize.Parcelize
 data class DeduplicatorOneClickTask(
     val noop: Boolean = true,
 ) : DeduplicatorTask, Reportable {
-
     sealed interface Result : DeduplicatorTask.Result
 
     @Parcelize

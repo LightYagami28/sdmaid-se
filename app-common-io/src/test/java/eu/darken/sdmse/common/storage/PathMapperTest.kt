@@ -28,7 +28,6 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class PathMapperTest : BaseTest() {
-
     private val contentResolver = mockk<ContentResolver>()
     private val storageManager2 = mockk<StorageManager2>()
 

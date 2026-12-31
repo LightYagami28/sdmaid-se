@@ -13,7 +13,6 @@ import kotlin.math.absoluteValue
  * the floor would still be reported as [StorageForecast.Filling].
  */
 object StorageForecaster {
-
     const val MIN_OBSERVED_DAYS = 5
     const val MAX_GAP_DAYS = 2L
     const val MIN_RATE_DIVISOR = 400

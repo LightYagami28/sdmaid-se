@@ -30,7 +30,6 @@ class CustomFilterRepo @Inject constructor(
     private val settings: SystemCleanerSettings,
     private val legacyImporter: LegacyFilterSupport,
 ) {
-
     private val lock = Mutex()
     private val filterDir by lazy {
         File(context.filesDir, "systemcleaner/customfilter2").apply {

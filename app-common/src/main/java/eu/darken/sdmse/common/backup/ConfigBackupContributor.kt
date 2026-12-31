@@ -11,7 +11,6 @@ import kotlinx.serialization.json.JsonElement
  * invalidates an existing backup — unknown/missing sections are simply skipped on restore.
  */
 interface ConfigBackupContributor {
-
     /** Stable, unique identifier used as the section key inside the backup envelope. */
     val key: String
 

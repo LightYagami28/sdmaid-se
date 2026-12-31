@@ -10,7 +10,6 @@ import testhelpers.BaseTest
 import java.util.UUID
 
 class ContentCategoryTest : BaseTest() {
-
     private val storageId = StorageId(
         internalId = null,
         externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),

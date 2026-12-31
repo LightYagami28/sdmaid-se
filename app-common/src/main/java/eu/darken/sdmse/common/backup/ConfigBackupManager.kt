@@ -47,7 +47,6 @@ class ConfigBackupManager @Inject constructor(
     private val gate: BackupOperationGate,
     private val limits: BackupLimits,
 ) {
-
     private val tmpDir: File
         get() = File(context.cacheDir, "backup").apply { mkdirs() }
 

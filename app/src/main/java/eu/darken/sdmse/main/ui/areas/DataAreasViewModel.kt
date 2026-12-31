@@ -23,7 +23,6 @@ class DataAreasViewModel @Inject constructor(
     private val taskManager: TaskManager,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-
     private val isReloading = MutableStateFlow(false)
 
     val state: StateFlow<State> = combine(

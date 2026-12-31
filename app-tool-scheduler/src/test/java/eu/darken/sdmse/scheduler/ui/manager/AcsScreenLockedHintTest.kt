@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AcsScreenLockedHintTest : BaseTest() {
-
     private fun resolve(
         risk: AcsScheduleRisk = AcsScheduleRisk.ACS_REQUIRED_ALL,
         schedulerUsesAutomation: Boolean = true,

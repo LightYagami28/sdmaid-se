@@ -16,7 +16,6 @@ import javax.inject.Inject
 class DirectApkCheck @Inject constructor(
     private val pkgOps: PkgOps,
 ) : AppSourceCheck {
-
     override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
         if (!areaInfo.file.name.endsWith(".apk")) return AppSourceCheck.Result()
 

@@ -27,7 +27,6 @@ import java.time.Duration
 import java.time.Instant
 
 class SpaceHistoryViewModelTest : BaseTest() {
-
     @Test
     fun `visible ranges follow the retention`() {
         SpaceHistoryViewModel.visibleRanges(Duration.ofDays(7)) shouldBe listOf(Range.DAYS_7)

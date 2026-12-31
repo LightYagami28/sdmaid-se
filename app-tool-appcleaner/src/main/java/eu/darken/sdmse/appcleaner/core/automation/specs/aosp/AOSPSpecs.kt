@@ -83,7 +83,6 @@ class AOSPSpecs @Inject constructor(
     private val inputInjector: InputInjector,
     private val inaccessibleCacheProvider: InaccessibleCacheProvider,
 ) : AppCleanerSpecGenerator {
-
     override val tag: String = TAG
 
     override suspend fun isResponsible(pkg: Installed): Boolean {

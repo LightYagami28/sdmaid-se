@@ -19,7 +19,6 @@ class BitmapFetcher @Inject constructor(
     private val data: Request,
     private val options: Options,
 ) : Fetcher {
-
     override suspend fun fetch(): FetchResult {
         val target = data.lookup
         if (target.fileType != FileType.FILE) throw IllegalArgumentException("Not a file: $data")

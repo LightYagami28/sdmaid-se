@@ -12,7 +12,6 @@ import javax.inject.Inject
 class MIUILabels @Inject constructor(
     private val aospLabels: AOSPLabels,
 ) : AppControlLabelSource {
-
     fun getForceStopButtonDynamic(acsContext: AutomationExplorer.Context): Set<String> {
         val labels = mutableSetOf<String>()
         acsContext.getStrings(SETTINGS_PKG, setOf("force_stop")).run {

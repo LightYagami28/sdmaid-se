@@ -21,7 +21,6 @@ import java.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class UpgradeRepoFossPersistTest : BaseTest() {
-
     // One test method on purpose: FossCache is a @Singleton in production, and DataStore forbids
     // two active instances on the same file — a second FossCache on `settings_foss` in this
     // process would crash, not exercise anything real.

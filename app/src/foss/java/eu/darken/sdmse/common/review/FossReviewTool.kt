@@ -12,7 +12,6 @@ import javax.inject.Singleton
 @Singleton
 class FossReviewTool @Inject constructor() : ReviewTool {
 
-
     override val state: Flow<ReviewTool.State> = flowOf(ReviewTool.State())
 
     override suspend fun dismiss() {

@@ -32,7 +32,6 @@ class TrashedFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.Delete
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_trashed_label.toCaString()

@@ -11,7 +11,6 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 class SimpleFFTTest : BaseTest() {
-
     private fun create() = SimpleFFT()
 
     @Test

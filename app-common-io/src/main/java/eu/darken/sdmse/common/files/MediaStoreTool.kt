@@ -25,7 +25,6 @@ class MediaStoreTool @Inject constructor(
     private val contentResolver: ContentResolver,
     private val storageEnvironment: StorageEnvironment,
 ) {
-
     suspend fun isIndexed(path: APath): Boolean {
         val cursor = contentResolver.query(
             MediaStore.Files.getContentUri("external"),

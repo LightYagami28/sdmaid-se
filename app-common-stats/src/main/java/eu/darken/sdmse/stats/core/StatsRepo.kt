@@ -35,7 +35,6 @@ class StatsRepo @Inject constructor(
     private val statsSettings: StatsSettings,
     private val spaceTracker: SpaceTracker,
 ) {
-
     val reports: Flow<Collection<Report>>
         get() = reportsDatabase.reports
 

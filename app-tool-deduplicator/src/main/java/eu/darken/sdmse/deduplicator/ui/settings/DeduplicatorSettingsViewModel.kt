@@ -29,7 +29,6 @@ class DeduplicatorSettingsViewModel @Inject constructor(
     navCtrl: NavigationController,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private data class TopFlags(
         val scanPaths: List<APath>,
         val allowDeleteAll: Boolean,

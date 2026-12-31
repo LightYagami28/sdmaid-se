@@ -27,7 +27,6 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class ConfigBackupManagerTest : BaseTest() {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     private class FakeInfo(override val isPro: Boolean) : UpgradeRepo.Info {

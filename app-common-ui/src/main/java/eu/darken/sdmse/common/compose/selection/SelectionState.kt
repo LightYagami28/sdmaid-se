@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
  */
 @Stable
 class SelectionState<T : Any>(initial: Set<T> = emptySet()) {
-
     // Defensive copy: never alias a caller's (possibly mutable) set into snapshot state.
     private var _selected by mutableStateOf(initial.toSet())
 

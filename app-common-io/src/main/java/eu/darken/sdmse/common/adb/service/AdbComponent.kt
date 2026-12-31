@@ -17,7 +17,6 @@ import javax.inject.Singleton
     ]
 )
 interface AdbComponent {
-
     fun inject(main: AdbHost)
 
     @Component.Builder

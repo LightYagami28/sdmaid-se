@@ -112,7 +112,6 @@ class AppCleaner @Inject constructor(
     @SetupBinding(SetupModule.Type.INVENTORY) private val appInventorySetupModule: SetupModule,
     private val upgradeRepo: UpgradeRepo,
 ) : SDMTool, Progress.Client {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)
 
     private val progressPub = MutableStateFlow<Progress.Data?>(null)

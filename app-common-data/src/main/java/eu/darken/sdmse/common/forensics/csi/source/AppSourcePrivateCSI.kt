@@ -24,7 +24,6 @@ class AppSourcePrivateCSI @Inject constructor(
     private val sourceChecks: Set<@JvmSuppressWildcards AppSourceCheck>,
     private val similarityFilter: SimilarityFilter,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.APP_APP_PRIVATE
 
     override suspend fun identifyArea(target: APath): AreaInfo? = areaManager.currentAreas()

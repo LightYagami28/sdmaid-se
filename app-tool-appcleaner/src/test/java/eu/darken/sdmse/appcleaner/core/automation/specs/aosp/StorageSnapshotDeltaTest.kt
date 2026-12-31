@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class StorageSnapshotDeltaTest : BaseTest() {
-
     @Test
     fun `detects full clear as SUCCESS`() {
         val pre = StorageSnapshot(

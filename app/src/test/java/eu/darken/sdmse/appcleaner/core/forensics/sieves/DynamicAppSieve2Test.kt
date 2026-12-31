@@ -17,7 +17,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class DynamicAppSieve2Test : BaseTest() {
-
     @BeforeEach
     fun setup() {
 

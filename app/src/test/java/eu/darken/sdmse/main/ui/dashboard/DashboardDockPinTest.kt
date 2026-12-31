@@ -38,7 +38,6 @@ import eu.darken.sdmse.common.R as CommonR
 // Short viewport so the card list reliably overflows and scrolling is real, not a no-op.
 @Config(qualifiers = "w320dp-h320dp")
 class DashboardDockPinTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     // Tool cards only exist for the four cleaning tools; the setup card on top guarantees the

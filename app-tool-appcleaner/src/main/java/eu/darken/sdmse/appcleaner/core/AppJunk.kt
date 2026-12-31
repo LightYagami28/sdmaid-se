@@ -23,7 +23,6 @@ data class AppJunk(
     val acsError: Exception? = null,
     val isExclusionLimited: Boolean = false,
 ) {
-
     val identifier: InstallId
         get() = pkg.installId
 

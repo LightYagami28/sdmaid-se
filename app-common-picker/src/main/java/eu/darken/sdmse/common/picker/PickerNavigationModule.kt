@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class PickerNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun pickerNavigation(entry: PickerNavigation): NavigationEntry

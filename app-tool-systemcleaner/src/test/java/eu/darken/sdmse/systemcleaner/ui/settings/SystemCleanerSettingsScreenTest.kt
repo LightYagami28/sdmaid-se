@@ -18,7 +18,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SystemCleanerSettingsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setSettingsScreen(
         state: SystemCleanerSettingsViewModel.State,
         onScreenshotsAgeSaved: (java.time.Duration) -> Unit = {},

@@ -29,7 +29,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class ArchiveSupportTest : BaseTest() {
-
     @MockK lateinit var context: Context
     @MockK lateinit var packageManager: PackageManager
     @MockK lateinit var userManager2: UserManager2

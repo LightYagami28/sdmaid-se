@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CustomFilterEditorPeekHeightTest : BaseTest() {
-
     @Test
     fun `peek height covers drag handle, summary and navigation bar`() {
         liveSearchPeekHeight(

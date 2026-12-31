@@ -11,7 +11,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableKotlinxJson
 
 class AppControlRoutesSerializationTest : BaseTest() {
-
     private val json = Json
 
     @Test

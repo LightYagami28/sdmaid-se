@@ -91,7 +91,6 @@ class HyperOsSpecs @Inject constructor(
     private val stepper: Stepper,
     private val animationTool: AnimationTool,
 ) : AppCleanerSpecGenerator {
-
     override val tag: String = TAG
 
     override suspend fun isResponsible(pkg: Installed): Boolean {

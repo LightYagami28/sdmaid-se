@@ -14,7 +14,6 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 class InstallElapsedTest : BaseTest() {
-
     private fun elapsed(start: String, today: String): Value? = InstallElapsed.of(
         installedAt = noon(start),
         now = noon(today),

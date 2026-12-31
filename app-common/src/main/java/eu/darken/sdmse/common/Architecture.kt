@@ -8,7 +8,6 @@ import javax.inject.Singleton
 
 @Singleton
 class Architecture @Inject constructor() {
-
     val folderNames: Collection<String>
         get() = when (mainType) {
             Type.X86 -> listOf("x86", "x64")

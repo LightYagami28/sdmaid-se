@@ -23,7 +23,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SdmConfirmDialogTest : BaseComposeRobolectricTest() {
-
     private val title = "Confirm delete"
     private val message = "Are you sure?"
     private val positiveLabel = "Delete"

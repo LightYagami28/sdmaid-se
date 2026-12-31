@@ -35,7 +35,6 @@ class VideoTranscoder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val videoTimestampPreserver: VideoTimestampPreserver,
 ) {
-
     /**
      * Progress callback invoked on the handler thread during transcoding.
      * [percent] is 0–100 when available, or -1 when progress is unavailable.

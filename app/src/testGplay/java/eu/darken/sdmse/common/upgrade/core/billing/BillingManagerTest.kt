@@ -53,7 +53,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class BillingManagerTest : BaseTest() {
-
     // Relaxed: the safety net is fail-open plumbing around the ack pass — only the dedicated
     // tests below assert on it.
     private val ackScheduler = mockk<PurchaseAckScheduler>(relaxed = true)

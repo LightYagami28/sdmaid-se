@@ -19,7 +19,6 @@ open class ManualMarkerSource(
     private val pkgRepo: PkgRepo,
     private val clutterEntriesProvider: () -> Collection<JsonMarkerGroup>
 ) : MarkerSource {
-
     private val dataCacheLock = Mutex()
     private var dataCache: Map<Pkg.Id, Collection<ManualMarker>>? = null
     private suspend fun getCachedMarkerMap(): Map<Pkg.Id, Collection<ManualMarker>> = dataCacheLock.withLock {

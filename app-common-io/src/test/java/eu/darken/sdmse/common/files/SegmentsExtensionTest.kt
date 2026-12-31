@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SegmentsExtensionTest : BaseTest() {
-
     @Test fun `segment matches`() {
         emptyList<String>().matches(emptyList()) shouldBe true
         null.matches(segs("abc", "def")) shouldBe false

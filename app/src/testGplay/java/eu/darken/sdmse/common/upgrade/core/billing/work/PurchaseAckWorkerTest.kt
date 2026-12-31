@@ -9,7 +9,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class PurchaseAckWorkerTest : BaseTest() {
-
     @Test fun `sweeping is only worth it before the refund deadline`() {
         PurchaseAckWorker.isWorthSweeping(now = 100L, expiresAt = 101L) shouldBe true
         PurchaseAckWorker.isWorthSweeping(now = 100L, expiresAt = 100L) shouldBe false

@@ -9,7 +9,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class HeifExifExtractorTest : BaseTest() {
-
     private lateinit var testDir: File
     private val subject = HeifExifExtractor()
 

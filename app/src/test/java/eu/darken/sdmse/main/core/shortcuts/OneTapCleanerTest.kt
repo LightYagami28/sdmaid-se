@@ -26,7 +26,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class OneTapCleanerTest : BaseTest() {
-
     @MockK lateinit var taskManager: TaskManager
     @MockK lateinit var generalSettings: GeneralSettings
     @MockK lateinit var upgradeRepo: UpgradeRepo

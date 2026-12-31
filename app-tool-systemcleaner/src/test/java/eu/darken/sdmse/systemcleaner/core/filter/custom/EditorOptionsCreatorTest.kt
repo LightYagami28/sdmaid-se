@@ -25,7 +25,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class EditorOptionsCreatorTest : BaseTest() {
-
     private fun lookup(
         segments: Array<String>,
         type: FileType = FileType.FILE,

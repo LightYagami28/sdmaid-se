@@ -70,7 +70,6 @@ import javax.inject.Provider
 import kotlin.system.measureTimeMillis
 
 class RecorderModuleTest : BaseTest() {
-
     @TempDir lateinit var tempDir: File
     private lateinit var externalDir: File
     private lateinit var cacheDir: File

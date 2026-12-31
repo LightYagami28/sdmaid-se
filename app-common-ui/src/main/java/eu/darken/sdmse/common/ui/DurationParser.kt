@@ -9,7 +9,6 @@ import kotlin.reflect.KFunction1
 
 class DurationParser(private val context: Context) {
 
-
     private val ageSplitRegex = Regex(
         """\s*(\d+(?:[.,]\d+)?)\s*([^\d\s]+)""",
         RegexOption.IGNORE_CASE

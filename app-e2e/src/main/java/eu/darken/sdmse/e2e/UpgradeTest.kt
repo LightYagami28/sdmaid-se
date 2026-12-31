@@ -14,7 +14,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class UpgradeTest {
-
     private val app = SdmApp()
 
     @Test

@@ -26,7 +26,6 @@ class CustomFilter @AssistedInject constructor(
     private val systemCrawlerSieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val identifier: FilterIdentifier = filterConfig.identifier
 
     override val icon: ImageVector = Icons.TwoTone.FilterAlt

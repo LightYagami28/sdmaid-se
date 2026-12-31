@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DeduplicatorNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun deduplicatorNavigation(entry: DeduplicatorNavigation): NavigationEntry

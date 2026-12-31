@@ -55,7 +55,6 @@ import java.util.concurrent.CountDownLatch
 import kotlin.time.Duration.Companion.seconds
 
 class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
-
     override val romType = RomType.AOSP
 
     private val inputInjector: InputInjector = mockk<InputInjector>().apply {

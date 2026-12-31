@@ -34,7 +34,6 @@ class MacFilesFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = SdmIcons.OsMac
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_macfiles_label.toCaString()

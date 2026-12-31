@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
 class PrivateToSdcardPathDevMistakeMarkerTest {
-
     private val markerSource = PrivateToSdcardPathDevMistakeMarker()
 
     @Test fun testMatching() = runTest {

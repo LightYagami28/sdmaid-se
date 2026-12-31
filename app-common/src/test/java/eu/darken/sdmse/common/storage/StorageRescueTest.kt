@@ -20,7 +20,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import java.io.File
 
 class StorageRescueTest : BaseTest() {
-
     @TempDir
     lateinit var tempDir: File
 

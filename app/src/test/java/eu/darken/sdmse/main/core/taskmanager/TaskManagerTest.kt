@@ -33,7 +33,6 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.CoroutineContext
 
 class TaskManagerTest : BaseTest() {
-
     private val taskWorkerControl: TaskWorkerControl = mockk(relaxed = true)
 
     private val task: SDMTool.Task = mockk<SDMTool.Task>(relaxed = true).apply {

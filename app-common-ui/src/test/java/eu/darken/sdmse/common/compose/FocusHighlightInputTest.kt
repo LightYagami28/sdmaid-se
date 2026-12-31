@@ -14,7 +14,6 @@ import testhelpers.BaseTest
  * on for touch-only phone users. These cases pin the signals that gate it.
  */
 class FocusHighlightInputTest : BaseTest() {
-
     private data class Device(
         val navigation: Int = Configuration.NAVIGATION_NONAV,
         val keyboard: Int = Configuration.KEYBOARD_NOKEYS,

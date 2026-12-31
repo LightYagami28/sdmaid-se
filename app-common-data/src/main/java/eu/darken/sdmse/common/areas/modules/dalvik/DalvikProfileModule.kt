@@ -25,7 +25,6 @@ class DalvikProfileModule @Inject constructor(
     private val userManager2: UserManager2,
     private val gatewaySwitch: GatewaySwitch,
 ) : DataAreaModule {
-
     // Unused since Android 16 (API36), "art-profiles" are now under `/data/misc/profiles`
     override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {
         val gateway = gatewaySwitch.getGateway(APath.PathType.LOCAL) as LocalGateway

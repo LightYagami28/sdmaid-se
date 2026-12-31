@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DuplicatesDeleterTest : BaseTest() {
-
     private val gatewaySwitch: GatewaySwitch = mockk<GatewaySwitch>().apply {
         coEvery { delete(any(), any()) } returns Unit
     }

@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 class HiddenFilterTest : BaseFilterTest() {
-
     @BeforeEach
     override fun setup() {
         super.setup()

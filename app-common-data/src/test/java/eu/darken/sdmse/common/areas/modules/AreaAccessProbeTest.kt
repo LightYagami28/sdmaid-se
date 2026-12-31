@@ -25,7 +25,6 @@ import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 
 class AreaAccessProbeTest : BaseTest() {
-
     private val probe = LocalPath.build("/storage/emulated/0/probe")
 
     private class FakeProbe(

@@ -70,7 +70,6 @@ class RecorderModule @Inject constructor(
     private val exitInfoLogger: ExitInfoLogger,
     private val recorderProvider: Provider<Recorder>,
 ) {
-
     // Test seam: the header reads below are bounded on real dispatchers, a virtual-time test cannot
     // advance the production bound. Same pattern as BillingCache.cacheTimeoutMs.
     internal var headerReadTimeoutMs: Long = HEADER_READ_TIMEOUT_MS

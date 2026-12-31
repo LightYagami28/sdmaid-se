@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CanSelfEnableTest : BaseTest() {
-
     @Test
     fun `can self enable with secure settings and no advanced protection`() {
         decideCanSelfEnable(

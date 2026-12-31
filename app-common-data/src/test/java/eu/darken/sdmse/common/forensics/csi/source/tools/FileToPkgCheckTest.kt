@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class FileToPkgCheckTest : BaseTest() {
-
     @MockK lateinit var pkgRepo: PkgRepo
     @BeforeEach fun setup() {
         MockKAnnotations.init(this)

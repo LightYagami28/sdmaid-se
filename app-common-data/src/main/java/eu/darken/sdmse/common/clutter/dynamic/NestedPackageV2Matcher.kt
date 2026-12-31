@@ -99,7 +99,6 @@ open class NestedPackageV2Matcher(
         val pkgId: Pkg.Id,
         override val flags: Set<Marker.Flag>
     ) : Marker {
-
         private val ignoreCase: Boolean = areaType.isCaseInsensitive
 
         override val isDirectMatch: Boolean = true

@@ -9,7 +9,6 @@ import java.security.MessageDigest
 class Hasher(
     private val type: Type,
 ) {
-
     fun calc(source: Source): Result = MessageDigest
         .getInstance(type.code)
         .let { md ->

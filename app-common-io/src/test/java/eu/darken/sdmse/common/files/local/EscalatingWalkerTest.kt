@@ -23,7 +23,6 @@ import java.nio.file.Files
 import java.time.Instant
 
 class EscalatingWalkerTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "escalating-walker-test").absoluteFile
     private val gateway = mockk<LocalGateway>()
 

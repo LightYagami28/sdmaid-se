@@ -12,7 +12,6 @@ import java.time.Instant
 import java.util.UUID
 
 class ReportRowTest : BaseComposeRobolectricTest() {
-
     private fun partialRow(errorMessage: String?) = ReportsViewModel.Row(
         reportId = UUID.randomUUID(),
         tool = SDMTool.Type.APPCLEANER,

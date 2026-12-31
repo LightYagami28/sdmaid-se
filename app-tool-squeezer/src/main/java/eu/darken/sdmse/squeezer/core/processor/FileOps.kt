@@ -52,7 +52,6 @@ interface FileOps {
 class GatewayFileOps @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
 ) : FileOps {
-
     override suspend fun exists(file: File): Boolean = file.exists()
 
     override suspend fun canRead(file: File): Boolean = file.canRead()

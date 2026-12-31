@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ArchiveUnavailableExceptionTest : BaseTest() {
-
     private val exception = ArchiveUnavailableException("Archive button is disabled")
 
     @Test

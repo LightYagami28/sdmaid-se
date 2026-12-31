@@ -28,7 +28,6 @@ import javax.inject.Inject
 class AdbHost(
     context: Context
 ) : BaseAdbHost(TAG, context), HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, hostScope)
 
     private lateinit var component: AdbComponent

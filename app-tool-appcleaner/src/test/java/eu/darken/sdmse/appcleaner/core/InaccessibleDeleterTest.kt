@@ -60,7 +60,6 @@ import testhelpers.mockDataStoreValue
 import java.util.Collections
 
 class InaccessibleDeleterTest : BaseTest() {
-
     private val testHandle = UserHandle2(handleId = 0)
     private val testUser = UserProfile2(handle = testHandle)
 

@@ -31,7 +31,6 @@ class ThumbnailsFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.PhotoLibrary
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_thumbnails_label.toCaString()

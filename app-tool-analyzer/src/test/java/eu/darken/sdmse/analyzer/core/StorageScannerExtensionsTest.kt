@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class StorageScannerExtensionsTest : BaseTest() {
-
     @Test
     fun `content item children nesting variant 1`() {
         val item0 = ContentItem.fromInaccessible(LocalPath.build())

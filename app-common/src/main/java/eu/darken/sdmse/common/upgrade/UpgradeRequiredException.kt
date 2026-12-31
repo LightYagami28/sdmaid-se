@@ -21,7 +21,6 @@ class UpgradeRequiredException(
 ) : IllegalStateException(
     "Pro upgrade required" + (tool?.let { " for $it" } ?: ""),
 ), HasLocalizedError {
-
     override fun getLocalizedError() = LocalizedError(
         throwable = this,
         label = R.string.general_error_upgrade_required_title.toCaString(),

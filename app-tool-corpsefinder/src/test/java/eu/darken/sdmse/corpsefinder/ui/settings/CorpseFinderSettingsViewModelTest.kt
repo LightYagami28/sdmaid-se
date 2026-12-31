@@ -26,7 +26,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class CorpseFinderSettingsViewModelTest : BaseTest() {
-
     // The `.value(value: T)` setter is an extension that delegates to `DataStoreValue.update`.
     // Stub `update` to a no-op success so MockK can both succeed the call and verify it later.
     private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =

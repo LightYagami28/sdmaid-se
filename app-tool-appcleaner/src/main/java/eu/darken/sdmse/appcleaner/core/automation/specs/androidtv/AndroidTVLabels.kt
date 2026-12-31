@@ -11,7 +11,6 @@ import javax.inject.Inject
 @Reusable
 open class AndroidTVLabels @Inject constructor(
 ) : AppCleanerLabelSource {
-
     // Taken from AOSP14to28Specs
     fun getClearCacheLabels(acsContext: AutomationExplorer.Context): Set<String> = acsContext.getLocales()
         .map { it.language to it.script }

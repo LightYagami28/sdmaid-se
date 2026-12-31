@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.Color
 
 // Sunset orange/amber palette, seed color #E65100. Ported from BlueMusic.
 object SdmSeColorsSunset {
-
     val LightDefault = lightColorScheme(
         primary = Color(0xFFE65100),
         onPrimary = Color(0xFFFFFFFF),

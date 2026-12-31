@@ -17,7 +17,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class PreviewRouteSavedStateTest : BaseTest() {
-
     @Test
     fun `PreviewRoute saved state round-trip`() {
         val original = PreviewRoute(

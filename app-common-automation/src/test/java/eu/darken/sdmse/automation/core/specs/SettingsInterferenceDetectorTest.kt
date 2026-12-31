@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SettingsInterferenceDetectorTest : BaseTest() {
-
     private val settingsPkg = "com.android.settings".toPkgId()
     private val targetPkg = "com.example.target".toPkgId()
     private val ownPkg = "eu.darken.sdmse"

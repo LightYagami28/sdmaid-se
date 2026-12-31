@@ -47,7 +47,6 @@ import java.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class FossUpgradeViewModelTest : BaseTest() {
-
     private val testDispatcher = StandardTestDispatcher()
 
     @Before

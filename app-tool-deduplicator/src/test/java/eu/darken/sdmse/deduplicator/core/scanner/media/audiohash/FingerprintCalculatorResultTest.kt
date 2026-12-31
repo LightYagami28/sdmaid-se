@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class FingerprintCalculatorResultTest : BaseTest() {
-
     private fun result(vararg longs: Long) = FingerprintCalculator.Result(fingerprint = longArrayOf(*longs))
 
     @Test

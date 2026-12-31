@@ -35,7 +35,6 @@ import java.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ImageProcessorTest : BaseTest() {
-
     @get:Rule
     val tempFolder = TemporaryFolder()
 

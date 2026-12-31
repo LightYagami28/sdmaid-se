@@ -46,7 +46,6 @@ import java.time.Instant
 import javax.inject.Provider
 
 class SqueezerTest : BaseTest() {
-
     // ─────────────────────────── data / model helpers ───────────────────────────
 
     private fun createImage(

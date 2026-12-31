@@ -9,7 +9,6 @@ import testhelpers.BaseTest
 import eu.darken.sdmse.common.R as CommonR
 
 class SchedulerNotificationsErrorLabelTest : BaseTest() {
-
     @Test fun `direct screen-unavailable exception is a skip`() {
         ScreenUnavailableException("Screen is unavailable!").isScreenUnavailableSkip() shouldBe true
     }

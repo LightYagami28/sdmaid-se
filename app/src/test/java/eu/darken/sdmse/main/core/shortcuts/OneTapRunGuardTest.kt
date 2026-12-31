@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class OneTapRunGuardTest : BaseTest() {
-
     @Test
     fun `tryStart claims once then blocks a second caller until finished`() {
         val guard = OneTapRunGuard()

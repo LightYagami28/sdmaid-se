@@ -23,7 +23,6 @@ import javax.inject.Inject
 class SystemStorageScanner @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
 ) {
-
     suspend fun scan(
         storageId: StorageId,
         existingGroupId: ContentGroup.Id,

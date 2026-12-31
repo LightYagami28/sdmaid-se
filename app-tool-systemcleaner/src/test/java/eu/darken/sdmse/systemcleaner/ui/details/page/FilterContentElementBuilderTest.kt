@@ -19,7 +19,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class FilterContentElementBuilderTest : BaseTest() {
-
     private fun mockMatch(
         path: String,
         size: Long,

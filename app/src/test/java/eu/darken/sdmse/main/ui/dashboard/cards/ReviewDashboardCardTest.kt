@@ -28,7 +28,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * can fail without persisting anything, which leaves the card on screen and in need of a retry.
  */
 class ReviewDashboardCardTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private var reviews = 0

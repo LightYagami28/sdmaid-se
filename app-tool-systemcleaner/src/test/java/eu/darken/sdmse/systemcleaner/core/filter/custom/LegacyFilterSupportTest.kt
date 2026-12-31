@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class LegacyFilterSupportTest : BaseTest() {
-
     private fun create() = LegacyFilterSupport(
         json = SerializationIOModule().json()
     )

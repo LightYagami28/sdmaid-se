@@ -14,7 +14,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class FloatingLogPanelViewModelTest : BaseTest() {
-
     @Test
     fun `share intent uses the file name as subject`() {
         val uri = Uri.parse("content://eu.darken.sdmse.provider/debug/logview.txt")

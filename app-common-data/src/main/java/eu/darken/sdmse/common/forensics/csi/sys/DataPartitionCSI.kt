@@ -31,7 +31,6 @@ class DataPartitionCSI @Inject constructor(
     private val areaManager: DataAreaManager,
     private val clutterRepo: ClutterRepo,
 ) : LocalCSIProcessor {
-
     private var badMatches: Collection<APath>? = null
 
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.DATA

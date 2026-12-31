@@ -9,7 +9,6 @@ data class ShellOpsResult(
     val output: List<String>,
     val errors: List<String>,
 ) : Parcelable {
-
     val isSuccess: Boolean
         get() = exitCode == 0
 }

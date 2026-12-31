@@ -26,7 +26,6 @@ import testhelpers.coroutine.runTest2
 import javax.inject.Provider
 
 class FileForensicsTest : BaseTest() {
-
     @MockK lateinit var context: Context
     @MockK lateinit var pkgRepo: PkgRepo
     @MockK lateinit var csiProcessor: CSIProcessor

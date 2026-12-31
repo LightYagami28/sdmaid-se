@@ -10,6 +10,5 @@ import javax.inject.Singleton
  */
 @Singleton
 class UpgradeDiagnosticsFoss @Inject constructor() : UpgradeDiagnostics {
-
     override suspend fun debugInfo(): String? = null
 }

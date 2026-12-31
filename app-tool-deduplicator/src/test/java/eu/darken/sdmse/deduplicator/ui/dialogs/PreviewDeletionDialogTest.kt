@@ -17,7 +17,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class PreviewDeletionDialogTest : BaseComposeRobolectricTest() {
-
     private val toggleText = "Delete all copies. No file is left over!"
 
     private fun dupe(name: String): Duplicate = previewChecksumDuplicate(

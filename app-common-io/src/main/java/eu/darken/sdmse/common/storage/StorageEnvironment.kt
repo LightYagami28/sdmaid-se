@@ -20,7 +20,6 @@ class StorageEnvironment @Inject constructor(
     private val storageManager: StorageManager2,
     private val userManager: UserManager2,
 ) {
-
     fun getVariable(variableName: String): String? = System.getenv(variableName)
 
     val ourCodeCacheDirs: Collection<LocalPath>

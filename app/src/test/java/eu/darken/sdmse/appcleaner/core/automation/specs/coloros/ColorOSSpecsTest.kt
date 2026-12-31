@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.TestACSNodeInfo
 
 class ColorOSSpecsTest : BaseAppCleanerSpecTest<ColorOSSpecs, ColorOSLabels>() {
-
     override val romType = RomType.COLOROS
 
     override fun createLabels(): ColorOSLabels = mockk()

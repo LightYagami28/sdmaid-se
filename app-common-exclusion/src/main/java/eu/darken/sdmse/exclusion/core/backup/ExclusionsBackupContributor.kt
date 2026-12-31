@@ -24,7 +24,6 @@ class ExclusionsBackupContributor @Inject constructor(
     private val exclusionImporter: ExclusionImporter,
     private val json: Json,
 ) : ConfigBackupContributor {
-
     override val key = "exclusions"
     override val restoreOrder = ConfigBackupContributor.ORDER_CONTENT
 

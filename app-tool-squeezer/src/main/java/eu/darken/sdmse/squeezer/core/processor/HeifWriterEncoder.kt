@@ -27,7 +27,6 @@ import javax.inject.Inject
  * files are filtered out at scan time (see `MediaScanner`).
  */
 class HeifWriterEncoder @Inject constructor() : ImageEncoder {
-
     override fun encode(
         bitmap: Bitmap,
         mimeType: String,

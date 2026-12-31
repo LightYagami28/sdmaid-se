@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SwipeDecisionConverterTest : BaseTest() {
-
     private val converter = SwipeDecisionConverter()
 
     // Changing any string below is a breaking DB schema change.

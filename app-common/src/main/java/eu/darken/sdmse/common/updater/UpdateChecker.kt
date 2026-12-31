@@ -1,7 +1,6 @@
 package eu.darken.sdmse.common.updater
 
 interface UpdateChecker {
-
     suspend fun getLatest(channel: Channel): Update?
 
     suspend fun startUpdate(update: Update)

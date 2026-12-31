@@ -10,7 +10,6 @@ class SystemCleanerFilterException(
     val filter: SystemCleanerFilter,
     override val cause: Throwable
 ) : Exception(), HasLocalizedError {
-
     override val message: String
         get() = "SystemCleaner filter failed: $filter"
 

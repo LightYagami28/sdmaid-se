@@ -17,7 +17,6 @@ import java.io.File
 import java.util.Locale
 
 class MotdDataTest : BaseTest() {
-
     private lateinit var webServer: MockWebServer
     private lateinit var motdEndpoint: MotdEndpoint
     private val mockUrl: String

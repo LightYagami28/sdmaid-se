@@ -58,7 +58,6 @@ fun modalBottomSheetMetadata(): Map<String, Any> = mapOf(MODAL_BOTTOM_SHEET_META
 class ModalBottomSheetSceneStrategy<T : Any>(
     private val isTv: Boolean = false,
 ) : SceneStrategy<T> {
-
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
         val top = entries.lastOrNull() ?: return null
         if (top.metadata[MODAL_BOTTOM_SHEET_METADATA_KEY] != true) return null

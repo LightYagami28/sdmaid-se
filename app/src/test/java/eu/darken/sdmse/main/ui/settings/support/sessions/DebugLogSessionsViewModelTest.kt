@@ -23,7 +23,6 @@ import java.time.Instant
 
 @ExtendWith(MockKExtension::class)
 class DebugLogSessionsViewModelTest : BaseTest() {
-
     @MockK lateinit var sessionManager: DebugLogSessionManager
 
     private lateinit var sessionsFlow: MutableStateFlow<List<DebugLogSession>>

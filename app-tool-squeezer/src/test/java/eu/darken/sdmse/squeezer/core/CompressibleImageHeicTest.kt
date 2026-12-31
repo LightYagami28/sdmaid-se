@@ -17,7 +17,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.P], application = TestApplication::class)
 class CompressibleImageHeicTest : BaseTest() {
-
     @Test
     fun `HEIC_MIME_TYPES covers heic and heif`() {
         CompressibleImage.HEIC_MIME_TYPES shouldContainAll setOf(

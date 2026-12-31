@@ -22,7 +22,6 @@ data class DataArea(
      */
     val userHandle: UserHandle2,
 ) {
-
     enum class Flag {
         PRIMARY,
         EMULATED

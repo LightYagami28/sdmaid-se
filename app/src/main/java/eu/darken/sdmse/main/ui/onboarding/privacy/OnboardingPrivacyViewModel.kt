@@ -27,7 +27,6 @@ class OnboardingPrivacyViewModel @Inject constructor(
     private val webpageTool: WebpageTool,
     private val updateChecker: UpdateChecker,
 ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-
     val state: StateFlow<State> = combine(
         motdSettings.isMotdEnabled.flow,
         generalSettings.isUpdateCheckEnabled.flow,

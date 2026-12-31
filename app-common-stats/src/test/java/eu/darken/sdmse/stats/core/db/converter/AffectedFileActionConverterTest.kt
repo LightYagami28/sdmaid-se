@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AffectedFileActionConverterTest : BaseTest() {
-
     private val converter = AffectedFileActionConverter()
 
     // Changing any string below is a breaking DB schema change.

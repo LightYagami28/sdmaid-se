@@ -46,7 +46,6 @@ import testhelpers.automation.TestAutomationHost
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ColorOSSpecsTest : BaseTest() {
-
     private val ipcFunnel: IPCFunnel = mockk(relaxed = true)
     private val deviceDetective: DeviceDetective = mockk(relaxed = true)
     private val generalSettings: GeneralSettings = mockk(relaxed = true)

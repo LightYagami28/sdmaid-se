@@ -31,7 +31,6 @@ class ExclusionManager @Inject constructor(
     private val exclusionStorage: ExclusionStorage,
     private val defaultExclusions: DefaultExclusions,
 ) {
-
     // Serializes mutations across the two backing stores (user storage + defaults DataStore) so a
     // concurrent save/remove/restore can't interleave and leave them incoherent.
     private val mutex = Mutex()

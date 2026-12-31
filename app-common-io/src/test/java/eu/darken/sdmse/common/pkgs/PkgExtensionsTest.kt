@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PkgExtensionsTest : BaseTest() {
-
     private val userHandle = UserHandle2(0)
 
     private fun packageInfo(

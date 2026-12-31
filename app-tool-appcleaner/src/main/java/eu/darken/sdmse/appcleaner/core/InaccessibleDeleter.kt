@@ -73,7 +73,6 @@ class InaccessibleDeleter @Inject constructor(
     private val noSettingsDetector: NoSettingsDetector,
     private val forceStopGuard: ForceStopGuard,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(
         Progress.Data(primary = eu.darken.sdmse.common.R.string.general_progress_preparing.toCaString())
     )

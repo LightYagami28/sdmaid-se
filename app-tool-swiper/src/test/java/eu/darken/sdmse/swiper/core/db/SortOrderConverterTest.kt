@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SortOrderConverterTest : BaseTest() {
-
     private val converter = SortOrderConverter()
 
     // Changing any string below is a breaking DB schema change.

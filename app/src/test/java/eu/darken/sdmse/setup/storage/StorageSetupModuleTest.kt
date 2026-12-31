@@ -37,7 +37,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class StorageSetupModuleTest {
-
     private lateinit var storageManager2: StorageManager2
     private lateinit var dataAreaManager: DataAreaManager
     private lateinit var deviceDetective: DeviceDetective

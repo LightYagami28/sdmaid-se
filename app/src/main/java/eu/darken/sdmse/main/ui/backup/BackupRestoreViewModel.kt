@@ -52,7 +52,6 @@ class BackupRestoreViewModel @Inject constructor(
     private val configBackupManager: ConfigBackupManager,
     private val limits: BackupLimits,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     val events = SingleEventFlow<Event>()
 
     // The imported archive, staged between import (dialog) and confirm. VM-scoped so it survives

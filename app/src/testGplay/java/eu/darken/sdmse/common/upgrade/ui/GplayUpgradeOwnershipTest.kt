@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class GplayUpgradeOwnershipTest : BaseTest() {
-
     private fun mockPurchase(skuId: String, autoRenewing: Boolean = false): Purchase = mockk<Purchase>().apply {
         every { products } returns listOf(skuId)
         every { isAutoRenewing } returns autoRenewing

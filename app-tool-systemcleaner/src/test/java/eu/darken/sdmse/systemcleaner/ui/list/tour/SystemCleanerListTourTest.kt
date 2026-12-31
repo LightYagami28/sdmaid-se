@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SystemCleanerListTourTest : BaseTest() {
-
     @Test
     fun `definition is a centerless intro followed by the filter-row step`() {
         val def = SystemCleanerListTour.definition()

@@ -9,7 +9,6 @@ import org.junit.rules.ExternalResource
  * The wrappers log instead of throwing, which makes those lines the only evidence of which branch they took.
  */
 class LogCaptureRule : ExternalResource() {
-
     private val lines = mutableListOf<String>()
 
     private val logger = object : Logging.Logger {

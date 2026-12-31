@@ -10,7 +10,6 @@ import kotlinx.parcelize.Parcelize
 data class SystemDeepScanTask(
     val storageId: StorageId,
 ) : AnalyzerTask {
-
     @Parcelize
     data class Result(
         val success: Boolean,

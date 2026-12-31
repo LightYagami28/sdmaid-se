@@ -17,7 +17,6 @@ class ReviewSettings @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_review_gplay")
 
     val dataStore: DataStore<Preferences>

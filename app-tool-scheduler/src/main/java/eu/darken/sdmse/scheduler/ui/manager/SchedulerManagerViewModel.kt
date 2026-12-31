@@ -69,7 +69,6 @@ class SchedulerManagerViewModel @Inject constructor(
     private val webpageTool: WebpageTool,
     private val shellOps: ShellOps,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private val fixInProgress = AtomicBoolean(false)

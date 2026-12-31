@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class RestoreUnavailableExceptionTest : BaseTest() {
-
     private val exception = RestoreUnavailableException("Restore button is disabled")
 
     @Test

@@ -13,7 +13,6 @@ data class JsonMarkerGroup(
     @SerialName("regexPkgs") val regexPkgs: List<String>? = null,
     @SerialName("mrks") val mrks: List<JsonMarker>,
 ) {
-
     init {
         require(!(pkgs.isNullOrEmpty() && regexPkgs.isNullOrEmpty())) { "No pkg matching defined: $this" }
         require(mrks.isNotEmpty()) { "Group contains no markers: $this" }

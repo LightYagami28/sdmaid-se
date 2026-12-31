@@ -18,7 +18,6 @@ import eu.darken.sdmse.common.user.UserHandle2
 class PkgOpsClient @AssistedInject constructor(
     @Assisted private val connection: PkgOpsConnection
 ) : IpcClientModule {
-
     fun forceStop(installId: InstallId): Boolean = try {
         connection.forceStop(installId)
     } catch (e: Exception) {

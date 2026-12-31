@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class UnusableFailureBudgetTest : BaseTest() {
-
     private fun timeout() = mockk<AutomationTimeoutException>()
 
     @Test

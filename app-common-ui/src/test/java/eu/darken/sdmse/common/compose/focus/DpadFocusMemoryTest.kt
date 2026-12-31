@@ -32,7 +32,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * (the remembered focus key) survives while everything `remember`-ed is rebuilt.
  */
 class DpadFocusMemoryTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `remembered row regains focus after content recreation in keyboard mode`() {
         val harness = Harness(inputMode = InputMode.Keyboard)

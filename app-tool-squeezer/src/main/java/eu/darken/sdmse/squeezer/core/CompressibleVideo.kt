@@ -10,7 +10,6 @@ data class CompressibleVideo(
     val durationMs: Long,
     val bitrateBps: Long,
 ) : CompressibleMedia {
-
     companion object {
         const val MIME_TYPE_MP4 = "video/mp4"
 

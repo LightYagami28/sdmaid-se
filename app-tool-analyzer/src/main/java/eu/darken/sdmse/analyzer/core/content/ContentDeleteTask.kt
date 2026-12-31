@@ -19,7 +19,6 @@ data class ContentDeleteTask(
     val targetPkg: InstallId? = null,
     val targets: Set<APath>,
 ) : AnalyzerTask, Reportable {
-
     @Parcelize
     data class Result(
         override val affectedSpace: Long,

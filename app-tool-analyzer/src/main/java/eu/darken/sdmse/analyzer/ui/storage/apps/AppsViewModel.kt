@@ -35,7 +35,6 @@ class AppsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val analyzer: Analyzer,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val routeFlow = MutableStateFlow<AppsRoute?>(null)
     private val searchQuery = MutableStateFlow("")
 

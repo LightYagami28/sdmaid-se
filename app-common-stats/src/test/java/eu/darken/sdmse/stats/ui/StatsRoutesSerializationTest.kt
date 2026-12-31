@@ -9,7 +9,6 @@ import testhelpers.json.toComparableKotlinxJson
 import java.util.UUID
 
 class StatsRoutesSerializationTest : BaseTest() {
-
     private val json = Json
 
     @Test

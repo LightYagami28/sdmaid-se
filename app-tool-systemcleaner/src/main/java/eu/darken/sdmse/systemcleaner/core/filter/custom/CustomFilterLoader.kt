@@ -11,7 +11,6 @@ class CustomFilterLoader @AssistedInject constructor(
     private val factory: CustomFilter.Factory,
     private val settings: SystemCleanerSettings,
 ) : SystemCleanerFilter.Factory {
-
     override suspend fun isEnabled(): Boolean = settings.isCustomFilterEnabled(filterConfig.identifier)
 
     override suspend fun create(): SystemCleanerFilter = factory.create(filterConfig)

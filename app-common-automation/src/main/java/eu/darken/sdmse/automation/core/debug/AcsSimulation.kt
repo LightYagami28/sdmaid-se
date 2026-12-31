@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap
  * - `freeze_cache_stats`: every cache stats read returns the package's first answer.
  */
 object AcsSimulation {
-
     private const val PROP = "debug.sdmse.acs.sim"
     private const val SETTINGS_PKG = "com.android.settings"
     private val STORAGE_ACTION_IDS = (1..4).map { "$SETTINGS_PKG:id/action$it" }.toSet()

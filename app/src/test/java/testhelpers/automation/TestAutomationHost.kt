@@ -35,7 +35,6 @@ import testhelpers.TestACSNodeInfo
 class TestAutomationHost(
     private val testScope: CoroutineScope,
 ) : AutomationHost {
-
     // Dynamic window root
     private val _windowRoot = MutableStateFlow<TestACSNodeInfo?>(null)
 

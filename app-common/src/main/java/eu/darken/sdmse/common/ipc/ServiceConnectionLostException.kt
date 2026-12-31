@@ -11,7 +11,6 @@ import eu.darken.sdmse.common.error.getStackTracePeek
 class ServiceConnectionLostException(
     override val cause: DeadObjectException
 ) : Exception(), HasLocalizedError {
-
     override fun getLocalizedError(): LocalizedError = LocalizedError(
         throwable = this,
         label = R.string.general_error_ipc_deadobject_title.toCaString(),

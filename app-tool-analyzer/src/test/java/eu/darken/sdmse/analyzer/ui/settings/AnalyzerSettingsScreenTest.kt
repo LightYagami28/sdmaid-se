@@ -13,7 +13,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AnalyzerSettingsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setSettingsScreen(
         state: AnalyzerSettingsViewModel.State,
         onThresholdChanged: (Long?) -> Unit = {},

@@ -7,7 +7,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class InstantConverterTest : BaseTest() {
-
     private val converter = InstantConverter()
 
     @Test

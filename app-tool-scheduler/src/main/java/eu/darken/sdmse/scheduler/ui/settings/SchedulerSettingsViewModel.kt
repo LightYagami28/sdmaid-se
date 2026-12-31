@@ -17,7 +17,6 @@ class SchedulerSettingsViewModel @Inject constructor(
     private val settings: SchedulerSettings,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-
     val state: StateFlow<State> = combine(
         settings.skipWhenPowerSaving.flow,
         settings.skipWhenNotCharging.flow,

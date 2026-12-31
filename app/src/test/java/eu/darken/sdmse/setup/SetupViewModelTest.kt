@@ -47,7 +47,6 @@ import testhelpers.coroutine.runTest2
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class SetupViewModelTest : BaseTest() {
-
     private val testDispatcher = StandardTestDispatcher()
     private val setupManager: SetupManager = mockk(relaxed = true)
     private val rootSetupModule: RootSetupModule = mockk(relaxed = true)

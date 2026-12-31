@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.TestACSNodeInfo
 
 class HuaweiSpecsTest : BaseAppCleanerSpecTest<HuaweiSpecs, HuaweiLabels>() {
-
     override val romType = RomType.HUAWEI
 
     override fun createLabels(): HuaweiLabels = mockk()

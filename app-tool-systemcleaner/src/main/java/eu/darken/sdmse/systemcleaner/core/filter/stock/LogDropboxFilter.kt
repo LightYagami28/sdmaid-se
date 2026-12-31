@@ -38,7 +38,6 @@ class LogDropboxFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.AutoMirrored.TwoTone.FormatListBulleted
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_logdropbox_label.toCaString()

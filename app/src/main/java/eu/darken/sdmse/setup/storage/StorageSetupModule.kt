@@ -41,7 +41,6 @@ class StorageSetupModule @Inject constructor(
     private val dataAreaManager: DataAreaManager,
     private val deviceDetective: DeviceDetective,
 ) : SetupModule {
-
     private val refreshTrigger = MutableStateFlow(rngString)
     override val state: Flow<SetupModule.State> = refreshTrigger
         .mapLatest {

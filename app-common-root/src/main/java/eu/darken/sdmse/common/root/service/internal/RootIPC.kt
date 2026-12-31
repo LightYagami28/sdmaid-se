@@ -41,7 +41,6 @@ class RootIPC @AssistedInject constructor(
     @Assisted private val blocking: Boolean,
     private val reflectionBroadcast: ReflectionBroadcast,
 ) {
-
     private val helloWaiter = Object()
     private val byeWaiter = Object()
 

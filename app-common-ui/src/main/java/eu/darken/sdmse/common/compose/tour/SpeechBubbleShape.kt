@@ -21,7 +21,6 @@ internal class SpeechBubbleShape(
     private val cornerRadius: Dp,
     private val tail: TailSpec?,
 ) : Shape {
-
     enum class Edge { TOP, BOTTOM }
 
     data class TailSpec(

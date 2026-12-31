@@ -26,7 +26,6 @@ class SupportViewModel @Inject constructor(
     private val sessionManager: DebugLogSessionManager,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     sealed interface SupportEvents {
         data object ShowShortRecordingWarning : SupportEvents
         data class LaunchRecorderActivity(val intent: Intent) : SupportEvents

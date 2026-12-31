@@ -15,7 +15,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class FilterSourceTest : BaseTest() {
-
     private fun stubFactory(
         identifier: String,
         enabled: Boolean,

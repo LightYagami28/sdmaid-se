@@ -41,7 +41,6 @@ class DebugLogSessionManager @Inject constructor(
     private val recorderModule: RecorderModule,
     private val debugLogZipper: DebugLogZipper,
 ) {
-
     private val fsMutex = Mutex()
     private val zippingIds = MutableStateFlow<Set<SessionId>>(emptySet())
     private val failedZipIds = MutableStateFlow<Set<SessionId>>(emptySet())

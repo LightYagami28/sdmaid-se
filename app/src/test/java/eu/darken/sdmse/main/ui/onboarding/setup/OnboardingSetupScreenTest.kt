@@ -11,7 +11,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class OnboardingSetupScreenTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `toggling guided tours invokes callback with the flipped value`() {
         val changes = mutableListOf<Boolean>()

@@ -38,7 +38,6 @@ class ShellLookUpPkgsSource @Inject constructor(
     private val userManager: UserManager2,
     private val shellOps: ShellOps,
 ) : PkgDataSource {
-
     override suspend fun getPkgs(): Collection<Installed> = pkgOps.useRes {
         log(TAG) { "getPkgs()" }
 

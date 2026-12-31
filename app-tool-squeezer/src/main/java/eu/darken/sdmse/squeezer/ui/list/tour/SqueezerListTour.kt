@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.compose.tour.TourStep
 import eu.darken.sdmse.squeezer.R
 
 object SqueezerListTour : GuidedTour {
-
     override val id: TourId = TourId("tour.squeezer.list")
 
     const val COMPRESS_ALL_TARGET = "squeezer.compressAll"

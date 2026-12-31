@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.compose.tour.TourId
 import eu.darken.sdmse.common.compose.tour.TourStep
 
 object AnalyzerStorageTour : GuidedTour {
-
     override val id: TourId = TourId("tour.analyzer.storage")
 
     const val STORAGE_CARD_TARGET = "analyzer.storageCard"

@@ -47,7 +47,6 @@ class SetupHealer @Inject constructor(
     private val dataAreaManager: DataAreaManager,
     private val automationSetupModule: AutomationSetupModule,
 ) : SetupHealerSource {
-
     private val internalState = MutableStateFlow(SetupHealerSource.State())
     override val state: Flow<SetupHealerSource.State> = internalState
 

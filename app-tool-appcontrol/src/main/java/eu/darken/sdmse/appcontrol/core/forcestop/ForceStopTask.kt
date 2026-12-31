@@ -18,7 +18,6 @@ data class ForceStopTask(
     // (multi-app) force-stops must skip, e.g. System UI.
     val allowOffLimits: Boolean = false,
 ) : AppControlTask, Reportable {
-
     @Parcelize
     data class Result(
         val success: Set<InstallId>,

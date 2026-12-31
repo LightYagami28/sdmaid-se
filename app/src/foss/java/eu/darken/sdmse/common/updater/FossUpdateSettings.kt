@@ -19,7 +19,6 @@ class FossUpdateSettings @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_updater_foss")
 
     val dataStore: DataStore<Preferences>

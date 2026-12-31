@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SqueezerNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun squeezerNavigation(entry: SqueezerNavigation): NavigationEntry

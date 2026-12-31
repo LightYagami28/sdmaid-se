@@ -11,7 +11,6 @@ data class ContentGroup(
     val label: CaString?,
     val contents: Collection<ContentItem> = emptyList(),
 ) {
-
     val groupSize: Long
         get() = contents.sumOf { it.size ?: 0L }
 

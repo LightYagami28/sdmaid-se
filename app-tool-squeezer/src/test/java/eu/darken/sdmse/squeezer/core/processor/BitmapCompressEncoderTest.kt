@@ -18,7 +18,6 @@ import java.io.IOException
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class BitmapCompressEncoderTest : BaseTest() {
-
     private lateinit var testDir: File
     private lateinit var subject: BitmapCompressEncoder
 

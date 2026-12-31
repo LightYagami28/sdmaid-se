@@ -52,7 +52,6 @@ import java.util.UUID
 
 @Suppress("MemberVisibilityCanBePrivate")
 abstract class SystemCleanerFilterTest : BaseTest() {
-
     @MockK lateinit var pkgOps: PkgOps
     @MockK lateinit var pkgRepo: PkgRepo
     @MockK lateinit var areaManager: DataAreaManager

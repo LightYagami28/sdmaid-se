@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DashboardTourTest : BaseTest() {
-
     @Test
     fun `definition includes all six steps by default`() {
         val def = DashboardTour.definition()

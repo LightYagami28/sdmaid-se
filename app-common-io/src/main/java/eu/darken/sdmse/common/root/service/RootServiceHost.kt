@@ -26,7 +26,6 @@ class RootServiceHost @Inject constructor(
     private val pkgOpsHost: Lazy<PkgOpsHost>,
     private val shellOpsHost: Lazy<ShellOpsHost>,
 ) : RootServiceConnection.Stub() {
-
     override fun checkBase(): String {
         val sb = StringBuilder()
         sb.append("Our pkg: ${context.packageName}\n")

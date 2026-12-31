@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AppCleanerTaskFactoryTest : BaseTest() {
-
     private val installId = mockk<InstallId>(relaxed = true)
 
     private fun path(value: String): APath = mockk {

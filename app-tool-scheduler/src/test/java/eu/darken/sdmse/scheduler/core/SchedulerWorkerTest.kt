@@ -31,7 +31,6 @@ import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
 
 class SchedulerWorkerTest : BaseTest() {
-
     private val scheduleId: ScheduleId = "test-schedule"
     private val schedule = Schedule(id = scheduleId)
 

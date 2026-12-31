@@ -33,7 +33,6 @@ class LinuxFilesFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = SdmIcons.Penguin
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_linuxfiles_label.toCaString()

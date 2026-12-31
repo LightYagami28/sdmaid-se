@@ -9,7 +9,6 @@ import kotlinx.serialization.Serializable
 
 @Keep
 interface Marker {
-
     val areaType: DataArea.Type
 
     val flags: Set<Flag>

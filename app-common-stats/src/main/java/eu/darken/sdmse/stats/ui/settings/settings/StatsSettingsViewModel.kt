@@ -24,7 +24,6 @@ class StatsSettingsViewModel @Inject constructor(
     private val settings: StatsSettings,
     upgradeRepo: UpgradeRepo,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val state: StateFlow<State> = kotlinx.coroutines.flow.combine(
         statsRepo.state,
         upgradeRepo.upgradeInfo.map { it.isPro },

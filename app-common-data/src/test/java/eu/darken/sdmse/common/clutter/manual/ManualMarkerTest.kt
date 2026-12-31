@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ManualMarkerTest : BaseTest() {
-
     private val pkgs = setOf("test.pkg".toPkgId())
 
     @Test fun `equals checks case sensitivity`() {

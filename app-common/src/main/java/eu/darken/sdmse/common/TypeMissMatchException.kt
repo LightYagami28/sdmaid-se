@@ -7,7 +7,6 @@ import eu.darken.sdmse.common.error.LocalizedError
 
 class TypeMissMatchException(private val expected: Any, private val actual: Any) :
     IllegalArgumentException("Type missmatch: Wanted $expected, but got $actual."), HasLocalizedError {
-
     override fun getLocalizedError() = LocalizedError(
         throwable = this,
         label = "TypeMissMatchException".toCaString(),

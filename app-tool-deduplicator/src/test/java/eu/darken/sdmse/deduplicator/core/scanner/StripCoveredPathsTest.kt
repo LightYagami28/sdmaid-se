@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class StripCoveredPathsTest : BaseTest() {
-
     private fun lp(path: String) = LocalPath.build(path)
 
     private fun createPHashGroup(vararg paths: String): PHashDuplicate.Group {

@@ -27,7 +27,6 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class RoomDbBackupContributorTest : BaseTest() {
-
     private lateinit var ctx: Context
     private lateinit var helper: SupportSQLiteOpenHelper
     private lateinit var db: SupportSQLiteDatabase

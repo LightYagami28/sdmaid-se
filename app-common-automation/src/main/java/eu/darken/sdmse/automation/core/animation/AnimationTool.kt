@@ -36,7 +36,6 @@ class AnimationTool @Inject constructor(
     private val shellOps: ShellOps,
     private val animationSettings: AutomationSettings,
 ) {
-
     private val txLock = Mutex()
 
     suspend fun canChangeState(): Boolean {

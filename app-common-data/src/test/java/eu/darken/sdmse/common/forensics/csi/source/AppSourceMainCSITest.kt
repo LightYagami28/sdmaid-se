@@ -33,7 +33,6 @@ import org.junit.jupiter.api.Test
 
 class AppSourceMainCSITest : BaseCSITest() {
 
-
     private val appSourcesArea = DataArea(
         type = DataArea.Type.APP_APP,
         path = LocalPath.build("/data/app"),

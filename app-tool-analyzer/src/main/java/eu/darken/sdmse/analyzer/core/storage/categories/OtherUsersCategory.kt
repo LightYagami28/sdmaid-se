@@ -17,7 +17,6 @@ data class OtherUsersCategory(
     val users: Collection<UserEntry>,
     val spaceUsedOverride: Long? = null,
 ) : ContentCategory {
-
     override val spaceUsed: Long
         get() = spaceUsedOverride ?: groups.sumOf { it.groupSize }
 

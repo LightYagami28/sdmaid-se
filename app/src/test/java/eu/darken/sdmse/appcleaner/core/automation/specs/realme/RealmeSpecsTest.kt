@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.TestACSNodeInfo
 
 class RealmeSpecsTest : BaseAppCleanerSpecTest<RealmeSpecs, RealmeLabels>() {
-
     override val romType = RomType.REALMEUI
 
     override fun createLabels(): RealmeLabels = mockk()

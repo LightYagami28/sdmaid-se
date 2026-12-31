@@ -26,7 +26,6 @@ class CustomFiltersBackupContributor @Inject constructor(
     private val customFilterRepo: CustomFilterRepo,
     private val json: Json,
 ) : ConfigBackupContributor {
-
     override val key = "customfilters"
     override val restoreOrder = ConfigBackupContributor.ORDER_CONTENT
 

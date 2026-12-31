@@ -27,7 +27,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
 class SqueezerListScreenTest : BaseComposeRobolectricTest() {
-
     // The list screen reads LocalGuidedTourController; supply a relaxed mock (shouldStart() defaults
     // to false, so no tour starts) — these tests stay focused on the list UI.
     private val mockTourController: GuidedTourController = mockk(relaxed = true)

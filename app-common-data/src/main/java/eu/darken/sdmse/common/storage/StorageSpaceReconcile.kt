@@ -18,7 +18,6 @@ import kotlin.math.abs
  * what other tools (e.g. DiskInfo) and the actual partition report.
  */
 object StorageSpaceReconcile {
-
     private const val GIB = 1L shl 30
     private const val GB = 1_000_000_000L
     private const val TIB = 1L shl 40

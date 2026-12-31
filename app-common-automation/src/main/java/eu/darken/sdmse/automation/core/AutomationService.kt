@@ -86,7 +86,6 @@ import kotlin.coroutines.resume
 @Keep
 @AndroidEntryPoint
 class AutomationService : AccessibilityService(), AutomationHost, AutomationServiceHandle, Progress.Host, Progress.Client {
-
     @Inject lateinit var dispatcher: DispatcherProvider
     private val serviceScope: CoroutineScope by lazy { CoroutineScope(dispatcher.Default + SupervisorJob()) }
     override val scope: CoroutineScope get() = serviceScope

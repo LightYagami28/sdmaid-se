@@ -35,7 +35,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SdmDialogButtonBarTest : BaseComposeRobolectricTest() {
-
     private val positiveLabel = "Delete"
     private val negativeLabel = "Cancel"
     private val neutralLabel = "Details"

@@ -30,7 +30,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class ForceStopperTest : BaseTest() {
-
     // adoptChildResource(pkgOps) calls addChild(...) + get() on the child resource, which a plain
     // MockK mock can't answer. Mirrors the pattern in AppControlTest.
     private val keepAliveScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

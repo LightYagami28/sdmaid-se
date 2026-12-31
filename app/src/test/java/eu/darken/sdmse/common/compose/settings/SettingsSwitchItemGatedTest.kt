@@ -9,7 +9,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SettingsSwitchItemGatedTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `gated row tap invokes onUpgrade and never onCheckedChange`() {
         var upgradeCount = 0

@@ -11,7 +11,6 @@ class ForceStopAutomationTask(
     // (multi-app) force-stops must skip, e.g. System UI.
     val allowOffLimits: Boolean = false,
 ) : AutomationTask {
-
     data class Result(
         val successful: Collection<InstallId>,
         val failed: Collection<InstallId>,

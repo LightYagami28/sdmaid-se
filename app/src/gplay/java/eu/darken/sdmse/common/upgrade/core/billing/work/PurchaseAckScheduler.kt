@@ -38,7 +38,6 @@ class PurchaseAckScheduler @Inject constructor(
     // on-demand initialization before the Application's worker factory field is set.
     private val workManager: Provider<WorkManager>,
 ) {
-
     // A genuinely new flow refreshes the watch window: REPLACE the previous LAUNCH watch. The
     // worker sweeps ALL unacknowledged purchases, so replacing an older watch loses nothing — and a
     // pending rescue for an already-discovered purchase has its own identity, so starting another

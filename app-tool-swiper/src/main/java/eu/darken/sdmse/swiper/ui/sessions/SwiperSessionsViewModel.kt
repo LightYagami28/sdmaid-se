@@ -48,7 +48,6 @@ class SwiperSessionsViewModel @Inject constructor(
     private val dataAreaManager: DataAreaManager,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val selectedPaths = MutableStateFlow<Set<APath>>(emptySet())
     private val scanningSessionId = MutableStateFlow<String?>(null)
     private val cancellingSessionId = MutableStateFlow<String?>(null)

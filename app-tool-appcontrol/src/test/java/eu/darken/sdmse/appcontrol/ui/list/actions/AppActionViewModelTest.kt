@@ -60,7 +60,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class AppActionViewModelTest : BaseTest() {
-
     private val systemUserHandle = UserHandle2(handleId = 0)
 
     private fun appInfo(

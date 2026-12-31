@@ -54,7 +54,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class CorpseFinderTest : BaseTest() {
-
     // CorpseFinder's `submit()` wraps work in `keepResourceHoldersAlive(fileForensics,
     // gatewaySwitch, pkgOps)`, which calls `addChild(sharedResource)` + `sharedResource.get()`
     // on each. Plain MockK mocks would fail at those calls — so we wire each dependency to a

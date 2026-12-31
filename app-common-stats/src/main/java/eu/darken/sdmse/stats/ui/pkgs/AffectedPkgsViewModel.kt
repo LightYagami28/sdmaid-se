@@ -26,7 +26,6 @@ class AffectedPkgsViewModel @Inject constructor(
     private val statsRepo: StatsRepo,
     private val pkgRepo: PkgRepo,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val reportIdFlow = MutableStateFlow<UUID?>(null)
 
     fun setReportId(id: UUID) {

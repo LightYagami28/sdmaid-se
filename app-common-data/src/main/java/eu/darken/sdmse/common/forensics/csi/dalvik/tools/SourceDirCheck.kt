@@ -14,7 +14,6 @@ import javax.inject.Inject
 class SourceDirCheck @Inject constructor(
     private val pkgRepo: PkgRepo,
 ) : DalvikCheck {
-
     suspend fun check(areaInfo: AreaInfo, candidates: Collection<LocalPath>): DalvikCheck.Result {
         val ownerPkg = pkgRepo.current()
             .filterIsInstance<SourceAvailable>()

@@ -18,7 +18,6 @@ class DashboardCardConfigViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val generalSettings: GeneralSettings,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     data class State(
         val entries: List<DashboardCardConfig.CardEntry> = emptyList(),
     )

@@ -41,7 +41,6 @@ class RootManager @Inject constructor(
     val serviceClient: RootServiceClient,
     private val settings: RootSettings,
 ) {
-
     private val refreshTrigger = MutableStateFlow(0)
 
     /** A probe answer is only valid for the setting value and generation it was taken under. */

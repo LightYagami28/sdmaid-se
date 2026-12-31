@@ -10,7 +10,6 @@ import testhelpers.json.toComparableJson
 import java.io.File
 
 class APathTypeConverterTest : BaseTest() {
-
     private val json = SerializationIOModule().json()
     private val converter = APathTypeConverter(json)
 

@@ -44,7 +44,6 @@ class EmptyDirectoryFilter @Inject constructor(
     private val sieveFactory: SystemCrawlerSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.FolderOpen
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_emptydirectories_label.toCaString()

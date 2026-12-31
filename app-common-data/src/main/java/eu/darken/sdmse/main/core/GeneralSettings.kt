@@ -37,7 +37,6 @@ class GeneralSettings @Inject constructor(
     motdSettings: MotdSettings,
     updateChecker: UpdateChecker
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_core")
 
     val dataStore: DataStore<Preferences>

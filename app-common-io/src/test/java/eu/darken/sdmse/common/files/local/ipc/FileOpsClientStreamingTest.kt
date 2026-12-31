@@ -35,7 +35,6 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class FileOpsClientStreamingTest : BaseTest() {
-
     private fun makeScope() = CoroutineScope(Job() + Dispatchers.IO)
 
     private fun path(name: String) = LocalPath.build("test", name)

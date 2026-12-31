@@ -43,7 +43,6 @@ class RootHostLauncher @Inject constructor(
     private val receiverFactory: RootIpcReceiverFactory,
     private val commandFactory: RootLaunchCommandFactory,
 ) {
-
     fun <Service : IInterface, Host : BaseRootHost> createConnection(
         serviceClass: KClass<Service>,
         hostClass: KClass<Host>,

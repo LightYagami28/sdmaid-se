@@ -18,7 +18,6 @@ import java.util.regex.Pattern
 
 /** Drives the installed app from outside its process; screens are matched by the app's own string resources. */
 class SdmApp {
-
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     val device: UiDevice = UiDevice.getInstance(instrumentation)
     private val appResources by lazy { instrumentation.context.packageManager.getResourcesForApplication(PKG) }

@@ -26,7 +26,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class PkgOpsArchivablePackagesTest : BaseTest() {
-
     private val otherUser = UserHandle2(handleId = 10)
 
     private val connection = mockk<PkgOpsConnection>().apply {

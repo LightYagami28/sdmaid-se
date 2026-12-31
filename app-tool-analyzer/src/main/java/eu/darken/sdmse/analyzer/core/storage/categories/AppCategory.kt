@@ -12,7 +12,6 @@ data class AppCategory(
     val setupIncomplete: Boolean = false,
     val pkgStats: Map<InstallId, PkgStat>,
 ) : ContentCategory {
-
     override val spaceUsed: Long
         get() = pkgStats.values.sumOf { it.totalSize }
 

@@ -47,7 +47,6 @@ class ForceStopper @Inject constructor(
     private val rootManager: RootManager,
     @SetupBinding(SetupModule.Type.AUTOMATION) private val automationSetupModule: SetupModule,
 ) : HasSharedResource<Any>, Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(
         Progress.Data(primary = R.string.general_progress_preparing.toCaString())
     )

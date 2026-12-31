@@ -6,7 +6,6 @@ package eu.darken.sdmse.common.files
  * ancestry; see the cross-tree SAF case in `APathAncestorIndexTest`.
  */
 class APathAncestorIndex<T : Any>(private val pathOf: (T) -> APath) {
-
     private val byAncestryKey = mutableMapOf<APath.PathType, MutableMap<String, MutableList<T>>>()
     private val byPath = mutableMapOf<APath.PathType, MutableSet<String>>()
 

@@ -26,7 +26,6 @@ import javax.inject.Inject
  */
 @Reusable
 class HeifTransformInspector @Inject constructor() {
-
     sealed class Result {
         /** Primary item carries no rotation/mirror property (irot angle 0 counts as none). */
         object NoTransform : Result()

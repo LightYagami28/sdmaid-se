@@ -24,7 +24,6 @@ import testhelpers.mockDataStoreValue
 import java.time.Instant
 
 class WidgetDataProviderTest : BaseTest() {
-
     private val spaceTracker = mockk<SpaceTracker>()
     private val statsSettings = mockk<StatsSettings>()
     private val analyzerSettings = mockk<AnalyzerSettings>()

@@ -25,7 +25,6 @@ import java.util.Locale
  */
 @RunWith(AndroidJUnit4::class)
 class StorageVolumeXTest {
-
     @get:Rule
     val logCapture = LogCaptureRule()
 

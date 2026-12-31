@@ -15,7 +15,6 @@ class StorageStatsManager2 @Inject constructor(
     // We don't need the direct IPCFunnel reference, but to lighten the load in the IPC buffer we use it's locking
     private val ipcFunnel: IPCFunnel,
 ) {
-
     suspend fun queryStatsForAppUid(storageId: StorageId, pkg: Installed): StorageStats = ipcFunnel.use {
         val appUid = pkg.applicationInfo?.uid ?: throw IllegalStateException("${pkg.id} is missing an UID")
         osStatManager.queryStatsForUid(storageId.externalId, appUid)

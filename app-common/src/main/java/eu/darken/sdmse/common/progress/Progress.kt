@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.math.ceil
 
 interface Progress {
-
     data class Data(
         val primary: CaString = eu.darken.sdmse.common.R.string.general_progress_loading.toCaString(),
         val secondary: CaString = easterEggProgressMsg.toCaString(),

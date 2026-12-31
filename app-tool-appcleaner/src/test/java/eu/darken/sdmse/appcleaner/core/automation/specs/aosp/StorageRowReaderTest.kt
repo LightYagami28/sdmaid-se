@@ -15,7 +15,6 @@ import testhelpers.BaseTest
  * in StorageEntryFinderTest, where the title sits one level deeper than the summary.
  */
 class StorageRowReaderTest : BaseTest() {
-
     private fun textNode(viewId: String?, text: String?) = mockk<ACSNodeInfo>(relaxed = true).also {
         every { it.viewIdResourceName } returns viewId
         every { it.text } returns text

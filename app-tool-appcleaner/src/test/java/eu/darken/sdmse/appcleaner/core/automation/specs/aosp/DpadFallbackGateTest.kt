@@ -12,7 +12,6 @@ import testhelpers.BaseTest
  * "Google", and the Xperia logs read "Sony".
  */
 class DpadFallbackGateTest : BaseTest() {
-
     @Test
     fun `motorola gets the fallback regardless of casing`() {
         supportsDpadFallback("motorola") shouldBe true

@@ -55,7 +55,6 @@ import testhelpers.coroutine.runTest2
 import java.util.UUID
 
 class ContentViewModelTest : BaseTest() {
-
     private val storageId = StorageId(
         internalId = null,
         externalId = UUID.fromString("00000000-0000-0000-0000-000000000001"),

@@ -10,7 +10,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class SqueezerExtensionsTest : BaseTest() {
-
     private fun image(path: String) = CompressibleImage(
         lookup = LocalPathLookup(
             lookedUp = LocalPath(File(path)),

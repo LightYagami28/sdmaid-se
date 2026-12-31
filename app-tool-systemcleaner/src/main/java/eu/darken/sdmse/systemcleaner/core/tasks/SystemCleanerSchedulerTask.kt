@@ -14,7 +14,6 @@ import kotlinx.parcelize.Parcelize
 data class SystemCleanerSchedulerTask(
     val schedulerId: String,
 ) : SystemCleanerTask, Reportable {
-
     sealed interface Result : SystemCleanerTask.Result {
         override val type: SDMTool.Type get() = SDMTool.Type.SYSTEMCLEANER
     }

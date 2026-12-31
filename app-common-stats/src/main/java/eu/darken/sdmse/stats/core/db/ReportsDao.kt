@@ -10,7 +10,6 @@ import java.time.Instant
 
 @Dao
 interface ReportsDao {
-
     @Query("SELECT * FROM reports WHERE report_id = :id")
     fun getById(id: ReportId): ReportEntity?
 

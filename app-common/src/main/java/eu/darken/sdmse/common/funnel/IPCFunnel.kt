@@ -25,7 +25,6 @@ class IPCFunnel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     private val execLock = Semaphore(
         when {
             hasApiLevel(31) -> 3

@@ -30,7 +30,6 @@ class SettingsInterferenceDetector(
     private val resolveLabel: suspend (Pkg.Id) -> String?,
     private val isSystemApp: suspend (Pkg.Id) -> Boolean,
 ) {
-
     private var currentForeign: Pkg.Id? = null
     private var firstSeenAt: Long = 0L
     private val systemAppCache = mutableMapOf<Pkg.Id, Boolean>()

@@ -17,7 +17,6 @@ import javax.inject.Singleton
     ]
 )
 interface RootComponent {
-
     fun inject(main: RootHost)
 
     @Component.Builder

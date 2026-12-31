@@ -26,7 +26,6 @@ import java.io.IOException
 import javax.inject.Provider
 
 class SpaceMonitorControlTest : BaseTest() {
-
     private val workName = "${BuildConfigWrap.APPLICATION_ID}.stats.space-monitor"
 
     private val workManager = mockk<WorkManager>().apply {

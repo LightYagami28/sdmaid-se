@@ -27,7 +27,6 @@ class DalvikCandidateGenerator @Inject constructor(
     private val areaManager: DataAreaManager,
     private val architecture: Architecture,
 ) : DalvikCheck {
-
     @Volatile
     private var _sourceAreas: Set<LocalPath>? = null
     private val lock = Mutex()

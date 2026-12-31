@@ -19,7 +19,6 @@ class OfferUnavailableBillingException(
 ) : BillingException(
     "Google Play has no usable offer for ${sku.print()} (offer=${offer?.let { "${it.basePlanId}/${it.offerId}" }})",
 ), HasLocalizedError {
-
     override fun getLocalizedError(): LocalizedError = LocalizedError(
         throwable = this,
         label = R.string.upgrades_gplay_offer_unavailable_title.toCaString(),

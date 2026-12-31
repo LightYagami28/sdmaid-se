@@ -33,7 +33,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class PickerViewModelSelectAllTest : BaseTest() {
-
     private val areaPath = LocalPath.build("area")
     private val area = DataArea(
         path = areaPath,

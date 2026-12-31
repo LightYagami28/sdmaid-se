@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class NavigationControllerResultTest : BaseTest() {
-
     private object TestStringKey : ResultKey<String> {
         override val name: String = "test.string"
     }

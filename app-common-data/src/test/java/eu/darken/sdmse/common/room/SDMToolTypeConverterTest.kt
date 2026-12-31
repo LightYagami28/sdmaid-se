@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SDMToolTypeConverterTest : BaseTest() {
-
     private val converter = SDMToolTypeConverter()
 
     // Changing any string below is a breaking DB schema change.

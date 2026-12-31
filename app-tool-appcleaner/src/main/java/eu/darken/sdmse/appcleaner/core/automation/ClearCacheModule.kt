@@ -83,7 +83,6 @@ class ClearCacheModule @AssistedInject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : AutomationModule(automationHost) {
-
     private fun getPriotizedSpecGenerators(): List<AppCleanerSpecGenerator> = specGenerators
         .get()
         .also { log(TAG) { "${it.size} step generators are available" } }

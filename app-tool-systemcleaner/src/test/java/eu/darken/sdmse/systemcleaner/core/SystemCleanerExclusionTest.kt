@@ -18,7 +18,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class SystemCleanerExclusionTest : BaseTest() {
-
     private val keepAliveScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @AfterEach

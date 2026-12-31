@@ -23,7 +23,6 @@ class NoSettingsDetector @Inject constructor(
     private val deviceDetective: DeviceDetective,
     private val romTypeProvider: RomTypeProvider,
 ) {
-
     /**
      * Why the settings page is unreachable. The distinction matters to the user:
      * [NO_SETTINGS_PAGE] is permanent, [DISABLED_APP] goes away by enabling the app.

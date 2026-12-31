@@ -16,7 +16,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class DeviceStorageScreenTest : BaseComposeRobolectricTest() {
-
     // Relaxed mock: shouldStart() defaults to false, so no guided tour starts.
     private val mockTourController: GuidedTourController = mockk(relaxed = true)
 

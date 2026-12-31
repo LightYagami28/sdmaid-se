@@ -21,7 +21,6 @@ import javax.inject.Inject
 class DataSystemCeCSI @Inject constructor(
     private val areaManager: DataAreaManager,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.DATA_SYSTEM_CE
 
     override suspend fun identifyArea(target: APath): AreaInfo? = areaManager.currentAreas()

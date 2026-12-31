@@ -7,7 +7,6 @@ import eu.darken.sdmse.common.files.PathException
 import eu.darken.sdmse.common.files.local.LocalPath
 
 sealed class LocalPathResult : Parcelable {
-
     data class Success(
         val path: LocalPath
     ) : LocalPathResult() {

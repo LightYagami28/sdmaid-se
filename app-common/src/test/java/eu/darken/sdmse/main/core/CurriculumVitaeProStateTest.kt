@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CurriculumVitaeProStateTest : BaseTest() {
-
     @Test fun `grace only engages coming from a confirmed purchase`() {
         CurriculumVitae.proTransitionOf(ProState.PURCHASED, ProState.GRACE) shouldBe ProTransition.GRACE_ENGAGED
 

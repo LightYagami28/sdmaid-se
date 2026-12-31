@@ -72,7 +72,6 @@ class AppControlAutomation @AssistedInject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : AutomationModule(automationHost) {
-
     private enum class Operation {
         ARCHIVE,
         RESTORE;

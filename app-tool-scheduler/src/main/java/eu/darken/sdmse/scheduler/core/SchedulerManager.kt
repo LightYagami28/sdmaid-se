@@ -45,7 +45,6 @@ class SchedulerManager @Inject constructor(
     private val storage: ScheduleStorage,
     private val workManager: WorkManager,
 ) {
-
     private val internalState = DynamicStateFlow(parentScope = appScope + dispatcherProvider.IO) {
         State(schedules = storage.load() ?: emptySet())
     }

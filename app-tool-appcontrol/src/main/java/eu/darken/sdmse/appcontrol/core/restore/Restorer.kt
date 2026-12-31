@@ -50,7 +50,6 @@ class Restorer @Inject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
     suspend fun restore(app: AppInfo) {

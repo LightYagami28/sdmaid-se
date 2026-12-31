@@ -26,7 +26,6 @@ class DataAreaFactory @Inject constructor(
     private val shellOps: ShellOps,
     private val areaModules: Set<@JvmSuppressWildcards DataAreaModule>,
 ) {
-
     suspend fun build(): Collection<DataArea> {
         log(TAG) { "build()" }
         val leases = mutableListOf<KeepAlive>()

@@ -18,7 +18,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class PathExclusionEditorScreenTest : BaseComposeRobolectricTest() {
-
     private fun readyState(tags: Set<Exclusion.Tag>) = PathExclusionViewModel.State.Ready(
         current = PathExclusion(
             path = LocalPath.build("storage", "emulated", "0", "DCIM"),

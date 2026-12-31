@@ -9,7 +9,6 @@ data class SAFPathLookup(
     override val lookedUp: SAFPath,
     internal val docFile: SAFDocFile,
 ) : APathLookup<SAFPath> {
-
     override val fileType: FileType by lazy {
         when {
             docFile.isDirectory -> FileType.DIRECTORY

@@ -17,7 +17,6 @@ import javax.inject.Inject
 class LocationCheck @Inject constructor(
     private val forensics: FileForensics,
 ) : ArbiterCheck {
-
     suspend fun favorite(before: List<Duplicate>, criterium: ArbiterCriterium.Location): List<Duplicate> {
         val withAreaInfo = before.map { dupe ->
             val areaInfo = forensics.identifyArea(dupe.path)

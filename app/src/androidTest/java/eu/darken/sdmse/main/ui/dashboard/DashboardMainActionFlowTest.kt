@@ -21,7 +21,6 @@ import eu.darken.sdmse.corpsefinder.R as CorpseFinderR
 
 @RunWith(AndroidJUnit4::class)
 class DashboardMainActionFlowTest : BaseAppFlowTest() {
-
     /** Scrolling the list down hides the dock and scrolling back up shows it; its scan button must still take taps. */
     @Test
     fun scanStartsAfterTheDockWasHiddenAndShownByScrolling() {

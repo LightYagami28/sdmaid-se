@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PHashSleuthGroupingTest : BaseTest() {
-
     private val sleuth = PHashSleuth(mockk(), mockk(), mockk())
 
     private fun lookup(path: String): APathLookup<*> = mockk {

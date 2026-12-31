@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SetupCardOrderingTest : BaseTest() {
-
     @Test
     fun `card order stays canonical when completion changes`() {
         val inputOrder = listOf(

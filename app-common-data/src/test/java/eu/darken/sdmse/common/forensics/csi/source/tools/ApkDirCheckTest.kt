@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ApkDirCheckTest : BaseTest() {
-
     @MockK lateinit var pkgRepo: PkgRepo
     @MockK lateinit var pkgOps: PkgOps
     private val handle = UserHandle2(0)

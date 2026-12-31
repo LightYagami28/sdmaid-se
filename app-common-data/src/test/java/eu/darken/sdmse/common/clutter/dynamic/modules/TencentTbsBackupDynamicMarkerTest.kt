@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
 class TencentTbsBackupDynamicMarkerTest {
-
     private val markerSource = TencentTbsBackupDynamicMarker()
 
     @Test fun testMatching() = runTest {

@@ -10,7 +10,6 @@ import javax.inject.Inject
 class AOSPLabels29Plus @Inject constructor(
     private val aospLabels14Plus: AOSPLabels14Plus,
 ) : AppCleanerLabelSource {
-
     // Something like "App info"
     fun getSettingsTitleDynamic(
         acsContext: AutomationExplorer.Context,

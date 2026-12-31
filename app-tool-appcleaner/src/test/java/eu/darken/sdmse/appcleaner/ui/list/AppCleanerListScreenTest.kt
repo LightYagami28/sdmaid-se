@@ -19,7 +19,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AppCleanerListScreenTest : BaseComposeRobolectricTest() {
-
     private fun row(pkgName: String, label: String = pkgName): AppCleanerListViewModel.Row =
         previewAppCleanerRow(
             junk = previewAppJunk(pkg = previewInstalled(pkgName = pkgName, label = label)),

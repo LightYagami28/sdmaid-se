@@ -12,7 +12,6 @@ data class AppDeepScanTask(
     val storageId: StorageId,
     val installId: InstallId,
 ) : AnalyzerTask {
-
     @Parcelize
     data class Result(
         private val success: Boolean,

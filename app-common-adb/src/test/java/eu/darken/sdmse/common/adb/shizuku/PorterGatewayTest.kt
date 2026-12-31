@@ -23,7 +23,6 @@ import testhelpers.BaseTest
 
 /** The SDK types have no public constructors, so they are mocked here. */
 class PorterGatewayTest : BaseTest() {
-
     @Test
     fun `connectionChanges emits for refusals and death while the link stays null`() = runTest {
         val state = MutableStateFlow<PorterConnectionState>(PorterConnectionState.Disconnected)

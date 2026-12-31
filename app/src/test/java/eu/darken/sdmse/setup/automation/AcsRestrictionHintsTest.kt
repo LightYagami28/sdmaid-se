@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AcsRestrictionHintsTest : BaseTest() {
-
     @Test
     fun `advanced protection hint requires AAPM, consent and a non-running service`() {
         decideAcsRestrictionHints(

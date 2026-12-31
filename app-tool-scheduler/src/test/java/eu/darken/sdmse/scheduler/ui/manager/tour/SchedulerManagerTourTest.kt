@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SchedulerManagerTourTest : BaseTest() {
-
     @Test
     fun `definition is a centerless intro followed by the add-FAB step`() {
         val def = SchedulerManagerTour.definition()

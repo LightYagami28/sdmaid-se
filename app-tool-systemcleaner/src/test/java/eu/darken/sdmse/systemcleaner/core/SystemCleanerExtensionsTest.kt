@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SystemCleanerExtensionsTest : BaseTest() {
-
     @Test
     fun `hasData is false when Data is null`() {
         val data: SystemCleaner.Data? = null

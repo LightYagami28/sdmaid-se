@@ -25,7 +25,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class AppCleanerSettingsViewModelTest : BaseTest() {
-
     // `.value(value: T)` is an extension that delegates to `DataStoreValue.update`. Stub `update`
     // to a no-op success so MockK can both succeed the call and verify it later.
     private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =

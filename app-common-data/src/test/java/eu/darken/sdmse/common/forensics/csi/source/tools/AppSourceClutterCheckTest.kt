@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AppSourceClutterCheckTest : BaseTest() {
-
     @MockK lateinit var clutterRepo: ClutterRepo
 
     private lateinit var check: AppSourceClutterCheck

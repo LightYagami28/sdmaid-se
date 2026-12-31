@@ -16,7 +16,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class StorageScannerExtensionsTest2 : BaseTest() {
-
     private val baseTreeUri = "content://com.android.externalstorage.documents/tree/primary%3A"
 
     @Test

@@ -25,7 +25,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class CoilModule {
-
     @Provides
     @Singleton
     fun imageLoader(

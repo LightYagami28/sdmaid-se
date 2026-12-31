@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test
 import java.time.Duration
 
 class ScreenshotsFilterTest : SystemCleanerFilterTest() {
-
     private val settings = mockk<SystemCleanerSettings>().apply {
         every { filterScreenshotsAge } returns mockk<DataStoreValue<Duration>>().apply {
             every { flow } returns flowOf(Duration.ofDays(11))

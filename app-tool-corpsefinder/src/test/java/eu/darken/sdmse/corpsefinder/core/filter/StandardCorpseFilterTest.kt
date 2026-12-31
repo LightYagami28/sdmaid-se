@@ -21,7 +21,6 @@ import kotlin.reflect.KClass
  * and name exclusions differ per filter, so they get helpers here and explicit tests there.
  */
 abstract class StandardCorpseFilterTest : CorpseFilterTest() {
-
     abstract val areaType: DataArea.Type
     abstract val filterClass: KClass<out CorpseFilter>
 

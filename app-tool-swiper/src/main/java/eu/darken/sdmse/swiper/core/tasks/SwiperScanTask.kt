@@ -9,7 +9,6 @@ import kotlinx.parcelize.Parcelize
 data class SwiperScanTask(
     val sessionId: String,
 ) : SwiperTask {
-
     sealed interface Result : SwiperTask.Result
 
     @Parcelize

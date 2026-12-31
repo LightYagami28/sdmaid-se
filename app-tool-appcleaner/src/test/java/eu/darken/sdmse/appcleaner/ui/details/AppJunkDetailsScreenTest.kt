@@ -31,7 +31,6 @@ import java.time.Instant
 // multi-page assertions. Tests here intentionally stay on single-item / empty state and avoid
 // pager swipe interactions or tab-switching.
 class AppJunkDetailsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setDetailsScreen(state: AppJunkDetailsViewModel.State) {
         setContent {
             PreviewWrapper {

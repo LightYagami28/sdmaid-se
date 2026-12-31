@@ -10,7 +10,6 @@ import kotlinx.parcelize.Parcelize
 data class StorageScanTask(
     val target: StorageId
 ) : AnalyzerTask {
-
     @Parcelize
     data class Result(
         private val itemCount: Int,

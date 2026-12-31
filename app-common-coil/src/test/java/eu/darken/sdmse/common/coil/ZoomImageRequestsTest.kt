@@ -37,7 +37,6 @@ import kotlin.math.min
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], application = TestApplication::class)
 class ZoomImageRequestsTest : BaseTest() {
-
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val tempDir: File = createTempDirectory("zoom-image-requests").toFile()
     private val imageLoader = ImageLoader.Builder(context)

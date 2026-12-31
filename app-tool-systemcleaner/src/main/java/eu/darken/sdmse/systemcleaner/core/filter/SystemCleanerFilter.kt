@@ -9,7 +9,6 @@ import eu.darken.sdmse.common.progress.Progress
 import kotlin.reflect.KClass
 
 interface SystemCleanerFilter : Progress.Host, Progress.Client {
-
     val identifier: FilterIdentifier
         get() = this::class.qualifiedName!!
 

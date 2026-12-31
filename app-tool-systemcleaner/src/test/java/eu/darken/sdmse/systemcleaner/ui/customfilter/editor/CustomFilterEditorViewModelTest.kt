@@ -40,7 +40,6 @@ import java.time.Instant
 import java.util.concurrent.atomic.AtomicInteger
 
 class CustomFilterEditorViewModelTest : BaseTest() {
-
     private fun config(
         id: String = "filter-1",
         label: String = "Filter Label",

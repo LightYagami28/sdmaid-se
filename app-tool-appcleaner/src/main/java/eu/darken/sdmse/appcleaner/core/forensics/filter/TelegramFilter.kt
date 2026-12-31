@@ -31,7 +31,6 @@ class TelegramFilter @Inject constructor(
     private val dynamicSieveFactory: DynamicAppSieve2.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseExpendablesFilter() {
-
     private lateinit var sieve: DynamicAppSieve2
 
     override suspend fun initialize() {

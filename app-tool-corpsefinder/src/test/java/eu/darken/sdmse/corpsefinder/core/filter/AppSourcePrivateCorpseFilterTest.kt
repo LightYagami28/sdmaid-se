@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.coroutine.runTest2
 
 class AppSourcePrivateCorpseFilterTest : StandardCorpseFilterTest() {
-
     override val areaType = DataArea.Type.APP_APP_PRIVATE
     override val filterClass = AppSourcePrivateCorpseFilter::class
 

@@ -5,7 +5,6 @@ package eu.darken.sdmse.stats.core
  * forecast, the home-screen widget and the settings screen that configures it.
  */
 object LowStorage {
-
     const val AUTO_PERCENT = 5
     const val AUTO_MAX_BYTES = 2L * 1024 * 1024 * 1024
 

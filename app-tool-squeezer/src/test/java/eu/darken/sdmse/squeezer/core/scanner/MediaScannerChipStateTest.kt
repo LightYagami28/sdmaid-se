@@ -42,7 +42,6 @@ import java.time.Instant
  * [CompressibleImage.hasMotionVideo] and [CompressibleImage.willDownscale].
  */
 class MediaScannerChipStateTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "MediaScannerChipStateTest")
 
     private val exclusionManager: ExclusionManager = mockk(relaxed = true)

@@ -25,7 +25,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 // multi-page assertions. Tests here intentionally stay on single-item / empty state and avoid
 // pager swipe interactions or tab-switching.
 class CorpseDetailsScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setDetailsScreen(state: CorpseDetailsViewModel.State) {
         setContent {
             PreviewWrapper {

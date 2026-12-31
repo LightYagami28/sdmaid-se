@@ -35,7 +35,6 @@ class PublicObbCSI @Inject constructor(
     private val storageManager: StorageManager,
     private val gatewaySwitch: GatewaySwitch,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.PUBLIC_OBB
 
     @Suppress("SimplifiableCallChain")

@@ -14,7 +14,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 
 @Stable
 class TourTargetRegistry {
-
     private data class Entry(val rect: Rect, val owner: Any)
 
     private val entries = mutableStateMapOf<String, Entry>()

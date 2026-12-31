@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PickerRowTest : BaseTest() {
-
     private val area = previewDataArea()
 
     private fun item(fileType: FileType, isRoot: Boolean): PickerItem = PickerItem(

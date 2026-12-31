@@ -20,7 +20,6 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class SchedulerRestoreReceiver : BroadcastReceiver() {
-
     @Inject @AppScope lateinit var appScope: CoroutineScope
     @Inject lateinit var schedulerManager: SchedulerManager
 

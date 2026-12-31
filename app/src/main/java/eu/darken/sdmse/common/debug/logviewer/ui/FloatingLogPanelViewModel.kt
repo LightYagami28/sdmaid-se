@@ -40,7 +40,6 @@ class FloatingLogPanelViewModel @Inject constructor(
     private val debugSettings: DebugSettings,
     private val recorder: LogHistoryRecorder,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val lifecycleStarted = MutableStateFlow(false)
     private val query = MutableStateFlow("")
     private val minPriority = MutableStateFlow(recorder.minPriority)

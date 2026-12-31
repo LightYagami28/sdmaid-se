@@ -45,7 +45,6 @@ internal fun OutputStream.toRemoteOutputStream(): RemoteOutputStream.Stub = obje
  * Use this on the non-root side.
  */
 internal fun RemoteOutputStream.outputStream(): OutputStream = object : OutputStream() {
-
     @Throws(IOException::class)
     override fun write(b: Int) = try {
         this@outputStream.write(b)

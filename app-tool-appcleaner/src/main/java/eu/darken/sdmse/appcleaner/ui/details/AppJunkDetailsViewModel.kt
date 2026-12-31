@@ -46,7 +46,6 @@ class AppJunkDetailsViewModel @Inject constructor(
     private val taskSubmitter: TaskSubmitter,
     private val upgradeRepo: UpgradeRepo,
 ) : PagedDetailsViewModel<AppJunkDetailsRoute, InstallId>(handle, dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private val collapsedByJunk =

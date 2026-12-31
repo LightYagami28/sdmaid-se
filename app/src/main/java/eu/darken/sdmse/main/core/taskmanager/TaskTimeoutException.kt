@@ -11,7 +11,6 @@ class TaskTimeoutException(
     val toolType: SDMTool.Type,
     val timeout: Duration,
 ) : Exception("Task for $toolType timed out after $timeout"), HasLocalizedError {
-
     override fun getLocalizedError() = LocalizedError(
         throwable = this,
         label = R.string.tasks_timeout_error_label.toCaString(),

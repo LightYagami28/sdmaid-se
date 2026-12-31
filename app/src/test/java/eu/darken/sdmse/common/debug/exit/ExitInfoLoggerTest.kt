@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ExitInfoLoggerTest : BaseTest() {
-
     @Test fun `known reason codes map to their constant names`() {
         exitReasonLabel(0) shouldBe "REASON_UNKNOWN"
         exitReasonLabel(3) shouldBe "REASON_LOW_MEMORY"

@@ -24,7 +24,6 @@ import eu.darken.sdmse.widget.ui.WidgetPreviewContent
  * that, since a large cell fits both buckets and it then picks by area.
  */
 class SdmHomeWidget : GlanceAppWidget() {
-
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {

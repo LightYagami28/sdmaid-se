@@ -32,7 +32,6 @@ class DataModule @Inject constructor(
     private val storageManager2: StorageManager2,
     private val gatewaySwitch: GatewaySwitch,
 ) : DataAreaModule {
-
     override suspend fun firstPass(): Collection<DataArea> {
         val areas = mutableSetOf<DataArea>()
 

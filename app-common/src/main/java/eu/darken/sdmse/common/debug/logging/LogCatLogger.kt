@@ -5,7 +5,6 @@ import android.util.Log
 import kotlin.math.min
 
 class LogCatLogger : Logging.Logger {
-
     override fun isLoggable(priority: Logging.Priority): Boolean = true
 
     override fun log(priority: Logging.Priority, tag: String, message: String, metaData: Map<String, Any>?) {

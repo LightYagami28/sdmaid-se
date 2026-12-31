@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.coroutine.runTest2
 
 class PublicMediaCorpseFilterTest : StandardCorpseFilterTest() {
-
     override val areaType = DataArea.Type.PUBLIC_MEDIA
     override val filterClass = PublicMediaCorpseFilter::class
 

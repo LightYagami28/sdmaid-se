@@ -9,7 +9,6 @@ import javax.inject.Inject
 class GplayUpdateChecker @Inject constructor(
 
 ) : UpdateChecker {
-
     override suspend fun getLatest(channel: UpdateChecker.Channel): UpdateChecker.Update? {
         return null
     }

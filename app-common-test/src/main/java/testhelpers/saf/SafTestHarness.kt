@@ -42,7 +42,6 @@ class SafTestHarness(
     val authority: String = DEFAULT_AUTHORITY,
     grantedSegments: List<String> = emptyList(),
 ) {
-
     val context: Context = RuntimeEnvironment.getApplication()
     val contentResolver: ContentResolver = context.contentResolver
 

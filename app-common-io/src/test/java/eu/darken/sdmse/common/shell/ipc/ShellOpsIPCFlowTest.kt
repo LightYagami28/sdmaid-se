@@ -25,7 +25,6 @@ import java.io.IOException
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ShellOpsIPCFlowTest : BaseTest() {
-
     private fun makeScope() = CoroutineScope(Job() + Dispatchers.IO)
 
     @Test

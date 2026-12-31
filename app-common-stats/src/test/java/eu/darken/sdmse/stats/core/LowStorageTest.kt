@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class LowStorageTest : BaseTest() {
-
     @Test
     fun `automatic caps at 2 GiB on a large volume`() {
         // 5% of 512 GB would be 25.6 GB, which is far more headroom than "running out".

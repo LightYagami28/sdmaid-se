@@ -38,7 +38,6 @@ class AdvertisementFilter @Inject constructor(
     private val areaManager: DataAreaManager,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.AdsClick
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_advertisements_label.toCaString()

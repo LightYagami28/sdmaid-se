@@ -28,7 +28,6 @@ import java.time.Instant
 import java.util.UUID
 
 class SystemStorageScannerTest : BaseTest() {
-
     // --- buildExcludedDataDirs ---
 
     @Test

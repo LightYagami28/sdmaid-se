@@ -55,7 +55,6 @@ class SchedulerWorker @AssistedInject constructor(
     private val adbManager: AdbManager,
     private val shellOps: ShellOps,
 ) : CoroutineWorker(context, params) {
-
     init {
         log(TAG, VERBOSE) { "init(): workerId=$id" }
     }

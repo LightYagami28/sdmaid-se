@@ -30,7 +30,6 @@ data class LibraryPkg(
     override val userHandle: UserHandle2,
     override val installerInfo: InstallerInfo = InstallerInfo(),
 ) : Installed, InstallDetails, SourceAvailable, PermissionDetails {
-
     // Libraries that show up here are system-level by construction.
     // getPackageArchiveInfo() does not populate FLAG_SYSTEM, so the default
     // InstallDetails.isSystemApp reading applicationInfo.flags would be wrong

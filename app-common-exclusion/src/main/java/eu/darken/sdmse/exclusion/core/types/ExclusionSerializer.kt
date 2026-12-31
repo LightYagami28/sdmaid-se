@@ -7,7 +7,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 
 object ExclusionSerializer : JsonContentPolymorphicSerializer<Exclusion>(Exclusion::class) {
-
     override fun selectDeserializer(element: JsonElement): DeserializationStrategy<Exclusion> {
         val keys = element.jsonObject.keys
         return when {

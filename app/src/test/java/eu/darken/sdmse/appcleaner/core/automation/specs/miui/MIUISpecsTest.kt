@@ -39,7 +39,6 @@ import testhelpers.TestACSNodeInfo
 import java.util.Locale
 
 class MIUISpecsTest : BaseAppCleanerSpecTest<MIUISpecs, MIUILabels>() {
-
     override val romType = RomType.MIUI
 
     private lateinit var context: Context

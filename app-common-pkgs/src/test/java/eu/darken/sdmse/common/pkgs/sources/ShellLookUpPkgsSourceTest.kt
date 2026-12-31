@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ShellLookUpPkgsSourceTest : BaseTest() {
-
     private val userHandle = UserHandle2(handleId = 0)
     private val pkgName = "com.example.foo"
     private val apkPath = "/product/app/Foo/Foo.apk"

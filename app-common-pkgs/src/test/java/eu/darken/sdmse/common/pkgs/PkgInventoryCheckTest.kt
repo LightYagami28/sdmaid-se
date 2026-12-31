@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PkgInventoryCheckTest : BaseTest() {
-
     private val ownPkg = "eu.darken.sdmse"
 
     @Test

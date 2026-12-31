@@ -22,7 +22,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class SdmMascotCostumeLayersTest : BaseTest() {
-
     private val drawable by lazy {
         val composition = LottieCompositionFactory.fromAssetSync(
             ApplicationProvider.getApplicationContext(),

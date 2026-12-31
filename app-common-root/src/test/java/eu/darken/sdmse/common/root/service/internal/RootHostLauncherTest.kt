@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test
  * fakes via the injectable seams (RootHostLauncherSeam.kt).
  */
 class RootHostLauncherTest {
-
     private val events = mutableListOf<String>()
 
     private inner class FakeSession(

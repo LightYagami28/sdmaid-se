@@ -23,7 +23,6 @@ import testhelpers.BaseTest
 import java.nio.file.Path
 
 class DataStoreSettingsBackupContributorTest : BaseTest() {
-
     private class TestContributor(
         dataStore: DataStore<Preferences>,
         override val excludedKeys: Set<String> = emptySet(),

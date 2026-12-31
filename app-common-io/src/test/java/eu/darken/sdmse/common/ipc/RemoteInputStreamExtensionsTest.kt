@@ -17,7 +17,6 @@ import java.lang.ref.WeakReference
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class RemoteInputStreamExtensionsTest : BaseTest() {
-
     @Test
     fun `reads delegate to the wrapped stream until close`() {
         val stub = ByteArrayInputStream(byteArrayOf(1, 2, 3)).remoteInputStream()

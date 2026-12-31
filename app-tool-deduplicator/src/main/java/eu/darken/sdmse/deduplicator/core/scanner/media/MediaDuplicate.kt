@@ -11,7 +11,6 @@ data class MediaDuplicate(
     val frameHashes: List<PHasher.Result>,
     val similarity: Double,
 ) : Duplicate {
-
     override val type: Duplicate.Type
         get() = Duplicate.Type.MEDIA
 

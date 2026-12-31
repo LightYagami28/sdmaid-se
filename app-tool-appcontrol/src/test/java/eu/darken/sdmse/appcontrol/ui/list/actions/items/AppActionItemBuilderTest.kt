@@ -18,7 +18,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class AppActionItemBuilderTest : BaseTest() {
-
     private val pkgId = Pkg.Id("com.test.app")
     private val installId = InstallId(pkgId, UserHandle2(0))
     private val sizes = PkgOps.SizeStats(

@@ -24,7 +24,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class ClusterContentTest : BaseComposeRobolectricTest() {
-
     private val cluster: Duplicate.Cluster = previewCluster(groups = setOf(previewChecksumGroup()))
 
     // Every preview duplicate lives in the same folder, so directory view renders exactly one header.

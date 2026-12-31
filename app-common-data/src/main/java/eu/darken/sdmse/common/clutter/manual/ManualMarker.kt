@@ -19,7 +19,6 @@ data class ManualMarker(
     private val regex: String?,
     override val flags: Set<Marker.Flag> = emptySet()
 ) : Marker {
-
     private val ignoreCase: Boolean
         get() = areaType.restrictedCharset
 

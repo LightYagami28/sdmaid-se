@@ -12,7 +12,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableJson
 
 class SqueezerSettingsTest : BaseTest() {
-
     private lateinit var json: Json
 
     @BeforeEach

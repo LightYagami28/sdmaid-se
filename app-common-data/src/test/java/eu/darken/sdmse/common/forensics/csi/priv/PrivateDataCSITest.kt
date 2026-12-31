@@ -26,7 +26,6 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 class PrivateDataCSITest : BaseCSITest() {
-
     private val privData1 = mockk<DataArea>().apply {
         every { type } returns DataArea.Type.PRIVATE_DATA
         every { flags } returns emptySet()

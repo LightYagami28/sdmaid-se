@@ -23,7 +23,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class DashboardScreenTourIntegrationTest : BaseComposeRobolectricTest() {
-
     private val setupItem = SetupDashboardCardItem(
         setupState = SetupManager.State(
             moduleStates = emptyList(),

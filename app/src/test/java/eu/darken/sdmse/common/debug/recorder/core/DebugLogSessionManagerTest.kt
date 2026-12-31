@@ -34,7 +34,6 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 class DebugLogSessionManagerTest : BaseTest() {
-
     @TempDir lateinit var testDir: File
     private lateinit var logParent: File
     private lateinit var recorderModule: RecorderModule

@@ -30,7 +30,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * back could reach a real deletion on a screen that deliberately skipped the confirmation dialog.
  */
 class DashboardLockedMainActionTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val deleteLabel get() = context.getString(CommonR.string.general_delete_action)
 

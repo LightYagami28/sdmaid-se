@@ -49,7 +49,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * bridges and the natural (geometric) reverse paths.
  */
 class SdmScaffoldDpadTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `DOWN from the top bar back button enters the content list`() {
         composeRule.setScaffoldContent()

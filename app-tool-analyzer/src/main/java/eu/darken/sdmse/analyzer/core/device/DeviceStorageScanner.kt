@@ -29,7 +29,6 @@ class DeviceStorageScanner @Inject constructor(
     private val storageManager2: StorageManager2,
     private val storageStatsmanager: StorageStatsManager2,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(
         Progress.Data(primary = eu.darken.sdmse.common.R.string.general_progress_preparing.toCaString())
     )

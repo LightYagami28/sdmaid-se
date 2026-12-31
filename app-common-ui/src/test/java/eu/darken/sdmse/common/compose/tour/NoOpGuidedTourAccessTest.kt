@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class NoOpGuidedTourAccessTest : BaseTest() {
-
     @Test
     fun `shouldStart is always false`() = runTest {
         NoOpGuidedTourAccess.shouldStart(mockk(relaxed = true)) shouldBe false

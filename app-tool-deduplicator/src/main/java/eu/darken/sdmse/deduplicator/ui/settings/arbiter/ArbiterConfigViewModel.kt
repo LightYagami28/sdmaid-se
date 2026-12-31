@@ -27,7 +27,6 @@ class ArbiterConfigViewModel @Inject constructor(
     private val settings: DeduplicatorSettings,
     navCtrl: NavigationController,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val state: StateFlow<State> = settings.arbiterConfig.flow
         .map { State(criteria = it.criteria) }
         .safeStateIn(

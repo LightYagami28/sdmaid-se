@@ -10,7 +10,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableKotlinxJson
 
 class PickerRouteSerializationTest : BaseTest() {
-
     private val json = Json
 
     @Test

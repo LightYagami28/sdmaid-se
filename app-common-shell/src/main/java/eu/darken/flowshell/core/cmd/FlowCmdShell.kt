@@ -44,7 +44,6 @@ class FlowCmdShell(
     flowShell: FlowShell,
     internal val deathDrainIdleMs: Long = DEATH_DRAIN_IDLE_MS,
 ) {
-
     constructor(shell: String = "sh") : this(FlowShell(shell))
 
     private val sessionProducer = flowShell.session

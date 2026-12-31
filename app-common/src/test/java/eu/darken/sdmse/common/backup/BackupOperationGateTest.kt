@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class BackupOperationGateTest : BaseTest() {
-
     @Test
     fun `results propagate through both entry points`() = runTest {
         val gate = BackupOperationGate()

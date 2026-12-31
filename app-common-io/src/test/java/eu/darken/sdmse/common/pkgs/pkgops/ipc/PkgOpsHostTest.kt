@@ -32,7 +32,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class PkgOpsHostTest : BaseTest() {
-
     private val otherUser = InstallId("eu.thlab.test".toPkgId(), UserHandle2(handleId = 1))
 
     @After

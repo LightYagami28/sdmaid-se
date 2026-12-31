@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class BuildWrapTest : BaseTest() {
-
     @Test fun `absent build values normalize to null`() {
         // Build.UNKNOWN is the documented sentinel for "the vendor did not set this", and some
         // vendors leave the property blank instead. Neither is usable, so both must read as absent,

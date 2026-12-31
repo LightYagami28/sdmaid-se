@@ -18,7 +18,6 @@ import kotlin.math.ln
 class FingerprintCalculator @Inject constructor(
     private val fft: SimpleFFT,
 ) {
-
     /**
      * Compute a 256-bit fingerprint from mono PCM samples at [sampleRate] Hz.
      *

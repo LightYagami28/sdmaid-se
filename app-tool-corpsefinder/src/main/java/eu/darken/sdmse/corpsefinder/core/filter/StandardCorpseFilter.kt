@@ -55,7 +55,6 @@ abstract class StandardCorpseFilter(
     private val corpseFinderSettings: CorpseFinderSettings,
     private val exclusionManager: ExclusionManager,
 ) : CorpseFilter(filterTag, Progress.Data(primary = defaultProgressLabel.toCaString())) {
-
     final override val untestedApiCeiling: Int? = untestedFromApi
 
     /** What the [LocalGateway] has to offer before a scan makes sense. */

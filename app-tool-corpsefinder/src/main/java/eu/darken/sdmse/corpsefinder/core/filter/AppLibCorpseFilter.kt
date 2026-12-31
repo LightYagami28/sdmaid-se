@@ -41,7 +41,6 @@ class AppLibCorpseFilter @Inject constructor(
     corpseFinderSettings = corpseFinderSettings,
     exclusionManager = exclusionManager,
 ) {
-
     @Reusable
     class Factory @Inject constructor(
         private val settings: CorpseFinderSettings,

@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class LuckyPatcherCheckTest : BaseTest() {
-
     @MockK lateinit var pkgRepo: PkgRepo
     private val handle = UserHandle2(0)
     @BeforeEach fun setup() {

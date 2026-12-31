@@ -57,7 +57,6 @@ class SuperfluousApksFilter @Inject constructor(
     private val cacheRepo: CacheRepo,
     private val settings: SystemCleanerSettings,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.LibraryAdd
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_superfluosapks_label.toCaString()

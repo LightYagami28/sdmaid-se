@@ -9,7 +9,6 @@ import java.time.Instant
 import java.time.ZoneId
 
 class ScheduleTest : BaseTest() {
-
     @Test fun `first execution calculation`() {
         val schedule = Schedule(
             id = "id",

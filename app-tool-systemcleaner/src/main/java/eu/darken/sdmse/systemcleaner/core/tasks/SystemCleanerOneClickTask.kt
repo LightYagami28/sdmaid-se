@@ -13,7 +13,6 @@ import kotlinx.parcelize.Parcelize
 data class SystemCleanerOneClickTask(
     val noop: Boolean = true,
 ) : SystemCleanerTask, Reportable {
-
     sealed interface Result : SystemCleanerTask.Result
 
     @Parcelize

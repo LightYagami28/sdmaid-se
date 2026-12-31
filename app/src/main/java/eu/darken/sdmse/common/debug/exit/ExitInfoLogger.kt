@@ -32,7 +32,6 @@ class ExitInfoLogger @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     private val cacheLock = Mutex()
     private var cachedRecords: List<String>? = null
 

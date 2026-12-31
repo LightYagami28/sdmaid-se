@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ProgressExtensionsTest : BaseTest() {
-
     private val context = mockk<Context>(relaxed = true)
 
     /** Captures every intermediate [Progress.Data], so a torn two-step write shows up as two emissions. */

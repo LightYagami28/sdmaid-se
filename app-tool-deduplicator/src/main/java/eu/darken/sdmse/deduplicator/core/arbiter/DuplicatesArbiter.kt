@@ -26,7 +26,6 @@ class DuplicatesArbiter @Inject constructor(
     private val sizeCheck: SizeCheck,
     private val preferredPathCheck: PreferredPathCheck,
 ) {
-
     suspend fun getStrategy(): ArbiterStrategy {
         val arbiterConfig = settings.arbiterConfig.flow.first()
         return ArbiterStrategy(criteria = arbiterConfig.criteria)

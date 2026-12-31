@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.coroutine.runTest2
 
 class PublicObbCorpseFilterTest : StandardCorpseFilterTest() {
-
     override val areaType = DataArea.Type.PUBLIC_OBB
     override val filterClass = PublicObbCorpseFilter::class
 

@@ -21,7 +21,6 @@ import testhelpers.BaseTest
 import testhelpers.TestACSNodeInfo
 
 class StepperExtensionsTest : BaseTest() {
-
     private fun createStepContext(): StepContext {
         val mockHostContext = mockk<AutomationExplorer.Context>()
         return StepContext(

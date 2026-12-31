@@ -73,7 +73,6 @@ class StorageScanner @Inject constructor(
     @SetupBinding(SetupModule.Type.INVENTORY) private val inventorySetupModule: SetupModule,
     @SetupBinding(SetupModule.Type.USAGE_STATS) private val usageStatsSetupModule: SetupModule,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(
         Progress.Data(primary = eu.darken.sdmse.common.R.string.general_progress_preparing.toCaString())
     )

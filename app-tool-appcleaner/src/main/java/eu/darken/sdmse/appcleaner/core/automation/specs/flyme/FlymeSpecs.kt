@@ -42,7 +42,6 @@ class FlymeSpecs @Inject constructor(
     private val romTypeProvider: RomTypeProvider,
     private val stepper: Stepper,
 ) : AppCleanerSpecGenerator {
-
     override val tag: String = TAG
 
     // https://github.com/d4rken/sdmaid-public/issues/2910

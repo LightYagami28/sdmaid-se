@@ -18,7 +18,6 @@ import javax.inject.Inject
 class AcsWriteReliability @Inject constructor(
     private val settings: AutomationSettings,
 ) {
-
     suspend fun shouldAvoidDirectWrite(): Boolean =
         settings.acsDirectWriteUnreliableFingerprint.value() == BuildWrap.FINGERPRINT
 

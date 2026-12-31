@@ -4,7 +4,6 @@ package eu.darken.sdmse.widget
  * Immutable render model for the home-screen widget. The Glance content is a pure function of this.
  */
 sealed interface WidgetRenderState {
-
     data class Data(
         val storages: List<StorageEntry>,
         val freedBytes: Long,

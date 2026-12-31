@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.compose.tour.TourStep
 import eu.darken.sdmse.systemcleaner.R
 
 object SystemCleanerListTour : GuidedTour {
-
     override val id: TourId = TourId("tour.systemcleaner.list")
 
     const val FILTER_ROW_TARGET = "systemcleaner.filterRow"

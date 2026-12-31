@@ -22,7 +22,6 @@ import testhelpers.BaseTest
  * fallback against rows whose title we can prove is not Storage.
  */
 class StorageEntryFinderTest : BaseTest() {
-
     /**
      * Build a mock row: clickable LinearLayout containing two TextView children
      * (android:id/title with [titleText], android:id/summary with [summaryText]).

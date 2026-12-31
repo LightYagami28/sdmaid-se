@@ -27,7 +27,6 @@ data class InstallerInfo(
     val originatingPkg: Pkg? = null,
     val sourceType: SourceType = SourceType.UNSPECIFIED,
 ) {
-
     val allInstallers: List<Pkg>
         get() = listOfNotNull(installingPkg, initiatingPkg, originatingPkg)
 

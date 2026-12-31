@@ -14,7 +14,6 @@ import javax.inject.Inject
 class AppControlLabelDebugger @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : AutomationLabelSource {
-
     suspend fun logAllLabels() {
         log(TAG) { "logAllLabels()" }
         SETTINGS_PKGS

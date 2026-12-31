@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DpadFocusGuardTest : BaseTest() {
-
     private fun node(
         left: Int,
         top: Int,

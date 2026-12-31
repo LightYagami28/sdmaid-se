@@ -33,7 +33,6 @@ import java.time.Duration
 import java.time.Instant
 
 class StatsRepoTest : BaseTest() {
-
     // StatsRepo.state does a stateIn() on construction; that sharing coroutine must not live in the
     // test scope, which would then never see all its children complete.
     private val repoScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

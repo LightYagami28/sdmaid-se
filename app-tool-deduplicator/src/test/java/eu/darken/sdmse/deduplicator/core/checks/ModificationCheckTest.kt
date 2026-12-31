@@ -12,7 +12,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class ModificationCheckTest : BaseTest() {
-
     private val dupeYoung = mockk<Duplicate>().apply {
         every { modifiedAt } returns Instant.MAX
     }

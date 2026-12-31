@@ -42,7 +42,6 @@ import java.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class StatsDbBackupContributorTest : BaseTest() {
-
     private lateinit var context: Context
     private lateinit var appScope: CoroutineScope
     private lateinit var database: ReportsDatabase

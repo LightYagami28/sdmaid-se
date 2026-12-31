@@ -19,7 +19,6 @@ class AudioFingerprinter @Inject constructor(
     private val fingerprintCalculator: FingerprintCalculator,
     private val gatewaySwitch: GatewaySwitch,
 ) {
-
     data class Result(
         val fingerprints: List<FingerprintCalculator.Result>,
         val durationMs: Long,

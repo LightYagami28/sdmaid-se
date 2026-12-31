@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class TrashedFilterTest : SystemCleanerFilterTest() {
-
     @BeforeEach
     override fun setup() {
         super.setup()

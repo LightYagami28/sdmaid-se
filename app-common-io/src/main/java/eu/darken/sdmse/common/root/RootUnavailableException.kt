@@ -10,7 +10,6 @@ class RootUnavailableException @JvmOverloads constructor(
     cause: Throwable? = null,
     @StringRes val errorMsgRes: Int = eu.darken.sdmse.common.R.string.general_error_root_unavailable
 ) : RootException(message = message, cause = cause), HasLocalizedError {
-
     override fun getLocalizedError() = LocalizedError(
         throwable = this,
         label = "RootUnavailableException".toCaString(),

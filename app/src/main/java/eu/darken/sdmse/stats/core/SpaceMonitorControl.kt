@@ -22,7 +22,6 @@ class SpaceMonitorControl @Inject constructor(
     private val workManager: Provider<WorkManager>,
     private val spaceTracker: SpaceTracker,
 ) {
-
     fun start() {
         log(TAG, VERBOSE) { "start()" }
 

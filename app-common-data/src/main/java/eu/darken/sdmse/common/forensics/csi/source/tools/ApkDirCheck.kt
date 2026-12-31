@@ -27,7 +27,6 @@ import javax.inject.Inject
 class ApkDirCheck @Inject constructor(
     private val pkgOps: PkgOps,
 ) : AppSourceCheck {
-
     override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
         val check1 = checkApkName(areaInfo, "${areaInfo.file.name}.apk")
         val check2 = checkApkName(areaInfo, "base.apk")

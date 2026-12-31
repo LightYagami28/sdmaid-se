@@ -20,7 +20,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class ScrollAwareFabTest : BaseComposeRobolectricTest() {
-
     @Composable
     private fun TestContent(
         listState: LazyListState,

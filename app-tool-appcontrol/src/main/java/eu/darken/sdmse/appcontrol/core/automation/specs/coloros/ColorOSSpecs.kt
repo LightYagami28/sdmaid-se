@@ -56,7 +56,6 @@ class ColorOSSpecs @Inject constructor(
     private val generalSettings: GeneralSettings,
     private val stepper: Stepper,
 ) : AppControlSpecGenerator {
-
     override val tag: String = TAG
 
     override suspend fun isResponsible(pkg: Installed): Boolean {

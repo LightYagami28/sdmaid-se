@@ -17,7 +17,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class AppJunkTest : BaseTest() {
-
     private fun match(
         identifier: ExpendablesFilterIdentifier,
         path: String,

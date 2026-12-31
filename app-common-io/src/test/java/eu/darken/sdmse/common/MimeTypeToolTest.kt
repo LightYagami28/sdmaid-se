@@ -15,7 +15,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class MimeTypeToolTest : BaseTest() {
-
     private val subject = MimeTypeTool()
 
     private fun lookupWithName(name: String): APathLookup<*> = mockk(relaxed = true) {

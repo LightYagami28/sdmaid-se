@@ -45,7 +45,6 @@ import java.util.concurrent.atomic.AtomicReference
 @Config(sdk = [35], application = TestApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class SwipeItemDaoWindowRefillTest : BaseTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val json = SerializationIOModule().json()
     private val dbName = "swiper-window-refill-${UUID.randomUUID()}.db"

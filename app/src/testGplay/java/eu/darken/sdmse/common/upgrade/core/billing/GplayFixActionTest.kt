@@ -26,7 +26,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class GplayFixActionTest : BaseTest() {
-
     /** Play is installed but unreachable: disabled app, restricted profile or a guarding ROM. */
     class DeniedLaunchActivity : Activity() {
         override fun startActivity(intent: Intent): Unit = throw SecurityException("Permission Denial")

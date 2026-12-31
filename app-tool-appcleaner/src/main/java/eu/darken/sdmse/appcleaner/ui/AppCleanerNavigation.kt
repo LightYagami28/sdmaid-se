@@ -9,7 +9,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 import javax.inject.Inject
 
 class AppCleanerNavigation @Inject constructor() : NavigationEntry {
-
     override fun EntryProviderScope<NavKey>.setup() {
         entry<AppCleanerSettingsRoute> { AppCleanerSettingsScreenHost() }
         entry<AppCleanerListRoute> { AppCleanerListScreenHost() }

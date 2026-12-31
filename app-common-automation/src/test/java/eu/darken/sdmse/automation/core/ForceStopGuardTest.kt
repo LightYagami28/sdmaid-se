@@ -22,7 +22,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ForceStopGuardTest : BaseTest() {
-
     private val values = mutableMapOf<String, String?>()
     private val failing = mutableSetOf<String>()
 

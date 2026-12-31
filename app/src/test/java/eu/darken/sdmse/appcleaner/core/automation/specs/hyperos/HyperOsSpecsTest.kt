@@ -29,7 +29,6 @@ import io.mockk.mockk
  * The complex flow tests should be added as integration tests or with Robolectric.
  */
 class HyperOsSpecsTest : BaseAppCleanerSpecTest<HyperOsSpecs, HyperOsLabels>() {
-
     override val romType = RomType.HYPEROS
 
     private lateinit var context: Context

@@ -9,7 +9,6 @@ class ConstrainedSource constructor(
     private val parent: Source,
     byteLimit: Long
 ) : Source {
-
     private var closed: Boolean = false
     private var bytesRemaining: Long = byteLimit
 

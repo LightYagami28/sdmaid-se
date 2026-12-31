@@ -27,7 +27,6 @@ class UpdateService @Inject constructor(
     generalSettings: GeneralSettings,
     releaseManager: ReleaseManager,
 ) {
-
     private val updateCheckTrigger = MutableStateFlow(UUID.randomUUID())
     val availableUpdate: Flow<UpdateChecker.Update?> = flow { emit(updateChecker.isCheckSupported()) }
         .flatMapLatest { isSupported ->

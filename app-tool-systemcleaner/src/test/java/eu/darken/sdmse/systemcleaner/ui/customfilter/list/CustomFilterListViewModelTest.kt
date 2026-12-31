@@ -28,7 +28,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class CustomFilterListViewModelTest : BaseTest() {
-
     private fun config(id: String, label: String): CustomFilterConfig = CustomFilterConfig(
         identifier = id,
         label = label,

@@ -31,7 +31,6 @@ class PrivateDataModule @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
     private val privateDataLegacyModule: PrivateDataLegacyModule,
 ) : DataAreaModule {
-
     private val mirrorArea = LocalPath.build("/data_mirror")
 
     override suspend fun secondPass(firstPass: Collection<DataArea>): Collection<DataArea> {

@@ -25,7 +25,6 @@ data class TestACSNodeInfo(
     // Answers performAction instead of [performActionResult], e.g. to swap the window root on a scroll.
     private val onAction: ((Int) -> Boolean)? = null,
 ) : ACSNodeInfo {
-
     override val childCount: Int get() = childrenArray?.size ?: children.size
     override val parent: ACSNodeInfo? get() = parentNode
 

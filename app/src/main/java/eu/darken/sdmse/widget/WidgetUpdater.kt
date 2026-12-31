@@ -22,7 +22,6 @@ import javax.inject.Singleton
 class WidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     suspend fun updateAll() {
         try {
             val ids = GlanceAppWidgetManager(context).getGlanceIds(SdmHomeWidget::class.java)

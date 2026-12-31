@@ -28,7 +28,6 @@ import java.time.Instant
 
 @ExtendWith(MockKExtension::class)
 class SupportContactFormViewModelTest : BaseTest() {
-
     @MockK lateinit var emailTool: EmailTool
     @MockK lateinit var upgradeRepo: UpgradeRepo
     @MockK lateinit var sessionManager: DebugLogSessionManager

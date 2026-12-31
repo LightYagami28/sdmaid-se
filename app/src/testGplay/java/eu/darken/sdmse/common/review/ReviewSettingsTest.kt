@@ -24,7 +24,6 @@ import java.time.format.DateTimeParseException
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ReviewSettingsTest : BaseTest() {
-
     // One test method on purpose: ReviewSettings owns its DataStore, and DataStore forbids two
     // active instances on the same file -- a second ReviewSettings in this process would crash,
     // not exercise anything real.

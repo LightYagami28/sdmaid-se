@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PermissionTest : BaseTest() {
-
     @Test
     fun `all permission IDs are unique`() {
         val ids = Permission.values.map { it.permissionId }

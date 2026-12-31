@@ -134,7 +134,6 @@ private fun MixedSelection.toggleClusterTargets(
  */
 @Stable
 private class MixedSelectionHolder(initial: MixedSelection) {
-
     var value by mutableStateOf(initial)
 
     /** Notifies only on the empty <-> non-empty transition. */

@@ -21,7 +21,6 @@ import java.io.IOException
 import java.time.Instant
 
 class ChecksumSleuthTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "ChecksumSleuthTest")
     private val unreadable = mutableSetOf<String>()
 

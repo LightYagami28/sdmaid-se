@@ -20,7 +20,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AppJunkPageTest : BaseComposeRobolectricTest() {
-
     private val junk: AppJunk = previewAppJunk()
     private val categoryLabel = "Public default caches"
     private val inaccessibleLabel = "Default caches"

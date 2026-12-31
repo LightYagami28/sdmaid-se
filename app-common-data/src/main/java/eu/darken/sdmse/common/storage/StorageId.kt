@@ -12,7 +12,6 @@ data class StorageId(
     val internalId: String?,
     @Serializable(with = UUIDSerializer::class) val externalId: UUID,
 ) : Parcelable {
-
     companion object {
         // Mirrors android.os.storage.StorageManager.FAT_UUID_PREFIX — synthesised for FAT/exFAT volumes
         // whose fsUuid is a 4+4-hex label (e.g. "EFFD-F4D5") rather than a real 128-bit UUID.

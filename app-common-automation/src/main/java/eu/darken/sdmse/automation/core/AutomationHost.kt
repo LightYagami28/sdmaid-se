@@ -11,7 +11,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 
 interface AutomationHost : Progress.Client {
-
     val service: AccessibilityService
 
     val scope: CoroutineScope

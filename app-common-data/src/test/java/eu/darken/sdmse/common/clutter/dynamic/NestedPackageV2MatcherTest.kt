@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 class NestedPackageV2MatcherTest {
-
     val stubConverter = object : NestedPackageV2Matcher.Converter {
         override fun onConvertMatchToPackageNames(match: MatchResult): Set<Pkg.Id> = emptySet()
 

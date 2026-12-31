@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class MediaProviderCheckTest : BaseTest() {
-
     private val pathIndexed = LocalPath.build("indexed")
     private val dupeIndexed = mockk<Duplicate>().apply {
         every { path } returns pathIndexed

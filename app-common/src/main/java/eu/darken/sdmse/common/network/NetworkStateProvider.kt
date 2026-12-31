@@ -37,7 +37,6 @@ class NetworkStateProvider @Inject constructor(
     private val networkRequestBuilderProvider: NetworkRequestBuilderProvider,
     private val manager: ConnectivityManager,
 ) {
-
     val networkState: Flow<State> = callbackFlow {
         send(currentState)
 

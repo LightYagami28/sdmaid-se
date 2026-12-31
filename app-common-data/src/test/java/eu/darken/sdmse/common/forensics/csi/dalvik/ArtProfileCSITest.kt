@@ -17,7 +17,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class ArtProfileCSITest : BaseCSITest() {
-
     private val areaProfile1 = DataArea(
         type = DataArea.Type.ART_PROFILE,
         path = LocalPath.build("data", "misc", "profiles", "ref"),

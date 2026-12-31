@@ -10,7 +10,6 @@ class ClearCacheTask(
     val onSuccess: (InstallId) -> Unit,
     val onError: (InstallId, Exception) -> Unit,
 ) : AutomationTask {
-
     data class Result(
         val successful: Collection<InstallId>,
         val failed: Map<InstallId, Exception>,

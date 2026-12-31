@@ -8,7 +8,6 @@ import retrofit2.http.Query
 import retrofit2.http.Url
 
 interface MotdApi {
-
     @Serializable
     data class DirectoryContent(
         @SerialName("name") val name: String,

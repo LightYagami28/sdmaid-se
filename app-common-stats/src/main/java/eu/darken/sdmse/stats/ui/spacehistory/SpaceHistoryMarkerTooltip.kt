@@ -26,7 +26,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal object SpaceHistoryMarkerTooltip {
-
     private val timeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
 
     fun show(chart: SpaceHistoryChartView, report: ReportEntity, screenX: Int, screenY: Int): PopupWindow {

@@ -22,7 +22,6 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ExternalWatcherTaskReceiver : BroadcastReceiver() {
-
     @Inject @AppScope lateinit var appScope: CoroutineScope
     @Inject lateinit var taskSubmitter: TaskSubmitter
     @Inject lateinit var corpseFinderSettings: CorpseFinderSettings

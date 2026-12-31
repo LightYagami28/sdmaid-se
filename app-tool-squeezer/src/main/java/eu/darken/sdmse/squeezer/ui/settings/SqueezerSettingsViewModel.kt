@@ -22,7 +22,6 @@ class SqueezerSettingsViewModel @Inject constructor(
     private val historyDatabase: CompressionHistoryDatabase,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val state: StateFlow<State> = combine(
         settings.includeJpeg.flow,
         settings.includeWebp.flow,

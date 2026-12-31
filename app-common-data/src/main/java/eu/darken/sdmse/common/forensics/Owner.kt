@@ -13,7 +13,6 @@ data class Owner(
     val userHandle: UserHandle2,
     val flags: Set<Marker.Flag> = emptySet(),
 ) : Parcelable {
-
     val installId: InstallId
         get() = InstallId(pkgId, userHandle)
 

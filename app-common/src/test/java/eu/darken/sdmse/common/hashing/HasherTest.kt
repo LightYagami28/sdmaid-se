@@ -12,7 +12,6 @@ import testhelpers.json.writeToFile
 import java.io.File
 
 class HasherTest : BaseTest() {
-
     private val testFolder = File(IO_TEST_BASEDIR, "hasher-test")
 
     @AfterEach

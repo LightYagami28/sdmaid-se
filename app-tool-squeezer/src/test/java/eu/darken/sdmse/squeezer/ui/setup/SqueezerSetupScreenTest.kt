@@ -20,7 +20,6 @@ import java.time.Duration
 // tests can't initialize BuildConfigWrap (no app-module BuildConfig on classpath → NPE in static
 // init), and lifting the reference into the Host avoids needing to mock that here.
 class SqueezerSetupScreenTest : BaseComposeRobolectricTest() {
-
     private fun ComposeContentTestRule.setSetupScreen(
         state: SqueezerSetupViewModel.State,
         onPathsClick: () -> Unit = {},

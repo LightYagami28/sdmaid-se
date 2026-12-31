@@ -31,7 +31,6 @@ import javax.inject.Inject
 @Keep
 @SuppressLint("UnsafeDynamicallyLoadedCode")
 class RootHost(_args: List<String>) : HasSharedResource<Any>, BaseRootHost("$TAG#${hashCode()}", _args) {
-
     override val sharedResource = SharedResource.createKeepAlive(iTag, hostScope)
 
     lateinit var component: RootComponent

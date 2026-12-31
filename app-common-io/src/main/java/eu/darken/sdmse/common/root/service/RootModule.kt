@@ -18,7 +18,6 @@ import javax.inject.Singleton
 @DisableInstallInCheck
 @Module
 class RootModule {
-
     @Provides
     @Singleton
     fun sharedShell(@AppScope scope: CoroutineScope, dispatcherProvider: DispatcherProvider): SharedShell {

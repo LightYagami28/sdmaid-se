@@ -25,7 +25,6 @@ class ShellOpsHost @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
 ) : ShellOpsConnection.Stub(), IpcHostModule {
-
     // IO, not Default: SharedShell's teardown blocks its thread for up to 5s (runBlocking session
     // close + waitFor), which would starve the host process's small Default pool. Mirrors the
     // RootModule/AdbModule SharedShells and the app-side privileged clients (see PR #2543).

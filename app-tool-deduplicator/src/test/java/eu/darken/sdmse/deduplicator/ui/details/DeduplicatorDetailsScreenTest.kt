@@ -31,7 +31,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 // assertions. Tests here intentionally stay on single-cluster / empty state and avoid pager-swipe
 // interactions or tab-switching.
 class DeduplicatorDetailsScreenTest : BaseComposeRobolectricTest() {
-
     private fun cluster(id: String, dupeNames: List<String> = listOf("a", "b")): Duplicate.Cluster {
         val duplicates = dupeNames.map { name ->
             previewChecksumDuplicate(

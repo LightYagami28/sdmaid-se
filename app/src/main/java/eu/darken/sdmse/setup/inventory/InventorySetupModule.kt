@@ -41,7 +41,6 @@ class InventorySetupModule @Inject constructor(
     @ApplicationContext private val context: Context,
     private val pkgOps: PkgOps,
 ) : SetupModule {
-
     private val refreshTrigger = MutableStateFlow(rngString)
 
     // transformLatest, not map: every trigger has to announce itself BEFORE the query runs. With

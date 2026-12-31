@@ -21,7 +21,6 @@ class ComponentToggler @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val pkgOps: PkgOps,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
     suspend fun changePackageState(installId: InstallId, enabled: Boolean) {

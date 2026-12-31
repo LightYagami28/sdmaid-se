@@ -15,7 +15,6 @@ import java.io.File
 import java.nio.file.Files
 
 class DirectLocalWalkerTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "walker-test").absoluteFile
 
     @BeforeEach

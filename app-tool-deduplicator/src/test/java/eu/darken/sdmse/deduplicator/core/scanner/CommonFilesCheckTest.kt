@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class CommonFilesCheckTest : BaseTest() {
-
     private val mimeTypeTool: MimeTypeTool = mockk()
 
     private val subject = CommonFilesCheck(mimeTypeTool)

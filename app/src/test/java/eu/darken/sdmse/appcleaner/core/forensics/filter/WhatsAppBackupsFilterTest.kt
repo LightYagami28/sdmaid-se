@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 
 class WhatsAppBackupsFilterTest : BaseFilterTest() {
-
     @BeforeEach
     override fun setup() {
         super.setup()

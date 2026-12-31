@@ -36,7 +36,6 @@ class SdcardsModule @Inject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : DataAreaModule {
-
     override suspend fun firstPass(): Collection<DataArea> {
         val sdcards = mutableSetOf<DataArea>()
 

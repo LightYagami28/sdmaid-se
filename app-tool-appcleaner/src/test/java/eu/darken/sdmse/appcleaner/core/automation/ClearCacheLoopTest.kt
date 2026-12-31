@@ -23,7 +23,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class ClearCacheLoopTest : BaseTest() {
-
     private val testHandle = UserHandle2(handleId = 0)
     private val succeeded = mutableListOf<InstallId>()
     private val errored = mutableListOf<Pair<InstallId, Exception>>()

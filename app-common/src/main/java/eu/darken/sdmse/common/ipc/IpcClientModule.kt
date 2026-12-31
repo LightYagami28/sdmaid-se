@@ -12,7 +12,6 @@ import java.io.ObjectInputStream
 import kotlin.io.encoding.Base64
 
 interface IpcClientModule {
-
     fun String.decodeStacktrace(): Array<StackTraceElement>? = try {
         val decodedBytes = Base64.decode(this)
         ObjectInputStream(ByteArrayInputStream(decodedBytes)).use {

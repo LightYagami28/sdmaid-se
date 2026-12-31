@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DpadRightmostLandingTest : BaseTest() {
-
     private fun node(
         left: Int,
         top: Int,

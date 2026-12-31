@@ -14,7 +14,6 @@ import testhelpers.coroutine.runTest2
 import testhelpers.mockDataStoreValue
 
 class SwiperSettingsViewModelTest : BaseTest() {
-
     private fun vm(
         swap: Boolean = false,
         details: Boolean = true,

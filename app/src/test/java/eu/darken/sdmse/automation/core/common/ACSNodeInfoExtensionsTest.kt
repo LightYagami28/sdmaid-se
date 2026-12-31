@@ -15,7 +15,6 @@ import kotlin.math.sqrt
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ACSNodeInfoExtensionsTest : BaseTest() {
-
     @Test
     fun `distanceTo calculates distance between node centers correctly`() {
         // Node1 at (0, 0) with size 100x50 -> center at (50, 25)

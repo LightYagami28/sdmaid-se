@@ -13,7 +13,6 @@ open class OxygenOSLabels @Inject constructor(
     private val labels29Plus: OxygenOSLabels29Plus,
     private val labels31Plus: OxygenOSLabels31Plus,
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(acsContext: AutomationExplorer.Context): Set<String> = when {
         hasApiLevel(31) -> labels31Plus.getStorageEntryDynamic(acsContext)
         hasApiLevel(29) -> labels29Plus.getStorageEntryDynamic(acsContext)

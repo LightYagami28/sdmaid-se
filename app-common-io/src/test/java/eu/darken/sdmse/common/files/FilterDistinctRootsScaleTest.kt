@@ -14,7 +14,6 @@ import java.time.Instant
  * (~5 * 10^9 comparisons) cannot meet it.
  */
 class FilterDistinctRootsScaleTest : BaseTest() {
-
     private val appBase = LocalPath.build("storage", "emulated", "0", "Android", "data", "test.pkg")
 
     @Test

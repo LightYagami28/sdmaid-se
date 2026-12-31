@@ -23,7 +23,6 @@ import javax.inject.Inject
 class GatewayProxyFileDescriptor @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     private val storageManager = context.getSystemService(StorageManager::class.java)!!
     private val handler = Handler(Looper.getMainLooper())
 

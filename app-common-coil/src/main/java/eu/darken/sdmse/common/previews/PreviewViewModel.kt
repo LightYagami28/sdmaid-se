@@ -18,7 +18,6 @@ class PreviewViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val gatewaySwitch: GatewaySwitch,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     suspend fun resolveLookup(path: APath): APathLookup<*>? = try {
         path.lookup(gatewaySwitch)
     } catch (e: Exception) {

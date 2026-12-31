@@ -22,7 +22,6 @@ class SystemCrawlerSieve @AssistedInject constructor(
     @Assisted val config: Config,
     private val fileForensics: FileForensics,
 ) : FileSieve {
-
     data class Result(
         val item: APathLookup<*>,
         val matches: Boolean,

@@ -9,7 +9,6 @@ import eu.darken.sdmse.common.debug.logging.logTag
  * including the installer check it skips when the caller is the shell UID.
  */
 internal object ArchivableCheck {
-
     fun responsibleInstaller(updateOwner: String?, installingPackage: String?): String? =
         updateOwner?.takeIf { it.isNotEmpty() } ?: installingPackage?.takeIf { it.isNotEmpty() }
 

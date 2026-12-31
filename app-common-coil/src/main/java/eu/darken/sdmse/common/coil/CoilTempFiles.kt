@@ -20,7 +20,6 @@ class CoilTempFiles @Inject constructor(
     @ApplicationContext private val context: Context,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     private val basePath by lazy { File(context.cacheDir, "coil") }
     private val legacyPath by lazy { context.cacheDir }
 

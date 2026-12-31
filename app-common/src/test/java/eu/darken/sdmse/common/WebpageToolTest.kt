@@ -24,7 +24,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class WebpageToolTest : BaseTest() {
-
     private val application: Application
         get() = ApplicationProvider.getApplicationContext()
 

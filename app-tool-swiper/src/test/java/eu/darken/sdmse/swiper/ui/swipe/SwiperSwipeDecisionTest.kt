@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SwiperSwipeDecisionTest : BaseTest() {
-
     private val threshold = 400f
 
     @Test

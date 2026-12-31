@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SettingsGateTest : BaseTest() {
-
     @Test
     fun `any active method makes the feature available`() {
         privilegedGateState(listOf(AccessState.Active)) shouldBe FeatureGateState.AVAILABLE

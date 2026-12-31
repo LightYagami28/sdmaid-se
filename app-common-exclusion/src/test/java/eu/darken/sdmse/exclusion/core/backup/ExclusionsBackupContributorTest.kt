@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ExclusionsBackupContributorTest : BaseTest() {
-
     private val exclusionStorage = mockk<ExclusionStorage>()
     private val exclusionManager = mockk<ExclusionManager>(relaxed = true)
     private val exclusionImporter = mockk<ExclusionImporter>()

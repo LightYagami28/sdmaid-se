@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SponsorReturnTrackerTest : BaseTest() {
-
     @Test
     fun `resume only counts after background transition`() {
         val tracker = SponsorReturnTracker()

@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PurchasedSkuTest : BaseTest() {
-
     @Test fun `rendering a purchased sku keeps identifying purchase data out of logs`() {
         // Debug recordings are attached to support emails: the purchase token and order ID must not
         // travel with them, while the entitlement-diagnosis fields must.

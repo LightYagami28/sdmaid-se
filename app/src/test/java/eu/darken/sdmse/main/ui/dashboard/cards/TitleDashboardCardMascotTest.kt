@@ -23,7 +23,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * delivering a release or cancel event, and that must not leave the overlay up.
  */
 class TitleDashboardCardMascotTest : BaseComposeRobolectricTest() {
-
     private val events = mutableListOf<Boolean>()
     private val triggered: Boolean? get() = events.lastOrNull()
 

@@ -34,7 +34,6 @@ import java.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class RecorderViewModelTest : BaseTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ContentGroupTest : BaseTest() {
-
     @Test
     fun `groupSize sums content sizes`() {
         val group = ContentGroup(

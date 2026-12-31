@@ -39,7 +39,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.mockDataStoreValue
 
 class DeduplicatorDetailsScreenHostTest : BaseComposeRobolectricTest() {
-
     private val directoryLabel = "/storage/emulated/0/Pictures"
 
     // Scanned shape: one favorite group with a keeper, every file in the same folder.

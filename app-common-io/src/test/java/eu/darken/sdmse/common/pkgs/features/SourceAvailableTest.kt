@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SourceAvailableTest : BaseTest() {
-
     private class TestPkg(override val packageInfo: PackageInfo) : SourceAvailable {
         override val userHandle: UserHandle2 = UserHandle2(0)
         override val label: CaString? = null

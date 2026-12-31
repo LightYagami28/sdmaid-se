@@ -13,7 +13,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SdmTooltipIconButtonTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `tap invokes onClick`() {
         var clicks = 0

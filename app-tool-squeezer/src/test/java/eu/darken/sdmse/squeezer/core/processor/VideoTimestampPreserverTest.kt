@@ -11,7 +11,6 @@ import java.nio.ByteBuffer
 import java.time.Instant
 
 class VideoTimestampPreserverTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "VideoTimestampPreserverTest")
     private lateinit var subject: VideoTimestampPreserver
 

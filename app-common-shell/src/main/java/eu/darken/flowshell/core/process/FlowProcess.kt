@@ -31,7 +31,6 @@ class FlowProcess(
     private val terminationTimeoutMs: Long = TERMINATION_TIMEOUT_MS,
     private val forceTerminationTimeoutMs: Long = FORCE_TERMINATION_TIMEOUT_MS,
 ) {
-
     private val processCreator = callbackFlow {
         val shortId = UUID.randomUUID().toString().takeLast(4)
         val _tag = "$TAG:$shortId"

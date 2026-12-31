@@ -40,7 +40,6 @@ class ShizukuManager @Inject constructor(
     private val shizukuWrapper: ShizukuWrapper,
     val serviceClient: AdbServiceClient,
 ) {
-
     // Both reference packages plus every installed app that defines a manager permission of either
     // family (a renamed fork, Shizuku+ next to its Compat Hub, Porter).
     // Consumers (e.g. AppCleaner) use this as a set-membership test to recognize a manager app, so

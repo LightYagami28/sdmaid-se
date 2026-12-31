@@ -12,7 +12,6 @@ data class AreaInfo(
     val dataArea: DataArea,
     val isBlackListLocation: Boolean,
 ) {
-
     val type: DataArea.Type
         get() = dataArea.type
 

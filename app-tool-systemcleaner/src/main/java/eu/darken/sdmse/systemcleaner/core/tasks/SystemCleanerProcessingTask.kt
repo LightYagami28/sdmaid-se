@@ -15,7 +15,6 @@ data class SystemCleanerProcessingTask(
     val targetFilters: Set<FilterIdentifier>? = null,
     val targetContent: Set<APath>? = null,
 ) : SystemCleanerTask, Reportable {
-
     sealed interface Result : SystemCleanerTask.Result
 
     @Parcelize

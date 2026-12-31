@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CompressionHistoryDao {
-
     @Query("SELECT * FROM compression_history WHERE content_hash = :contentHash LIMIT 1")
     suspend fun get(contentHash: String): CompressionHistoryEntity?
 

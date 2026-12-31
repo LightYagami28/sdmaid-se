@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class PreviewNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun previewNavigation(entry: PreviewNavigation): NavigationEntry

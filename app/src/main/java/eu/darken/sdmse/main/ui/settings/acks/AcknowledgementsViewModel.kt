@@ -12,7 +12,6 @@ class AcknowledgementsViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     fun openUrl(url: String) {
         webpageTool.open(url)
     }

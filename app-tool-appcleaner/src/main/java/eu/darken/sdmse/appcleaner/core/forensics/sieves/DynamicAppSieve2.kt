@@ -15,7 +15,6 @@ import eu.darken.sdmse.common.sieve.FileSieve
 class DynamicAppSieve2 @AssistedInject constructor(
     @Assisted private val configs: Set<MatchConfig>,
 ) : FileSieve {
-
     init {
         if (configs.isEmpty()) throw IllegalArgumentException("Empty match configs")
     }

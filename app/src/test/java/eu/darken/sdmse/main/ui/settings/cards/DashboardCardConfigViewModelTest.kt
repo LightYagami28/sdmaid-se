@@ -20,7 +20,6 @@ import testhelpers.coroutine.runTest2
 
 @ExtendWith(MockKExtension::class)
 class DashboardCardConfigViewModelTest : BaseTest() {
-
     @MockK lateinit var generalSettings: GeneralSettings
 
     private lateinit var backingFlow: MutableStateFlow<DashboardCardConfig>

@@ -44,7 +44,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import eu.darken.sdmse.common.R as CommonR
 
 class SetupScreenTest : BaseComposeRobolectricTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

@@ -27,7 +27,6 @@ class ScreenState @Inject constructor(
     private val powerManager: PowerManager,
     private val keyguardManager: KeyguardManager,
 ) {
-
     private suspend fun isScreenOn(): Boolean = powerManager.isInteractive
 
     private suspend fun isUnlocked(): Boolean = !keyguardManager.isKeyguardLocked

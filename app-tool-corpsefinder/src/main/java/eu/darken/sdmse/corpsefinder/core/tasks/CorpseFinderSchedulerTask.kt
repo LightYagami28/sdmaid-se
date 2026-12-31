@@ -13,7 +13,6 @@ import kotlinx.parcelize.Parcelize
 data class CorpseFinderSchedulerTask(
     val scheduleId: String,
 ) : CorpseFinderTask, Reportable {
-
     sealed interface Result : CorpseFinderTask.Result
 
     @Parcelize

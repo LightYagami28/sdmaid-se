@@ -40,7 +40,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class AOSPSpecsTest : BaseTest() {
-
     private val pkg = mockk<Installed>(relaxed = true).apply {
         every { id } returns Pkg.Id("eu.thlab.target")
         every { installId } returns InstallId(Pkg.Id("eu.thlab.target"), UserHandle2(handleId = 0))

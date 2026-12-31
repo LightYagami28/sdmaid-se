@@ -11,7 +11,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class WorkManagerModule {
-
     @Provides
     @Singleton
     fun workManager(context: Context): WorkManager = WorkManager.getInstance(context)

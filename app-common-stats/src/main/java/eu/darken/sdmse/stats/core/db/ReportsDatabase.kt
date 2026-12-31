@@ -44,7 +44,6 @@ class ReportsDatabase @Inject constructor(
     private val aPathTypeConverter: APathTypeConverter,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     private val database by lazy {
         Room
             .databaseBuilder(context, ReportsRoomDb::class.java, DB_NAME)

@@ -32,7 +32,6 @@ class SystemCleanerSettingsViewModel @Inject constructor(
     private val settings: SystemCleanerSettings,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private data class GenericFilters(
         val logFiles: Boolean,
         val advertisements: Boolean,

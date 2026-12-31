@@ -36,7 +36,6 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AppIconCacheTest : BaseTest() {
-
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val keyer = AppIconKeyer()
 

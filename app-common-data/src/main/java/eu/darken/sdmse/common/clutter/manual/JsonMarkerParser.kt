@@ -16,7 +16,6 @@ class JsonMarkerParser @Inject constructor(
     @ApplicationContext private val context: Context,
     private val json: Json,
 ) {
-
     fun fromAssets(assetPath: String): List<JsonMarkerGroup> {
         val startTime = System.currentTimeMillis()
 

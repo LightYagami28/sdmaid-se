@@ -7,7 +7,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableJson
 
 class RegexAdapterTest : BaseTest() {
-
     val json = SerializationCommonModule().json()
 
     @Serializable

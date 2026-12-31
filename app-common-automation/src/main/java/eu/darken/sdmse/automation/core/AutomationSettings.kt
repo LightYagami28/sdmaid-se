@@ -17,7 +17,6 @@ class AutomationSettings @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_automation")
 
     val dataStore: DataStore<Preferences>

@@ -18,7 +18,6 @@ import testhelpers.BaseTest
 import java.nio.file.Path
 
 class AnalyzerSettingsBackupContributorTest : BaseTest() {
-
     @Test
     fun `the armed latch is excluded from a backup snapshot`(@TempDir tempDir: Path) = runTest {
         // The latch is runtime state: restoring armed=false onto a fresh install would suppress

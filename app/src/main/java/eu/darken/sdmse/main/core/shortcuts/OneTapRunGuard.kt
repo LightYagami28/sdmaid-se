@@ -26,7 +26,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class OneTapRunGuard @Inject constructor() {
-
     private val _running = MutableStateFlow(false)
     val running: StateFlow<Boolean> = _running.asStateFlow()
 

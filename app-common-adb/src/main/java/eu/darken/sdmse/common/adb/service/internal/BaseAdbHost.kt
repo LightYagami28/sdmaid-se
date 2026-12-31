@@ -16,7 +16,6 @@ abstract class BaseAdbHost(
     private val iTag: String,
     val context: Context,
 ) : AdbConnection.Stub() {
-
     val hostScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {

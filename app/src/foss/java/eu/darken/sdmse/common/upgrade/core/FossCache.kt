@@ -19,7 +19,6 @@ class FossCache internal constructor(
     private val dataStore: DataStore<Preferences>,
     json: Json,
 ) {
-
     @Inject constructor(
         @ApplicationContext context: Context,
         json: Json,

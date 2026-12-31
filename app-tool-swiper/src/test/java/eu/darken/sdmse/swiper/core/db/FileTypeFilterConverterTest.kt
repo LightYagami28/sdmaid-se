@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class FileTypeFilterConverterTest : BaseTest() {
-
     private lateinit var converter: FileTypeFilterConverter
 
     @BeforeEach

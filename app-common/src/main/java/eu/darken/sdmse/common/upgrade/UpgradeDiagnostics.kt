@@ -9,7 +9,6 @@ package eu.darken.sdmse.common.upgrade
  * recording would change when billing initializes. Implementations must stay inert.
  */
 interface UpgradeDiagnostics {
-
     /** One-line summary for the log header, or null when the flavor has nothing to report. */
     suspend fun debugInfo(): String?
 }

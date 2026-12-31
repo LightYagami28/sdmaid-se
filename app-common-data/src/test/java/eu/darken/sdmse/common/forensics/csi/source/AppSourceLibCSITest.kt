@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.AfterEach
 
 class AppSourceLibCSITest : BaseCSITest() {
-
     private val appSourcesArea = mockk<DataArea>().apply {
         every { flags } returns emptySet()
         every { type } returns DataArea.Type.APP_LIB

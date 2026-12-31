@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class StatsNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun statsNavigation(entry: StatsNavigation): NavigationEntry

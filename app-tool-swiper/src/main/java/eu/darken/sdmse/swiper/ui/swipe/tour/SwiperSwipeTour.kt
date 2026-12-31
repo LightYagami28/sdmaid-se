@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.compose.tour.TourStep
 import eu.darken.sdmse.swiper.R
 
 object SwiperSwipeTour : GuidedTour {
-
     override val id: TourId = TourId("tour.swiper.swipe")
 
     const val OPEN_IN_TARGET = "swiper.openIn"

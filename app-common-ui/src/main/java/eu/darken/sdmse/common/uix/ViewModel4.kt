@@ -29,7 +29,6 @@ abstract class ViewModel4(
     dispatcherProvider: DispatcherProvider,
     override val tag: String = defaultTag(),
 ) : ViewModel2(dispatcherProvider, tag), NavigationEventSource {
-
     val errorEvents = SingleEventFlow<Throwable>()
 
     override val navEvents = SingleEventFlow<NavEvent>()

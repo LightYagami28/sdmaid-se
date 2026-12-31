@@ -45,7 +45,6 @@ import javax.inject.Provider
  * exclusion check lives, and the checksum sleuth captures what survived it.
  */
 class DuplicatesScannerExclusionTest : BaseTest() {
-
     private val exclusionManager: ExclusionManager = mockk()
     private val areaManager: DataAreaManager = mockk()
     private val gatewaySwitch: GatewaySwitch = mockk()

@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class CorpseFinderNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun corpseFinderNavigation(entry: CorpseFinderNavigation): NavigationEntry

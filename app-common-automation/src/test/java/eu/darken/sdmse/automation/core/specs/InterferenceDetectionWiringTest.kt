@@ -36,7 +36,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class InterferenceDetectionWiringTest : BaseTest() {
-
     private val appContext: Context = ApplicationProvider.getApplicationContext()
     private val ipcFunnel = IPCFunnel(appContext, TestDispatcherProvider())
 

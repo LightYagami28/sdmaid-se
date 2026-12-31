@@ -15,7 +15,6 @@ import kotlinx.serialization.json.JsonClassDiscriminator
 @Serializable
 @JsonClassDiscriminator("criteriumType")
 sealed interface ArbiterCriterium {
-
     fun criteriumMode(): Mode? = null
 
     sealed interface Mode {

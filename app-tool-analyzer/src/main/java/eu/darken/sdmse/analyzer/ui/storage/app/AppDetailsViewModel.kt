@@ -41,7 +41,6 @@ class AppDetailsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val analyzer: Analyzer,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val routeFlow = MutableStateFlow<AppDetailsRoute?>(null)
 
     fun bindRoute(route: AppDetailsRoute) {

@@ -16,7 +16,6 @@ data class UninstallWatcherTask(
     val target: Pkg.Id,
     val autoDelete: Boolean,
 ) : CorpseFinderTask, Reportable {
-
     sealed interface Result : CorpseFinderTask.Result
 
     @Parcelize

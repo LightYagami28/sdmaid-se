@@ -36,7 +36,6 @@ class SupportContactFormViewModel @Inject constructor(
     private val upgradeRepo: UpgradeRepo,
     private val sessionManager: DebugLogSessionManager,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     val events = SingleEventFlow<SupportContactFormEvents>()
 
     @Volatile

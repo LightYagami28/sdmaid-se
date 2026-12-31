@@ -58,7 +58,6 @@ class ShizukuSetupModule @Inject constructor(
     private val dataAreaManager: DataAreaManager,
     rootManager: RootManager,
 ) : SetupModule {
-
     private val refreshTrigger = MutableStateFlow(rngString)
 
     // Last SETTLED Result, kept so re-subscription (e.g. returning to the dashboard) can emit it

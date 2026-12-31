@@ -4,7 +4,6 @@ import android.os.Parcel
 import android.os.Parcelable
 
 sealed class ShellOpsStreamEvent : Parcelable {
-
     abstract val estimatedParcelSize: Int
 
     data class Stdout(val line: String) : ShellOpsStreamEvent() {

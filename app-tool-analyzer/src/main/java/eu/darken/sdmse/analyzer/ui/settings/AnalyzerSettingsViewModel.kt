@@ -27,7 +27,6 @@ class AnalyzerSettingsViewModel @Inject constructor(
     upgradeRepo: UpgradeRepo,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     // A single reading is enough: capacity only informs the "currently X" hint next to Automatic.
     // readPrimaryStorage() can return a non-null 0/0 reading, which would render "currently 0 B".
     private val primaryCapacity = flow {

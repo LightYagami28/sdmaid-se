@@ -29,7 +29,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @ExtendWith(MockKExtension::class)
 class DataAreaManagerTest : BaseTest() {
-
     @MockK lateinit var areaFactory: DataAreaFactory
 
     @BeforeEach

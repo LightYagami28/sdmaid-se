@@ -29,7 +29,6 @@ import javax.inject.Inject
  */
 @Reusable
 class VideoTimestampPreserver @Inject constructor() {
-
     data class TimestampData(
         val creationTimeMp4Seconds: Long,
         val modificationTimeMp4Seconds: Long,

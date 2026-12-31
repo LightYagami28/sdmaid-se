@@ -28,7 +28,6 @@ import java.lang.ref.WeakReference
 //@SuppressWarnings({"unused", "WeakerAccess", "Convert2Diamond", "TryWithIdenticalCatches"})
 @Keep
 abstract class RootConnectionReceiver(private val pairingCode: String) {
-
     private val tag = logTag("Root", "Connection", "Receiver", pairingCode)
     private val handlerThread: HandlerThread by lazy {
         HandlerThread("javaroot:RootConnectionReceiver#$pairingCode")

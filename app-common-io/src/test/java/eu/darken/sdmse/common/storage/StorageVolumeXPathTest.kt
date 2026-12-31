@@ -13,7 +13,6 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = TestApplication::class)
 class StorageVolumeXPathTest : BaseTest() {
-
     class VolumeWithoutGetPath {
         fun getPathFile() = File("/storage/1234-5678")
     }

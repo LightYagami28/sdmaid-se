@@ -4,7 +4,6 @@ import android.content.pm.ApplicationInfo
 import java.time.Instant
 
 interface InstallDetails : PkgInfo {
-
     val isEnabled: Boolean
         get() = applicationInfo?.enabled ?: true
 

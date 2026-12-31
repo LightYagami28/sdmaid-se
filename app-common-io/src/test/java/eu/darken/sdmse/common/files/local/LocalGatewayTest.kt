@@ -52,7 +52,6 @@ import java.util.concurrent.Executors
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], application = EmptyApp::class)
 class LocalGatewayTest : BaseTest() {
-
     private val testDir = Files.createTempDirectory("localgateway-test").toFile()
 
     @After

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PreferredPathCheckTest : BaseTest() {
-
     private fun create() = PreferredPathCheck()
 
     private val dupeInDownloads = mockk<Duplicate>().apply {

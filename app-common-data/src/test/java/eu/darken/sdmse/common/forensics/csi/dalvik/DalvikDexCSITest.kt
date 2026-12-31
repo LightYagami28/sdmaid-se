@@ -29,7 +29,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class CSIDalvikDexTest : BaseCSITest() {
-
     private val base1 = LocalPath.build("/data/dalvik-cache")
     private val base2 = LocalPath.build("/cache/dalvik-cache")
 

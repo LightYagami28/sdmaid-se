@@ -23,7 +23,6 @@ import testhelpers.coroutine.runTest2
  * clear-cache module then recorded a failed run as a success.
  */
 class StepperTest : BaseTest() {
-
     // Hot flow that stays open like the production callbackFlow, so the screen guard is only
     // torn down by Stepper's own cleanup and not by the source completing on its own.
     private val screenState = mockk<ScreenState>().apply {

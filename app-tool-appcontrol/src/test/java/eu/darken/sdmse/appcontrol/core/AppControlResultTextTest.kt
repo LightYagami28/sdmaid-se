@@ -19,7 +19,6 @@ import testhelpers.BaseTest
  * that only lands in `secondaryInfo` is invisible there.
  */
 class AppControlResultTextTest : BaseTest() {
-
     private val testHandle = UserHandle2(0)
     private val installId1 = InstallId(Pkg.Id("com.test.app1"), testHandle)
     private val installId2 = InstallId(Pkg.Id("com.test.app2"), testHandle)

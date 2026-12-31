@@ -20,7 +20,6 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ExifPreserverTest : BaseTest() {
-
     private lateinit var testDir: File
     private lateinit var exifPreserver: ExifPreserver
 

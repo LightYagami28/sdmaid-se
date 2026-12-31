@@ -3,7 +3,6 @@ package eu.darken.sdmse.common
 import java.util.Locale
 
 internal object DocsUrls {
-
     private const val ORIGIN = "https://sdmse.darken.eu"
 
     // Docs language code to URL path, pinned to docs/_data/languages.json by DocsUrlsDataTest

@@ -61,7 +61,6 @@ class UpgradeRepoGplay @Inject constructor(
     private val curriculumVitae: CurriculumVitae,
     private val ackScheduler: PurchaseAckScheduler,
 ) : UpgradeRepo {
-
     override val storeSite: String = STORE_SITE
     override val upgradeSite: String = UPGRADE_SITE
     override val betaSite: String = BETA_SITE

@@ -19,7 +19,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 class IndirectLocalWalkerTest : BaseTest() {
-
     private val gateway = mockk<LocalGateway>()
 
     private fun lookup(

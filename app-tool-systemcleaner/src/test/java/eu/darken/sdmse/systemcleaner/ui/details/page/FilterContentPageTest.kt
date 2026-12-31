@@ -12,7 +12,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class FilterContentPageTest : BaseComposeRobolectricTest() {
-
     private val filterContent: FilterContent = previewFilterContent()
 
     private fun setPage(

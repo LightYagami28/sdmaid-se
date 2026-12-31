@@ -12,7 +12,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class DashboardCleanupTest {
-
     private val app = SdmApp()
     private lateinit var junk: String
 

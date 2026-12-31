@@ -10,7 +10,6 @@ data class NameCriterium(
     @SerialName("name") val name: String,
     @SerialName("mode") override val mode: Mode,
 ) : SieveCriterium {
-
     fun match(target: String): Boolean = when (mode) {
         is Mode.Start -> target.startsWith(name, ignoreCase = mode.ignoreCase)
         is Mode.End -> target.endsWith(name, ignoreCase = mode.ignoreCase)

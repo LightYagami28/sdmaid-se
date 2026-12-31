@@ -21,7 +21,6 @@ class AutomationInterferenceException(
 ) : InvalidSystemStateException(
     "System settings window is being blocked by $blockerPkg (${blockerLabel ?: "?"})"
 ), HasLocalizedError {
-
     private val displayName: String = blockerLabel ?: blockerPkg.name
 
     override fun getLocalizedError() = LocalizedError(

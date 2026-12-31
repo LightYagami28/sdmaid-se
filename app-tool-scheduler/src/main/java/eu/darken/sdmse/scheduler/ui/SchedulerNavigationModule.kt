@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SchedulerNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun schedulerNavigation(entry: SchedulerNavigation): NavigationEntry

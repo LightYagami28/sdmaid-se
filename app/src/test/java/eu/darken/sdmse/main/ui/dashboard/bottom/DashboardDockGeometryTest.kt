@@ -11,7 +11,6 @@ import testhelpers.BaseTest
  * is actually present (i.e. when the dashboard is ready). See [dashboardBarShape].
  */
 class DashboardDockGeometryTest : BaseTest() {
-
     @Test
     fun `ready bar carves the FAB cutout`() {
         dashboardBarShape(isReady = true) shouldBe DashboardBottomBarShape

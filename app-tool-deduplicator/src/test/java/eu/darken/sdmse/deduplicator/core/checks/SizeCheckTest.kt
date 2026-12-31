@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SizeCheckTest : BaseTest() {
-
     private val dupeSmall = mockk<Duplicate>().apply {
         every { size } returns 10L
     }

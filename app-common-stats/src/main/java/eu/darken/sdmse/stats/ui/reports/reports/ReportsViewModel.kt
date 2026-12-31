@@ -30,7 +30,6 @@ class ReportsViewModel @Inject constructor(
     private val statsRepo: StatsRepo,
     private val upgradeRepo: UpgradeRepo,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     private val nowTicks = intervalFlow(1.minutes).map { Instant.now() }

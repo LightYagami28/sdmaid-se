@@ -11,7 +11,6 @@ import javax.inject.Inject
 
 @Reusable
 class FlymeLabels @Inject constructor() : AppCleanerLabelSource {
-
     fun getClearCacheDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("clear_cache_btn_text"))

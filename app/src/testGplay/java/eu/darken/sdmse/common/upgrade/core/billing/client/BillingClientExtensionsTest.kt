@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class BillingClientExtensionsTest : BaseTest() {
-
     @Test
     fun `redacted keeps the diagnostic fields and drops the identifying ones`() {
         val purchase = mockk<Purchase>().apply {

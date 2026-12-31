@@ -11,7 +11,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class RomTypeModule {
-
     @Provides
     @Singleton
     fun provideRomTypeProvider(generalSettings: GeneralSettings): RomTypeProvider = RomTypeProvider {

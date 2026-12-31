@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class TaggedInputHelpersTest : BaseTest() {
-
     @Test
     fun `inputTextToChipTag for SEGMENTS yields SegmentCriterium with Contain allowPartial`() {
         val criterium = inputTextToChipTag("storage/Pictures", TagType.SEGMENTS)

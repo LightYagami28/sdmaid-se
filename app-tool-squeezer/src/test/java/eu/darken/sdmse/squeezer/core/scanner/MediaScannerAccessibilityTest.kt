@@ -41,7 +41,6 @@ import java.time.Instant
  * `skippedInaccessibleCount`, and the result model carries both.
  */
 class MediaScannerAccessibilityTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "MediaScannerAccessibilityTest")
 
     private val exclusionManager: ExclusionManager = mockk(relaxed = true)

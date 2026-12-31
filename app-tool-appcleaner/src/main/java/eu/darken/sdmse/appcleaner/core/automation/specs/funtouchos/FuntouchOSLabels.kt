@@ -12,7 +12,6 @@ open class FuntouchOSLabels @Inject constructor(
     private val funtouchOSLabels14Plus: FuntouchOSLabels14Plus,
     private val funtouchOSLabels29Plus: FuntouchOSLabels29Plus,
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(acsContext: AutomationExplorer.Context): Set<String> = when {
         hasApiLevel(29) -> funtouchOSLabels29Plus.getStorageEntryDynamic(acsContext)
         else -> funtouchOSLabels14Plus.getStorageEntryDynamic(acsContext)

@@ -19,7 +19,6 @@ import javax.inject.Inject
 class DeviceDetective @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     init {
         log(TAG, VERBOSE) { "Loaded." }
     }

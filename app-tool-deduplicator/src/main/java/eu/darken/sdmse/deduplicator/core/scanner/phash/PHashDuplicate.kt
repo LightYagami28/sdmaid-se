@@ -9,7 +9,6 @@ data class PHashDuplicate(
     val hash: PHasher.Result,
     val similarity: Double,
 ) : Duplicate {
-
     override val type: Duplicate.Type
         get() = Duplicate.Type.PHASH
 

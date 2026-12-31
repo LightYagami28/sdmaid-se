@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class InputInjectorTest : BaseTest() {
-
     private val adbManager: AdbManager = mockk()
     private val rootManager: RootManager = mockk()
     private val shellOps: ShellOps = mockk()

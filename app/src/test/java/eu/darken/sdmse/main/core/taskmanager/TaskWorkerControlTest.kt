@@ -19,7 +19,6 @@ import testhelpers.coroutine.runTest2
 import javax.inject.Provider
 
 class TaskWorkerControlTest : BaseTest() {
-
     private val enqueueFuture = mockk<ListenableFuture<Operation.State.SUCCESS>>().apply {
         every { get() } returns mockk()
     }

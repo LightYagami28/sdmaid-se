@@ -39,7 +39,6 @@ class CorpseDetailsViewModel @Inject constructor(
     private val corpseFinder: CorpseFinder,
     private val taskSubmitter: TaskSubmitter,
 ) : PagedDetailsViewModel<CorpseDetailsRoute, CorpseIdentifier>(handle, dispatcherProvider, tag = TAG) {
-
     val events = SingleEventFlow<Event>()
 
     override fun bindRouteLogValue(route: CorpseDetailsRoute): Any? = route.corpsePath

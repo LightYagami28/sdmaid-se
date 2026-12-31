@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ArchiveTaskTest : BaseTest() {
-
     private val testHandle = UserHandle2(0)
     private val testPkgId1 = Pkg.Id("com.test.app1")
     private val testPkgId2 = Pkg.Id("com.test.app2")

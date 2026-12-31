@@ -56,7 +56,6 @@ import java.time.Instant
 
 /** Contract of [DashboardViewModel.discardResults]: clears all four tools when idle, aborts when busy. */
 internal class DashboardDiscardTest : BaseTest() {
-
     private class Harness(
         val vm: DashboardViewModel,
         val taskManager: TaskManager,

@@ -88,7 +88,6 @@ class AppControl @Inject constructor(
     automationManager: AutomationSubmitter,
     private val appScan: AppScan,
 ) : SDMTool, Progress.Client {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)
 
     private val progressPub = MutableStateFlow<Progress.Data?>(null)

@@ -15,7 +15,6 @@ import javax.inject.Singleton
 class CacheRepo @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     private val toplevelDir = context.cacheDir
 
     val baseCacheDir: File

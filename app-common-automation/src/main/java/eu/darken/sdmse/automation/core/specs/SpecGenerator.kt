@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.pkgs.features.Installed
 
 interface SpecGenerator {
-
     val tag: String
 
     suspend fun isResponsible(pkg: Installed): Boolean

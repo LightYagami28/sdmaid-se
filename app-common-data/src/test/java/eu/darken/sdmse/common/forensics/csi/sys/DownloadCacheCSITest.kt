@@ -15,7 +15,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class DownloadCacheCSITest : BaseCSITest() {
-
     private val cacheArea = mockk<DataArea>().apply {
         every { type } returns DataArea.Type.DOWNLOAD_CACHE
         every { path } returns LocalPath.build("/cache")

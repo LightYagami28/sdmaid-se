@@ -19,7 +19,6 @@ import eu.darken.sdmse.common.R as CommonR
  * not focusable, while the visible dock stays fully interactive.
  */
 class DashboardDockVisibilityTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private fun summary() = HeroSummary(

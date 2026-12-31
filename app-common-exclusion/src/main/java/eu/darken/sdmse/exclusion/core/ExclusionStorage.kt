@@ -19,7 +19,6 @@ class ExclusionStorage @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
 ) : SerializedStorage<Set<Exclusion>>(dispatcherProvider, json, TAG) {
-
     override val provideBackupPath: () -> File = { File(context.filesDir, "exclusions") }
 
     override val provideBackupFileName: () -> String = { "exclusions-v1" }

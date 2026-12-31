@@ -12,7 +12,6 @@ import javax.inject.Inject
 class EmailTool @Inject constructor(
     @ApplicationContext val context: Context
 ) {
-
     fun build(email: Email, offerChooser: Boolean = false): Intent {
         val intent = Intent(Intent.ACTION_SEND)
         intent.putExtra(Intent.EXTRA_EMAIL, email.receipients.toTypedArray())

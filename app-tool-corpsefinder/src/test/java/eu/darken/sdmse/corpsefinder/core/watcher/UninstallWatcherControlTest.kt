@@ -36,7 +36,6 @@ import testhelpers.coroutine.runTest2
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class UninstallWatcherControlTest : BaseTest() {
-
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val component = ComponentName(context, UninstallWatcherReceiver::class.java)
     private val logRecorder = LogRecorder()

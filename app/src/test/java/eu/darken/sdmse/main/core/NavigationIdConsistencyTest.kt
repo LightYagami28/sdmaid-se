@@ -27,7 +27,6 @@ import testhelpers.BaseTest
 import java.util.UUID
 
 class NavigationIdConsistencyTest : BaseTest() {
-
     @Test
     fun `object routes are singletons`() {
         DashboardRoute shouldNotBe null

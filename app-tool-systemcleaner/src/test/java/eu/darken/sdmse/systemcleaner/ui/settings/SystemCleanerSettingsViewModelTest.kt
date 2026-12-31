@@ -29,7 +29,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Duration
 
 class SystemCleanerSettingsViewModelTest : BaseTest() {
-
     private class Values(
         val filterLogFiles: DataStoreValue<Boolean>,
         val filterAdvertisements: DataStoreValue<Boolean>,

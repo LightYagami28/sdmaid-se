@@ -78,7 +78,6 @@ class AppControlListViewModel @Inject constructor(
     @SetupBinding(SetupModule.Type.STORAGE) private val storageSetupModule: SetupModule,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     // A scan cancelled before any data existed leaves rows == null with no progress, which is
     // otherwise indistinguishable from cold start. Cleared on every new scan submission.
     private val cancelRequested = MutableStateFlow(false)

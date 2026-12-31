@@ -4,7 +4,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 class SimplePathExtensionsTest {
-
     @Test
     fun `test chunking`() {
         val parent = RawPath.build("/the/parent/")

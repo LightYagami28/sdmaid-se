@@ -22,7 +22,6 @@ import eu.darken.sdmse.automation.core.common.ACSNodeInfo
  * default screen bounds.
  */
 object AcsDebugParser {
-
     private val LINE_PATTERN = Regex(
         """ACS-DEBUG:\s*(-*)(\d+):\s*(.+)"""
     )

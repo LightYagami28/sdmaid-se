@@ -26,7 +26,6 @@ import javax.inject.Inject
  */
 @Reusable
 class HeifExifExtractor @Inject constructor() {
-
     sealed class Result {
         /** Source HEIF has no EXIF item. Compressing without EXIF is the correct outcome. */
         object NoExif : Result()

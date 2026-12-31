@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SimilarityCheckTest : BaseTest() {
-
     private val pkgRepo: PkgRepo = mockk()
     private val handle = UserHandle2(0)
     private val areaInfo = mockk<AreaInfo>().apply {

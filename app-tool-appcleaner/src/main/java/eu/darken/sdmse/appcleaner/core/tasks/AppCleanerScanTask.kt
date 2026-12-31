@@ -11,7 +11,6 @@ import kotlinx.parcelize.Parcelize
 data class AppCleanerScanTask(
     val pkgIdFilter: Set<Pkg.Id> = emptySet(),
 ) : AppCleanerTask {
-
     sealed interface Result : AppCleanerTask.Result
 
     @Parcelize

@@ -23,7 +23,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * content clicks, focuses, and renders without issue while focus bounds are being observed.
  */
 class FocusHighlightOverlayTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `content under focus highlight overlay still clicks and focuses`() {
         var clicks = 0

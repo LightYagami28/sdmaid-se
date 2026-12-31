@@ -13,7 +13,6 @@ import testhelpers.BaseTest
  * nothing to show, or the next card-triggered scan would inherit it and pop the hero open by itself.
  */
 internal class DashboardAutoExpandDecisionTest : BaseTest() {
-
     private val armed = BatchState(id = 7L, pending = 0, autoExpandArmed = true)
 
     private fun decide(

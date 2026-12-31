@@ -24,7 +24,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class AppControlAutomationLoopTest : BaseTest() {
-
     private val testHandle = UserHandle2(handleId = 0)
     private val processed = mutableListOf<InstallId>()
     private val resolveRequests = mutableListOf<InstallId>()

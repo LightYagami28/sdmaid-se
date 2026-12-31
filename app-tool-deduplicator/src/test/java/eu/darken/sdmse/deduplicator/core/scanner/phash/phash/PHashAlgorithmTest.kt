@@ -17,7 +17,6 @@ import testhelpers.TestApplication
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class PHashAlgorithmTest : BaseTest() {
-
     private fun createUniformBitmap(color: Int = Color.GRAY): Bitmap {
         val bmp = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
         Canvas(bmp).drawColor(color)

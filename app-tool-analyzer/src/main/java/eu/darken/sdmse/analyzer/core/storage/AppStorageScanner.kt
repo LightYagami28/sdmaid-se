@@ -43,7 +43,6 @@ class AppStorageScanner @AssistedInject constructor(
     @Assisted private val dataAreas: Set<DataArea>,
     @Assisted private val storage: DeviceStorage,
 ) {
-
     private val publicPaths = SuspendingLazy<Set<APath>> {
         val candidates = storageManager2.volumes
             ?.filter { !it.isPrivate }

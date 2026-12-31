@@ -14,7 +14,6 @@ import java.time.Duration
 import java.time.Instant
 
 class MediaScannerOptionsTest : BaseTest() {
-
     @Test
     fun `default options with empty paths`() {
         val options = MediaScanner.Options(

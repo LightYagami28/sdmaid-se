@@ -21,7 +21,6 @@ import java.io.File
  * strings that share a prefix without sharing a path component.
  */
 class PathExclusionIndexDifferentialTest : BaseTest() {
-
     @Test
     fun `local - the index agrees with the linear scan for every pair`() = runTest {
         // java.io.File normalizes, so "/a/" and "//a" collapse onto "/a" and would be tested twice.

@@ -19,7 +19,6 @@ data class SegmentCriterium(
     @SerialName("segments") val segments: Segments,
     @SerialName("mode") override val mode: Mode,
 ) : SieveCriterium {
-
     constructor(rawSegments: String, mode: Mode) : this(rawSegments.toSegs(), mode)
 
     fun matchRaw(rawSegments: String) = match(rawSegments.toSegs())

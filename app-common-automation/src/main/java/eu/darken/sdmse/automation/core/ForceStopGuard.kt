@@ -21,7 +21,6 @@ import javax.inject.Inject
 class ForceStopGuard @Inject constructor(
     private val settingsProvider: SystemSettingsProvider,
 ) {
-
     /**
      * Packages that must not be force-stopped in bulk, or `null` if they could not be determined.
      */

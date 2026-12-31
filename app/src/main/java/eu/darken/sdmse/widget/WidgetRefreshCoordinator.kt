@@ -32,7 +32,6 @@ class WidgetRefreshCoordinator @Inject constructor(
     private val widgetDataProvider: WidgetDataProvider,
     private val widgetUpdater: WidgetUpdater,
 ) {
-
     private val started = AtomicBoolean(false)
 
     fun start() {

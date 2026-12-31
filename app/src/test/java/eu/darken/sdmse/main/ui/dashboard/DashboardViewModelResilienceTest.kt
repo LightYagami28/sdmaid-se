@@ -72,7 +72,6 @@ import java.time.Instant
  * immediate fallback so no single stalled source can wedge the whole dashboard.
  */
 internal class DashboardViewModelResilienceTest : BaseTest() {
-
     /** A flow that never emits and never completes — simulates a source stalled on resubscribe. */
     private fun <T> stalled(): Flow<T> = flow { awaitCancellation() }
 

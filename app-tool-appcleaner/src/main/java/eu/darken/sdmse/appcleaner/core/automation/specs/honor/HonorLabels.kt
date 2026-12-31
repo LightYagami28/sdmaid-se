@@ -13,7 +13,6 @@ import javax.inject.Inject
 class HonorLabels @Inject constructor(
     private val aospLabels: AOSPLabels
 ) : AppCleanerLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = aospLabels.getStorageEntryDynamic(acsContext)

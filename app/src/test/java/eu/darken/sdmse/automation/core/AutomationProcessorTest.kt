@@ -15,7 +15,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.TestDispatcherProvider
 
 class AutomationProcessorTest : BaseTest() {
-
     private val automationHost: AutomationHost = mockk(relaxed = true)
     private val animationTool: AnimationTool = mockk()
     private val moduleFactory: AutomationModule.Factory = mockk()

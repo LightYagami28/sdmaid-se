@@ -61,7 +61,6 @@ import java.time.ZoneOffset
  * capacity/free reading, while the delta line keeps summing every storage.
  */
 internal class DashboardAnalyzerForecastTest : BaseTest() {
-
     private val base = LocalDate.parse("2026-06-01")
     private val primaryId = "primary"
     private val secondaryId = "sd-card"

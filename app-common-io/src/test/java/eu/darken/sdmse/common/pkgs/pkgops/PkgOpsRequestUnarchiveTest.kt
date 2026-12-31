@@ -29,7 +29,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class PkgOpsRequestUnarchiveTest : BaseTest() {
-
     private val otherUserInstall = InstallId("eu.thlab.target".toPkgId(), UserHandle2(handleId = 10))
     private val statusReceiver = mockk<IntentSender>()
 

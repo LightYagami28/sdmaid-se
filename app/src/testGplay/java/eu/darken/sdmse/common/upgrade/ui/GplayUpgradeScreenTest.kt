@@ -29,7 +29,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class GplayUpgradeScreenTest : BaseComposeRobolectricTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

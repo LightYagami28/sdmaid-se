@@ -26,7 +26,6 @@ import javax.inject.Inject
 abstract class SignGplayApkTask @Inject constructor(
     private val execOps: ExecOperations,
 ) : DefaultTask() {
-
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val apkDir: DirectoryProperty

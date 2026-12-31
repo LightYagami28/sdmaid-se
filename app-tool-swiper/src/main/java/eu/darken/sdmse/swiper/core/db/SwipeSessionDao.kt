@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SwipeSessionDao {
-
     @Query("SELECT * FROM swipe_sessions WHERE state != 'COMPLETED' ORDER BY last_modified_at DESC LIMIT 1")
     fun getActiveSession(): Flow<SwipeSessionEntity?>
 

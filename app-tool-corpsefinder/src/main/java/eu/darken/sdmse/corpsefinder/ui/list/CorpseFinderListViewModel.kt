@@ -45,7 +45,6 @@ class CorpseFinderListViewModel @Inject constructor(
     private val taskSubmitter: TaskSubmitter,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     /** Set when the scan this screen started for itself failed, see the entry logic below. */
     private val entryScanFailed = MutableStateFlow(false)
 

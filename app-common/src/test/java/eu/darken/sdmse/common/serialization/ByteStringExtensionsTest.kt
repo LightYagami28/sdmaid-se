@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ByteStringExtensionsTest : BaseTest() {
-
     @Test
     fun `bytestring gzip`() {
         val testData = "strawberry".toByteString()

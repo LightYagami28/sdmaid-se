@@ -9,7 +9,6 @@ import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 
 class LogHistoryRecorderTest : BaseTest() {
-
     private fun create() = LogHistoryRecorder()
 
     private fun LogHistoryRecorder.emit(message: String, priority: Logging.Priority = Logging.Priority.DEBUG) =

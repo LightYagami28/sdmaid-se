@@ -29,7 +29,6 @@ class GameFilesFilter @Inject constructor(
     private val jsonBasedSieveFactory: JsonAppSieve.Factory,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseExpendablesFilter() {
-
     private lateinit var sieve: JsonAppSieve
 
     override suspend fun initialize() {

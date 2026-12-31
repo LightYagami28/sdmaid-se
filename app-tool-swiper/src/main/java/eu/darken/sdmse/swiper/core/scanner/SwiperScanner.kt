@@ -49,7 +49,6 @@ class SwiperScanner @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val gatewaySwitch: GatewaySwitch,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(Progress.Data())
     override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(250)
 

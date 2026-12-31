@@ -6,7 +6,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 private class AccessibilityNodeInfoWrapper(
     val node: AccessibilityNodeInfo
 ) : ACSNodeInfo {
-
     override val text: CharSequence? get() = node.text
     override val contentDescription: CharSequence? get() = node.contentDescription
     override val className: CharSequence? get() = node.className

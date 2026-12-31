@@ -9,7 +9,6 @@ import kotlinx.parcelize.Parcelize
 data class DeviceStorageScanTask(
     val flag: Boolean = true,
 ) : AnalyzerTask {
-
     @Parcelize
     data class Result(
         private val itemCount: Int,

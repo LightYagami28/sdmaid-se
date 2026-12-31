@@ -38,7 +38,6 @@ import java.time.Instant
  * at all, everything else just empties them.
  */
 class BaseExpendablesFilterTest : BaseTest() {
-
     private val gatewaySwitch = mockk<GatewaySwitch>()
 
     private class TestFilter : BaseExpendablesFilter() {

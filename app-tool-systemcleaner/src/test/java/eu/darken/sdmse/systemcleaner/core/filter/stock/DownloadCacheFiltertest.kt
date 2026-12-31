@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.mockDataStoreValue
 
 class DownloadCacheFiltertest : SystemCleanerFilterTest() {
-
     @BeforeEach
     override fun setup() {
         super.setup()

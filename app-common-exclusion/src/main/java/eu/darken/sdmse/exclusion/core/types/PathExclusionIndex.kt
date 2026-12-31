@@ -37,7 +37,6 @@ import eu.darken.sdmse.common.files.forEachAncestorKey
  * an order-dependent latent crash into a consistent non-crash.
  */
 class PathExclusionIndex(exclusions: Collection<Exclusion.Path>) {
-
     private val exactKeys: Map<APath.PathType, Set<String>>
     private val ancestorKeys: Map<APath.PathType, Set<String>>
     private val others: List<Exclusion.Path>

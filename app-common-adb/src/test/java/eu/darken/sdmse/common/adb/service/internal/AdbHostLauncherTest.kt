@@ -46,7 +46,6 @@ import kotlin.reflect.KClass
  * SDK replaced by fakes of [PorterGateway]/[AdbLink] and the handshake by a fake seam.
  */
 class AdbHostLauncherTest {
-
     private val events = mutableListOf<String>()
 
     private fun serviceConnected(): Flow<IBinder> = flow {

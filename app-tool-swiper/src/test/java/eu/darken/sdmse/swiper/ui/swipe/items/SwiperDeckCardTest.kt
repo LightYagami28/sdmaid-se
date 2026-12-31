@@ -20,7 +20,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class SwiperDeckCardTest : BaseComposeRobolectricTest() {
-
     private class Harness {
         var openClicks = 0
         var previewClicks = 0

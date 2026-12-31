@@ -21,7 +21,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class CorpseFinderListScreenTest : BaseComposeRobolectricTest() {
-
     // The list screen reads LocalGuidedTourController; supply a relaxed mock (shouldStart() defaults
     // to false, so no tour starts) — these tests stay focused on the list UI.
     private val mockTourController: GuidedTourController = mockk(relaxed = true)

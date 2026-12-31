@@ -10,7 +10,6 @@ import eu.darken.sdmse.common.navigation.NavigationEntry
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class ExclusionNavigationModule {
-
     @Binds
     @IntoSet
     abstract fun exclusionNavigation(entry: ExclusionNavigation): NavigationEntry

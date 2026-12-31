@@ -3,7 +3,6 @@ package eu.darken.sdmse.deduplicator.core.scanner.phash.phash
 import android.graphics.Bitmap
 
 class PHasher {
-
     private val algorithm = PHashAlgorithm()
 
     fun calc(source: Bitmap): Result {

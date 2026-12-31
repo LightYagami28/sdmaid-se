@@ -53,7 +53,6 @@ class AppExporter @Inject constructor(
     private val mimeTypeTool: MimeTypeTool,
     private val json: Json,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(
         Progress.Data(primary = R.string.general_progress_preparing.toCaString())
     )

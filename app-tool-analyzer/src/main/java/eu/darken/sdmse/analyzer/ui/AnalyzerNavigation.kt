@@ -13,7 +13,6 @@ import eu.darken.sdmse.common.navigation.routes.DeviceStorageRoute
 import javax.inject.Inject
 
 class AnalyzerNavigation @Inject constructor() : NavigationEntry {
-
     override fun EntryProviderScope<NavKey>.setup() {
         entry<AnalyzerSettingsRoute> { AnalyzerSettingsScreenHost() }
         entry<DeviceStorageRoute> { DeviceStorageScreenHost() }

@@ -10,7 +10,6 @@ interface APathGateway<
         PLU : APathLookup<P>,
         PLUE : APathLookupExtended<P>,
         > : HasSharedResource<Any> {
-
     suspend fun createDir(path: P)
 
     suspend fun createFile(path: P)

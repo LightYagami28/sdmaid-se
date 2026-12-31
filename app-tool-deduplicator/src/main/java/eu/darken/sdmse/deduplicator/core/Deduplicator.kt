@@ -70,7 +70,6 @@ class Deduplicator @Inject constructor(
     private val arbiter: DuplicatesArbiter,
     private val upgradeRepo: UpgradeRepo,
 ) : SDMTool, Progress.Client {
-
     override val type: SDMTool.Type = SDMTool.Type.DEDUPLICATOR
 
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)

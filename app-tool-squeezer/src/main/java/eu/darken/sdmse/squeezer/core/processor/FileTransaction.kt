@@ -31,7 +31,6 @@ class FileTransaction @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val fileOps: FileOps,
 ) {
-
     data class Outcome(
         val originalSize: Long,
         val replacementSize: Long,

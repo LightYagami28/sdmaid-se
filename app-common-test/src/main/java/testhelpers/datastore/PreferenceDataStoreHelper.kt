@@ -131,7 +131,6 @@ private class FileWriteScope<T>(
     file: File,
     serializer: Serializer<T>,
 ) : FileReadScope<T>(file, serializer), WriteScope<T> {
-
     override suspend fun writeData(value: T) {
         checkNotClosed()
         FileOutputStream(file).use { stream ->

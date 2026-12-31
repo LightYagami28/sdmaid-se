@@ -26,7 +26,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class AndroidModule {
-
     @Provides
     @Singleton
     fun context(app: Application): Context = app.applicationContext

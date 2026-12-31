@@ -25,7 +25,6 @@ class DalvikProfileCSI @Inject constructor(
     private val dirNameCheck: DirNameCheck,
     private val clutterCheck: DalvikClutterCheck,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.DALVIK_PROFILE
 
     override suspend fun identifyArea(target: APath): AreaInfo? = areaManager.currentAreas()

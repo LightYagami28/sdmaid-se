@@ -22,7 +22,6 @@ class GithubReleaseCheck @Inject constructor(
     private val baseHttpClient: OkHttpClient,
     private val json: Json,
 ) {
-
     private val api: GithubApi by lazy {
         Retrofit.Builder().apply {
             baseUrl("https://api.github.com")

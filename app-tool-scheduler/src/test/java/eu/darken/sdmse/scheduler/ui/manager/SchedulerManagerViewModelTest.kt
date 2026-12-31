@@ -30,7 +30,6 @@ import testhelpers.coroutine.runTest2
 import testhelpers.mockDataStoreValue
 
 class SchedulerManagerViewModelTest : BaseTest() {
-
     private class Harness(
         val vm: SchedulerManagerViewModel,
         val useRoot: MutableStateFlow<Boolean>,

@@ -29,7 +29,6 @@ import java.time.Instant
  * intended, version-bumped change or an accidental break before touching the fixtures.
  */
 class GoldenBackupFormatTest : BaseTest() {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun load(name: String): String = javaClass.classLoader!!

@@ -67,7 +67,6 @@ class LocalGateway @Inject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : APathGateway<LocalPath, LocalPathLookup, LocalPathLookupExtended> {
-
     // Represents the resource that keeps the gateway resources alive
     // Internal resources should add themselfes as child to this
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)

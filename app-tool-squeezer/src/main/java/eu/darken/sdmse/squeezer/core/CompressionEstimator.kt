@@ -5,7 +5,6 @@ import javax.inject.Inject
 
 @Reusable
 class CompressionEstimator @Inject constructor() {
-
     fun estimateCompressedSize(originalSize: Long, mimeType: String, quality: Int): Long? {
         val ratio = estimateOutputRatio(mimeType, quality) ?: return null
         return (originalSize * ratio).toLong()

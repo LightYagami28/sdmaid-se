@@ -7,7 +7,6 @@ import eu.darken.sdmse.common.sharedresource.HasSharedResource
 import kotlinx.coroutines.flow.Flow
 
 interface SDMTool : Progress.Host, Progress.Client, HasSharedResource<Any> {
-
     val type: Type
 
     val state: Flow<State>

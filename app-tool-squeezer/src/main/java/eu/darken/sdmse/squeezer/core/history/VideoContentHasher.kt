@@ -41,7 +41,6 @@ class VideoContentHasher @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     suspend fun computeHash(path: APath): ContentIdentifier.VideoHash = withContext(dispatcherProvider.IO) {
         val hash = computeRawHash(path)
         ContentIdentifier.VideoHash(ContentId(hash))

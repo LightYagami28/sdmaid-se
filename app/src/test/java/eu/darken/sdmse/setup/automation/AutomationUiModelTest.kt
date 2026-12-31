@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class AutomationUiModelTest : BaseTest() {
-
     private fun result(
         hasConsent: Boolean? = null,
         canSelfEnable: Boolean = false,

@@ -13,7 +13,6 @@ import testhelpers.BaseTest
  * (top 1035) but are missing from the accessibility tree.
  */
 class ButtonBandTest : BaseTest() {
-
     private fun node(
         left: Int,
         top: Int,

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DeviceDetectiveTest : BaseTest() {
-
     private lateinit var detective: DeviceDetective
 
     @BeforeEach

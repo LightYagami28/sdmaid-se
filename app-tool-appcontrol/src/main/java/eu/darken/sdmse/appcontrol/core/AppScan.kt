@@ -53,7 +53,6 @@ class AppScan @Inject constructor(
     private val userManager: UserManager2,
     private val archiveSupport: ArchiveSupport,
 ) : HasSharedResource<Any>, Progress.Host, Progress.Client {
-
     override val sharedResource = SharedResource.createKeepAlive(PkgOps.TAG, appScope + dispatcherProvider.IO)
 
     private val progressPub = MutableStateFlow<Progress.Data?>(restingProgress())

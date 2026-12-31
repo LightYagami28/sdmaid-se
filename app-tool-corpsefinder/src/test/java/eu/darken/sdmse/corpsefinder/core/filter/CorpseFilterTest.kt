@@ -54,7 +54,6 @@ import kotlin.reflect.KClass
  */
 @Suppress("MemberVisibilityCanBePrivate")
 abstract class CorpseFilterTest : BaseTest() {
-
     @MockK lateinit var areaManager: DataAreaManager
     @MockK lateinit var gatewaySwitch: GatewaySwitch
     @MockK lateinit var fileForensics: FileForensics

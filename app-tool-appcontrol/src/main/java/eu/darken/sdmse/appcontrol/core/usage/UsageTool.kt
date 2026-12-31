@@ -25,7 +25,6 @@ class UsageTool @Inject constructor(
     private val statsManager: UsageStatsManager,
     private val userManager2: UserManager2,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
     suspend fun lastMonth(): Set<UsageInfo> {

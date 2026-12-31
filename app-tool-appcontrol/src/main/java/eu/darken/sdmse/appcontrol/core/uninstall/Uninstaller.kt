@@ -51,7 +51,6 @@ class Uninstaller @Inject constructor(
     private val adbManager: AdbManager,
     private val userManager2: UserManager2,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
     // TODO Uninstalling for archived apps

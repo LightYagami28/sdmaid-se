@@ -54,7 +54,6 @@ interface AdbLink {
 }
 
 internal data class PorterAdbLink(private val connection: PorterConnection) : AdbLink {
-
     override val backend: AdbBackend = connection.backend.toAdbBackend()
 
     override val uid: Int

@@ -9,7 +9,6 @@ import java.time.Duration
 import java.time.Instant
 
 internal class CombinedDeltaCalculationTest : BaseTest() {
-
     private fun snapshot(
         storageId: String,
         recordedAt: Instant,

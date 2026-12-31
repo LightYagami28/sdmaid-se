@@ -70,7 +70,6 @@ import javax.inject.Provider
  * in the results because the device-global ADB cache trim reaches them anyway.
  */
 class ExclusionLimitedRegressionTest : BaseTest() {
-
     private val keepAliveScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @AfterEach

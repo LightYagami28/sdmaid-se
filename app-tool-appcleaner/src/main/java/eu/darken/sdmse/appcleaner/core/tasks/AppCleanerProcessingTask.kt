@@ -25,7 +25,6 @@ data class AppCleanerProcessingTask(
     val useAutomation: Boolean = true,
     val isBackground: Boolean = false,
 ) : AppCleanerTask, Reportable {
-
     init {
         // `targetContents` without `targetPkgs` would smear the path-list across every junk in the
         // snapshot: AppCleaner.performProcessing iterates each junk's `allMatches` and tries to

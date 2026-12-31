@@ -21,7 +21,6 @@ abstract class ViewModel2(
     private val dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider(),
     override val tag: String = defaultTag(),
 ) : ViewModel1(tag = tag) {
-
     var launchErrorHandler: CoroutineExceptionHandler? = null
 
     private fun getVMContext(): CoroutineContext {

@@ -8,7 +8,6 @@ import testhelpers.json.toComparableJson
 import java.util.UUID
 
 class UUIDAdapterTest : BaseTest() {
-
     private val json = SerializationCommonModule().json()
 
     @Serializable

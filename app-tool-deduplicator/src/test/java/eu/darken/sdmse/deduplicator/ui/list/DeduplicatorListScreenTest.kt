@@ -24,7 +24,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class DeduplicatorListScreenTest : BaseComposeRobolectricTest() {
-
     private fun clusterRow(name: String, size: Long = 1024L): DeduplicatorListViewModel.DeduplicatorListRow {
         val duplicates = setOf(
             previewChecksumDuplicate(

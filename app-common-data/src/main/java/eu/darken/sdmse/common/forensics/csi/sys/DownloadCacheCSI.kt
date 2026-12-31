@@ -21,7 +21,6 @@ import javax.inject.Inject
 class DownloadCacheCSI @Inject constructor(
     private val areaManager: DataAreaManager,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.DOWNLOAD_CACHE
 
     override suspend fun identifyArea(target: APath): AreaInfo? =

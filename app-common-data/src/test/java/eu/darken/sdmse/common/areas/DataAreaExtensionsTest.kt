@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class DataAreaExtensionsTest : BaseTest() {
-
     @Test
     fun `isSensitiveRoot covers all public storage locations`() {
         val sensitive = listOf(

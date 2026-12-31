@@ -9,7 +9,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class InstrumentationEnvironmentTest {
-
     private val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test

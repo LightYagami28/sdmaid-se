@@ -21,7 +21,6 @@ import javax.inject.Inject
 class LegacyFilterSupport @Inject constructor(
     private val json: Json,
 ) {
-
     suspend fun import(payload: String): CustomFilterConfig? {
         log(TAG) { "Importing $payload" }
 

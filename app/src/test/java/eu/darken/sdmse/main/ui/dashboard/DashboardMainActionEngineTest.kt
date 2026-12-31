@@ -60,7 +60,6 @@ import java.util.concurrent.atomic.AtomicReference
  * outcome of a one-tap main action that actually produced something.
  */
 internal class DashboardMainActionEngineTest : BaseTest() {
-
     private class Harness(
         val engine: DashboardMainActionEngine,
         val engineScope: CoroutineScope,

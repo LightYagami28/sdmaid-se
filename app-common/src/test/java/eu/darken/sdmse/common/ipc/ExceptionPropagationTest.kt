@@ -11,7 +11,6 @@ import java.io.File
 import java.io.IOException
 
 class ExceptionPropagationTest : BaseTest(), IpcHostModule, IpcClientModule {
-
     open class BaseTestException @JvmOverloads constructor(
         message: String = "Error during access.",
         path: File? = null,

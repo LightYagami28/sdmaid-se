@@ -34,7 +34,6 @@ import javax.inject.Provider
 import kotlin.time.Duration.Companion.seconds
 
 class SwiperTest : BaseTest() {
-
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @AfterEach

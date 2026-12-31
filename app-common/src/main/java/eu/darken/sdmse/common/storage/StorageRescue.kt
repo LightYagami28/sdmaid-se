@@ -32,7 +32,6 @@ class StorageRescue @Inject constructor(
     @ApplicationContext private val context: Context,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     private val baseDir: File
         get() = context.noBackupFilesDir
 

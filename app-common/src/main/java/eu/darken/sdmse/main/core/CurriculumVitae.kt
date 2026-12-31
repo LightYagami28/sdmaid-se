@@ -52,7 +52,6 @@ class CurriculumVitae @Inject constructor(
     private val upgradeRepo: Lazy<UpgradeRepo>,
     private val dispatcherProvider: DispatcherProvider,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "curriculum_vitae")
 
     private val dataStore: DataStore<Preferences>

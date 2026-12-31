@@ -38,7 +38,6 @@ import testhelpers.BaseTest
 import java.time.Instant
 
 abstract class BaseFilterTest : BaseTest() {
-
     @MockK lateinit var pkgOps: PkgOps
     @MockK lateinit var pkgRepo: PkgRepo
     @MockK lateinit var areaManager: DataAreaManager

@@ -46,7 +46,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class DeduplicatorDetailsViewModelTest : BaseTest() {
-
     private fun cluster(
         id: String,
         dupeSizes: List<Long> = listOf(100L, 100L),

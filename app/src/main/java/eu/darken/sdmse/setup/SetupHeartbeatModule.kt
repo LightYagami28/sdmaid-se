@@ -10,7 +10,6 @@ import eu.darken.sdmse.setup.SetupBinding
 @Module
 @InstallIn(SingletonComponent::class)
 object SetupHeartbeatModule {
-
     @Provides
     @SetupBinding(SetupModule.Type.INVENTORY)
     fun inventoryHeartbeat(module: InventorySetupModule): SetupHeartbeat = SetupHeartbeat {

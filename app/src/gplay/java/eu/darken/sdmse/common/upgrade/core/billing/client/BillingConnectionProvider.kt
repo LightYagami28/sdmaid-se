@@ -31,7 +31,6 @@ import javax.inject.Singleton
 class BillingConnectionProvider @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     val connection: Flow<BillingConnection> = callbackFlow {
         // The listener must exist before the client, the connection needs the client: bridge via
         // this reference. onPurchasesUpdated can only fire for an ACTIVE connection, i.e. after

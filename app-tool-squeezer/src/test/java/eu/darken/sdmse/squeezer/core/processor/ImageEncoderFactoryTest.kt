@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ImageEncoderFactoryTest : BaseTest() {
-
     private val bitmapCompressEncoder: BitmapCompressEncoder = mockk(relaxed = true)
     private val heifWriterEncoder: HeifWriterEncoder = mockk(relaxed = true)
     private val subject = ImageEncoderFactory(bitmapCompressEncoder, heifWriterEncoder)

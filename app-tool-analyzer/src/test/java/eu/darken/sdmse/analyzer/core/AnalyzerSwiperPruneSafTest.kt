@@ -44,7 +44,6 @@ import javax.inject.Provider
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AnalyzerSwiperPruneSafTest : BaseTest() {
-
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @After

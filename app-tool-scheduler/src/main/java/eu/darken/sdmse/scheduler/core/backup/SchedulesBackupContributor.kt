@@ -31,7 +31,6 @@ class SchedulesBackupContributor @Inject constructor(
     private val schedulerManager: SchedulerManager,
     private val json: Json,
 ) : ConfigBackupContributor {
-
     override val key = "schedules"
     override val restoreOrder = ConfigBackupContributor.ORDER_CONTENT
 

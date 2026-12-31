@@ -10,7 +10,6 @@ data class OwnerInfo constructor(
     val installedOwners: Set<Owner>,
     val hasUnknownOwner: Boolean,
 ) {
-
     val item: APath
         get() = areaInfo.file
 

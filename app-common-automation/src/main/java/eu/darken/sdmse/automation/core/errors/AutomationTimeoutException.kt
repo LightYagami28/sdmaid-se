@@ -13,7 +13,6 @@ open class AutomationTimeoutException(
     "SD Maid couldn't complete the necessary steps within the timelimit. This could mean that I need to adjust the app for your device. Consider reaching out to me so I can fix it.",
     cause,
 ), HasLocalizedError {
-
     override fun getLocalizedError(): LocalizedError = LocalizedError(
         throwable = this,
         label = R.string.automation_error_timeout_title.toCaString(),

@@ -12,7 +12,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class SqueezerEligibilityTest : BaseTest() {
-
     private val testDir = File(IO_TEST_BASEDIR, "SqueezerEligibilityTest")
 
     @BeforeEach

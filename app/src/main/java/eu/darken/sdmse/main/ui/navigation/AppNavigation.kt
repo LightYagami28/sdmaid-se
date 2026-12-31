@@ -33,7 +33,6 @@ import eu.darken.sdmse.setup.SetupScreenHost
 import javax.inject.Inject
 
 class AppNavigation @Inject constructor() : NavigationEntry {
-
     override fun EntryProviderScope<NavKey>.setup() {
         entry<DashboardRoute> { DashboardScreenHost() }
 

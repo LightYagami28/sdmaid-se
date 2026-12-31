@@ -21,7 +21,6 @@ import testhelpers.coroutine.runTest2
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AcsWriteReliabilityTest : BaseTest() {
-
     private lateinit var settings: AutomationSettings
 
     @Before fun setup() {

@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class DataSDExt2CSITest : BaseCSITest() {
-
     private val dataPath1 = LocalPath.build("/data")
     private val dataPaths = setOf(
         dataPath1

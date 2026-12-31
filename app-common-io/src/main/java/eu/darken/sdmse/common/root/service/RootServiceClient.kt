@@ -113,7 +113,6 @@ class RootServiceClient @Inject constructor(
             )
         }
 ) {
-
     data class Connection(
         val ipc: RootServiceConnection,
         val clientModules: List<IpcClientModule>

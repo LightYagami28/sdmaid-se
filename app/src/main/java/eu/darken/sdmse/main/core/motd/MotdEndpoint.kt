@@ -25,7 +25,6 @@ class MotdEndpoint @Inject constructor(
     private val baseHttpClient: OkHttpClient,
     private val json: Json,
 ) {
-
     var endpointUrlOverride: String? = null
 
     private val api: MotdApi by lazy {

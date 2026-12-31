@@ -58,7 +58,6 @@ class FlowShell(
     data class Session(
         internal val session: FlowProcess.Session,
     ) {
-
         private val _tag = "$TAG:${session.id}"
 
         private val writer by lazy {

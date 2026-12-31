@@ -19,7 +19,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Instant
 
 class CustomFilterTest : BaseTest() {
-
     private fun config(
         identifier: String = "test-filter",
         label: String = "Test filter",

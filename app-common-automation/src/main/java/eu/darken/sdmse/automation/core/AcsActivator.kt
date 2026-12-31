@@ -26,7 +26,6 @@ class AcsActivator(
     private val io: Io,
     private val bindTimeoutMs: Long = DEFAULT_BIND_TIMEOUT_MS,
 ) {
-
     interface Io {
         suspend fun shellMode(): ShellOps.Mode?
         suspend fun isAvoidDirectWrite(): Boolean

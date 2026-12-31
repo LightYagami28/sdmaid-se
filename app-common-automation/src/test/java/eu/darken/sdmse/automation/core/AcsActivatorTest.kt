@@ -17,7 +17,6 @@ import testhelpers.coroutine.runTest2
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AcsActivatorTest : BaseTest() {
-
     private val ourComp = ComponentName("eu.darken.sdmse", "eu.darken.sdmse.automation.core.AutomationService")
     private val thirdParty = ComponentName("com.eset.etvs.gp", "com.eset.commoncore.core.accessibility.CoreAccessibilityService")
     private val handle = mockk<AutomationServiceHandle>()

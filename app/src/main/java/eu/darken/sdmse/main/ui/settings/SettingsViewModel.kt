@@ -27,7 +27,6 @@ class SettingsViewModel @Inject constructor(
     private val clipboardHelper: ClipboardHelper,
     private val curriculumVitae: CurriculumVitae,
 ) : ViewModel4(dispatcherProvider, TAG) {
-
     val events = SingleEventFlow<SettingEvents>()
 
     val state: StateFlow<State> = setupManager.state

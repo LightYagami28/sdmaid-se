@@ -32,7 +32,6 @@ class FileForensics @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
     private val pkgOps: PkgOps,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)
 
     private val csiProcessors by lazy {

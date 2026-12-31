@@ -9,7 +9,6 @@ import testhelpers.BaseTest
 import java.io.IOException
 
 class PartialResultExceptionTest : BaseTest() {
-
     private val result: SDMTool.Task.Result = mockk(relaxed = true)
 
     @Test

@@ -13,7 +13,6 @@ import javax.inject.Inject
 class DirNameCheck @Inject constructor(
     private val pkgRepo: PkgRepo,
 ) : DalvikCheck {
-
     suspend fun process(areaInfo: AreaInfo): DalvikCheck.Result {
         val potPkg = areaInfo.prefixFreeSegments.first().toPkgId()
         return if (pkgRepo.isInstalled(potPkg, areaInfo.userHandle)) {

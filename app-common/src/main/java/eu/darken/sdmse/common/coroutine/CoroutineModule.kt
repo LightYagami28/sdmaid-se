@@ -9,7 +9,6 @@ import kotlinx.coroutines.CoroutineScope
 @InstallIn(SingletonComponent::class)
 @Module
 abstract class CoroutineModule {
-
     @Binds
     abstract fun dispatcherProvider(defaultProvider: DefaultDispatcherProvider): DispatcherProvider
 

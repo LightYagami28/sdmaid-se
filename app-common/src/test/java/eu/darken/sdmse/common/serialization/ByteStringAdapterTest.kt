@@ -8,7 +8,6 @@ import testhelpers.BaseTest
 import testhelpers.json.toComparableJson
 
 class ByteStringAdapterTest : BaseTest() {
-
     private val json = SerializationCommonModule().json()
 
     @Serializable

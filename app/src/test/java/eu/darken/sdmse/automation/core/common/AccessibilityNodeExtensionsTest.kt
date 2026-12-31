@@ -13,7 +13,6 @@ import testhelpers.BaseTest
 import testhelpers.TestACSNodeInfo
 
 class AccessibilityNodeExtensionsTest : BaseTest() {
-
     // Helper methods for creating test nodes
     private fun createTextNode(text: String?) = TestACSNodeInfo(text = text)
 

@@ -42,7 +42,6 @@ class LowSpaceMonitor @Inject constructor(
     private val upgradeRepo: UpgradeRepo,
     private val notifications: LowSpaceNotifications,
 ) {
-
     private val started = AtomicBoolean(false)
 
     /**

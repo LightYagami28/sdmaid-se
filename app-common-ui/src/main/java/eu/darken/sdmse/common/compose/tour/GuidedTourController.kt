@@ -25,7 +25,6 @@ class GuidedTourController @Inject constructor(
     private val generalSettings: GeneralSettings,
     @AppScope private val scope: CoroutineScope,
 ) : GuidedTourAccess {
-
     private val _session = MutableStateFlow<TourSession?>(null)
     override val session: StateFlow<TourSession?> = _session.asStateFlow()
 

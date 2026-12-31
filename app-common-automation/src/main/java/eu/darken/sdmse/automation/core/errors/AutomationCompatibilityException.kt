@@ -18,7 +18,6 @@ open class AutomationCompatibilityException(
     private val additionalHint: CaString? = null,
     val suggestAdbSetup: Boolean = false,
 ) : AutomationException(), HasLocalizedError {
-
     override fun getLocalizedError(): LocalizedError = LocalizedError(
         throwable = this,
         label = R.string.automation_error_compatibility_title.toCaString(),

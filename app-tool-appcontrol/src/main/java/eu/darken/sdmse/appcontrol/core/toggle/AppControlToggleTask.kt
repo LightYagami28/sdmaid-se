@@ -15,7 +15,6 @@ import kotlinx.parcelize.Parcelize
 data class AppControlToggleTask(
     val targets: Set<InstallId> = emptySet(),
 ) : AppControlTask, Reportable {
-
     @Parcelize
     data class Result(
         private val enabled: Set<InstallId>,

@@ -24,7 +24,6 @@ data class ReportEntity(
     @ColumnInfo(name = "affected_space") override val affectedSpace: Long?,
     @ColumnInfo(name = "extra") override val extra: String?,
 ) : Report {
-
     companion object {
         fun from(report: Report) = ReportEntity(
             reportId = report.reportId,

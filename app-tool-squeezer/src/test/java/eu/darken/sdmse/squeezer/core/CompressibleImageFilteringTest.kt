@@ -13,7 +13,6 @@ import java.time.Duration
 import java.time.Instant
 
 class CompressibleImageFilteringTest : BaseTest() {
-
     private fun createImage(
         path: String,
         size: Long = 1024 * 1024L,

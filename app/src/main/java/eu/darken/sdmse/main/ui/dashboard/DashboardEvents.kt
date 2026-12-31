@@ -9,7 +9,6 @@ import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.systemcleaner.core.tasks.SystemCleanerProcessingTask
 
 sealed interface DashboardEvents {
-
     data object TodoHint : DashboardEvents
     data object SetupDismissHint : DashboardEvents
 

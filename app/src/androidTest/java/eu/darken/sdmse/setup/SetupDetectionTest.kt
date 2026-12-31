@@ -30,7 +30,6 @@ import testhelper.BaseAppFlowTest
  */
 @RunWith(AndroidJUnit4::class)
 class SetupDetectionTest : BaseAppFlowTest() {
-
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val pkg: String get() = context.packageName
 

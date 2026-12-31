@@ -40,7 +40,6 @@ import kotlinx.serialization.json.put
 abstract class DataStoreSettingsBackupContributor(
     protected val dataStore: DataStore<Preferences>,
 ) : ConfigBackupContributor {
-
     /** Preference key names (see [Preferences.Key.name]) to never back up or restore. */
     open val excludedKeys: Set<String> = emptySet()
 

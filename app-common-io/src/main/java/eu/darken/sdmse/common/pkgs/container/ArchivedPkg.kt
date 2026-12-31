@@ -26,7 +26,6 @@ data class ArchivedPkg(
     override val installerInfo: InstallerInfo,
     private val archivedPackageInfo: ArchivedPackageInfo? = null,
 ) : Installed, InstallDetails {
-
     override val id: Pkg.Id
         get() = packageInfo.packageName.toPkgId()
 

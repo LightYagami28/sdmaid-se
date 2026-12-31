@@ -22,7 +22,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AppActionSheetTest : BaseComposeRobolectricTest() {
-
     private fun makeAppInfo(
         pkgName: String = "com.test.app",
         label: String = "Test App",

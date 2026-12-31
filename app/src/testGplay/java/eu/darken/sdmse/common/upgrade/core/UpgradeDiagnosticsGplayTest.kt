@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class UpgradeDiagnosticsGplayTest : BaseTest() {
-
     private val proHistory = CurriculumVitae.ProHistory(
         lastState = CurriculumVitae.ProState.PURCHASED,
         graceEngagedCount = 2,

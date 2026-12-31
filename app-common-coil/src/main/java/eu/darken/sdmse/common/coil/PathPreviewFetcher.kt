@@ -46,7 +46,6 @@ class PathPreviewFetcher @Inject constructor(
     private val data: APathLookup<*>,
     private val options: Options,
 ) : Fetcher {
-
     private val fallbackIcon by lazy {
         val fallbackResId = when (data.fileType) {
             FileType.DIRECTORY -> CommonR.drawable.ic_folder

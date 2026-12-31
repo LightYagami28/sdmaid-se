@@ -43,7 +43,6 @@ class UninstallWatcherControl @Inject constructor(
     private val settings: CorpseFinderSettings,
     private val upgradeRepo: UpgradeRepo,
 ) {
-
     private val started = AtomicBoolean(false)
 
     fun start() {

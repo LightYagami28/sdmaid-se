@@ -12,7 +12,6 @@ import javax.inject.Inject
 class FuntouchOSLabels14Plus @Inject constructor(
     private val labels14Plus: AOSPLabels14Plus,
 ) : AutomationLabelSource {
-
     fun getStorageEntryDynamic(
         acsContext: AutomationExplorer.Context
     ): Set<String> = labels14Plus.getStorageEntryDynamic(acsContext)

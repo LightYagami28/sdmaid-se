@@ -15,7 +15,6 @@ data class CorpseFinderDeleteTask(
     val targetCorpses: Set<CorpseIdentifier>? = null,
     val targetContent: Set<APath>? = null,
 ) : CorpseFinderTask, Reportable {
-
     init {
         // Without a targetCorpses scope, `targetContent` would be attempted against every
         // corpse in turn — historically that smeared the same paths across unrelated corpses.

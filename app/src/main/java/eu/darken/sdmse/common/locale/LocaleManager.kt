@@ -35,7 +35,6 @@ class LocaleManager @Inject constructor(
     @ApplicationContext private val context: Context,
     @AppScope private val appScope: CoroutineScope,
 ) {
-
     private suspend fun getCurrentLocales() = context.resources.configuration.locales
 
     val currentLocales: Flow<LocaleList> = callbackFlow {

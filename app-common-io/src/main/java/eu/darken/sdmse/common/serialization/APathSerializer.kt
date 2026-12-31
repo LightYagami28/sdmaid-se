@@ -30,7 +30,6 @@ import java.io.File
  * by the Navigation3 back stack) can restore an [APath].
  */
 object APathSerializer : KSerializer<APath> {
-
     private const val IDX_FILE = 0
     private const val IDX_TREE_ROOT = 1
     private const val IDX_SEGMENTS = 2

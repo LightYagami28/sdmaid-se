@@ -28,7 +28,6 @@ class DefaultCachesPublicFilter @Inject constructor(
     environment: StorageEnvironment,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseExpendablesFilter() {
-
     private val cacheFolderPrefixes = environment.ourExternalCacheDirs.map { it.name }
 
     override suspend fun initialize() {

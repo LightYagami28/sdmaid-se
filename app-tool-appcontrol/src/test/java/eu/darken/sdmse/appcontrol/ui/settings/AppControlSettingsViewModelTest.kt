@@ -34,7 +34,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class AppControlSettingsViewModelTest : BaseTest() {
-
     // ─────────────────────────── helpers ───────────────────────────
 
     private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =

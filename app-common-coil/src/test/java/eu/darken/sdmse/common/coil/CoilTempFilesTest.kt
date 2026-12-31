@@ -6,7 +6,6 @@ import testhelpers.BaseTest
 
 
 class CoilTempFilesTest : BaseTest() {
-
     @Test fun `legacy cleanup tmp file path matching`() {
         CoilTempFiles.NAME_REGEX.matches("tmp9050482114132890229.tmp") shouldBe true
         CoilTempFiles.NAME_REGEX.matches("9050482114132890229.tmp") shouldBe false

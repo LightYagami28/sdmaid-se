@@ -28,7 +28,6 @@ import eu.darken.sdmse.common.R as CommonR
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], application = TestApplication::class)
 class WidgetStackedBudgetTest : BaseTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

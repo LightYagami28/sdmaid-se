@@ -40,7 +40,6 @@ class SwiperStatusViewModel @Inject constructor(
     private val exclusionManager: ExclusionManager,
     private val dataAreaManager: DataAreaManager,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     // Route deserialization via SavedStateHandle.toRoute<>() crashes with MissingFieldException
     // even for plain `String` primitives — the Picker pattern (route through entry lambda) avoids it.
     private val routeFlow = MutableStateFlow<SwiperStatusRoute?>(null)

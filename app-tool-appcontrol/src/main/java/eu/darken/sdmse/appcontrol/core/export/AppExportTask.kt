@@ -17,7 +17,6 @@ data class AppExportTask(
     val targets: Set<InstallId> = emptySet(),
     val savePath: Uri,
 ) : AppControlTask, Reportable {
-
     @Parcelize
     data class Result(
         val success: Set<AppExporter.Result>,

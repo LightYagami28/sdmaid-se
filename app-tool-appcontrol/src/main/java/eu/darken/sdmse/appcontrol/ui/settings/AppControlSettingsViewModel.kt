@@ -37,7 +37,6 @@ class AppControlSettingsViewModel @Inject constructor(
     private val settings: AppControlSettings,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     init {
         settings.moduleSizingEnabled.flow
             .onEach { enabled ->

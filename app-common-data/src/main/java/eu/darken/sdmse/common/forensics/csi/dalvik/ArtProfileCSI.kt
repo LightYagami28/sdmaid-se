@@ -24,7 +24,6 @@ class ArtProfileCSI @Inject constructor(
     private val areaManager: DataAreaManager,
     private val dirNameCheck: DirNameCheck,
 ) : LocalCSIProcessor {
-
     override suspend fun hasJurisdiction(type: DataArea.Type): Boolean = type == DataArea.Type.ART_PROFILE
 
     override suspend fun identifyArea(target: APath): AreaInfo? = areaManager.currentAreas()

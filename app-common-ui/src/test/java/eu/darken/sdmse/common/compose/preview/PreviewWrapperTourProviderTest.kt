@@ -17,7 +17,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * local's `error()` default. This is the central mechanism that keeps every screen's `@Preview` from crashing.
  */
 class PreviewWrapperTourProviderTest : BaseComposeRobolectricTest() {
-
     @Test
     fun `provides no-op tour controller under inspection`() {
         var seen: GuidedTourAccess? = null

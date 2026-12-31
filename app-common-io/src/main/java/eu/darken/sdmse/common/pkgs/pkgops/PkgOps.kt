@@ -71,7 +71,6 @@ class PkgOps @Inject constructor(
     private val storageStatsManager: StorageStatsManager,
     private val userManager2: UserManager2,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
     private suspend fun <T> adbOps(action: suspend (PkgOpsClient) -> T): T {

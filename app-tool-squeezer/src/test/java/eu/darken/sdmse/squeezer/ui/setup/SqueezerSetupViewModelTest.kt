@@ -45,7 +45,6 @@ import testhelpers.coroutine.runTest2
 import java.time.Duration
 
 class SqueezerSetupViewModelTest : BaseTest() {
-
     private fun <T> rwDataStoreValue(initial: T, flow: Flow<T> = flowOf(initial)): DataStoreValue<T> =
         mockk<DataStoreValue<T>>().apply {
             every { this@apply.flow } returns flow

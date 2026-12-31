@@ -9,7 +9,6 @@ import javax.inject.Inject
 
 @Reusable
 class AOSPLabels @Inject constructor() : AppControlLabelSource {
-
     // Something like "App info"
     fun getSettingsTitleDynamic(
         acsContext: AutomationExplorer.Context,

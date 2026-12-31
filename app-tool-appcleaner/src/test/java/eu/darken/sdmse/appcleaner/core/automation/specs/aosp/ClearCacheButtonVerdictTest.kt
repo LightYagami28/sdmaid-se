@@ -14,7 +14,6 @@ import testhelpers.BaseTest
  * be matched and the step just ran out its timeout.
  */
 class ClearCacheButtonVerdictTest : BaseTest() {
-
     @Test
     fun `an empty cache means there is nothing left to click`() {
         noButtonVerdict(cacheSize = 0L, isSystemApp = true, useDpadFallback = false) shouldBe

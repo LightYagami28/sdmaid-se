@@ -6,7 +6,6 @@ class FileHandleWithCallbacks(
     private val wrapped: FileHandle,
     private val onPostClosed: () -> Unit
 ) : FileHandle(wrapped.readWrite) {
-
     override fun protectedFlush() = wrapped.flush()
 
     override fun protectedResize(size: Long) = wrapped.resize(size)

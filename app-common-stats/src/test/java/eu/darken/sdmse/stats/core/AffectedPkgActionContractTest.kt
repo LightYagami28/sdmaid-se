@@ -13,7 +13,6 @@ import testhelpers.BaseTest
  * See "Intentional rename workflow" before editing.
  */
 class AffectedPkgActionContractTest : BaseTest() {
-
     private val persisted = mapOf(
         AffectedPkg.Action.EXPORTED to "EXPORTED",
         AffectedPkg.Action.STOPPED to "STOPPED",

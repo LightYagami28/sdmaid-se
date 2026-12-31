@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
 class TencentEncryptedLogsMarkerMatcherTest {
-
     private val markerSource = TencentEncryptedLogsMarkerMatcher()
 
     @Test fun testMatching() = runTest {

@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class PHashBitsTest : BaseTest() {
-
     @Test
     fun `identical hashes have similarity 1`() {
         val a = PHashBits(0x123456789ABCDEF0L)

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.TestACSNodeInfo
 
 class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
-
     override val romType = RomType.ONEUI
 
     override fun createLabels(): OneUILabels = mockk()

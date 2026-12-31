@@ -54,7 +54,6 @@ import javax.inject.Provider
  * updates in place instead of listing files that are gone until the next manual scan.
  */
 class AnalyzerSwiperPruneTest : BaseTest() {
-
     private val uncaught = mutableListOf<Throwable>()
 
     // Mirrors the app scope: no exception handler of its own, anything reaching this one escaped containment.

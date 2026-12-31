@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ProgressOverlayLogicTest : BaseTest() {
-
     @Test
     fun `a determinate sub count owns the hero number`() {
         // Video transcode: the item counter barely moves, the per-file percentage is what the

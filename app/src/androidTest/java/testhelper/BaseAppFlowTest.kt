@@ -30,7 +30,6 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import org.junit.Rule
 
 abstract class BaseAppFlowTest : BaseUITest() {
-
     @get:Rule val composeRule = createEmptyComposeRule()
 
     private val startedAt = System.currentTimeMillis()

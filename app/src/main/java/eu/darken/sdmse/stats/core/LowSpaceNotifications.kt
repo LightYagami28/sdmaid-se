@@ -46,7 +46,6 @@ class LowSpaceNotifications @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
 ) {
-
     private val contentPendingIntent: PendingIntent by lazy {
         PendingIntent.getActivity(
             context,

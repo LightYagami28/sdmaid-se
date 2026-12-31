@@ -25,7 +25,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class BackupOperationGate @Inject constructor() {
-
     private val stateLock = Mutex()
     private val exclusiveActive = MutableStateFlow(false)
     private var sharedActive = 0

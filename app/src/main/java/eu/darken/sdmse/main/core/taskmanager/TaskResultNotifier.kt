@@ -38,7 +38,6 @@ class TaskResultNotifier @Inject constructor(
     private val resultNotifications: TaskResultNotifications,
     private val notificationManager: NotificationManager,
 ) {
-
     private val isStarted = AtomicBoolean(false)
     private val appForeground = AtomicBoolean(false)
 

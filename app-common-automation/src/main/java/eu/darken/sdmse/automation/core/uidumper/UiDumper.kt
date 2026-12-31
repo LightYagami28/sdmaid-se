@@ -23,7 +23,6 @@ class UiDumper @Inject constructor(
     private val rootManager: RootManager,
     private val shellOps: ShellOps,
 ) {
-
     suspend fun canDump(): Boolean {
         val adb = adbManager.canUseAdbNow()
         val root = rootManager.canUseRootNow()

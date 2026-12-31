@@ -18,7 +18,6 @@ class SystemCleanerSettings @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
 ) {
-
     private val Context.dataStore by preferencesDataStore(name = "settings_systemcleaner")
 
     val dataStore: DataStore<Preferences>

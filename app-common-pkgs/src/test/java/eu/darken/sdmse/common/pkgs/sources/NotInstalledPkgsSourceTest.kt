@@ -31,7 +31,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class NotInstalledPkgsSourceTest : BaseTest() {
-
     private val owner = UserHandle2(handleId = 0)
     private val secondary = UserHandle2(handleId = 10)
     private val pkgName = "eu.thlab.target"

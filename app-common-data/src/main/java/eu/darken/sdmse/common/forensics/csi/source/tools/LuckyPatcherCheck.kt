@@ -19,7 +19,6 @@ import javax.inject.Inject
 class LuckyPatcherCheck @Inject constructor(
     private val pkgRepo: PkgRepo,
 ) : AppSourceCheck {
-
     override suspend fun process(areaInfo: AreaInfo): AppSourceCheck.Result {
         val name: String = areaInfo.file.name
 

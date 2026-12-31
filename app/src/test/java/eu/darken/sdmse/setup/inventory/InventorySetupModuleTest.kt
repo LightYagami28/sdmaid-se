@@ -37,7 +37,6 @@ import testhelpers.flow.test
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class InventorySetupModuleTest : BaseTest() {
-
     private lateinit var pkgOps: PkgOps
     private lateinit var scope: CoroutineScope
 

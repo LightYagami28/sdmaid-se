@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class StorageSpaceReconcileTest : BaseTest() {
-
     // ~1TB device reported as 2TB, free correct. Reproduces realme/ColorOS A15 report.
     private val TB = 1_000_000_000_000L
     private val GB = 1_000_000_000L

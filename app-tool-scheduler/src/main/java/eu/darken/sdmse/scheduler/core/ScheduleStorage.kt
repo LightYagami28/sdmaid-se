@@ -18,7 +18,6 @@ class ScheduleStorage @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
 ) : SerializedStorage<Set<Schedule>>(dispatcherProvider, json, TAG) {
-
     override val provideBackupPath: () -> File = {
         val baseDir = File(context.filesDir, "scheduler")
         File(baseDir, "schedules")

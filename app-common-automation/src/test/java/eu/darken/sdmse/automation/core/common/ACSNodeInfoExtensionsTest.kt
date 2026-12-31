@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class ACSNodeInfoExtensionsTest : BaseTest() {
-
     private fun bounds(left: Int, top: Int, right: Int, bottom: Int) =
         ACSNodeInfo.ScreenBounds(left = left, top = top, right = right, bottom = bottom)
 

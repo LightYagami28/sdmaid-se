@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SelectionStateTest : BaseTest() {
-
     @Test
     fun `toggle adds then removes`() {
         val state = SelectionState<Int>()

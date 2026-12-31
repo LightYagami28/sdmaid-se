@@ -26,7 +26,6 @@ import java.io.IOException
  * past the ceiling a filter still scans, but its findings never leave [CorpseFilter.scan].
  */
 class CorpseFilterWithholdingTest : BaseTest() {
-
     private val corpses = listOf(previewCorpse(), previewCorpse())
     private var fakeSdkLevel: Int = 0
 

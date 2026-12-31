@@ -10,7 +10,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class DocsUrlsDataTest : BaseTest() {
-
     private fun readJson(path: String) = Json.parseToJsonElement(File(path).readText())
 
     @Test

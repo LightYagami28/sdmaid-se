@@ -12,7 +12,6 @@ import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
 class AutomationOverlayTest : BaseComposeRobolectricTest() {
-
     private val ctx = ApplicationProvider.getApplicationContext<Context>()
 
     private val sampleState = AutomationOverlayState(

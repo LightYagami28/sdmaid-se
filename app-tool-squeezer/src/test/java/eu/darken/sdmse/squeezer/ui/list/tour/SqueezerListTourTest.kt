@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class SqueezerListTourTest : BaseTest() {
-
     @Test
     fun `definition is a centerless intro followed by the compress-all step`() {
         val def = SqueezerListTour.definition()

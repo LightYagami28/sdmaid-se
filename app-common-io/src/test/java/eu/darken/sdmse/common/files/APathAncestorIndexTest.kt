@@ -16,7 +16,6 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class APathAncestorIndexTest : BaseTest() {
-
     // Same URI path components, different authorities: their paths match, but they are different trees.
     private val treeA = "content://com.android.externalstorage.documents/tree/primary%3A"
     private val treeB = "content://com.example.otherprovider/tree/primary%3A"

@@ -15,7 +15,6 @@ import kotlin.math.absoluteValue
  * of the per-day rates survives that.
  */
 object StorageTrendCalculator {
-
     /**
      * @param snapshots snapshots of a SINGLE storage; callers with mixed storages must group first.
      */

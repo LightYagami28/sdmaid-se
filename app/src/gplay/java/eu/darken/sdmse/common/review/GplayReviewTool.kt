@@ -44,7 +44,6 @@ class GplayReviewTool @Inject constructor(
     private val manager: ReviewManager,
     upgradeRepo: UpgradeRepo,
 ) : ReviewTool {
-
     // Test seam: the probe backoff runs on AppScope (a real dispatcher), so a virtual-time test
     // cannot advance the production bound. Same pattern as UpgradeRepoGplay.launchTimeoutMs.
     internal var probeRetryDelay: Duration = PROBE_RETRY_DELAY

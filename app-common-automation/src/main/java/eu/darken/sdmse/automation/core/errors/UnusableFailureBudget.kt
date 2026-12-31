@@ -19,7 +19,6 @@ const val AUTOMATION_FAILURE_LIMIT = 8
  * the whole batch, it never resets: successes and skipped targets report nothing.
  */
 class UnusableFailureBudget(private val limit: Int = AUTOMATION_FAILURE_LIMIT) {
-
     private var counter = 0
 
     fun onFailure(error: Throwable) {

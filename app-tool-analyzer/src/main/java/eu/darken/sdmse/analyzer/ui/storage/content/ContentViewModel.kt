@@ -69,7 +69,6 @@ class ContentViewModel @Inject constructor(
     private val swiperSessionCreator: SwiperSessionCreator,
     private val taskSubmitter: TaskSubmitter,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private val routeFlow = MutableStateFlow<ContentRoute?>(null)
     private val navigationState = MutableStateFlow<List<APath>?>(null)
 

@@ -41,7 +41,6 @@ class DeviceStorageViewModel @Inject constructor(
     upgradeRepo: UpgradeRepo,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     init {
         analyzer.data
             .take(1)

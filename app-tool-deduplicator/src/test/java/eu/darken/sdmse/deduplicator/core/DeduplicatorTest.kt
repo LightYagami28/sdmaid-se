@@ -36,7 +36,6 @@ import javax.inject.Provider
 import java.time.Instant
 
 class DeduplicatorTest : BaseTest() {
-
     // Long-lived scope for the Deduplicator under test (its sharedResource + init collector need one).
     private val gateScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 

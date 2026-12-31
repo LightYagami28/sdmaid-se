@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class NormalizeWhitespaceTest : BaseTest() {
-
     @Test
     fun `line feed becomes a space`() {
         "Reminder\nFLEX".normalizeWhitespace() shouldBe "Reminder FLEX"

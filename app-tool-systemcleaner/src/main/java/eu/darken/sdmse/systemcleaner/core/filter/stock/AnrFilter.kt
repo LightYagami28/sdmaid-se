@@ -41,7 +41,6 @@ class AnrFilter @Inject constructor(
     private val areaManager: DataAreaManager,
     private val gatewaySwitch: GatewaySwitch,
 ) : BaseSystemCleanerFilter() {
-
     override val icon: ImageVector = Icons.TwoTone.RunningWithErrors
 
     override suspend fun getLabel(): CaString = R.string.systemcleaner_filter_anr_label.toCaString()

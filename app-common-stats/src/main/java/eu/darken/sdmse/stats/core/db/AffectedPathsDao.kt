@@ -9,7 +9,6 @@ import java.time.Instant
 
 @Dao
 interface AffectedPathsDao {
-
     @Query("SELECT * FROM affected_paths WHERE report_id = :id")
     fun getById(id: ReportId): List<AffectedPathEntity>
 

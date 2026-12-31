@@ -8,7 +8,6 @@ import eu.darken.sdmse.common.compose.tour.TourStep
 import eu.darken.sdmse.corpsefinder.R
 
 object CorpseFinderListTour : GuidedTour {
-
     override val id: TourId = TourId("tour.corpsefinder.list")
 
     const val CORPSE_ROW_TARGET = "corpsefinder.corpseRow"

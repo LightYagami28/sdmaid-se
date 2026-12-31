@@ -39,7 +39,6 @@ import java.time.Instant
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [29], application = EmptyApp::class)
 class GatewaySwitchTest {
-
     private val safGateway = mockk<SAFGateway>(relaxed = true)
     private val localGateway = mockk<LocalGateway>(relaxed = true)
     private val mapper = mockk<PathMapper>()

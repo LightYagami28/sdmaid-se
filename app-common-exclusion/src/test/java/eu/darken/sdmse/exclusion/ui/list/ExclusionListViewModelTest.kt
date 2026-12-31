@@ -26,7 +26,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class ExclusionListViewModelTest : BaseTest() {
-
     private val defaultPkg = "com.default.app".toPkgId()
     private val defaultExclusion = PkgExclusion(defaultPkg, setOf(Exclusion.Tag.APPCLEANER))
     private val defaultId = defaultExclusion.id

@@ -18,7 +18,6 @@ import testhelpers.BaseTest
 import java.io.File
 
 class JsonMarkerParserTest : BaseTest() {
-
     private val json = SerializationIOModule().json()
 
     @MockK lateinit var context: Context

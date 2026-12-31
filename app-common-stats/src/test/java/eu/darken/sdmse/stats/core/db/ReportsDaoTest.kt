@@ -22,7 +22,6 @@ import java.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class ReportsDaoTest : BaseTest() {
-
     private lateinit var db: ReportsRoomDb
     private lateinit var dao: ReportsDao
 

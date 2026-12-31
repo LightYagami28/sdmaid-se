@@ -34,7 +34,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.flow.test
 
 class ShizukuManagerTest : BaseTest() {
-
     private val settings: AdbSettings = mockk()
     private val shizukuWrapper: ShizukuWrapper = mockk()
     private val serviceClient: AdbServiceClient = mockk(relaxed = true)

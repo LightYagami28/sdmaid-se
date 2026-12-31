@@ -44,7 +44,6 @@ class ShellOps @Inject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
 ) : HasSharedResource<Any> {
-
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope + dispatcherProvider.IO)
 
     private suspend fun <T> adbOps(action: suspend (ShellOpsClient) -> T): T {

@@ -20,7 +20,6 @@ import eu.darken.sdmse.common.R as CommonR
  * a variant that compiles proves nothing about the other.
  */
 class BrandTitleTest : BaseComposeRobolectricTest() {
-
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 

@@ -6,7 +6,6 @@ import testhelpers.BaseTest
 import java.time.LocalDate
 
 class CurriculumVitaeAnniversaryTest : BaseTest() {
-
     private fun occurrence(install: LocalDate, today: LocalDate) =
         CurriculumVitae.anniversaryOccurrenceOf(install, today)
 

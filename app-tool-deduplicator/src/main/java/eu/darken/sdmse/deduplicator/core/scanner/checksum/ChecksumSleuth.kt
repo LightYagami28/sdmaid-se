@@ -32,7 +32,6 @@ import javax.inject.Inject
 class ChecksumSleuth @Inject constructor(
     private val gatewaySwitch: GatewaySwitch,
 ) : Sleuth {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(Progress.Data())
     override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(250)
 

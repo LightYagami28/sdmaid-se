@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class NoSettingsDetectorTest : BaseTest() {
-
     @MockK lateinit var deviceDetective: DeviceDetective
     @MockK lateinit var romTypeProvider: RomTypeProvider
 

@@ -26,7 +26,6 @@ class DuplicatesDeleter @Inject constructor(
     private val arbiter: DuplicatesArbiter,
     private val mediaStoreTool: MediaStoreTool,
 ) : Progress.Host, Progress.Client {
-
     private val progressPub = MutableStateFlow<Progress.Data?>(Progress.Data())
     override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(250)
 

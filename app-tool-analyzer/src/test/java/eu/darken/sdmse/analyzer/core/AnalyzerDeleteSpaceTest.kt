@@ -53,7 +53,6 @@ import javax.inject.Provider
  * removals that already happened.
  */
 class AnalyzerDeleteSpaceTest : BaseTest() {
-
     // The Analyzer's sharedResource + init collector need a long-lived scope.
     private val gateScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 

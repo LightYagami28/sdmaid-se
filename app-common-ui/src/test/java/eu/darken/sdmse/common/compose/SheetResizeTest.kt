@@ -23,7 +23,6 @@ class SheetResizeTest : BaseComposeRobolectricTest(
         override val scaleFactor = 0f
     },
 ) {
-
     @Test
     fun `sheet shows all of its content after a loading placeholder grows into the loaded content`() {
         var loaded by mutableStateOf(false)

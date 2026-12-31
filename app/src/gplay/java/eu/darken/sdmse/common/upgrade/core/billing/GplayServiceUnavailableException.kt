@@ -14,7 +14,6 @@ import eu.darken.sdmse.common.error.LocalizedError
 
 class GplayServiceUnavailableException(cause: Throwable) :
     BillingException("Google Play services are unavailable.", cause), HasLocalizedError {
-
     override fun getLocalizedError(): LocalizedError = LocalizedError(
         throwable = this,
         label = R.string.upgrades_gplay_unavailable_error_title.toCaString(),

@@ -280,7 +280,6 @@ private fun UpgradeStatusUpgradedContent(
 internal class SponsorReturnTracker(
     private var wentToBackground: Boolean = false,
 ) {
-
     fun onStop() {
         wentToBackground = true
     }

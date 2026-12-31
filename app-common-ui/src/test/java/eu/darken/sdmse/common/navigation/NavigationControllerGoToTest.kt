@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class NavigationControllerGoToTest : BaseTest() {
-
     private enum class Dest : NavigationDestination { HOME, A, B, C, OTHER }
 
     private fun backStackOf(vararg keys: NavKey): NavBackStack<NavKey> = NavBackStack(*keys)

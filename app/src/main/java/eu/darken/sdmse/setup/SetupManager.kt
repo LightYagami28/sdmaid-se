@@ -22,7 +22,6 @@ class SetupManager @Inject constructor(
     private val generalSettings: GeneralSettings,
     setupHealer: SetupHealer,
 ) {
-
     val state: Flow<State> = combine(
         combine(
             setupModules.map { module -> module.state.onEach { log(TAG, VERBOSE) { "Module $module -> $it" } } }

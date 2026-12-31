@@ -14,7 +14,6 @@ import testhelpers.coroutine.runTest2
 import testhelpers.mockDataStoreValue
 
 class SchedulerSettingsViewModelTest : BaseTest() {
-
     private fun vm(
         skipPowerSaving: Boolean = true,
         skipNotCharging: Boolean = false,

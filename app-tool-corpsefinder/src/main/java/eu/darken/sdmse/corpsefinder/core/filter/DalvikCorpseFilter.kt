@@ -45,7 +45,6 @@ class DalvikCorpseFilter @Inject constructor(
     private val corpseFinderSettings: CorpseFinderSettings,
     private val exclusionManager: ExclusionManager,
 ) : CorpseFilter(TAG, Progress.Data(primary = R.string.corpsefinder_filter_dalvik_label.toCaString())) {
-
     // https://github.com/d4rken-org/sdmaid-se/issues/1612
     // https://github.com/d4rken-org/sdmaid-se/issues/1896
     override val untestedApiCeiling: Int = 37

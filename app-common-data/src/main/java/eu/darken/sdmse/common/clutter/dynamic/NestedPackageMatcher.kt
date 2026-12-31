@@ -14,7 +14,6 @@ open class NestedPackageMatcher(
     val baseSegments: Segments,
     val badMatches: Set<String>
 ) : MarkerSource {
-
     private val dynamicMarkers: MutableCollection<Marker> = HashSet()
     private val markerMapByPkg: MutableMap<Pkg.Id, MutableCollection<Marker>> = HashMap()
 

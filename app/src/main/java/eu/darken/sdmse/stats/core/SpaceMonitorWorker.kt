@@ -21,7 +21,6 @@ class SpaceMonitorWorker @AssistedInject constructor(
     private val lowSpaceMonitor: LowSpaceMonitor,
     private val reportsDatabase: ReportsDatabase,
 ) : CoroutineWorker(context, params) {
-
     override suspend fun doWork(): Result {
         log(TAG, VERBOSE) { "doWork(): Recording storage snapshot" }
         spaceTracker.recordSnapshot()

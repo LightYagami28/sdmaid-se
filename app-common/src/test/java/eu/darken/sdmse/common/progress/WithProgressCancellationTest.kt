@@ -15,7 +15,6 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 
 class WithProgressCancellationTest : BaseTest() {
-
     private class FakeHost(override val progress: Flow<Progress.Data?>) : Progress.Host
 
     private class RecordingClient : Progress.Client {

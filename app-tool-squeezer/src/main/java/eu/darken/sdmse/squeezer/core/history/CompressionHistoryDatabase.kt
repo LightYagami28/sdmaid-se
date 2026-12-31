@@ -21,7 +21,6 @@ import javax.inject.Singleton
 class CompressionHistoryDatabase @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-
     private val database by lazy {
         Room
             .databaseBuilder(context, CompressionHistoryRoomDb::class.java, DB_NAME)

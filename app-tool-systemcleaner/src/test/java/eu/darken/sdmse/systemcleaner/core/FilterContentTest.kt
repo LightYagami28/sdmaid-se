@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 
 class FilterContentTest : BaseTest() {
-
     @Test
     fun `FilterContent size sums per-item lookup size`() {
         val fc = fakeFilterContent(

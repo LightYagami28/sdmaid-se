@@ -22,7 +22,6 @@ import testhelpers.compose.BaseComposeRobolectricTest
  * user actually sees what happened.
  */
 class SqueezerDashboardCardTest : BaseComposeRobolectricTest() {
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private var cancels = 0

@@ -40,7 +40,6 @@ import javax.inject.Inject
  */
 @Reusable
 class LossyAuxDetector @Inject constructor() {
-
     /** Returns true only when a gain-map/depth signature is positively found. Never throws. */
     fun hasLossyAux(file: File, mimeType: String): Boolean = try {
         when {

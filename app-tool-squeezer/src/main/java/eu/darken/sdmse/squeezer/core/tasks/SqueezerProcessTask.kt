@@ -19,7 +19,6 @@ data class SqueezerProcessTask(
     val mode: TargetMode = TargetMode.All(),
     val qualityOverride: Int? = null,
 ) : SqueezerTask, Reportable {
-
     sealed interface TargetMode : Parcelable {
 
         @Parcelize

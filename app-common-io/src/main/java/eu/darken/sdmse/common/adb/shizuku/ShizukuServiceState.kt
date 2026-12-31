@@ -8,7 +8,6 @@ package eu.darken.sdmse.common.adb.shizuku
  * Shizuku's user service never comes up.
  */
 sealed interface ShizukuServiceState {
-
     /** Nothing has probed yet. */
     data object NotChecked : ShizukuServiceState
 

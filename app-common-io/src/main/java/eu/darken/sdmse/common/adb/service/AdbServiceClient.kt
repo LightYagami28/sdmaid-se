@@ -121,7 +121,6 @@ class AdbServiceClient @Inject constructor(
             )
         }
 ) {
-
     data class Connection(
         val ipc: AdbServiceConnection,
         val clientModules: List<IpcClientModule>

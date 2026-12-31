@@ -49,7 +49,6 @@ class Squeezer @Inject constructor(
     private val videoProcessor: Provider<VideoProcessor>,
     private val settings: SqueezerSettings,
 ) : SDMTool, Progress.Client {
-
     override val type: SDMTool.Type = SDMTool.Type.SQUEEZER
 
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)

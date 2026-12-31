@@ -44,7 +44,6 @@ class OneUISpecs @Inject constructor(
     private val romTypeProvider: RomTypeProvider,
     private val stepper: Stepper,
 ) : AppCleanerSpecGenerator {
-
     override val tag: String = TAG
 
     override suspend fun isResponsible(pkg: Installed): Boolean {

@@ -20,7 +20,6 @@ class FilterSource @Inject constructor(
     private val customFilterRepo: CustomFilterRepo,
     private val customFilterLoader: CustomFilterLoader.Factory,
 ) {
-
     init {
         filterFactories.forEach { log(TAG, VERBOSE) { "Available filter: $it" } }
     }

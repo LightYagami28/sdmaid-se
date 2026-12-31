@@ -25,7 +25,6 @@ class OnboardingSetupViewModel @Inject constructor(
     private val generalSettings: GeneralSettings,
     private val navController: NavigationController,
 ) : ViewModel4(dispatcherProvider = dispatcherProvider, tag = TAG) {
-
     // Authoritative, synchronous source of truth for the onboarding choice. Seeded from the persisted
     // value (default true on first run) and persisted blocking in finishOnboarding() BEFORE navigation —
     // SetupScreen starts its tour as soon as it renders, so an async write could race and let the tour

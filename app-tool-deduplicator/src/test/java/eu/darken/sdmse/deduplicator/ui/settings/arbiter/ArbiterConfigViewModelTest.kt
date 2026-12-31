@@ -32,7 +32,6 @@ import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 
 class ArbiterConfigViewModelTest : BaseTest() {
-
     private class Harness(
         val vm: ArbiterConfigViewModel,
         val settings: DeduplicatorSettings,

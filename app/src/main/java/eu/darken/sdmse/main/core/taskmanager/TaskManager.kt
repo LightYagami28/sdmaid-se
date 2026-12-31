@@ -51,7 +51,6 @@ class TaskManager @Inject constructor(
     private val taskWorkerControl: TaskWorkerControl,
     private val backupGate: BackupOperationGate,
 ) : TaskSubmitter {
-
     private val sharedResource = SharedResource.createKeepAlive(TAG, appScope)
 
     private val managerLock = Mutex()

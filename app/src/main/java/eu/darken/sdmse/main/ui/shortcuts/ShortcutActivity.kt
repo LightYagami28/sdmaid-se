@@ -23,7 +23,6 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ShortcutActivity : ComponentActivity() {
-
     @Inject lateinit var taskManager: TaskManager
     @Inject lateinit var generalSettings: GeneralSettings
     @Inject lateinit var appScope: AppCoroutineScope

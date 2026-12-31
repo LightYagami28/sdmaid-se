@@ -27,7 +27,6 @@ class AppCleanerSettingsViewModel @Inject constructor(
     private val settings: AppCleanerSettings,
     private val webpageTool: WebpageTool,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
-
     private data class IncludeFlags(
         val systemApps: Boolean,
         val multiUser: Boolean,

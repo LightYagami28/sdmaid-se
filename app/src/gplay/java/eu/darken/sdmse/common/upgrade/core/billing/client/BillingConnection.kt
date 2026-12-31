@@ -39,7 +39,6 @@ class BillingConnection(
     private val client: BillingClient,
     private val skuTypeOf: (String) -> Sku.Type? = DEFAULT_SKU_TYPE_RESOLVER,
 ) {
-
     // A purchase (owned or with a pending payment) proven by an onPurchasesUpdated success event.
     // Additive only: events prove existence, never absence. `gen` orders it against queries (a
     // query that STARTED before this event must not clear it); `type` is resolved at ingestion so a

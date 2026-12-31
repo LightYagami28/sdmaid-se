@@ -23,7 +23,6 @@ class JsonAppSieve @AssistedInject constructor(
     @ApplicationContext private val context: Context,
     private val json: Json,
 ) {
-
     private val filterDb: AppSieveJsonDb = run {
         val source = context.openAsset(assetPath).buffer()
         source.use { json.decodeFromString<AppSieveJsonDb>(it.readUtf8()) }

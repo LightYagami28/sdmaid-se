@@ -51,7 +51,6 @@ import java.time.Duration
 import java.time.Instant
 
 class UpgradeRepoGplayTest : BaseTest() {
-
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val billingManager = mockk<BillingManager>()
     private val billingCache = mockk<BillingCache>()

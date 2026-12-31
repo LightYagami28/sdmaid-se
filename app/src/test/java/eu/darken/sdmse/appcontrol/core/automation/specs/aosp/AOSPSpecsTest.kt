@@ -48,7 +48,6 @@ import testhelpers.automation.TestAutomationHost
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = TestApplication::class)
 class AOSPSpecsTest : BaseTest() {
-
     private lateinit var ipcFunnel: IPCFunnel
     private lateinit var deviceDetective: DeviceDetective
     private lateinit var generalSettings: GeneralSettings

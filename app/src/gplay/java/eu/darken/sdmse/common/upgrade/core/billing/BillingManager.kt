@@ -38,7 +38,6 @@ class BillingManager @Inject constructor(
     connectionProvider: BillingConnectionProvider,
     private val ackScheduler: PurchaseAckScheduler,
 ) {
-
     // Fresh Play data plus its provenance: a query result covers owned products of the queried
     // types, while a purchase event only carries the products of that transaction — consumers
     // deciding between per-SKU behaviors (like grace windows) need to know the difference.

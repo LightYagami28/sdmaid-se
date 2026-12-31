@@ -28,7 +28,6 @@ data class LowSpaceDecision(
  * to the caller on the notify path.
  */
 object LowSpaceAlertDecider {
-
     fun decide(
         enabled: Boolean,
         isPro: Boolean,
