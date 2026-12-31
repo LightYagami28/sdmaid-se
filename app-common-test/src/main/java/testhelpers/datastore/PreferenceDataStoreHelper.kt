@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.PreferencesFileSerializer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.Closeable
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
@@ -107,7 +108,7 @@ private class ReplacingFileStorageConnection<T>(
 private open class FileReadScope<T>(
     protected val file: File,
     protected val serializer: Serializer<T>,
-) : ReadScope<T> {
+) : ReadScope<T>, Closeable {
     private val closed = AtomicBoolean(false)
 
     override suspend fun readData(): T {
