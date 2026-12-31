@@ -6,6 +6,7 @@ permalink: /zh-hans/
 source_hash: 82d7fce03b91a2bc
 ---
 # SD Maid 2/SE
+
 {: #sd-maid-2se }
 
 SD Maid SE（又名 SD Maid 2）是一款专注于系统维护的 Android 文件管理工具。它的核心用途是释放存储空间并清除不需要的数据。
@@ -16,6 +17,7 @@ SD Maid SE（又名 SD Maid 2）是一款专注于系统维护的 Android 文件
 * 发现了错误？请参阅[错误](/zh-hans/bugs)，了解如何报告错误以及如何记录调试日志。
 
 ## 工具
+
 {: #tools }
 
 * [应用清理（AppCleaner）](/zh-hans/appcleaner)：删除可舍弃的文件，例如缓存
@@ -29,6 +31,7 @@ SD Maid SE（又名 SD Maid 2）是一款专注于系统维护的 Android 文件
 * [计划任务（Scheduler）](/zh-hans/scheduler)：定时执行清理操作
 
 ## 下载
+
 {: #download }
 
 * [Google Play](https://play.google.com/store/apps/details?id=eu.darken.sdmse)（[公开测试](https://play.google.com/apps/testing/eu.darken.sdmse)）

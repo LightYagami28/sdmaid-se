@@ -6,6 +6,7 @@ permalink: /es/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Analizador del Almacenamiento (StorageAnalyzer)
+
 {: #storage-analyzer }
 
 El Analizador del Almacenamiento (StorageAnalyzer) responde a la pregunta "¿Qué ocupa tanto espacio en mi almacenamiento?"
@@ -13,6 +14,7 @@ El Analizador del Almacenamiento (StorageAnalyzer) responde a la pregunta "¿Qu�
 Puede parecer un explorador de archivos, pero no lo es. Todo está ordenado por tamaño, para que puedas seguir los elementos más grandes hasta llegar a lo que realmente llena tu almacenamiento.
 
 ## Almacenamientos
+
 {: #storages }
 
 La primera pantalla muestra cada almacenamiento de tu dispositivo:
@@ -24,6 +26,7 @@ La primera pantalla muestra cada almacenamiento de tu dispositivo:
 Cada tarjeta muestra el espacio libre y el usado, y cuánto ha cambiado el almacenamiento en los últimos 7 días; consulta [Tendencia de almacenamiento](#storage-trend).
 
 ## Categorías
+
 {: #categories }
 
 Al abrir un almacenamiento, se escanea y el espacio usado se divide en categorías:
@@ -36,6 +39,7 @@ Al abrir un almacenamiento, se escanea y el espacio usado se divide en categorí
 Datos del sistema y Otros usuarios solo existen en el almacenamiento principal.
 
 ### Aplicaciones
+
 {: #apps }
 
 Las aplicaciones están ordenadas por tamaño y se pueden buscar por nombre. Aquí también se pueden mostrar las aplicaciones del sistema, incluidos sus datos. En las aplicaciones del sistema sin una actualización instalada, el código integrado de la aplicación cuenta como Datos del sistema. Al abrir una aplicación se ve en qué se usa su espacio:
@@ -48,6 +52,7 @@ Las aplicaciones están ordenadas por tamaño y se pueden buscar por nombre. Aqu
 `Mostrar los ajustes` abre la página de ajustes del sistema de la aplicación.
 
 ### Por qué las cifras no coinciden con los ajustes de Android
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Las categorías del analizador no coincidirán exactamente con el desglose de los ajustes de Android.
@@ -57,6 +62,7 @@ Las categorías del analizador no coincidirán exactamente con el desglose de lo
 Sin los permisos [Lista de aplicaciones](/es/setup#app-inventory) y [Estadísticas de uso](/es/setup#usage-statistics), las aplicaciones no se pueden medir. En ese caso, su espacio aparece como Datos del sistema.
 
 ## Acceso
+
 {: #access }
 
 Lo que puede ver el analizador depende del acceso que tenga SD Maid:
@@ -70,6 +76,7 @@ Los elementos a los que SD Maid no puede acceder muestran `No hay acceso directo
 Las carpetas con más de 100.000 elementos solo se suman y no se pueden explorar.
 
 ## Acciones
+
 {: #actions }
 
 Toca un archivo para abrirlo en otra aplicación. Mantén pulsados los elementos para seleccionarlos y después:
@@ -82,6 +89,7 @@ Toca un archivo para abrirlo en otra aplicación. Mantén pulsados los elementos
 Los Datos del sistema y el contenido de otros usuarios solo se pueden explorar. No es posible eliminar nada ahí.
 
 ## Tendencia de almacenamiento
+
 {: #storage-trend }
 
 SD Maid registra el espacio libre de tus almacenamientos cada pocas horas y después de cada limpieza. `Tendencia de almacenamiento` lo muestra en un gráfico, con marcas que indican cuánto liberó cada limpieza.
@@ -93,14 +101,17 @@ SD Maid registra el espacio libre de tus almacenamientos cada pocas horas y desp
 El gráfico de Tendencia de almacenamiento requiere la actualización a Pro. El cambio de 7 días en las tarjetas de almacenamiento y en el panel principal, y la estimación de días restantes, son gratis.
 
 ## Ajustes
+
 {: #settings }
 
 ### Umbral de almacenamiento bajo
+
 {: #low-storage-threshold }
 
 Cuando el espacio libre baja de este valor, SD Maid considera que el almacenamiento se está agotando. Por defecto, `Automático`: el 5 % del tamaño del almacenamiento, como máximo 2 GB.
 
 ### Aviso de espacio bajo
+
 {: #low-space-warning }
 
 Requiere la actualización a Pro. Avisa cuando el espacio libre de tu almacenamiento principal alcanza el umbral de almacenamiento bajo. Con al menos 5 días de historial constante, también puede avisar antes: cuando el almacenamiento va camino de alcanzar el umbral en 14 días y el espacio libre ya es como máximo el 20 % del almacenamiento, con un límite de 25 GB. Desactivado por defecto.

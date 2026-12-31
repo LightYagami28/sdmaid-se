@@ -6,6 +6,7 @@ permalink: /it/setup
 source_hash: a14003a95dd2336d
 ---
 # Configurare SD Maid SE
+
 {: #setting-up-sd-maid-se }
 Informazioni sui diversi passaggi di configurazione di SD Maid SE.
 
@@ -18,6 +19,7 @@ Alcuni permessi si sovrappongono o ne comprendono altri, ad es. puoi concedere a
 > **Suggerimento:** alcuni passaggi della configurazione qui sotto richiedono di eseguire comandi ADB. Se sul tuo computer ADB non è configurato, puoi usare il [Web ADB Helper](https://d4rken.github.io/web-adb/) per eseguirli direttamente dal browser.
 
 ## Gestisci archivio
+
 {: #manage-storage }
 
 Il permesso "Gestisci archivio" è un permesso di accesso all'archivio di portata ampia.
@@ -26,15 +28,17 @@ Il permesso "Gestisci archivio" è un permesso di accesso all'archivio di portat
 * Su Android 13+ concede ancora l'accesso a tutto l'archivio pubblico, ma non alle sottocartelle di `Android/data`.
 
 ## Statistiche di utilizzo
+
 {: #usage-statistics }
 
 I permessi per le statistiche di utilizzo danno a SD Maid accesso ai dati, alle dimensioni delle cache e all'informazione se un'app è in esecuzione o quando è stata usata l'ultima volta.
 
 ## Framework di accesso all'archivio
+
 {: #storage-access-framework }
 SD Maid usa l'[Android Storage Access Framework (SAF)](http://developer.android.com/guide/topics/providers/document-provider.html) per ottenere l'accesso ad altre aree dell'archivio. SD Maid ti chiederà di concedere l'accesso a percorsi specifici che non sono accessibili con il solo permesso "Gestisci archivio" (Just Android Things™️).
 
-* Premi il pulsante `Consenti accesso` 
+* Premi il pulsante `Consenti accesso`
 * Si apre una nuova finestra
 * Verifica se è già selezionato il percorso corretto, altrimenti devi navigare fino al percorso richiesto da SD Maid.
 * Poi premi il pulsante `Usa questa cartella`: la voce della configurazione per questo percorso si sbloccherà e diventerà verde.
@@ -47,10 +51,12 @@ Ripeti questa procedura finché tutti i percorsi non sono verdi.
 <a href="/assets/images/setup/saf-4.webp"><img src="/assets/images/setup/saf-4.webp" width="100" alt=""></a>
 
 ### SAF: risoluzione dei problemi
+
 {: #saf-troubleshooting }
 Per quando le cose non vanno come previsto.
 
 #### SAF: accesso a `Android/data|obb`
+
 {: #saf-androiddataobb-access }
 
 Concedere l'accesso a `Android/data|obb` non è possibile con le versioni più recenti dell'app di sistema `Files` (File; `com.google.android.documentsui`) su Android 11 e Android 12. Se l'app `Files` installata è destinata ad Android 14 (livello API 34) o successivo, SD Maid nasconde la richiesta di accesso SAF per questi percorsi (come su Android 13+).
@@ -74,6 +80,7 @@ _Puoi eseguire questo comando anche con il [Web ADB Helper](https://d4rken.githu
 `adb uninstall com.google.android.documentsui`
 
 #### SAF: OPEN_DOCUMENT_TREE ActivityNotFoundException
+
 {: #saf-open_document_tree-activitynotfoundexception }
 
 Concedere l'accesso ai percorsi tramite lo Storage Access Framework richiede un'app che permetta all'utente di confermare i percorsi a cui verrà concesso l'accesso. Questa app è l'app "Documents" (Documenti). È un'app di sistema integrata in ogni dispositivo Android a partire da Android 5.0 (`com.android.documentsui` o `com.google.android.documentsui`). Se ricevi questo errore, qualcuno ha eliminato o disattivato questa app. Nella maggior parte dei casi qualcuno ha usato uno strumento di "de-bloating" troppo zelante che l'ha disattivata. Puoi riattivarla tramite ADB:
@@ -87,6 +94,7 @@ adb shell pm enable com.google.android.documentsui
 ```
 
 #### SAF: finestra vuota
+
 {: #saf-empty-window }
 Se la finestra usata per concedere l'accesso ai percorsi è vuota, il pacchetto del provider dell'archivio esterno (`com.android.externalstorage`) potrebbe essere disattivato (probabilmente da uno strumento di "de-bloating" troppo zelante). Puoi riattivarlo tramite ADB:
 
@@ -99,11 +107,13 @@ adb shell pm enable com.android.externalstorage
 Eseguire di nuovo l'`Aggiornamento di sistema Google Play` ripristinerà l'aggiornamento. Puoi anche scaricare manualmente una versione aggiornata da [APKMirror.com](https://www.apkmirror.com/apk/google-inc/files-6/).
 
 ## Notifiche
+
 {: #notifications }
 
 Senza questo permesso SD Maid non potrà inviare notifiche. Su alcune ROM questo può ridurre l'affidabilità dell'esecuzione in background.
 
 ## Inventario App
+
 {: #app-inventory }
 
 SD Maid richiede il permesso `QUERY_ALL_PACKAGES` per verificare quali app sono installate sul tuo dispositivo (cioè ["visibility into the inventory of installed apps"](https://support.google.com/googleplay/android-developer/answer/10158779?hl=en), visibilità sull'inventario delle app installate). Vedi anche ["Statistiche di utilizzo"](/it/setup#usage-statistics)
@@ -120,6 +130,7 @@ Questo permesso esiste da [Android 11](https://developer.android.com/training/pa
 [<img src="/assets/images/setup/app-inventory.webp" width="100">](/assets/images/setup/app-inventory.webp)
 
 ### Elenco app non valido
+
 {: #invalid-app-list }
 
 Su alcuni dispositivi il permesso "App list" (Elenco app; `QUERY_ALL_PACKAGES` / `GET_INSTALLED_APPS`) è concesso, ma il sistema restituisce comunque un **elenco incompleto delle app installate**, per esempio un elenco a cui mancano pacchetti di sistema fondamentali come `android`. Quando SD Maid lo rileva, invece di proseguire mostra nella scheda della configurazione un avviso **"Elenco app invalido"** e una nota **"Possibile limitazione del dispositivo"**.
@@ -137,19 +148,23 @@ Se il permesso "App list" è già consentito e l'elenco viene ancora segnalato c
 In quel caso gli strumenti legati alle app ([Resti delle applicazioni](/it/corpsefinder), [Pulizia App](/it/appcleaner), [AppControl](/it/appcontrol)) restano disattivati per proteggere i tuoi dati, ma [StorageAnalyzer](/it/storageanalyzer) funziona ancora: mostra quanto spazio sta usando il tuo archivio, solo con meno dettagli; le dimensioni delle cartelle vengono mostrate in sola lettura e non possono essere attribuite alle singole app.
 
 ## Servizio di accessibilità
+
 {: #accessibility-service }
 Il servizio di accessibilità permette a SD Maid di interagire con il dispositivo come farebbe una persona, cioè guardando lo schermo e premendo i pulsanti. SD Maid può usarlo per automatizzare azioni noiose come premere "Svuota cache" su centinaia di app. Il servizio di accessibilità non può essere avviato dall'app stessa: deve essere avviato dal sistema, perché questo tipo di servizio concede a un'app un accesso aggiuntivo al dispositivo.
 
 ### ACS: risoluzione dei problemi
+
 {: #acs-troubleshooting }
 
 In varie circostanze il servizio può smettere di funzionare e richiedere che tu lo riattivi:
+
 * Aggiorni l'app.
 * L'app va in crash. Se succede, dovresti segnalarlo come bug. Se succede troppo spesso, potresti non riuscire a riavviarlo spegnendolo e riaccendendolo finché il dispositivo non viene riavviato.
 * Il sistema chiude l'app a causa di "ottimizzazioni della batteria" troppo aggressive (vedi anche <https://dontkillmyapp.com/>)
 * L'app di sicurezza del produttore lo disattiva (vedi [Bloccato da Phone Manager](#acs-blocked-by-phone-manager-oneplus-oppo-realme))
 
 #### ACS: il servizio è disattivato
+
 {: #acs-service-is-disabled }
 
 Alcune ROM (ad es. MIUI) sono note per fermare in modo aggressivo tutto ciò che non è nella whitelist del produttore del dispositivo.
@@ -160,12 +175,12 @@ Prova a disattivare le ottimizzazioni della batteria; sulle ROM MIUI c'è inoltr
 * Vai su `Security>Manage applications>Auto start in background` (Sicurezza > Gestisci app > Avvio automatico in background) e consentilo per SD Maid.
 * Vai su `Security>Increase speed>Lock apps` (Sicurezza > Aumenta velocità > Blocca app) e seleziona SD Maid.
 
-
 Puoi anche valutare di concedere un permesso aggiuntivo che [permette a SD Maid di riavviare automaticamente il servizio](#acs-automatic-service-restart).
 
 [<img src="/assets/images/setup/acs-disabled.webp" width="100">](/assets/images/setup/acs-disabled.webp)
 
 #### ACS: bloccato da Phone Manager (OnePlus, OPPO, Realme)
+
 {: #acs-blocked-by-phone-manager-oneplus-oppo-realme }
 
 Su OxygenOS e ColorOS l'app preinstallata "Phone Manager" (Gestione telefono) può disattivare da sola il servizio di accessibilità, di solito entro un secondo dalla fine di una pulizia. In seguito l'interruttore dell'accessibilità di Android risulta davvero spento, quindi sembra che SD Maid abbia smesso di funzionare a metà dell'esecuzione.
@@ -175,6 +190,7 @@ Disattiva la funzione in `Phone Manager>Utilities>Block suspicious app activitie
 La stessa schermata tiene un elenco di ciò che ha bloccato. Voci etichettate "Abnormal device control" (Controllo anomalo del dispositivo) con orari che corrispondono alle pulizie che hai eseguito confermano che la causa è questa. L'interruttore "Blocking alerts" (Avvisi di blocco) lì accanto controlla solo se ricevi una notifica, quindi con gli avvisi disattivati questo succede in silenzio.
 
 #### ACS: attivare tramite ADB
+
 {: #acs-enable-via-adb }
 
 Se il tuo dispositivo non ha un modo per attivare i servizi di accessibilità dallo schermo (ad es. un dispositivo TV), è possibile attivare il servizio tramite ADB eseguendo:
@@ -186,6 +202,7 @@ adb shell settings put secure enabled_accessibility_services eu.darken.sdmse/.au
 ```
 
 #### ACS: riavvio automatico del servizio
+
 {: #acs-automatic-service-restart }
 
 _Nota: è una tecnica avanzata, pensata per utenti esperti._
@@ -215,6 +232,7 @@ adb shell pm revoke eu.darken.sdmse android.permission.WRITE_SECURE_SETTINGS
 Se ricevi `Operation not allowed: java.lang.SecurityException`, [vedi qui](https://stackoverflow.com/questions/52079343). Alcuni dispositivi limitano i permessi ADB. Verifica se nelle opzioni sviluppatore c'è un'impostazione aggiuntiva (ad es. `Disable Permission Monitoring`) da attivare o disattivare; dopo aver usato il comando puoi ripristinarla.
 
 #### ACS: Protezione avanzata
+
 {: #acs-advanced-protection }
 
 Su Android 17 e versioni successive, la modalità [**Protezione avanzata**](https://developer.android.com/privacy-and-security/advanced-protection-mode) di Google impedisce alle app che non sono strumenti di accessibilità dedicati (lettori di schermo, accesso con interruttori, ecc.) di usare il servizio di accessibilità. SD Maid è uno strumento di manutenzione/pulizia, quindi mentre la Protezione avanzata è attiva il suo servizio di accessibilità **non può** essere attivato: Android rifiuta il servizio a livello di sistema, anche se provi a concederlo tramite root o accesso ADB.
@@ -223,21 +241,23 @@ SD Maid non può esentarsi da questa regola: possono rientrarvi solo le app che 
 
 Hai due opzioni:
 
-- **Usa il root o l'accesso ADB** Quando il root o l'accesso ADB sono configurati, Pulizia App (AppCleaner) di SD Maid svuota le cache delle app tramite una chiamata di sistema diretta e **non** ha bisogno del servizio di accessibilità. Con il **root** questo vale anche per la pulizia di singole app selezionate. Con l'**accesso ADB** una pulizia completa di "tutte le app" funziona senza il servizio di accessibilità, ma svuotare la cache di app selezionate *specifiche* dipende ancora da esso. Configuralo nella Configurazione di SD Maid → [Permessi di root](#root-access) o [Accesso ADB](#shizuku).
-- **Disattiva la Protezione avanzata** se vuoi proprio la pulizia basata sull'accessibilità. Si trova in `Impostazioni → Sicurezza e privacy → Protezione avanzata` (il percorso esatto varia a seconda del dispositivo). Riattivarla in seguito disattiverà di nuovo il servizio di accessibilità.
+* **Usa il root o l'accesso ADB** Quando il root o l'accesso ADB sono configurati, Pulizia App (AppCleaner) di SD Maid svuota le cache delle app tramite una chiamata di sistema diretta e **non** ha bisogno del servizio di accessibilità. Con il **root** questo vale anche per la pulizia di singole app selezionate. Con l'**accesso ADB** una pulizia completa di "tutte le app" funziona senza il servizio di accessibilità, ma svuotare la cache di app selezionate _specifiche_ dipende ancora da esso. Configuralo nella Configurazione di SD Maid → [Permessi di root](#root-access) o [Accesso ADB](#shizuku).
+* **Disattiva la Protezione avanzata** se vuoi proprio la pulizia basata sull'accessibilità. Si trova in `Impostazioni → Sicurezza e privacy → Protezione avanzata` (il percorso esatto varia a seconda del dispositivo). Riattivarla in seguito disattiverà di nuovo il servizio di accessibilità.
 
 #### ACS: restrizioni AppOps
+
 {: #acs-appops-restrictions }
 
 Android 13+ può applicare restrizioni aggiuntive alle app installate manualmente (sideload). Quindi, se SD Maid non è installato da una fonte nota (a Google) come Google Play o altri app store, potresti non riuscire a concedere direttamente alcuni permessi a SD Maid, ad es. avviare un servizio di accessibilità.
 
 ##### OxygenOS 15 - OnePlus
+
 {: #oxygenos-15---oneplus }
 
 OnePlus ha dimenticato (o semplicemente deciso di non) includere l'azione `Allow restricted settings` (Consenti impostazioni con limitazioni) nelle impostazioni delle app di OxygenOS 15. Se non installi tramite Google Play, l'installer deve impostare il flag `INSTALL_ALL_WHITELIST_RESTRICTED_PERMISSIONS`. Se hai configurato Shizuku, puoi usare l'app ["Install with Options"](https://github.com/zacharee/InstallWithOptions).
 
-
 ##### Altre ROM
+
 {: #other-roms }
 
 Per rimuovere queste restrizioni apri la schermata delle impostazioni di sistema dell'app SD Maid. Apri il menu nell'angolo in alto a destra e seleziona `Allow restricted settings` (Consenti impostazioni con limitazioni); poi puoi tornare all'elenco dei servizi di accessibilità e attivare il servizio di SD Maid.
@@ -250,7 +270,6 @@ Per migliorare l'usabilità (è sarcasmo), Google ha deciso che questa impostazi
 
 😮‍💨
 
-
 Altre informazioni di contesto [si trovano qui](https://blog.esper.io/android-13-sideloading-restriction-harder-malware-abuse-accessibility-apis/).
 
 <a href="/assets/images/setup/acs-restricted-settings-1.webp"><img src="/assets/images/setup/acs-restricted-settings-1.webp" width="100" alt=""></a>
@@ -259,6 +278,7 @@ Altre informazioni di contesto [si trovano qui](https://blog.esper.io/android-13
 <a href="/assets/images/setup/acs-restricted-settings-4.webp"><img src="/assets/images/setup/acs-restricted-settings-4.webp" width="100" alt=""></a>
 
 ## Permessi di root
+
 {: #root-access }
 
 Con l'accesso root, SD Maid ha accesso completo al dispositivo e può eseguire la scansione più approfondita possibile. Di solito significa che hai sbloccato il bootloader e configurato Magisk.
@@ -266,6 +286,7 @@ Con l'accesso root, SD Maid ha accesso completo al dispositivo e può eseguire l
 Se SD Maid ritiene che il tuo dispositivo possa avere il root, chiederà per prima cosa l'accesso root. Se l'accesso root viene concesso, SD Maid lo userà per concedere quanti più altri permessi possibile. L'accesso root è il livello di accesso più alto che puoi dare a un'app; gli altri permessi servono allora solo per comodità e prestazioni, ed è per questo che non richiedono un consenso aggiuntivo durante la configurazione se SD Maid ha già il root.
 
 ## Accesso ADB
+
 {: #shizuku }
 
 L'accesso ADB permette a SD Maid di usare l'interfaccia di debug di Android (ADB) per operazioni con privilegi elevati. Richiede un'app separata che esegue un servizio ADB sul dispositivo e concede ad altre app l'accesso a esso: [Porter](#porter) o [Shizuku](#using-shizuku). È una modifica che puoi apportare al telefono e di cui possono approfittare altre app.
@@ -273,6 +294,7 @@ L'accesso ADB permette a SD Maid di usare l'interfaccia di debug di Android (ADB
 È simile al root, ma non è la stessa cosa. I permessi sono leggermente meno potenti, ma la modifica non è permanente e non richiede di sbloccare il bootloader.
 
 ### Porter
+
 {: #porter }
 
 [Porter](https://porter.darken.eu) è il mio fork di Shizuku, mantenuto attivamente, con supporto facoltativo per il root. Il suo sito spiega come installarlo e avviarlo. Su Android 11 e versioni successive, il debug wireless ti permette di avviarlo senza un computer.
@@ -282,6 +304,7 @@ Se configuri l'accesso ADB per la prima volta, usa Porter. Le build di SD Maid d
 Se sono installati sia Porter sia Shizuku, SD Maid usa Porter. La scheda della configurazione mostra allora `Porter è installato, quindi SD Maid attende Porter invece di Shizuku`. Avvia Porter per continuare, oppure disinstallalo se vuoi che SD Maid usi Shizuku.
 
 ### Usare Shizuku
+
 {: #using-shizuku }
 
 Esistono due build di Shizuku:
@@ -292,6 +315,7 @@ Esistono due build di Shizuku:
 Non possono essere installati contemporaneamente. Se l'originale funziona già per te, non c'è bisogno di cambiare.
 
 ### Concedere l'accesso
+
 {: #granting-access }
 
 Dopo aver configurato Porter o Shizuku:
@@ -304,6 +328,7 @@ Dopo aver configurato Porter o Shizuku:
 Configurare l'accesso ADB quando hai già concesso a SD Maid l'accesso root non attiva funzioni aggiuntive, ma migliora l'affidabilità. Se le azioni falliscono con il permesso di root, SD Maid riproverà con l'accesso ADB.
 
 ### Accesso ADB: risoluzione dei problemi
+
 {: #shizuku-troubleshooting }
 
 Puoi controllare lo stato dell'accesso ADB di SD Maid andando in `Impostazioni > Configurazione` e guardando la scheda della configurazione `Accesso ADB`. Dovrebbe mostrare `SD Maid ora può usare l'accesso ADB tramite Porter` (o `tramite Shizuku`).
@@ -313,6 +338,7 @@ Puoi controllare lo stato dell'accesso ADB di SD Maid andando in `Impostazioni >
 * `Aggiorna Porter per usarlo con SD Maid` oppure `Questa versione di SD Maid è troppo vecchia per Porter`: le due app non hanno versioni compatibili. Aggiorna quella indicata dalla scheda.
 
 #### Shizuku non si connette mai
+
 {: #shizuku-never-connects }
 
 La scheda mostra `Accesso ADB non riuscito` e `Shizuku è in esecuzione, ma non ha mai connesso SD Maid al suo servizio helper.` Le versioni precedenti mostravano `Waiting for link with Shizuku` (In attesa del collegamento con Shizuku) o `Shizuku link failed` (Collegamento con Shizuku non riuscito).

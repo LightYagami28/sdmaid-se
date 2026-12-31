@@ -6,6 +6,7 @@ permalink: /id/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Penganalisis Penyimpanan (Storage Analyzer)
+
 {: #storage-analyzer }
 
 Penganalisis Penyimpanan (StorageAnalyzer) menjawab pertanyaan "Apa yang memakan begitu banyak ruang di penyimpanan saya?"
@@ -13,6 +14,7 @@ Penganalisis Penyimpanan (StorageAnalyzer) menjawab pertanyaan "Apa yang memakan
 Alat ini mungkin terlihat seperti penjelajah berkas, tetapi bukan penjelajah berkas. Semuanya diurutkan berdasarkan ukuran, sehingga Anda dapat menelusuri item terbesar hingga menemukan apa yang sebenarnya memenuhi penyimpanan Anda.
 
 ## Penyimpanan
+
 {: #storages }
 
 Layar pertama menampilkan setiap penyimpanan di perangkat Anda:
@@ -24,6 +26,7 @@ Layar pertama menampilkan setiap penyimpanan di perangkat Anda:
 Setiap kartu menampilkan ruang kosong dan terpakai, serta seberapa besar perubahan penyimpanan selama 7 hari terakhir, lihat [Tren Penyimpanan](#storage-trend).
 
 ## Kategori
+
 {: #categories }
 
 Membuka sebuah penyimpanan akan memindainya dan membagi ruang terpakai ke dalam beberapa kategori:
@@ -36,6 +39,7 @@ Membuka sebuah penyimpanan akan memindainya dan membagi ruang terpakai ke dalam 
 Data sistem dan Pengguna lain hanya ada untuk penyimpanan utama.
 
 ### Aplikasi
+
 {: #apps }
 
 Aplikasi diurutkan berdasarkan ukuran dan dapat dicari berdasarkan nama. Aplikasi sistem juga dapat dicantumkan di sini, termasuk datanya. Untuk aplikasi sistem tanpa pembaruan yang terpasang, kode aplikasi bawaan dihitung sebagai Data sistem. Membuka sebuah aplikasi menunjukkan ke mana ruangnya digunakan:
@@ -48,6 +52,7 @@ Aplikasi diurutkan berdasarkan ukuran dan dapat dicari berdasarkan nama. Aplikas
 `Tampilkan pengaturan` membuka halaman pengaturan sistem untuk aplikasi tersebut.
 
 ### Mengapa angkanya tidak sama dengan pengaturan Android
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Kategori dari penganalisis tidak akan sama persis dengan rincian di pengaturan Android.
@@ -57,6 +62,7 @@ Kategori dari penganalisis tidak akan sama persis dengan rincian di pengaturan A
 Tanpa izin [Inventaris aplikasi](/id/setup#app-inventory) dan [Statistik penggunaan](/id/setup#usage-statistics), aplikasi tidak dapat diukur. Ruang yang digunakannya kemudian muncul sebagai Data sistem.
 
 ## Akses
+
 {: #access }
 
 Apa yang dapat dilihat penganalisis bergantung pada akses yang dimiliki SD Maid:
@@ -70,6 +76,7 @@ Item yang tidak dapat diakses SD Maid akan menampilkan `Tidak ada akses langsung
 Folder dengan lebih dari 100.000 item hanya dihitung totalnya dan tidak dapat dijelajahi.
 
 ## Tindakan
+
 {: #actions }
 
 Ketuk sebuah berkas untuk membukanya di aplikasi lain. Tekan lama item untuk memilihnya, lalu:
@@ -82,6 +89,7 @@ Ketuk sebuah berkas untuk membukanya di aplikasi lain. Tekan lama item untuk mem
 Data sistem dan konten pengguna lain hanya dapat dijelajahi. Penghapusan di sana tidak dimungkinkan.
 
 ## Tren Penyimpanan
+
 {: #storage-trend }
 
 SD Maid mencatat ruang kosong penyimpanan Anda setiap beberapa jam dan setelah setiap pembersihan. `Tren Penyimpanan` menampilkannya sebagai grafik, dengan penanda seberapa banyak ruang yang dikosongkan oleh setiap pembersihan.
@@ -93,14 +101,17 @@ SD Maid mencatat ruang kosong penyimpanan Anda setiap beberapa jam dan setelah s
 Grafik Tren Penyimpanan memerlukan peningkatan (upgrade). Perubahan 7 hari pada kartu penyimpanan dan dasbor, serta perkiraan sisa hari, tersedia gratis.
 
 ## Pengaturan
+
 {: #settings }
 
 ### Ambang batas penyimpanan rendah
+
 {: #low-storage-threshold }
 
 Ketika ruang kosong turun di bawah ambang ini, SD Maid menganggap penyimpanan hampir habis. Bawaannya `Otomatis`: 5% dari ukuran penyimpanan, paling banyak 2 GB.
 
 ### Peringatan ruang rendah
+
 {: #low-space-warning }
 
 Memerlukan peningkatan (upgrade). Memberi peringatan ketika ruang kosong di penyimpanan utama mencapai ambang batas penyimpanan rendah. Dengan riwayat yang konsisten selama setidaknya 5 hari, peringatan juga dapat muncul lebih awal: ketika penyimpanan diperkirakan mencapai ambang batas dalam 14 hari dan ruang kosong sudah paling banyak 20% dari ukuran penyimpanan, dibatasi hingga 25 GB. Nonaktif secara bawaan.

@@ -6,6 +6,7 @@ permalink: /es/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Errores
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ En cualquier caso, comprueba que tienes la última versión; puede que el error 
 Si el error no está corregido, infórmalo :grin:.
 
 ## Informar de un error
+
 {: #reporting-a-bug }
 
 Crea un issue en GitHub:
@@ -30,20 +32,22 @@ Crea un issue en GitHub:
 * Describe qué esperabas y qué ocurrió realmente
 * Enumera los pasos que otra persona tendría que seguir para reproducir el problema
 * Describe tu configuración
-    * El modelo de tu dispositivo (p. ej., Pixel 5)
-    * La versión de Android (p. ej., Android 13.1)
-    * Si tienes root, la versión de Magisk
+  * El modelo de tu dispositivo (p. ej., Pixel 5)
+  * La versión de Android (p. ej., Android 13.1)
+  * Si tienes root, la versión de Magisk
 
-Incluye un [registro de depuración](#debug-log) si puedes reproducir el problema. 
+Incluye un [registro de depuración](#debug-log) si puedes reproducir el problema.
 
 Consejo: puedes [mantener pulsada la entrada "Registro de cambios"](https://github.com/d4rken-org/sdmaid-se/pull/940) en los ajustes de SD Maid para copiar la versión al portapapeles.
 
 ## Registro de depuración
+
 {: #debug-log }
 
 Un registro de depuración es una grabación de las acciones de SD Maid. Inicias la grabación, reproduces el problema, la detienes y puedes compartir un archivo zip con un relato cronológico de lo que hizo SD Maid.
 
 Para empezar a grabar un registro de depuración:
+
 * Ve a los ajustes de SD Maid pulsando el icono de ajustes en la parte inferior derecha del panel principal
 * Busca la entrada `Ayuda` en la lista de ajustes
 * Pulsa `Grabar el registro de depuración` en la pantalla de ayuda y, después, vuelve a pulsar `Grabar el registro de depuración` en el diálogo

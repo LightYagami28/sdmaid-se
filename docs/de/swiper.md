@@ -6,11 +6,13 @@ permalink: /de/swiper
 source_hash: 4c7d8b7a30d3a36e
 ---
 # Swiper
+
 {: #swiper }
 
 Swiper hilft dir, bestimmte Ordner schneller auszumisten als mit einem Dateimanager. Du gehst die Dateien einzeln durch und wischst jede, um sie zu behalten, zu löschen oder zu überspringen. Nichts wird gelöscht, bevor du deine Entscheidungen überprüft und bestätigt hast.
 
 ## Eine Sitzung starten
+
 {: #starting-a-session }
 
 1. Öffne Swiper über das Dashboard und tippe auf `Ordner auswählen`. Du kannst Ordner, einzelne Dateien oder beides auswählen.
@@ -23,11 +25,13 @@ Du kannst eine Sitzung auch aus der [Speicheranalyse (StorageAnalyzer)](/de/stor
 Gute Startpunkte sind deine Kamerabilder, der Download-Ordner und Screenshots.
 
 ### Dateitypen
+
 {: #file-types }
 
 `Nur diese Dateitypen anzeigen` beschränkt die Sitzung auf Bilder, Videos, Audio, Dokumente oder Archive. Du kannst auch eigene Dateiendungen eingeben, z. B. `apk, apks`. Wenn nichts ausgewählt ist, werden alle Dateien angezeigt. Dateien werden nur anhand ihrer Endung zugeordnet.
 
 ### Sortierreihenfolge
+
 {: #sort-order }
 
 Dateien werden standardmäßig nach ihrem letzten Änderungsdatum angezeigt, die ältesten zuerst. Du kannst auch nach neuesten zuerst, nach Name oder nach größten zuerst sortieren.
@@ -35,15 +39,17 @@ Dateien werden standardmäßig nach ihrem letzten Änderungsdatum angezeigt, die
 Filter und Sortierreihenfolge lassen sich nicht mehr ändern, nachdem ein Scan Dateien gefunden hat. Um sie zu ändern, starte eine neue Sitzung.
 
 ### Einen ganzen Speicher scannen
+
 {: #scanning-a-whole-storage }
 
 Wenn du die oberste Ebene eines Speichers auswählst, z. B. deinen gesamten internen Speicher, landet jede Datei darauf in der Sitzung, auch Fotos und App-Medien. SD Maid bittet dich vor dem Scannen um eine Bestätigung. Wenn du später Dateien aus einer solchen Sitzung löschst, musst du zuerst `Mir ist bewusst, dass diese Dateien unwiderruflich gelöscht werden.` ankreuzen.
 
 ## Wischen
+
 {: #swiping }
 
 | Geste | Standardaktion |
-|---|---|
+| --- | --- |
 | Nach rechts wischen | Behalten |
 | Nach links wischen | Löschen |
 | Nach oben wischen | Überspringen |
@@ -60,6 +66,7 @@ Die Schaltflächen unten tun dasselbe. Wenn [Wischrichtungen tauschen](#swap-swi
 Du kannst jederzeit aufhören. Deine Entscheidungen werden mit der Sitzung gespeichert, und du kannst später weitermachen. Wenn SD Maid neu startet, werden Dateien, die es nicht mehr findet, aus der Sitzung entfernt. Bis dahin kann die Sitzung noch Dateien auflisten, die anderweitig gelöscht oder verschoben wurden.
 
 ## Überprüfen und löschen
+
 {: #reviewing-and-deleting }
 
 Tippe auf `Bewerten`, um alle Entscheidungen zu sehen. Wenn keine unentschiedenen Dateien mehr übrig sind, öffnet sich die Überprüfung von selbst.
@@ -75,6 +82,7 @@ Nach dem Löschen verlassen behaltene und gelöschte Dateien die Sitzung. Unents
 Wenn du eine Sitzung entfernst, werden nur deine Entscheidungen verworfen. Dateien werden dabei nicht angerührt.
 
 ### Gut zu wissen
+
 {: #things-to-know }
 
 * **Behalten gilt nur für die aktuelle Sitzung.** Wenn du eine neue Sitzung für denselben Ordner startest, tauchen behaltene Dateien wieder auf. Um eine Datei dauerhaft auszublenden, schließe sie aus (lange auf Überspringen drücken).
@@ -83,24 +91,29 @@ Wenn du eine Sitzung entfernst, werden nur deine Entscheidungen verworfen. Datei
 * **Versteckte Dateien sind enthalten.**
 
 ## Kostenlose Version
+
 {: #free-version }
 
 Ohne das Upgrade ist Swiper auf 2 Sitzungen mit je 50 Dateien begrenzt. Ist eine Sortierreihenfolge festgelegt, erhältst du die ersten 50 Dateien in dieser Reihenfolge.
 
 ## Einstellungen
+
 {: #settings }
 
 ### Wischrichtungen tauschen
+
 {: #swap-swipe-directions }
 
 Nach links wischen zum Behalten, nach rechts zum Löschen. Standardmäßig aus.
 
 ### Dateidetails anzeigen
+
 {: #show-file-details }
 
 Zeigt Dateiname, Größe, Datum und Ordner auf dem Wisch-Bildschirm. Standardmäßig an.
 
 ### Haptisches Feedback
+
 {: #haptic-feedback }
 
 Vibriert, wenn du eine Datei behältst oder löschst. Standardmäßig an.

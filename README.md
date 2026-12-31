@@ -2,7 +2,7 @@
 
 # SD Maid 2/SE
 
-> Basato su SD Maid 2/SE di Matthias Urhahn (d4rken-org) (https://github.com/d4rken-org/sdmaid-se), licenza GPL-3.0. Questo repo è la copia standalone mantenuta da Light Yagami.
+> Basato su SD Maid 2/SE di Matthias Urhahn (d4rken-org) (<https://github.com/d4rken-org/sdmaid-se>), licenza GPL-3.0. Questo repo è la copia standalone mantenuta da Light Yagami.
 ![Linguaggio](https://img.shields.io/badge/Linguaggio-Kotlin-7F52FF?logo=kotlin&logoColor=white) ![Licenza](https://img.shields.io/badge/Licenza-GPL--3.0-blue) ![CI](https://img.shields.io/github/actions/workflow/status/LightYagami28/sdmaid-se/code-checks.yml?branch=main&label=CI) ![Versione](https://img.shields.io/badge/Versione-2.2.3--rc0-blue)
 
 ## Questa copia
@@ -30,16 +30,16 @@ specialises in maintenance. Its core purpose is freeing up space and removing un
 
 Features include:
 
-* Removing data that belongs to apps that are no longer installed (CorpseFinder)
-* Deleting expendable files, e.g. caches (AppCleaner)
-* User configurable filters for random files (SystemCleaner)
-* Scheduling actions (Scheduler)
-* Controlling/disabling apps (AppControl)
-* Storage overview (StorageAnalyzer)
-* Find duplicate data (Deduplicator)
-* Image compression (Media Squeeze)
-* Swipe assisted deletion (Swiper)
-* Root and ADB access (Porter or Shizuku) support
+- Removing data that belongs to apps that are no longer installed (CorpseFinder)
+- Deleting expendable files, e.g. caches (AppCleaner)
+- User configurable filters for random files (SystemCleaner)
+- Scheduling actions (Scheduler)
+- Controlling/disabling apps (AppControl)
+- Storage overview (StorageAnalyzer)
+- Find duplicate data (Deduplicator)
+- Image compression (Media Squeeze)
+- Swipe assisted deletion (Swiper)
+- Root and ADB access (Porter or Shizuku) support
 
 [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) is the successor
 to [SD Maid](https://play.google.com/store/apps/details?id=eu.thedarken.sdm). A complete rewrite, optimized for newer
@@ -67,15 +67,15 @@ SD Maid has no ads and doesn't sell your data.
 Development is financed by individual user contributions, i.e. you buying the upgrade on Google Play or becoming a
 sponsor ❤️.
 
-* Upgrade to **SD Maid SE Pro** on [Google Play](https://play.google.com/store/apps/details?id=eu.darken.sdmse)
-* [Become a sponsor](https://github.com/sponsors/d4rken) on GitHub
-* [Buy me a coffee](https://buymeacoffee.com/tydarken) ☕
+- Upgrade to **SD Maid SE Pro** on [Google Play](https://play.google.com/store/apps/details?id=eu.darken.sdmse)
+- [Become a sponsor](https://github.com/sponsors/d4rken) on GitHub
+- [Buy me a coffee](https://buymeacoffee.com/tydarken) ☕
 
 ## Get help
 
-* [Github Discussions](https://github.com/d4rken-org/sdmaid-se/discussions)
-* [Discord](https://discord.gg/8Fjy6PTfXu)
-* [Documentation](https://sdmse.darken.eu/) and [FAQ](https://sdmse.darken.eu/faq)
+- [Github Discussions](https://github.com/d4rken-org/sdmaid-se/discussions)
+- [Discord](https://discord.gg/8Fjy6PTfXu)
+- [Documentation](https://sdmse.darken.eu/) and [FAQ](https://sdmse.darken.eu/faq)
 
 ## Screenshots
 
@@ -85,12 +85,12 @@ sponsor ❤️.
 
 SD Maid SE's code is available under a GPL v3 license, this excludes:
 
-* SD Maid SE icons, logos, mascots, marketing materials and assets.
-* SD Maid SE animations and videos.
-* SD Maid SE documentation.
-* Google Play screenshots.
-* Google Play texts & descriptions.
-* Translations.
+- SD Maid SE icons, logos, mascots, marketing materials and assets.
+- SD Maid SE animations and videos.
+- SD Maid SE documentation.
+- Google Play screenshots.
+- Google Play texts & descriptions.
+- Translations.
 
 ## Crediti
 
@@ -99,4 +99,4 @@ SD Maid SE's code is available under a GPL v3 license, this excludes:
 
 ## Thanks
 
-* Thanks to [crowdin.com](https://crowdin.com/) for supporting open-source projects
+- Thanks to [crowdin.com](https://crowdin.com/) for supporting open-source projects

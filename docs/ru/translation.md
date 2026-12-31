@@ -6,6 +6,7 @@ permalink: /ru/translation
 source_hash: 2d81db0b448d96f7
 ---
 # Переводы
+
 {: #translations }
 
 Переводы ведутся через Crowdin:
@@ -14,6 +15,7 @@ source_hash: 2d81db0b448d96f7
 Переводы регулярно загружаются перед публикацией новых обновлений приложения. Завершённые строки на Crowdin автоматически попадут в ближайшие выпуски.
 
 ## Вопросы и проблемы
+
 {: #questions--issues }
 
 Если у вас есть вопросы или вы нашли проблему, оставьте комментарий прямо к нужной строке в Crowdin.  
@@ -22,6 +24,7 @@ source_hash: 2d81db0b448d96f7
 Используйте GitHub issues только для общих проблем перевода, а не для отдельных строк.
 
 ## Частые ошибки
+
 {: #common-pitfalls }
 
 **Заполнители должны оставаться без изменений**
@@ -29,6 +32,7 @@ source_hash: 2d81db0b448d96f7
 Не переводите заполнители и не меняйте их порядок.
 
 Примеры:
+
 - `%s`, `%d`, `%1$s`
 - `{0}`, `{name}`
 - `$value`
@@ -44,6 +48,7 @@ source_hash: 2d81db0b448d96f7
 Сохраняйте escape-последовательности в точности как есть.
 
 Примеры:
+
 - `\n` = перевод строки
 - `\t` = табуляция
 - `\"` = кавычка внутри строки
@@ -63,21 +68,24 @@ source_hash: 2d81db0b448d96f7
 **Форматирование и разметка**
 
 Не нарушайте:
+
 - HTML-теги (`<b>`, `<i>`, `<br>`)
 - маркеры Markdown
 - форматирование Android (`%1$s`, `&lt;`, `&amp;`)
 
 ## Языки
+
 {: #languages }
 
 Для некоторых языков нужны особые формулировки, форматирование или выбор тона. Перед переводом ознакомьтесь с руководствами для конкретного языка в этой вики, чтобы терминология и стиль оставались единообразными. Если руководства ещё нет, участники могут его предложить.
 
 ### Французский
+
 {: #french }
 
-Координация: 
+Координация:
 
-* Alain-Olivier ([Github](https://github.com/AO-LocLab), [Crowdin](https://crowdin.com/profile/yahoe-001))
+- Alain-Olivier ([Github](https://github.com/AO-LocLab), [Crowdin](https://crowdin.com/profile/yahoe-001))
 
 Руководство:
-* [Справочный PDF](https://github.com/user-attachments/files/25190189/Directives.generales.de.traduction.en.Francais.pdf)
+- [Справочный PDF](https://github.com/user-attachments/files/25190189/Directives.generales.de.traduction.en.Francais.pdf)

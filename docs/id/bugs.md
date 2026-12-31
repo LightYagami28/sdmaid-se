@@ -6,6 +6,7 @@ permalink: /id/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Bug
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ Bagaimanapun, pastikan Anda menggunakan pembaruan terbaru, karena bug tersebut m
 Jika bug belum diperbaiki, laporkanlah :grin:.
 
 ## Melaporkan bug
+
 {: #reporting-a-bug }
 
 Buat tiket issue di GitHub:
@@ -30,20 +32,22 @@ Buat tiket issue di GitHub:
 * Jelaskan apa yang Anda harapkan dan apa yang sebenarnya terjadi
 * Cantumkan langkah-langkah yang harus dilakukan orang lain untuk mereproduksi masalah tersebut
 * Jelaskan konfigurasi Anda
-    * Jenis perangkat Anda (mis. Pixel 5)
-    * Versi Android (mis. Android 13.1)
-    * Jika perangkat Anda di-root, versi Magisk
+  * Jenis perangkat Anda (mis. Pixel 5)
+  * Versi Android (mis. Android 13.1)
+  * Jika perangkat Anda di-root, versi Magisk
 
-Sertakan [catatan debug](#debug-log) jika Anda dapat mereproduksi masalahnya. 
+Sertakan [catatan debug](#debug-log) jika Anda dapat mereproduksi masalahnya.
 
 Petunjuk: Anda dapat [menekan lama entri "Catatan perubahan"](https://github.com/d4rken-org/sdmaid-se/pull/940) di pengaturan SD Maid untuk menyalin versi ke papan klip.
 
 ## Catatan debug
+
 {: #debug-log }
 
 Catatan debug adalah rekaman tindakan SD Maid. Anda memulai perekaman, mereproduksi masalah, lalu menghentikannya, dan kemudian dapat membagikan berkas zip berisi uraian kronologis tentang apa yang dilakukan SD Maid.
 
 Untuk mulai merekam catatan debug:
+
 * Buka pengaturan SD Maid dengan menekan ikon pengaturan di kanan bawah dasbor
 * Temukan entri `Bantuan` di daftar pengaturan
 * Ketuk `Rekam log debug` di layar bantuan, lalu ketuk `Rekam log debug` lagi di dialog

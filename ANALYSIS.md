@@ -46,7 +46,7 @@ Tutto ciò che segue sui numeri di test è quindi **statico** (file e annotazion
 ### Toolchain e plugin
 
 | Componente | Versione locale | Upstream/main |
-|---|---|---|
+| --- | --- | --- |
 | Gradle (wrapper) | **9.9.3** | 9.7.1 |
 | AGP | **9.5.3** | 9.3.2 |
 | Kotlin | 2.2.10 | 2.2.10 |
@@ -115,7 +115,7 @@ Rischi dell'allineamento:
 Numeri esatti su 2.366 file Kotlin:
 
 | Metrica | Valore |
-|---|---|
+| --- | --- |
 | File Kotlin | 2.366 |
 | Righe Kotlin totali | ~286.500 |
 | Righe codice principale | 168.768 |
@@ -184,7 +184,7 @@ Per eseguirli servono: JDK 21 (toolchain del daemon), Android SDK con platform 3
 Tutte verificate senza Android SDK, su branch `docs/analisi-sdmaid`:
 
 | File | Modifica | Verifica |
-|---|---|---|
+| --- | --- | --- |
 | `gradle/wrapper/gradle-wrapper.properties` | Aggiunto `distributionSha256Sum=4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b` per gradle-9.9.3-bin.zip | Hash ufficiale da services.gradle.org; il wrapper ha scaricato la distribuzione con verifica attiva e `gradlew --version`/`help`/`projects` hanno avuto successo |
 | `README.md` | Requisito build corretto da "JDK 17" a "JDK 21" (toolchain daemon; target codice 17); link ad `ANALYSIS.md` | `gradle/gradle-daemon-jvm.properties` (`toolchainVersion=21`), CI `common-setup` usa JDK 21 |
 | `ARCHITECTURE.md` | Stessa correzione JDK (in inglese, lingua del file) | Come sopra |
@@ -220,23 +220,23 @@ Tutte verificate senza Android SDK, su branch `docs/analisi-sdmaid`:
 
 **P0/P1 — Fatibile ora (nessun SDK)**
 
-5. Decidere la politica `allowBackup`/`dataExtractionRules` (documentarla; l'implementazione va testata).
-6. Allineare le correzioni documentali upstream non-Jekyll (README, crediti) e passare le correzioni Jekyll all'owner di quel lavoro.
-7. Aggiungere `SPDX-License-Identifier` ai file nuovi (opzionale, diff ampio se massivo).
-8. Mantenere `distributionSha256Sum` e la wrapper-validation in CI (già presenti).
+1. Decidere la politica `allowBackup`/`dataExtractionRules` (documentarla; l'implementazione va testata).
+2. Allineare le correzioni documentali upstream non-Jekyll (README, crediti) e passare le correzioni Jekyll all'owner di quel lavoro.
+3. Aggiungere `SPDX-License-Identifier` ai file nuovi (opzionale, diff ampio se massivo).
+4. Mantenere `distributionSha256Sum` e la wrapper-validation in CI (già presenti).
 
 **P1 — Serve Android SDK**
 
-9. `dependencyUpdates` + scan vulnerabilità (OSV/dependency-check) e bump mirati.
-10. Triage di TODO/FIXME; riduzione di `!!` e dei catch vuoti con test a copertura.
-11. Misurare la copertura Kover reale e valutare una soglia globale oltre quella di `SharedResource`.
-12. Aggiungere `detekt`/`ktlint` (non presenti) se si vuole enforcement di stile.
+1. `dependencyUpdates` + scan vulnerabilità (OSV/dependency-check) e bump mirati.
+2. Triage di TODO/FIXME; riduzione di `!!` e dei catch vuoti con test a copertura.
+3. Misurare la copertura Kover reale e valutare una soglia globale oltre quella di `SharedResource`.
+4. Aggiungere `detekt`/`ktlint` (non presenti) se si vuole enforcement di stile.
 
 **P2 — Serve device/emulatore**
 
-13. Eseguire i 34 test strumentali e i test e2e (`app-e2e`).
-14. Verificare AppCleaner/AppControl sulle ROM reali (One UI, MIUI/ColorOS) coperte dai fix upstream.
-15. Screenshot test (16 file) e validazione delle risorse localizzate (79 locale).
+ 1. Eseguire i 34 test strumentali e i test e2e (`app-e2e`).
+ 2. Verificare AppCleaner/AppControl sulle ROM reali (One UI, MIUI/ColorOS) coperte dai fix upstream.
+ 3. Screenshot test (16 file) e validazione delle risorse localizzate (79 locale).
 
 ## Appendice: comandi di verifica principali
 

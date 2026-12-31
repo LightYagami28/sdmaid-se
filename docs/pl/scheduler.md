@@ -6,6 +6,7 @@ permalink: /pl/scheduler
 source_hash: 74e1452091eaf142
 ---
 # Harmonogram (Scheduler)
+
 {: #scheduler }
 
 Funkcja **Harmonogram** (Scheduler) w SD Maid 2 pozwala automatyzować zadania konserwacyjne w określonych odstępach czasu, dzięki czemu twoje urządzenie pozostaje zoptymalizowane bez ręcznego wysiłku. Obsługuje kilka narzędzi, takich jak **Sprzątanie aplikacji** (AppCleaner), **Wyszukiwanie pozostałości** (CorpseFinder) i **Sprzątanie systemu** (SystemCleaner), które można skonfigurować tak, aby uruchamiały się regularnie lub o określonych porach.
@@ -17,8 +18,8 @@ Funkcja **Harmonogram** (Scheduler) w SD Maid 2 pozwala automatyzować zadania k
 <img src="/assets/images/scheduler/overview-5.webp" width="150">
 <img src="/assets/images/scheduler/overview-6.webp" width="150">
 
-
 ## Jak skonfigurować harmonogram
+
 {: #how-to-set-up-a-schedule }
 
 1. Przejdź do **Ustawień** i wybierz **Harmonogram**.
@@ -28,6 +29,7 @@ Funkcja **Harmonogram** (Scheduler) w SD Maid 2 pozwala automatyzować zadania k
 5. Włącz harmonogram, przełączając przełącznik.
 
 ## Edytowanie lub usuwanie harmonogramów
+
 {: #editing-or-deleting-schedules }
 
 1. Przejdź do ustawień **Harmonogramu**, aby zarządzać harmonogramami.
@@ -36,6 +38,7 @@ Funkcja **Harmonogram** (Scheduler) w SD Maid 2 pozwala automatyzować zadania k
 Gdy harmonogram jest aktywny, SD Maid wykonuje wybrane zadania w określonych porach.
 
 ## Dodatkowe opcje
+
 {: #additional-options }
 
 W głównym menu ustawień, w `Ustawienia > Harmonogram`, znajduje się kilka dodatkowych opcji.
@@ -46,9 +49,11 @@ W głównym menu ustawień, w `Ustawienia > Harmonogram`, znajduje się kilka do
 - **Usługa ułatwień dostępu**: domyślnie harmonogram pomija funkcje oparte na usłudze ułatwień dostępu, ponieważ nie działają one, gdy urządzenie jest zablokowane. Jeśli to włączysz, nie wprowadzając żadnych innych zmian na urządzeniu, harmonogram nie zadziała. Dlatego, jeśli nie wiesz, co robisz, pozostaw to wyłączone. Przydaje się to tylko w nietypowych przypadkach, takich jak stale włączone urządzenie z Android TV.
 
 ## Rozwiązywanie problemów
+
 {: #troubleshooting }
 
-### Harmonogram się nie wykonuje 
+### Harmonogram się nie wykonuje
+
 {: #scheduler-is-not-executing }
 
 Rozróżnij sytuację, w której harmonogram w ogóle się nie uruchamia, od takiej, w której wykonane operacje nie dają oczekiwanych wyników. Historię wykonań możesz sprawdzić w [sekcji Historia](/pl/stats) SD Maid. Jeśli harmonogram się wykonał, ale zakończył niepowodzeniem, powinien być widoczny błąd.
@@ -56,6 +61,7 @@ Rozróżnij sytuację, w której harmonogram w ogóle się nie uruchamia, od tak
 Jeśli harmonogram w ogóle się nie uruchomił, możliwe, że system uniemożliwił uruchomienie SD Maid, aby oszczędzać baterię. Po aktywowaniu pierwszego harmonogramu powinien był pojawić się komunikat zatytułowany „Porada” z czynnością „Napraw”, proszący o wyłączenie optymalizacji baterii. Jeśli przypadkowo go odrzuciłeś, musisz ręcznie przejść do ustawień systemowych SD Maid i sprawdzić, czy system go „optymalizuje”.
 
 ### Usługa ułatwień dostępu
+
 {: #accessibility-service }
 Usuwanie oparte na ułatwieniach dostępu, np. usuwanie „niedostępnych elementów” przez Sprzątanie aplikacji, nie działa przez harmonogram. Gdy harmonogram się wykonuje, urządzenie jest zwykle zablokowane: tak jak ty nie możesz nic kliknąć na wyłączonym lub zablokowanym ekranie, tak samo nie może SD Maid.
 

@@ -34,6 +34,7 @@ The `QUERY_ALL_PACKAGES` permission allows SD Maid to retrieve the inventory of 
 Information about your installed apps is only processed locally on your device.
 
 Features that use this permission:
+
 * "CorpseFinder" can show you which files belong to uninstalled applications. To do this SD Maid needs to know which applications are currently installed.
 * "StorageAnalyzer" shows how much space different apps occupy on each of your storage devices (built-in, removable sdcard and mass storage devices). Results are divided into "app files", "user files" and "system data".
 SD Maid needs to know which apps you have installed to be able to interpret the results correctly.
@@ -57,7 +58,7 @@ MOTDs. A GitHub account is not required.
 The MOTD check is optional and can be disabled during onboarding or in the settings.
 
 GitHubs privacy policy can be found here:
-https://docs.github.com/site-policy/privacy-policies/github-privacy-statement
+<https://docs.github.com/site-policy/privacy-policies/github-privacy-statement>
 
 ## Update check
 
@@ -67,12 +68,12 @@ SD Maid sends HTTP requests to GitHub`s servers to retrieve the [latest release]
 The update check is optional and can be disabled during onboarding or in the settings.
 
 GitHubs privacy policy can be found here:
-https://docs.github.com/site-policy/privacy-policies/github-privacy-statement
+<https://docs.github.com/site-policy/privacy-policies/github-privacy-statement>
 
 ## Debug log
 
 The app has a debug log feature that can be used to assist troubleshooting efforts.
-This feature creates a log file that contains verbose output of what the app is doing. 
+This feature creates a log file that contains verbose output of what the app is doing.
 
 It is manually triggered by the user through an option in the app settings.
 The recorded log file can be shared through compatible apps (e.g. your email app) using the system's share dialog.

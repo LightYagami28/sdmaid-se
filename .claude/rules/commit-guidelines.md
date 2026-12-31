@@ -15,6 +15,7 @@
 ## Module Prefixes
 
 Use these prefixes to categorize commits and PR titles:
+
 - **AppCleaner**: App cache and junk cleaning functionality
 - **CorpseFinder**: Finding and removing data from uninstalled apps
 - **SystemCleaner**: System-wide file cleaning with configurable filters

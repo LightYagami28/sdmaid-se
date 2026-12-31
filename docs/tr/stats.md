@@ -6,6 +6,7 @@ permalink: /tr/stats
 source_hash: 8e6013d989f34f22
 ---
 # İstatistikler ve geçmiş
+
 {: #stats-and-history }
 
 SD Maid 2/SE, temizlikler sırasında silinen dosyaların miktarını ve boşaltılan toplam alanı kaydeder. Bu, kullanıcıların temizliklerinin etkisini zaman içinde izlemesini sağlar.
@@ -13,7 +14,8 @@ SD Maid 2/SE, temizlikler sırasında silinen dosyaların miktarını ve boşalt
 <img src="/assets/images/stats/overview-1.webp" width="150">
 <img src="/assets/images/stats/overview-2.webp" width="150">
 
-## Temel özellikler:
+## Temel özellikler
+
 {: #key-features }
 
 - **Silinen dosyalar ve boşaltılan alan**: SD Maid, her temizlik oturumu sırasında silinen toplam dosya sayısını ve boşaltılan depolama alanı miktarını kaydeder.

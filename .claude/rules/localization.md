@@ -17,6 +17,7 @@ paths:
 ## Accessing Strings
 
 ### UI Components
+
 ```kotlin
 getString(R.string.my_string)
 context.getString(R.string.my_string)

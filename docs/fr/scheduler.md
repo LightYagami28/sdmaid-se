@@ -6,6 +6,7 @@ permalink: /fr/scheduler
 source_hash: 74e1452091eaf142
 ---
 # Programmateur (Scheduler)
+
 {: #scheduler }
 
 La fonction **Programmateur** (Scheduler) de SD Maid 2 vous permet d’automatiser des tâches de maintenance à intervalles précis, pour que votre appareil reste optimisé sans effort manuel. Elle prend en charge plusieurs outils comme le **Nettoyeur d’applis** (AppCleaner), la **Recherche de cadavres** (CorpseFinder) et le **Nettoyeur système** (SystemCleaner), qui peuvent être configurés pour s’exécuter à intervalles réguliers ou à des heures précises.
@@ -17,8 +18,8 @@ La fonction **Programmateur** (Scheduler) de SD Maid 2 vous permet d’automatis
 <img src="/assets/images/scheduler/overview-5.webp" width="150">
 <img src="/assets/images/scheduler/overview-6.webp" width="150">
 
-
 ## Configurer une programmation
+
 {: #how-to-set-up-a-schedule }
 
 1. Ouvrez les **Paramètres** et sélectionnez **Programmateur**.
@@ -28,6 +29,7 @@ La fonction **Programmateur** (Scheduler) de SD Maid 2 vous permet d’automatis
 5. Activez la programmation à l’aide de l’interrupteur.
 
 ## Modifier ou supprimer des programmations
+
 {: #editing-or-deleting-schedules }
 
 1. Ouvrez les paramètres du **Programmateur** pour gérer vos programmations.
@@ -36,6 +38,7 @@ La fonction **Programmateur** (Scheduler) de SD Maid 2 vous permet d’automatis
 Une fois qu’une programmation est active, SD Maid exécute les tâches choisies aux moments indiqués.
 
 ## Options supplémentaires
+
 {: #additional-options }
 
 Quelques options supplémentaires se configurent dans le menu principal des paramètres : `Paramètres > Programmateur`.
@@ -46,9 +49,11 @@ Quelques options supplémentaires se configurent dans le menu principal des para
 - **Service d’accessibilité** : par défaut, le programmateur ignore les fonctions qui reposent sur le service d’accessibilité, car elles ne fonctionnent pas lorsque l’appareil est verrouillé. Si vous activez cette option sans rien changer d’autre sur votre appareil, le programmateur échouera. À moins de savoir ce que vous faites, laissez-la donc désactivée. Elle n’est utile que dans des cas particuliers, comme un appareil Android TV toujours allumé.
 
 ## Dépannage
+
 {: #troubleshooting }
 
-### Le programmateur ne s’exécute pas 
+### Le programmateur ne s’exécute pas
+
 {: #scheduler-is-not-executing }
 
 Faites la distinction entre un programmateur qui ne s’exécute pas du tout et des opérations exécutées qui ne donnent pas les résultats souhaités. Vous pouvez consulter l’historique des exécutions dans la [section Historique](/fr/stats) de SD Maid. Si le programmateur s’est exécuté mais a échoué, une erreur devrait y figurer.
@@ -56,6 +61,7 @@ Faites la distinction entre un programmateur qui ne s’exécute pas du tout et 
 Si le programmateur ne s’est pas exécuté du tout, il est possible que le système ait empêché SD Maid de démarrer pour économiser la batterie. Après avoir activé votre première programmation, vous auriez dû voir une invite intitulée « Conseil » avec une action « Corriger », vous demandant de désactiver les optimisations de batterie. Si vous avez fermé cette invite par erreur, vous devez ouvrir manuellement les paramètres système de SD Maid et vérifier si SD Maid est « optimisé » par le système.
 
 ### Service d’accessibilité
+
 {: #accessibility-service }
 Les suppressions basées sur l’accessibilité, par ex. la suppression des « éléments inaccessibles » par le Nettoyeur d’applis, ne fonctionnent pas via le programmateur. Lorsque le programmateur s’exécute, l’appareil est généralement verrouillé : de même que vous ne pouvez rien toucher sur un écran éteint ou verrouillé, SD Maid ne le peut pas non plus.
 

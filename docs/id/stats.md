@@ -6,6 +6,7 @@ permalink: /id/stats
 source_hash: 8e6013d989f34f22
 ---
 # Statistik dan Riwayat
+
 {: #stats-and-history }
 
 SD Maid 2/SE mencatat jumlah berkas yang dihapus dan total ruang yang dikosongkan selama pembersihan. Dengan begitu, pengguna dapat memantau dampak pembersihan mereka dari waktu ke waktu.
@@ -13,7 +14,8 @@ SD Maid 2/SE mencatat jumlah berkas yang dihapus dan total ruang yang dikosongka
 <img src="/assets/images/stats/overview-1.webp" width="150">
 <img src="/assets/images/stats/overview-2.webp" width="150">
 
-## Fitur Utama:
+## Fitur Utama
+
 {: #key-features }
 
 - **Berkas yang Dihapus dan Ruang yang Dikosongkan**: SD Maid mencatat total jumlah berkas yang dihapus dan besarnya ruang penyimpanan yang dikosongkan pada setiap sesi pembersihan.

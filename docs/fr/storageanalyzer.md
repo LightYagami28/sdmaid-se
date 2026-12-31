@@ -6,6 +6,7 @@ permalink: /fr/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Analyseur de mémoire (StorageAnalyzer)
+
 {: #storage-analyzer }
 
 L’Analyseur de mémoire (StorageAnalyzer) répond à la question « Qu’est-ce qui prend autant de place sur mon stockage ? »
@@ -13,6 +14,7 @@ L’Analyseur de mémoire (StorageAnalyzer) répond à la question « Qu’est-
 Il peut ressembler à un explorateur de fichiers, mais ce n’en est pas un. Tout est trié par taille, ce qui vous permet de suivre les éléments les plus volumineux jusqu’à ce qui remplit réellement votre stockage.
 
 ## Stockages
+
 {: #storages }
 
 Le premier écran affiche chaque stockage de votre appareil :
@@ -24,6 +26,7 @@ Le premier écran affiche chaque stockage de votre appareil :
 Chaque carte affiche l’espace libre et utilisé, ainsi que l’évolution du stockage au cours des 7 derniers jours, voir [Tendance de stockage](#storage-trend).
 
 ## Catégories
+
 {: #categories }
 
 Ouvrir un stockage lance son analyse et répartit l’espace utilisé en catégories :
@@ -36,6 +39,7 @@ Ouvrir un stockage lance son analyse et répartit l’espace utilisé en catégo
 Données système et Autres utilisateurs n’existent que pour la mémoire principale.
 
 ### Applis
+
 {: #apps }
 
 Les applis sont triées par taille et peuvent être recherchées par nom. Les applis système peuvent aussi être listées ici, avec leurs données. Pour les applis système sans mise à jour installée, le code intégré de l’appli compte comme Données système. Ouvrir une appli montre où va son espace :
@@ -48,6 +52,7 @@ Les applis sont triées par taille et peuvent être recherchées par nom. Les ap
 `Afficher les paramètres` ouvre la page des paramètres système de l’appli.
 
 ### Pourquoi les chiffres ne correspondent pas aux paramètres d’Android
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Les catégories de l’analyseur ne correspondent pas exactement à la répartition affichée dans les paramètres d’Android.
@@ -57,6 +62,7 @@ Les catégories de l’analyseur ne correspondent pas exactement à la répartit
 Sans les autorisations [Inventaire des applis](/fr/setup#app-inventory) et [Statistiques d’utilisation](/fr/setup#usage-statistics), les applis ne peuvent pas être mesurées. Leur espace apparaît alors comme Données système.
 
 ## Accès
+
 {: #access }
 
 Ce que l’analyseur peut voir dépend de l’accès dont dispose SD Maid :
@@ -70,6 +76,7 @@ Les éléments auxquels SD Maid ne peut pas accéder affichent `Aucun accès dir
 Les dossiers de plus de 100 000 éléments sont seulement totalisés et ne peuvent pas être parcourus.
 
 ## Actions
+
 {: #actions }
 
 Appuyez sur un fichier pour l’ouvrir dans une autre appli. Appuyez longuement sur des éléments pour les sélectionner, puis :
@@ -82,6 +89,7 @@ Appuyez sur un fichier pour l’ouvrir dans une autre appli. Appuyez longuement 
 Les Données système et le contenu des autres utilisateurs peuvent seulement être parcourus. Il n’est pas possible d’y supprimer quoi que ce soit.
 
 ## Tendance de stockage
+
 {: #storage-trend }
 
 SD Maid enregistre l’espace libre de vos stockages à quelques heures d’intervalle et après chaque nettoyage. `Tendance de stockage` l’affiche sous forme de graphique, avec des repères indiquant combien chaque nettoyage a libéré.
@@ -93,14 +101,17 @@ SD Maid enregistre l’espace libre de vos stockages à quelques heures d’inte
 Le graphique Tendance de stockage nécessite la mise à niveau. L’évolution sur 7 jours sur les cartes de stockage et le tableau de bord, ainsi que l’estimation des jours restants, sont gratuites.
 
 ## Paramètres
+
 {: #settings }
 
 ### Seuil de faible stockage
+
 {: #low-storage-threshold }
 
 Lorsque l’espace libre descend sous ce seuil, SD Maid considère que le stockage arrive à saturation. Par défaut `Automatique` : 5 % de la taille du stockage, 2 Go au maximum.
 
 ### Avertissement de faible espace
+
 {: #low-space-warning }
 
 Nécessite la mise à niveau. Avertit lorsque l’espace libre de votre mémoire principale atteint le seuil de faible stockage. Avec au moins 5 jours d’historique cohérent, il peut aussi avertir plus tôt : lorsque le stockage est en voie d’atteindre le seuil dans les 14 jours et que l’espace libre ne représente déjà plus que 20 % du stockage au maximum, plafonné à 25 Go. Désactivé par défaut.

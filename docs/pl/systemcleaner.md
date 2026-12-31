@@ -6,6 +6,7 @@ permalink: /pl/systemcleaner
 source_hash: 1ced6df9b00f1e05
 ---
 # Sprzątanie systemu (SystemCleaner)
+
 {: #system-cleaner }
 
 Sprzątanie systemu (SystemCleaner) to w zasadzie wyszukiwarka ogólnego przeznaczenia. Przeszukuje całą dostępną pamięć i porównuje znalezione pliki i foldery z zestawem filtrów.
@@ -15,15 +16,17 @@ W przeciwieństwie do innych narzędzi, takich jak Wyszukiwanie pozostałości (
 Każdy znaleziony plik przechodzi przez włączone filtry i zostaje przypisany do pierwszego pasującego filtra.
 
 ## Ustawienia
+
 {: #settings }
 
 ### Filtry ogólne
+
 {: #general-filters }
 
 Filtry ogólne przeszukują **wszystkie dostępne obszary pamięci** w poszukiwaniu określonych typów plików, które mogą pojawić się w dowolnym miejscu urządzenia.
 
 | Filtr | Opis |
-|--------|-------------|
+| -------- | ------------- |
 | **Puste foldery** | Puste foldery z całego urządzenia. Zagnieżdżone foldery mogą wymagać kilku przebiegów skanowania. |
 | **Zrzuty ekranu** | Zrzuty ekranu starsze niż konfigurowalny wiek, z wielu aplikacji i lokalizacji. |
 | **Pliki w koszu** | Pliki w koszach różnych aplikacji i lokalizacji, które są oznaczone do usunięcia, ale nie zostały jeszcze trwale usunięte. |
@@ -39,12 +42,13 @@ Filtry ogólne przeszukują **wszystkie dostępne obszary pamięci** w poszukiwa
 | **Pliki dzienników systemowych** | Pliki dzienników systemu i usług systemowych (np. `*.log`) w różnych lokalizacjach. |
 
 ### Filtry szczegółowe
+
 {: #specific-filters }
 
 Filtry szczegółowe obejmują **stałe, znane ścieżki** na urządzeniu, w których przechowywane są określone rodzaje danych.
 
 | Filtr | Opis |
-|--------|-------------|
+| -------- | ------------- |
 | **Pozostałość po awarii systemu** | Gdy procesy natywne ulegają awarii (np. gry), tworzone są tu pliki „tombstone”. |
 | **Statystyki użytkowania** | Pliki związane ze statystykami użytkowania aplikacji. |
 | **Błędy ANR** | Ślady zdarzeń „Application Not Responding” (aplikacja nie odpowiada). |
@@ -56,6 +60,7 @@ Filtry szczegółowe obejmują **stałe, znane ścieżki** na urządzeniu, w kt�
 | **Ostatnie zadania** | Dane związane z historią zadań w systemowym przełączniku zadań. |
 
 ### Filtry niestandardowe
+
 {: #custom-filters }
 
 Oprócz filtrów ogólnych dostarczanych przez aplikację możesz tworzyć filtry niestandardowe z własnymi kryteriami. Filtry niestandardowe można tworzyć w **Ustawienia > Sprzątanie systemu > Zarządzaj filtrami niestandardowymi**.
@@ -63,10 +68,11 @@ Oprócz filtrów ogólnych dostarczanych przez aplikację możesz tworzyć filtr
 > **Ostrzeżenie**: filtry niestandardowe mogą być ryzykowne. Zawsze sprawdzaj wyniki skanowania przed usunięciem!
 
 #### Dostępne kryteria
+
 {: #available-criteria }
 
 | Kryterium | Opis |
-|-----------|-------------|
+| ----------- | ------------- |
 | **Etykieta filtra** | Nazwa twojego filtra |
 | **Obszary danych** | Lokalizacje pamięci do przeskanowania (pozostaw puste, aby objąć wszystkie dostępne obszary) |
 | **Ograniczenia typu pliku** | Docelowe pliki, foldery lub dowiązania symboliczne (pozostaw puste, aby objąć wszystkie) |
@@ -80,20 +86,22 @@ Oprócz filtrów ogólnych dostarczanych przez aplikację możesz tworzyć filtr
 | **Path Regex** (wyrażenie regularne ścieżki) | Zaawansowane: wyrażenia regularne do dopasowywania ścieżek |
 
 #### Tryby kryteriów ścieżki
+
 {: #path-criteria-modes }
 
 | Tryb | Opis | Przykład |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Zaczyna się od** | Ścieżka zaczyna się od słowa kluczowego | `Downloads/temp` pasuje do `/sdcard/Downloads/temp/file.txt` |
 | **Zawiera** | Ścieżka zawiera słowo kluczowe | `cache` pasuje do `/sdcard/app/cache/data.bin` |
 | **Kończy się na** | Ścieżka kończy się słowem kluczowym | `backup/old` pasuje do `/sdcard/backup/old` |
 | **Równa się** | Ścieżka dokładnie odpowiada słowu kluczowemu | `Download/temp` pasuje tylko do tej dokładnej ścieżki |
 
 #### Tryby kryteriów nazwy
+
 {: #name-criteria-modes }
 
 | Tryb | Opis | Przykład |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Zaczyna się od** | Nazwa pliku zaczyna się od słowa kluczowego | `temp_` pasuje do `temp_file.txt` |
 | **Zawiera** | Nazwa pliku zawiera słowo kluczowe | `.bak` pasuje do `document.bak.old` |
 | **Kończy się na** | Nazwa pliku kończy się słowem kluczowym | `.tmp` pasuje do `cache.tmp` |
@@ -102,12 +110,13 @@ Oprócz filtrów ogólnych dostarczanych przez aplikację możesz tworzyć filtr
 Domyślnie wszystkie dopasowania są **niezależne od wielkości liter**.
 
 #### Obszary danych
+
 {: #data-areas }
 
 Popularne obszary, które możesz wskazać:
 
 | Obszar | Opis |
-|------|-------------|
+| ------ | ------------- |
 | **SDCARD** | Pamięć podstawowa (wewnętrzna lub karta SD) |
 | **PUBLIC_MEDIA** | Foldery multimediów (DCIM, Pictures, Music itp.) |
 | **PUBLIC_DATA** | Współdzielone dane aplikacji |
@@ -116,6 +125,7 @@ Popularne obszary, które możesz wskazać:
 | **PORTABLE** | Pamięć wymienna (USB/microSD) |
 
 #### Wskazówki
+
 {: #tips }
 
 - **Wydajność**: określaj tylko niezbędne kryteria. Zbyt wiele wzorców regex spowalnia skanowanie.
@@ -125,6 +135,7 @@ Popularne obszary, które możesz wskazać:
 - **Import/eksport**: filtry można eksportować i udostępniać innym użytkownikom.
 
 #### Przestarzałe opcje
+
 {: #deprecated-options }
 
 Opcja `rootOnly` z SD Maid 1 **nie jest już dostępna**. Zamiast niej używaj **Obszarów danych**, aby określić, które lokalizacje pamięci są skanowane.

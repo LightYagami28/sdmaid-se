@@ -6,6 +6,7 @@ permalink: /it/translation
 source_hash: 2d81db0b448d96f7
 ---
 # Traduzioni
+
 {: #translations }
 
 Le traduzioni sono gestite tramite Crowdin:
@@ -14,6 +15,7 @@ Le traduzioni sono gestite tramite Crowdin:
 Le traduzioni vengono scaricate regolarmente prima della pubblicazione di nuovi aggiornamenti dell'app. Le stringhe completate su Crowdin verranno incluse automaticamente nelle versioni successive.
 
 ## Domande e problemi
+
 {: #questions--issues }
 
 Se hai domande o trovi problemi, commenta direttamente la stringa interessata su Crowdin.  
@@ -22,6 +24,7 @@ I commenti alle stringhe forniscono contesto e rendono più facile risolvere rap
 Usa le issue su GitHub solo per problemi di traduzione generali, non per singole stringhe.
 
 ## Errori comuni
+
 {: #common-pitfalls }
 
 **I segnaposto devono restare invariati**
@@ -29,6 +32,7 @@ Usa le issue su GitHub solo per problemi di traduzione generali, non per singole
 Non tradurre né riordinare i segnaposto.
 
 Esempi:
+
 - `%s`, `%d`, `%1$s`
 - `{0}`, `{name}`
 - `$value`
@@ -44,6 +48,7 @@ Sbagliato:
 Mantieni le sequenze di escape esattamente come sono.
 
 Esempi:
+
 - `\n` = a capo
 - `\t` = tabulazione
 - `\"` = virgolette all'interno della stringa
@@ -63,21 +68,24 @@ Non unirle in un'unica frase, a meno che le linee guida della lingua non lo dica
 **Formattazione e markup**
 
 Non danneggiare:
+
 - tag HTML (`<b>`, `<i>`, `<br>`)
 - marcatori Markdown
 - formattazione Android (`%1$s`, `&lt;`, `&amp;`)
 
 ## Lingue
+
 {: #languages }
 
 Alcune lingue richiedono scelte specifiche di terminologia, formattazione o tono. Prima di tradurre, consulta le linee guida specifiche per lingua in questo wiki per mantenere coerenti terminologia e stile. Se non esistono ancora linee guida, i collaboratori possono proporne una.
 
 ### Francese
+
 {: #french }
 
-Coordinamento: 
+Coordinamento:
 
-* Alain-Olivier ([Github](https://github.com/AO-LocLab), [Crowdin](https://crowdin.com/profile/yahoe-001))
+- Alain-Olivier ([Github](https://github.com/AO-LocLab), [Crowdin](https://crowdin.com/profile/yahoe-001))
 
 Linee guida:
-* [PDF di riferimento](https://github.com/user-attachments/files/25190189/Directives.generales.de.traduction.en.Francais.pdf)
+- [PDF di riferimento](https://github.com/user-attachments/files/25190189/Directives.generales.de.traduction.en.Francais.pdf)

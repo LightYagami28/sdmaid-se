@@ -6,6 +6,7 @@ permalink: /fr/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Bugs
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ Dans tous les cas, vérifiez que vous disposez de la dernière mise à jour : l
 Si le bug n’est pas corrigé, signalez-le :grin:.
 
 ## Signaler un bug
+
 {: #reporting-a-bug }
 
 Créez un ticket sur GitHub :
@@ -30,20 +32,22 @@ Créez un ticket sur GitHub :
 * Décrivez ce que vous attendiez et ce qui s’est réellement passé
 * Listez les étapes qu’une autre personne devrait suivre pour reproduire le problème
 * Décrivez votre configuration
-    * Votre type d’appareil (par ex. Pixel 5)
-    * La version d’Android (par ex. Android 13.1)
-    * Si votre appareil est rooté, la version de Magisk
+  * Votre type d’appareil (par ex. Pixel 5)
+  * La version d’Android (par ex. Android 13.1)
+  * Si votre appareil est rooté, la version de Magisk
 
-Joignez un [journal de débogage](#debug-log) si vous pouvez reproduire le problème. 
+Joignez un [journal de débogage](#debug-log) si vous pouvez reproduire le problème.
 
 Astuce : vous pouvez [appuyer longuement sur l’entrée « Journal des changements »](https://github.com/d4rken-org/sdmaid-se/pull/940) dans les paramètres de SD Maid pour copier la version dans votre presse-papiers.
 
 ## Journal de débogage
+
 {: #debug-log }
 
 Un journal de débogage est un enregistrement des actions de SD Maid. Vous lancez l’enregistrement, reproduisez le problème, puis l’arrêtez, et vous pouvez alors partager un fichier zip contenant un compte rendu chronologique de ce que SD Maid a fait.
 
 Pour lancer l’enregistrement d’un journal de débogage :
+
 * Ouvrez les paramètres de SD Maid en appuyant sur l’icône des paramètres en bas à droite du tableau de bord
 * Trouvez l’entrée `Assistance` dans la liste des paramètres
 * Appuyez sur `Enregistrer le journal de débogage` sur l’écran d’assistance, puis de nouveau sur `Enregistrer le journal de débogage` dans la boîte de dialogue

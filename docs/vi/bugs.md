@@ -6,6 +6,7 @@ permalink: /vi/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Lỗi
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ Trong mọi trường hợp, hãy kiểm tra xem bạn đang dùng bản cập n
 Nếu lỗi chưa được sửa, hãy báo cáo nó :grin:.
 
 ## Báo cáo lỗi
+
 {: #reporting-a-bug }
 
 Tạo một issue trên GitHub:
@@ -30,20 +32,22 @@ Tạo một issue trên GitHub:
 * Mô tả điều bạn mong đợi và điều thực sự đã xảy ra
 * Liệt kê các bước mà người khác cần làm để tái hiện sự cố
 * Mô tả thiết lập của bạn
-    * Loại thiết bị của bạn (ví dụ: Pixel 5)
-    * Phiên bản Android (ví dụ: Android 13.1)
-    * Nếu thiết bị đã root, phiên bản Magisk
+  * Loại thiết bị của bạn (ví dụ: Pixel 5)
+  * Phiên bản Android (ví dụ: Android 13.1)
+  * Nếu thiết bị đã root, phiên bản Magisk
 
-Hãy đính kèm một [nhật ký gỡ lỗi](#debug-log) nếu bạn có thể tái hiện sự cố. 
+Hãy đính kèm một [nhật ký gỡ lỗi](#debug-log) nếu bạn có thể tái hiện sự cố.
 
 Mẹo: Bạn có thể [nhấn giữ mục "Nhật ký thay đổi"](https://github.com/d4rken-org/sdmaid-se/pull/940) trong phần cài đặt của SD Maid để sao chép phiên bản vào bộ nhớ tạm.
 
 ## Nhật ký gỡ lỗi
+
 {: #debug-log }
 
 Nhật ký gỡ lỗi là bản ghi lại các hoạt động của SD Maid. Bạn bắt đầu ghi, tái hiện sự cố, sau đó dừng ghi và có thể chia sẻ một tệp zip chứa diễn biến theo thứ tự thời gian những gì SD Maid đã làm.
 
 Để bắt đầu ghi nhật ký gỡ lỗi:
+
 * Vào phần cài đặt của SD Maid bằng cách nhấn biểu tượng cài đặt ở góc dưới bên phải của bảng điều khiển
 * Tìm mục `Hỗ trợ` trong danh sách cài đặt
 * Nhấn `Ghi nhật ký gỡ lỗi` trên màn hình hỗ trợ, rồi nhấn `Ghi nhật ký gỡ lỗi` một lần nữa trong hộp thoại

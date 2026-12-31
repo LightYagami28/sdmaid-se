@@ -6,11 +6,13 @@ permalink: /tr/tutorial
 source_hash: 3b930340b3505fa4
 ---
 # SD Maid 2/SE için hızlı başlangıç eğitimi
+
 {: #quick-start-tutorial-for-sd-maid-2se }
 
 SD Maid 2/SE'ye hoş geldiniz! Başlamak için şu basit adımları izleyin:
 
 ## 1. **Yükleyin ve kurulumu tamamlayın**
+
 {: id="1-install-and-complete-setup" }
 
 - SD Maid 2/SE'yi indirip yükleyin.
@@ -19,12 +21,14 @@ SD Maid 2/SE'ye hoş geldiniz! Başlamak için şu basit adımları izleyin:
   - Tercihlerinize göre isteğe bağlı özellikleri etkinleştirmek gibi ek kurulum adımlarını tamamlayın (ör. Erişilebilirlik hizmeti, zamanlama seçenekleri).
 
 ## 2. **Bir tarama çalıştırın**
+
 {: id="2-run-a-quick-access-scan" }
 
 - Kurulum tamamlandıktan sonra sistem genelinde bir tarama başlatmak için kontrol panelinin alt çubuğunun ortasındaki yuvarlak tarama düğmesine (büyüteç simgesi) dokunun.
 - SD Maid cihazınızı gereksiz dosyalar, uygulamalardan kalan veriler, sistem önbellekleri ve diğer gereksiz dosyalar için tarar.
 
 ## 3. **Sonuçları inceleyin**
+
 {: id="3-review-the-results" }
 
 - Taramadan sonra SD Maid bulguları kategorilere ayırır:
@@ -35,11 +39,13 @@ SD Maid 2/SE'ye hoş geldiniz! Başlamak için şu basit adımları izleyin:
   Ayrıntıları incelemek için her bölüme dokunun ve saklamak istediğiniz dosyaları hariç tutun.
 
 ## 4. **Cihazınızı toparlayın**
+
 {: id="4-tidy-your-device" }
 
 - Sonuçları inceledikten sonra algılanan gereksiz dosyaları kaldırmak için **Sil** düğmesine dokunun.
 
 ## 5. **Zamanlayıcıyı kurun (isteğe bağlı)**
+
 {: id="5-set-up-the-scheduler-optional" }
 
 - Düzenli taramaları otomatikleştirmek için **Zamanlayıcı**'yı (Scheduler) kullanın.

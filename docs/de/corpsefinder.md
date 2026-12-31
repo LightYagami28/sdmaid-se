@@ -6,12 +6,13 @@ permalink: /de/corpsefinder
 source_hash: 9e16286f0fda1dc8
 ---
 # Leichenfinder (CorpseFinder)
+
 {: #corpse-finder }
 
 Das Werkzeug Leichenfinder (`CorpseFinder`) findet Dateien, die zu Apps gehören, die nicht mehr installiert sind.
 
-
 ## Risikostufe
+
 {: #risklevel }
 
 Standardmäßig sind alle Optionen der Risikostufe ausgeschaltet. Aktiviere sie nur, wenn du weißt, was du tust, und prüfe vor dem Löschen zuerst die Ergebnisse.
@@ -19,23 +20,26 @@ Wenn du eine Option der Risikostufe aktivierst, steigt die Wahrscheinlichkeit, d
 
 Risikostufen betreffen vor allem Whitelist-Orte, etwa das Stammverzeichnis deines öffentlichen Speichers (`/storage/emulated/0`). Solche Orte haben kein gemeinsames Namensmuster, und SD Maid kann den Besitzer nur über eine manuell gepflegte Datenbank bestimmen.
 
-
 ### Erwünschte Reste einbeziehen
+
 {: #include-desirable-remnants }
 
 Erwünschte Reste sind Dateien mit bekanntem Besitzer, der nicht installiert ist, die SD Maid intern aber als `KEEPER` markiert. Meist sind das vom Nutzer erstellte Dateien, z. B. Fotos, die du aufgenommen hast.
 
 ### Gebräuchliche Namen einbeziehen
+
 {: #include-common-names }
 
-Manche Apps verwenden einfach sehr gebräuchliche Namen. Es gibt vermutlich Hunderte von Notiz-Apps, die einen Ordner `/sdcard/Notes` anlegen, um darin Daten zu speichern. SD Maid kennt vielleicht eine dieser Apps, und sie ist nicht auf deinem Handy installiert, aber SD Maid kann nicht sicher sein, dass nicht noch eine andere App auf deinem Handy diesen Ordner nutzt, von der SD Maid nicht weiß, dass sie diesen Ordner ebenfalls verwendet. 
+Manche Apps verwenden einfach sehr gebräuchliche Namen. Es gibt vermutlich Hunderte von Notiz-Apps, die einen Ordner `/sdcard/Notes` anlegen, um darin Daten zu speichern. SD Maid kennt vielleicht eine dieser Apps, und sie ist nicht auf deinem Handy installiert, aber SD Maid kann nicht sicher sein, dass nicht noch eine andere App auf deinem Handy diesen Ordner nutzt, von der SD Maid nicht weiß, dass sie diesen Ordner ebenfalls verwendet.
 
 ## Filter
+
 {: #filter }
 
 Jeder Filter ist für einen bestimmten Datenbereich zuständig. Wenn du einen Filter aktivierst, durchsucht der Leichenfinder diesen zusätzlichen Bereich.
 
 ### SD-Karte
+
 {: #sdcard }
 
 * Meist der Ort, an dem der Nutzer Dateien ablegt
@@ -51,10 +55,11 @@ Beispiele:
 ```
 
 ### Öffentliche Medien
+
 {: #public-media }
 
 * Speichert öffentliche App-Medien, z. B. über WhatsApp empfangene Medien. Ordner sind nach den Paketnamen der Apps benannt.
-* Unterverzeichnis des öffentlichen Speichers mit besonderer Bedeutung für das Betriebssystem. 
+* Unterverzeichnis des öffentlichen Speichers mit besonderer Bedeutung für das Betriebssystem.
 
 Beispiele:
 
@@ -65,6 +70,7 @@ Beispiele:
 ```
 
 ### Öffentliche App-Daten
+
 {: #public-app-data }
 
 * Zusätzliche Dateien von Apps.
@@ -80,6 +86,7 @@ Beispiele:
 ```
 
 ### OBB Ressourcen
+
 {: #obb-resources }
 
 * Meist zusätzliche Ressourcendateien für Spiele.
@@ -95,6 +102,7 @@ Beispiele:
 ```
 
 ### Private App-Daten
+
 {: #private-app-data }
 
 * Ordner und Dateien sind nach den Paketnamen der Apps benannt.
@@ -107,6 +115,7 @@ Beispiele:
 ```
 
 ### Dalvik Cache
+
 {: #dalvik-cache }
 
 * Speichert optimierte Versionen des App-Codes für eine schnellere Ausführung.
@@ -121,6 +130,7 @@ Beispiele:
 ```
 
 ### App-Bibliotheken
+
 {: #app-libraries }
 
 * Enthält native Bibliotheken, die Apps verwenden, etwa `.so`-Dateien.
@@ -135,6 +145,7 @@ Beispiele:
 ```
 
 ### App-Quellen
+
 {: #app-sources }
 
 * Bezeichnet die APK-Dateien, die als Quellcode der Apps dienen.
@@ -149,6 +160,7 @@ Beispiele:
 ```
 
 ### Private App-Quellen
+
 {: #private-app-sources }
 
 * Ähnlich wie App-Quellen, aber für mehr Sicherheit in geschützten Verzeichnissen gespeichert.

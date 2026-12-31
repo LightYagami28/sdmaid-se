@@ -5,6 +5,7 @@ translation_key: bugs
 permalink: /bugs
 ---
 # Bugs
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -21,6 +22,7 @@ In any case check that you are on the latest update, the bug might already be fi
 If the bug isn't fixed, then report it :grin:.
 
 ## Reporting a bug
+
 {: #reporting-a-bug }
 
 Create an issue ticket on GitHub:
@@ -29,20 +31,22 @@ Create an issue ticket on GitHub:
 * Describe what you expected and what actually happened
 * List the steps that someone else would have to take to reproduce the issue
 * Describe your setup
-    * Your device type (e.g. Pixel 5)
-    * Android version (e.g. Android 13.1)
-    * If you are rooted, the Magisk version
+  * Your device type (e.g. Pixel 5)
+  * Android version (e.g. Android 13.1)
+  * If you are rooted, the Magisk version
 
-Include a [debug log](#debug-log) if you can reproduce the issue. 
+Include a [debug log](#debug-log) if you can reproduce the issue.
 
 Hint: You can [long press the "Changelog" entry](https://github.com/d4rken-org/sdmaid-se/pull/940) in SD Maid's settings to copy the version to your clipboard.
 
 ## Debug log
+
 {: #debug-log }
 
 A debug log is a recording of SD Maid's action. You start the recording, reproduce the issue, then stop it and can share a zip file with a chronological account of what SD Maid did.
 
 To start recording a debug log:
+
 * Go to settings in SD Maid by pressing the settings icon in the bottom right of the dashboard
 * Find the `Support` entry in the settings list
 * Tap `Record debug log` on the support screen, then `Record debug log` again in the dialog

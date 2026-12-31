@@ -6,6 +6,7 @@ permalink: /fr/stats
 source_hash: 8e6013d989f34f22
 ---
 # Statistiques et historique
+
 {: #stats-and-history }
 
 SD Maid 2/SE comptabilise le nombre de fichiers supprimés et l’espace total libéré lors des nettoyages. Vous pouvez ainsi suivre l’effet de vos nettoyages au fil du temps.
@@ -13,7 +14,8 @@ SD Maid 2/SE comptabilise le nombre de fichiers supprimés et l’espace total l
 <img src="/assets/images/stats/overview-1.webp" width="150">
 <img src="/assets/images/stats/overview-2.webp" width="150">
 
-## Fonctionnalités principales :
+## Fonctionnalités principales
+
 {: #key-features }
 
 - **Fichiers supprimés et espace libéré** : SD Maid enregistre le nombre total de fichiers supprimés et la quantité d’espace de stockage libérée lors de chaque nettoyage.

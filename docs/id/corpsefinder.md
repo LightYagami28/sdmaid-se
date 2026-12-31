@@ -6,12 +6,13 @@ permalink: /id/corpsefinder
 source_hash: 9e16286f0fda1dc8
 ---
 # PencariMayat (Corpse Finder)
+
 {: #corpse-finder }
 
 Alat `PencariMayat` (CorpseFinder) menemukan berkas milik aplikasi yang sudah tidak terpasang.
 
-
 ## Tingkat risiko
+
 {: #risklevel }
 
 Secara bawaan, semua opsi tingkat risiko nonaktif. Aktifkan hanya jika Anda tahu apa yang Anda lakukan, dan periksa hasilnya terlebih dahulu sebelum menghapus apa pun.
@@ -19,23 +20,26 @@ Mengaktifkan opsi tingkat risiko meningkatkan kemungkinan terhapusnya berkas yan
 
 Tingkat risiko sebagian besar berlaku untuk lokasi daftar putih, seperti akar penyimpanan publik Anda (`/storage/emulated/0`). Lokasi seperti ini tidak memiliki pola penamaan yang umum, dan SD Maid hanya dapat menentukan kepemilikan melalui basis data yang dikelola secara manual.
 
-
 ### Sertakan sisa-sisa yang diinginkan
+
 {: #include-desirable-remnants }
 
 Sisa-sisa yang diinginkan adalah berkas dengan pemilik yang dikenal dan tidak terpasang, tetapi ditandai secara internal oleh SD Maid sebagai `KEEPER`. Biasanya ini adalah berkas buatan pengguna, mis. foto yang Anda ambil.
 
 ### Sertakan nama umum
+
 {: #include-common-names }
 
-Beberapa aplikasi menggunakan nama yang sangat umum. Mungkin ada ratusan aplikasi pencatat yang membuat folder `/sdcard/Notes` untuk menyimpan data. SD Maid mungkin mengenal salah satu aplikasi tersebut dan aplikasi itu tidak terpasang di ponsel Anda, tetapi SD Maid tidak dapat memastikan bahwa tidak ada aplikasi lain di ponsel Anda yang masih menggunakan folder tersebut, sementara SD Maid tidak tahu bahwa aplikasi lain itu juga menggunakannya. 
+Beberapa aplikasi menggunakan nama yang sangat umum. Mungkin ada ratusan aplikasi pencatat yang membuat folder `/sdcard/Notes` untuk menyimpan data. SD Maid mungkin mengenal salah satu aplikasi tersebut dan aplikasi itu tidak terpasang di ponsel Anda, tetapi SD Maid tidak dapat memastikan bahwa tidak ada aplikasi lain di ponsel Anda yang masih menggunakan folder tersebut, sementara SD Maid tidak tahu bahwa aplikasi lain itu juga menggunakannya.
 
 ## Filter
+
 {: #filter }
 
 Setiap filter bertanggung jawab atas area data tertentu. Dengan mengaktifkan sebuah filter, PencariMayat akan mencari di area tambahan tersebut.
 
 ### Kartu SD
+
 {: #sdcard }
 
 * Biasanya tempat pengguna meletakkan berkas
@@ -51,10 +55,11 @@ Contoh:
 ```
 
 ### Media umum
+
 {: #public-media }
 
 * Menyimpan media publik aplikasi, mis. media yang diterima melalui WhatsApp. Folder dinamai sesuai nama paket aplikasi.
-* Sub-direktori penyimpanan publik yang memiliki arti khusus bagi sistem operasi. 
+* Sub-direktori penyimpanan publik yang memiliki arti khusus bagi sistem operasi.
 
 Contoh:
 
@@ -65,6 +70,7 @@ Contoh:
 ```
 
 ### Data aplikasi umum
+
 {: #public-app-data }
 
 * Berkas tambahan aplikasi.
@@ -80,6 +86,7 @@ Contoh:
 ```
 
 ### Sumber OBB
+
 {: #obb-resources }
 
 * Biasanya berkas sumber daya tambahan untuk game.
@@ -95,6 +102,7 @@ Contoh:
 ```
 
 ### Data aplikasi pribadi
+
 {: #private-app-data }
 
 * Folder & berkas dinamai sesuai nama paket aplikasi.
@@ -107,6 +115,7 @@ Contoh:
 ```
 
 ### Dalvik cache
+
 {: #dalvik-cache }
 
 * Menyimpan versi kode aplikasi yang dioptimalkan agar eksekusi lebih cepat.
@@ -121,6 +130,7 @@ Contoh:
 ```
 
 ### Pustaka aplikasi
+
 {: #app-libraries }
 
 * Berisi pustaka native yang digunakan aplikasi, seperti berkas `.so`.
@@ -135,6 +145,7 @@ Contoh:
 ```
 
 ### Sumber aplikasi
+
 {: #app-sources }
 
 * Merujuk pada berkas APK yang menjadi kode sumber aplikasi.
@@ -149,6 +160,7 @@ Contoh:
 ```
 
 ### Sumber privat aplikasi
+
 {: #private-app-sources }
 
 * Mirip dengan sumber aplikasi, tetapi disimpan di direktori yang dilindungi untuk keamanan yang lebih baik.

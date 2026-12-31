@@ -6,6 +6,7 @@ permalink: /vi/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Phân tích bộ nhớ (StorageAnalyzer)
+
 {: #storage-analyzer }
 
 Phân tích bộ nhớ (StorageAnalyzer) trả lời câu hỏi "Cái gì đang chiếm nhiều dung lượng như vậy trên bộ nhớ của tôi?"
@@ -13,6 +14,7 @@ Phân tích bộ nhớ (StorageAnalyzer) trả lời câu hỏi "Cái gì đang 
 Nó có thể trông giống một trình duyệt tệp, nhưng nó không phải là trình duyệt tệp. Mọi thứ đều được sắp xếp theo dung lượng, nên bạn có thể lần theo các mục lớn nhất để tìm ra thứ thực sự đang làm đầy bộ nhớ của mình.
 
 ## Bộ nhớ
+
 {: #storages }
 
 Màn hình đầu tiên hiển thị từng bộ nhớ trên thiết bị của bạn:
@@ -24,6 +26,7 @@ Màn hình đầu tiên hiển thị từng bộ nhớ trên thiết bị của 
 Mỗi thẻ hiển thị dung lượng trống và đã dùng, cùng mức thay đổi của bộ nhớ trong 7 ngày qua, xem [Xu hướng bộ nhớ](#storage-trend).
 
 ## Danh mục
+
 {: #categories }
 
 Mở một bộ nhớ sẽ quét nó và chia dung lượng đã dùng thành các danh mục:
@@ -36,6 +39,7 @@ Mở một bộ nhớ sẽ quét nó và chia dung lượng đã dùng thành c�
 Dữ liệu hệ thống và Người dùng khác chỉ có ở bộ nhớ chính.
 
 ### Ứng dụng
+
 {: #apps }
 
 Các ứng dụng được sắp xếp theo dung lượng và có thể tìm kiếm theo tên. Ứng dụng hệ thống cũng có thể được liệt kê ở đây, kèm theo dữ liệu của chúng. Với các ứng dụng hệ thống chưa cài bản cập nhật, mã ứng dụng tích hợp sẵn được tính vào Dữ liệu hệ thống. Mở một ứng dụng sẽ cho thấy dung lượng của nó được dùng vào đâu:
@@ -48,6 +52,7 @@ Các ứng dụng được sắp xếp theo dung lượng và có thể tìm ki�
 `Hiển thị cài đặt` mở trang cài đặt hệ thống của ứng dụng.
 
 ### Vì sao các con số không khớp với phần cài đặt của Android
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Các danh mục của Phân tích bộ nhớ sẽ không khớp chính xác với cách phân chia trong phần cài đặt của Android.
@@ -57,6 +62,7 @@ Các danh mục của Phân tích bộ nhớ sẽ không khớp chính xác vớ
 Nếu không có quyền [Khoảng không quảng cáo ứng dụng (App inventory)](/vi/setup#app-inventory) và [Thống kê sử dụng](/vi/setup#usage-statistics), các ứng dụng không thể được đo. Khi đó dung lượng của chúng sẽ hiển thị là Dữ liệu hệ thống.
 
 ## Quyền truy cập
+
 {: #access }
 
 Những gì Phân tích bộ nhớ có thể thấy phụ thuộc vào quyền truy cập mà SD Maid có:
@@ -70,6 +76,7 @@ Các mục SD Maid không thể truy cập sẽ hiển thị `Không có quyền
 Các thư mục có hơn 100.000 mục chỉ được tính tổng và không thể duyệt.
 
 ## Thao tác
+
 {: #actions }
 
 Nhấn vào một tệp để mở nó trong ứng dụng khác. Nhấn giữ các mục để chọn chúng, rồi:
@@ -82,6 +89,7 @@ Nhấn vào một tệp để mở nó trong ứng dụng khác. Nhấn giữ c�
 Dữ liệu hệ thống và nội dung của người dùng khác chỉ có thể được duyệt. Không thể xóa ở đó.
 
 ## Xu hướng bộ nhớ
+
 {: #storage-trend }
 
 SD Maid ghi lại dung lượng trống của các bộ nhớ vài giờ một lần và sau mỗi lần dọn dẹp. `Xu hướng bộ nhớ` hiển thị dữ liệu này dưới dạng biểu đồ, với các điểm đánh dấu cho biết mỗi lần dọn dẹp đã giải phóng bao nhiêu.
@@ -93,14 +101,17 @@ SD Maid ghi lại dung lượng trống của các bộ nhớ vài giờ một l
 Biểu đồ Xu hướng bộ nhớ cần bản nâng cấp. Mức thay đổi 7 ngày trên các thẻ bộ nhớ và bảng điều khiển, cùng ước tính số ngày còn lại, là miễn phí.
 
 ## Cài đặt
+
 {: #settings }
 
 ### Ngưỡng bộ nhớ thấp
+
 {: #low-storage-threshold }
 
 Khi dung lượng trống giảm xuống dưới mức này, SD Maid coi bộ nhớ là sắp hết. Mặc định là `Tự động`: 5% dung lượng bộ nhớ, tối đa 2 GB.
 
 ### Cảnh báo bộ nhớ thấp
+
 {: #low-space-warning }
 
 Cần bản nâng cấp. Cảnh báo khi dung lượng trống trên bộ nhớ chính đạt đến ngưỡng bộ nhớ thấp. Khi có ít nhất 5 ngày lịch sử liên tục, tính năng này cũng có thể cảnh báo sớm hơn: khi bộ nhớ đang có xu hướng chạm ngưỡng trong vòng 14 ngày và dung lượng trống đã còn tối đa 20% dung lượng bộ nhớ, giới hạn ở mức 25 GB. Mặc định tắt.

@@ -6,6 +6,7 @@ permalink: /pl/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Analiza pamięci (StorageAnalyzer)
+
 {: #storage-analyzer }
 
 Analiza pamięci (StorageAnalyzer) odpowiada na pytanie „Co zajmuje tyle miejsca w mojej pamięci?”
@@ -13,6 +14,7 @@ Analiza pamięci (StorageAnalyzer) odpowiada na pytanie „Co zajmuje tyle miejs
 Może wyglądać jak przeglądarka plików, ale nią nie jest. Wszystko jest posortowane według rozmiaru, więc możesz podążać za największymi elementami aż do tego, co faktycznie zapełnia twoją pamięć.
 
 ## Pamięci
+
 {: #storages }
 
 Pierwszy ekran pokazuje każdą pamięć twojego urządzenia:
@@ -24,6 +26,7 @@ Pierwszy ekran pokazuje każdą pamięć twojego urządzenia:
 Każda karta pokazuje wolne i zajęte miejsce oraz to, jak bardzo pamięć zmieniła się w ciągu ostatnich 7 dni, zobacz [Trend pamięci](#storage-trend).
 
 ## Kategorie
+
 {: #categories }
 
 Otwarcie pamięci uruchamia jej skanowanie i dzieli zajęte miejsce na kategorie:
@@ -36,6 +39,7 @@ Otwarcie pamięci uruchamia jej skanowanie i dzieli zajęte miejsce na kategorie
 Dane systemowe i Inni użytkownicy istnieją tylko dla pamięci podstawowej.
 
 ### Aplikacje
+
 {: #apps }
 
 Aplikacje są posortowane według rozmiaru i można je wyszukiwać po nazwie. Mogą tu też być wyświetlane aplikacje systemowe, wraz z ich danymi. W przypadku aplikacji systemowych bez zainstalowanej aktualizacji wbudowany kod aplikacji jest liczony jako Dane systemowe. Otwarcie aplikacji pokazuje, na co idzie jej miejsce:
@@ -48,6 +52,7 @@ Aplikacje są posortowane według rozmiaru i można je wyszukiwać po nazwie. Mo
 `Pokaż ustawienia` otwiera stronę ustawień systemowych aplikacji.
 
 ### Dlaczego liczby nie zgadzają się z ustawieniami Androida
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Kategorie analizy nie będą dokładnie odpowiadać podziałowi w ustawieniach Androida.
@@ -57,6 +62,7 @@ Kategorie analizy nie będą dokładnie odpowiadać podziałowi w ustawieniach A
 Bez uprawnień [Zasobnik aplikacji](/pl/setup#app-inventory) i [Statystyki używania](/pl/setup#usage-statistics) aplikacji nie da się zmierzyć. Ich miejsce jest wtedy wyświetlane jako Dane systemowe.
 
 ## Dostęp
+
 {: #access }
 
 To, co widzi analiza, zależy od dostępu, jaki ma SD Maid:
@@ -70,6 +76,7 @@ Elementy, do których SD Maid nie ma dostępu, po dotknięciu pokazują `Brak be
 Foldery zawierające ponad 100 000 elementów są tylko sumowane i nie można ich przeglądać.
 
 ## Czynności
+
 {: #actions }
 
 Dotknij pliku, aby otworzyć go w innej aplikacji. Przytrzymaj elementy, aby je zaznaczyć, a następnie:
@@ -82,6 +89,7 @@ Dotknij pliku, aby otworzyć go w innej aplikacji. Przytrzymaj elementy, aby je 
 Dane systemowe i zawartość innych użytkowników można tylko przeglądać. Usuwanie w tych miejscach nie jest możliwe.
 
 ## Trend pamięci
+
 {: #storage-trend }
 
 SD Maid co kilka godzin i po każdym czyszczeniu zapisuje ilość wolnego miejsca w twoich pamięciach. `Trend pamięci` pokazuje to w formie wykresu ze znacznikami, ile zwolniło każde czyszczenie.
@@ -93,14 +101,17 @@ SD Maid co kilka godzin i po każdym czyszczeniu zapisuje ilość wolnego miejsc
 Wykres Trend pamięci wymaga uaktualnienia. Zmiana z 7 dni na kartach pamięci i w panelu oraz szacunkowa liczba pozostałych dni są bezpłatne.
 
 ## Ustawienia
+
 {: #settings }
 
 ### Próg małej ilości miejsca na pamięci wewnętrznej
+
 {: #low-storage-threshold }
 
 Gdy wolne miejsce spadnie poniżej tej wartości, SD Maid uznaje, że w pamięci kończy się miejsce. Domyślnie `Automatycznie`: 5% rozmiaru pamięci, maksymalnie 2 GB.
 
 ### Ostrzeżenie o małej ilości miejsca na pamięci wewnętrznej
+
 {: #low-space-warning }
 
 Wymaga uaktualnienia. Ostrzega, gdy wolne miejsce w pamięci podstawowej osiągnie próg małej ilości miejsca. Przy co najmniej 5 dniach spójnej historii może też ostrzec wcześniej: gdy pamięć zmierza do osiągnięcia progu w ciągu 14 dni, a wolne miejsce wynosi już najwyżej 20% pamięci, z górnym limitem 25 GB. Domyślnie wyłączone.

@@ -6,12 +6,13 @@ permalink: /es/corpsefinder
 source_hash: 9e16286f0fda1dc8
 ---
 # Buscador de restos (CorpseFinder)
+
 {: #corpse-finder }
 
 La herramienta `Buscador de restos` (CorpseFinder) encuentra archivos que pertenecen a aplicaciones que ya no están instaladas.
 
-
 ## Nivel de riesgo
+
 {: #risklevel }
 
 Por defecto, todas las opciones de nivel de riesgo están desactivadas. Actívalas solo si sabes lo que haces y, antes de eliminar nada, revisa primero los resultados.
@@ -19,23 +20,26 @@ Activar una opción de nivel de riesgo aumenta la probabilidad de que se elimine
 
 Los niveles de riesgo se aplican sobre todo a ubicaciones de lista blanca, como la raíz de tu almacenamiento público (`/storage/emulated/0`). Estas ubicaciones no siguen ningún patrón de nombres común y SD Maid solo puede determinar a quién pertenecen mediante una base de datos mantenida a mano.
 
-
 ### Incluir restos deseados
+
 {: #include-desirable-remnants }
 
 Los restos deseados son archivos con propietarios conocidos que no están instalados, pero que SD Maid marca internamente como `KEEPER`. Normalmente son archivos creados por el usuario, p. ej., fotos que hiciste.
 
 ### Incluir los nombres comunes
+
 {: #include-common-names }
 
-Algunas aplicaciones usan nombres muy comunes. Probablemente haya cientos de aplicaciones de notas que crean una carpeta `/sdcard/Notes` para guardar datos. Puede que SD Maid conozca una de esas aplicaciones y que no esté instalada en tu teléfono, pero SD Maid no puede estar seguro de que no haya otra aplicación en tu teléfono que siga usando esa carpeta y de la que SD Maid no sepa que también la usa. 
+Algunas aplicaciones usan nombres muy comunes. Probablemente haya cientos de aplicaciones de notas que crean una carpeta `/sdcard/Notes` para guardar datos. Puede que SD Maid conozca una de esas aplicaciones y que no esté instalada en tu teléfono, pero SD Maid no puede estar seguro de que no haya otra aplicación en tu teléfono que siga usando esa carpeta y de la que SD Maid no sepa que también la usa.
 
 ## Filtro
+
 {: #filter }
 
 Cada filtro se encarga de un área de datos concreta. Al activar un filtro, el Buscador de restos buscará también en esa área.
 
 ### Tarjeta SD
+
 {: #sdcard }
 
 * Normalmente es donde el usuario guarda sus archivos
@@ -51,10 +55,11 @@ Ejemplos:
 ```
 
 ### Medios públicos
+
 {: #public-media }
 
 * Guarda contenido multimedia público de las aplicaciones, p. ej., archivos recibidos por WhatsApp. Las carpetas llevan el nombre de paquete de las aplicaciones.
-* Subcarpeta del almacenamiento público con un significado especial para el sistema operativo. 
+* Subcarpeta del almacenamiento público con un significado especial para el sistema operativo.
 
 Ejemplos:
 
@@ -65,6 +70,7 @@ Ejemplos:
 ```
 
 ### Datos públicos de la aplicación
+
 {: #public-app-data }
 
 * Archivos adicionales de las aplicaciones.
@@ -80,6 +86,7 @@ Ejemplos:
 ```
 
 ### Recursos OBB
+
 {: #obb-resources }
 
 * Normalmente, archivos de recursos adicionales de juegos.
@@ -95,6 +102,7 @@ Ejemplos:
 ```
 
 ### Datos privados de la aplicación
+
 {: #private-app-data }
 
 * Las carpetas y los archivos llevan el nombre de paquete de las aplicaciones.
@@ -107,6 +115,7 @@ Ejemplos:
 ```
 
 ### Caché Dalvik
+
 {: #dalvik-cache }
 
 * Guarda versiones optimizadas del código de las aplicaciones para que se ejecuten más rápido.
@@ -121,6 +130,7 @@ Ejemplos:
 ```
 
 ### Bibliotecas de aplicaciones
+
 {: #app-libraries }
 
 * Contiene bibliotecas nativas que usan las aplicaciones, como archivos `.so`.
@@ -135,6 +145,7 @@ Ejemplos:
 ```
 
 ### Fuentes de la aplicación
+
 {: #app-sources }
 
 * Se refiere a los archivos APK que sirven como código fuente de las aplicaciones.
@@ -149,6 +160,7 @@ Ejemplos:
 ```
 
 ### Fuentes de aplicaciones privadas
+
 {: #private-app-sources }
 
 * Similares a las fuentes de la aplicación, pero guardadas en carpetas protegidas para mayor seguridad.

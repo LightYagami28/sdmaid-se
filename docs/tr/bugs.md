@@ -6,6 +6,7 @@ permalink: /tr/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Hatalar
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ Her durumda en son güncellemeyi kullandığınızdan emin olun, hata zaten düz
 Hata düzeltilmediyse bildirin :grin:.
 
 ## Hata bildirme
+
 {: #reporting-a-bug }
 
 GitHub üzerinde bir sorun kaydı (issue) oluşturun:
@@ -30,20 +32,22 @@ GitHub üzerinde bir sorun kaydı (issue) oluşturun:
 * Ne beklediğinizi ve gerçekte ne olduğunu açıklayın
 * Başka birinin sorunu yeniden oluşturmak için izlemesi gereken adımları listeleyin
 * Kurulumunuzu açıklayın
-    * Cihaz modeliniz (ör. Pixel 5)
-    * Android sürümü (ör. Android 13.1)
-    * Cihazınız root'luysa Magisk sürümü
+  * Cihaz modeliniz (ör. Pixel 5)
+  * Android sürümü (ör. Android 13.1)
+  * Cihazınız root'luysa Magisk sürümü
 
-Sorunu yeniden oluşturabiliyorsanız bir [hata ayıklama günlüğü](#debug-log) ekleyin. 
+Sorunu yeniden oluşturabiliyorsanız bir [hata ayıklama günlüğü](#debug-log) ekleyin.
 
 İpucu: Sürümü panonuza kopyalamak için SD Maid ayarlarındaki ["Değişiklik günlüğü" girişine uzun basabilirsiniz](https://github.com/d4rken-org/sdmaid-se/pull/940).
 
 ## Hata ayıklama günlüğü
+
 {: #debug-log }
 
 Hata ayıklama günlüğü, SD Maid'in işlemlerinin bir kaydıdır. Kaydı başlatır, sorunu yeniden oluşturur, ardından kaydı durdurursunuz ve SD Maid'in ne yaptığının kronolojik dökümünü içeren bir zip dosyasını paylaşabilirsiniz.
 
 Hata ayıklama günlüğü kaydını başlatmak için:
+
 * Kontrol panelinin sağ alt köşesindeki ayarlar simgesine basarak SD Maid ayarlarına gidin
 * Ayarlar listesinde `Destek` girişini bulun
 * Destek ekranında `Hata ayıklama günlüğünü kaydet` seçeneğine, ardından iletişim kutusunda yeniden `Hata ayıklama günlüğünü kaydet` seçeneğine dokunun

@@ -20,13 +20,14 @@ versionCode = major*10_000_000 + minor*100_000 + patch*1_000 + build*10
 ```
 
 Files updated by every release:
+
 - `version.properties` — read by Gradle at build time.
 - `VERSION` — plain text for third-party consumers (e.g. F-Droid).
 
 ## Tag → channel mapping
 
 | Tag suffix | FOSS build | FOSS GitHub release | Gplay lane | Play Store track | Rollout |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `-beta<n>` | `assembleFossBeta` | **pre-release** | `lane :beta` | `beta` | 100% |
 | `-rc<n>` | `assembleFossRelease` | **release** | `lane :production` | **`beta`** | 100% |
 

@@ -51,7 +51,7 @@ This creates multiple `batch_lv_XXX.json` files with 50 entries each. Each batch
 
 Open each batch file and add translations. For example, in `batch_lv_001.json`:
 
-#### For regular strings:
+#### For regular strings
 
 ```json
 {
@@ -63,7 +63,7 @@ Open each batch file and add translations. For example, in `batch_lv_001.json`:
 }
 ```
 
-#### For plurals:
+#### For plurals
 
 ```json
 {
@@ -112,7 +112,7 @@ python3 tooling/translation/ai_translate.py --source app/src/main/res/values/str
 
 When using AI tools (ChatGPT, Claude, etc.) to translate the batch files:
 
-### Prompt Template:
+### Prompt Template
 
 ```
 Please translate the following Android app strings from English to [LANGUAGE]. 
@@ -129,7 +129,7 @@ Here's the batch file to translate:
 [PASTE BATCH FILE CONTENT]
 ```
 
-### Important Translation Notes:
+### Important Translation Notes
 
 - Preserve all placeholder formats (%d, %s, %1$s, etc.)
 - Maintain proper plural forms for the target language

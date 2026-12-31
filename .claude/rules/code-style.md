@@ -78,4 +78,3 @@ log(TAG, INFO) { "Scan complete" }         // INFO
 log(TAG, WARN) { "Unexpected state" }      // WARN
 log(TAG, ERROR) { "Failed: ${e.asLog()}" } // ERROR with stacktrace
 ```
-

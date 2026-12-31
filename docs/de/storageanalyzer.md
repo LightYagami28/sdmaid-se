@@ -6,6 +6,7 @@ permalink: /de/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Speicheranalyse (StorageAnalyzer)
+
 {: #storage-analyzer }
 
 Die Speicheranalyse (StorageAnalyzer) beantwortet die Frage: „Was belegt so viel Platz auf meinem Speicher?“
@@ -13,6 +14,7 @@ Die Speicheranalyse (StorageAnalyzer) beantwortet die Frage: „Was belegt so vi
 Sie sieht vielleicht aus wie ein Dateibrowser, ist aber keiner. Alles ist nach Größe sortiert, sodass du den größten Einträgen bis zu dem folgen kannst, was deinen Speicher tatsächlich füllt.
 
 ## Speicher
+
 {: #storages }
 
 Der erste Bildschirm zeigt jeden Speicher deines Geräts:
@@ -24,6 +26,7 @@ Der erste Bildschirm zeigt jeden Speicher deines Geräts:
 Jede Karte zeigt den freien und belegten Platz und wie stark sich der Speicher in den letzten 7 Tagen verändert hat, siehe [Speichertrend](#storage-trend).
 
 ## Kategorien
+
 {: #categories }
 
 Beim Öffnen wird ein Speicher gescannt und der belegte Platz in Kategorien aufgeteilt:
@@ -36,6 +39,7 @@ Beim Öffnen wird ein Speicher gescannt und der belegte Platz in Kategorien aufg
 Systemdaten und Andere Nutzer gibt es nur beim Hauptspeicher.
 
 ### Apps
+
 {: #apps }
 
 Apps sind nach Größe sortiert und lassen sich nach Namen durchsuchen. Auch System-Apps können hier samt ihren Daten aufgeführt werden. Bei System-Apps ohne installiertes Update zählt der eingebaute App-Code zu den Systemdaten. Öffnest du eine App, siehst du, wofür ihr Platz verwendet wird:
@@ -48,6 +52,7 @@ Apps sind nach Größe sortiert und lassen sich nach Namen durchsuchen. Auch Sys
 `Einstellungen anzeigen` öffnet die Systemeinstellungsseite der App.
 
 ### Warum die Zahlen nicht mit den Android-Einstellungen übereinstimmen
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Die Kategorien der Speicheranalyse stimmen nicht genau mit der Aufschlüsselung in den Android-Einstellungen überein.
@@ -57,6 +62,7 @@ Die Kategorien der Speicheranalyse stimmen nicht genau mit der Aufschlüsselung 
 Ohne die Berechtigungen [App-Inventar](/de/setup#app-inventory) und [Nutzungsstatistiken](/de/setup#usage-statistics) lassen sich Apps nicht messen. Ihr Platz erscheint dann als Systemdaten.
 
 ## Zugriff
+
 {: #access }
 
 Was die Speicheranalyse sehen kann, hängt vom Zugriff ab, den SD Maid hat:
@@ -70,6 +76,7 @@ Einträge, auf die SD Maid nicht zugreifen kann, zeigen beim Antippen `Kein dire
 Ordner mit mehr als 100.000 Einträgen werden nur summiert und lassen sich nicht durchsuchen.
 
 ## Aktionen
+
 {: #actions }
 
 Tippe auf eine Datei, um sie in einer anderen App zu öffnen. Drücke lange auf Einträge, um sie auszuwählen, dann:
@@ -82,6 +89,7 @@ Tippe auf eine Datei, um sie in einer anderen App zu öffnen. Drücke lange auf 
 Systemdaten und die Inhalte anderer Nutzer lassen sich nur durchsuchen. Löschen ist dort nicht möglich.
 
 ## Speichertrend
+
 {: #storage-trend }
 
 SD Maid erfasst alle paar Stunden und nach jeder Bereinigung den freien Platz deiner Speicher. `Speichertrend` zeigt das als Diagramm, mit Markierungen dafür, wie viel jede Bereinigung freigegeben hat.
@@ -93,14 +101,17 @@ SD Maid erfasst alle paar Stunden und nach jeder Bereinigung den freien Platz de
 Das Speichertrend-Diagramm erfordert das Upgrade. Die 7-Tage-Veränderung auf den Speicherkarten und im Dashboard sowie die Schätzung der verbleibenden Tage sind kostenlos.
 
 ## Einstellungen
+
 {: #settings }
 
 ### Schwellenwert für wenig Speicher
+
 {: #low-storage-threshold }
 
 Wenn der freie Platz unter diesen Wert fällt, betrachtet SD Maid den Speicher als fast voll. Standard ist `Automatisch`: 5 % der Speichergröße, höchstens 2 GB.
 
 ### Warnung bei wenig Speicher
+
 {: #low-space-warning }
 
 Erfordert das Upgrade. Warnt, wenn der freie Platz auf deinem Hauptspeicher den Schwellenwert für wenig Speicher erreicht. Mit mindestens 5 Tagen durchgehendem Verlauf kann sie auch früher warnen: wenn der Speicher den Schwellenwert voraussichtlich innerhalb von 14 Tagen erreicht und der freie Platz bereits höchstens 20 % des Speichers beträgt, begrenzt auf 25 GB. Standardmäßig aus.

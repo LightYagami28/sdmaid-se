@@ -6,6 +6,7 @@ permalink: /ar/translation
 source_hash: 2d81db0b448d96f7
 ---
 # الترجمات
+
 {: #translations }
 
 تُدار الترجمات عبر Crowdin:
@@ -14,6 +15,7 @@ source_hash: 2d81db0b448d96f7
 تُسحب الترجمات بانتظام قبل نشر تحديثات جديدة للتطبيق. ستُضمَّن النصوص المكتملة على Crowdin تلقائيًا في الإصدارات القادمة.
 
 ## الأسئلة والمشكلات
+
 {: #questions--issues }
 
 إذا كانت لديك أسئلة أو وجدت مشكلات، فيُرجى التعليق مباشرةً على النص المعني في Crowdin.  
@@ -22,6 +24,7 @@ source_hash: 2d81db0b448d96f7
 استخدم بلاغات GitHub فقط لمشكلات الترجمة العامة، وليس للنصوص الفردية.
 
 ## الأخطاء الشائعة
+
 {: #common-pitfalls }
 
 **يجب أن تبقى العناصر النائبة دون تغيير**
@@ -29,6 +32,7 @@ source_hash: 2d81db0b448d96f7
 لا تترجم العناصر النائبة (placeholders) ولا تغيّر ترتيبها.
 
 أمثلة:
+
 - `%s`، `%d`، `%1$s`
 - `{0}`، `{name}`
 - `$value`
@@ -44,6 +48,7 @@ source_hash: 2d81db0b448d96f7
 أبقِ تسلسلات الهروب (escape sequences) كما هي تمامًا.
 
 أمثلة:
+
 - `\n` = سطر جديد
 - `\t` = مسافة جدولة (tab)
 - `\"` = علامة اقتباس داخل النص
@@ -63,21 +68,24 @@ source_hash: 2d81db0b448d96f7
 **التنسيق والترميز**
 
 لا تُفسد:
+
 - وسوم HTML ‏(`<b>` و`<i>` و`<br>`)
 - علامات Markdown
 - تنسيق Android ‏(`%1$s` و`&lt;` و`&amp;`)
 
 ## اللغات
+
 {: #languages }
 
 تتطلب بعض اللغات خيارات محددة في الصياغة أو التنسيق أو النبرة. راجع الإرشادات الخاصة بكل لغة في هذا الويكي قبل الترجمة للحفاظ على اتساق المصطلحات والأسلوب. إذا لم توجد إرشادات بعد، يمكن للمساهمين اقتراح إرشادات.
 
 ### الفرنسية
+
 {: #french }
 
-التنسيق: 
+التنسيق:
 
-* Alain-Olivier ‏([Github](https://github.com/AO-LocLab)، [Crowdin](https://crowdin.com/profile/yahoe-001))
+- Alain-Olivier ‏([Github](https://github.com/AO-LocLab)، [Crowdin](https://crowdin.com/profile/yahoe-001))
 
 الإرشادات:
-* [ملف PDF المرجعي](https://github.com/user-attachments/files/25190189/Directives.generales.de.traduction.en.Francais.pdf)
+- [ملف PDF المرجعي](https://github.com/user-attachments/files/25190189/Directives.generales.de.traduction.en.Francais.pdf)

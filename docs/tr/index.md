@@ -6,6 +6,7 @@ permalink: /tr/
 source_hash: 82d7fce03b91a2bc
 ---
 # SD Maid 2/SE
+
 {: #sd-maid-2se }
 
 SD Maid SE (diğer adıyla SD Maid 2), bakım konusunda uzmanlaşmış bir Android dosya yönetim aracıdır. Temel amacı depolama alanı açmak ve istenmeyen verileri kaldırmaktır.
@@ -16,6 +17,7 @@ SD Maid SE (diğer adıyla SD Maid 2), bakım konusunda uzmanlaşmış bir Andro
 * Bir hata mı buldunuz? Nasıl bildireceğinizi ve hata ayıklama günlüğünü nasıl kaydedeceğinizi [Hatalar](/tr/bugs) sayfasında bulabilirsiniz.
 
 ## Araçlar
+
 {: #tools }
 
 * [Uygulama Temizleyici (AppCleaner)](/tr/appcleaner): önbellekler gibi gereksiz dosyaları siler
@@ -29,6 +31,7 @@ SD Maid SE (diğer adıyla SD Maid 2), bakım konusunda uzmanlaşmış bir Andro
 * [Zamanlayıcı (Scheduler)](/tr/scheduler): temizlik işlemlerini zamanlar
 
 ## İndirme
+
 {: #download }
 
 * [Google Play](https://play.google.com/store/apps/details?id=eu.darken.sdmse) ([açık test](https://play.google.com/apps/testing/eu.darken.sdmse))

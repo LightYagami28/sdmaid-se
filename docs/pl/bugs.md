@@ -6,6 +6,7 @@ permalink: /pl/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Błędy
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ W każdym przypadku sprawdź, czy masz najnowszą aktualizację, błąd może by
 Jeśli błąd nie został naprawiony, zgłoś go :grin:.
 
 ## Zgłaszanie błędu
+
 {: #reporting-a-bug }
 
 Utwórz zgłoszenie (issue) na GitHubie:
@@ -30,20 +32,22 @@ Utwórz zgłoszenie (issue) na GitHubie:
 * Opisz, czego się spodziewałeś i co faktycznie się stało
 * Wypisz kroki, które ktoś inny musiałby wykonać, aby odtworzyć problem
 * Opisz swoją konfigurację
-    * Typ urządzenia (np. Pixel 5)
-    * Wersja Androida (np. Android 13.1)
-    * Jeśli masz roota, wersja Magiska
+  * Typ urządzenia (np. Pixel 5)
+  * Wersja Androida (np. Android 13.1)
+  * Jeśli masz roota, wersja Magiska
 
-Dołącz [dziennik debugowania](#debug-log), jeśli potrafisz odtworzyć problem. 
+Dołącz [dziennik debugowania](#debug-log), jeśli potrafisz odtworzyć problem.
 
 Wskazówka: możesz [przytrzymać pozycję „Lista zmian”](https://github.com/d4rken-org/sdmaid-se/pull/940) w ustawieniach SD Maid, aby skopiować wersję do schowka.
 
 ## Dziennik debugowania
+
 {: #debug-log }
 
 Dziennik debugowania to zapis działań SD Maid. Rozpoczynasz nagrywanie, odtwarzasz problem, a potem je zatrzymujesz i możesz udostępnić plik zip z chronologicznym opisem tego, co robił SD Maid.
 
 Aby rozpocząć nagrywanie dziennika debugowania:
+
 * Przejdź do ustawień SD Maid, naciskając ikonę ustawień w prawym dolnym rogu panelu
 * Znajdź pozycję `Wsparcie` na liście ustawień
 * Stuknij `Rejestruj dziennik debugowania` na ekranie wsparcia, a potem ponownie `Rejestruj dziennik debugowania` w oknie dialogowym

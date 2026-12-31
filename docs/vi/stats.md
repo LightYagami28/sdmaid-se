@@ -6,6 +6,7 @@ permalink: /vi/stats
 source_hash: 8e6013d989f34f22
 ---
 # Thống kê và lịch sử
+
 {: #stats-and-history }
 
 SD Maid 2/SE theo dõi số lượng tệp đã xóa và tổng dung lượng đã được giải phóng trong các lần dọn dẹp. Điều này giúp người dùng theo dõi tác động của việc dọn dẹp theo thời gian.
@@ -13,7 +14,8 @@ SD Maid 2/SE theo dõi số lượng tệp đã xóa và tổng dung lượng đ
 <img src="/assets/images/stats/overview-1.webp" width="150">
 <img src="/assets/images/stats/overview-2.webp" width="150">
 
-## Tính năng chính:
+## Tính năng chính
+
 {: #key-features }
 
 - **Tệp đã xóa và dung lượng đã giải phóng**: SD Maid ghi lại tổng số tệp đã xóa và dung lượng bộ nhớ đã được giải phóng trong mỗi lần dọn dẹp.

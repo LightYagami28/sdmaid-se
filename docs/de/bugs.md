@@ -6,6 +6,7 @@ permalink: /de/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Fehler
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ Prüfe in jedem Fall, ob du die neueste Version hast, vielleicht ist der Fehler 
 Wenn der Fehler nicht behoben ist, dann melde ihn :grin:.
 
 ## Einen Fehler melden
+
 {: #reporting-a-bug }
 
 Erstelle ein Issue auf GitHub:
@@ -30,20 +32,22 @@ Erstelle ein Issue auf GitHub:
 * Beschreibe, was du erwartet hast und was tatsächlich passiert ist
 * Liste die Schritte auf, die jemand anderes ausführen müsste, um das Problem nachzustellen
 * Beschreibe deine Umgebung
-    * Dein Gerätetyp (z. B. Pixel 5)
-    * Android-Version (z. B. Android 13.1)
-    * Falls du gerootet bist, die Magisk-Version
+  * Dein Gerätetyp (z. B. Pixel 5)
+  * Android-Version (z. B. Android 13.1)
+  * Falls du gerootet bist, die Magisk-Version
 
-Füge ein [Debug-Protokoll](#debug-log) bei, wenn du das Problem nachstellen kannst. 
+Füge ein [Debug-Protokoll](#debug-log) bei, wenn du das Problem nachstellen kannst.
 
 Tipp: Du kannst in den Einstellungen von SD Maid [lange auf den Eintrag „Änderungsprotokoll“ drücken](https://github.com/d4rken-org/sdmaid-se/pull/940), um die Version in deine Zwischenablage zu kopieren.
 
 ## Debug-Protokoll
+
 {: #debug-log }
 
 Ein Debug-Protokoll ist eine Aufzeichnung der Aktionen von SD Maid. Du startest die Aufzeichnung, stellst das Problem nach, beendest sie dann und kannst eine ZIP-Datei teilen, die chronologisch festhält, was SD Maid getan hat.
 
 So startest du die Aufzeichnung eines Debug-Protokolls:
+
 * Öffne die Einstellungen in SD Maid, indem du unten rechts im Dashboard auf das Einstellungssymbol tippst
 * Suche in der Liste der Einstellungen den Eintrag `Unterstützung`
 * Tippe auf dem Unterstützungs-Bildschirm auf `Debug-Protokoll aufzeichnen` und im Dialog erneut auf `Debug-Protokoll aufzeichnen`

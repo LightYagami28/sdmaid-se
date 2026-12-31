@@ -6,6 +6,7 @@ permalink: /vi/
 source_hash: 82d7fce03b91a2bc
 ---
 # SD Maid 2/SE
+
 {: #sd-maid-2se }
 
 SD Maid SE (còn gọi là SD Maid 2) là một công cụ quản lý tệp cho Android, chuyên về bảo trì. Mục đích chính của nó là giải phóng dung lượng và xóa dữ liệu không mong muốn.
@@ -16,6 +17,7 @@ SD Maid SE (còn gọi là SD Maid 2) là một công cụ quản lý tệp cho 
 * Tìm thấy lỗi? Xem [Lỗi](/vi/bugs) để biết cách báo cáo và ghi nhật ký gỡ lỗi.
 
 ## Công cụ
+
 {: #tools }
 
 * [Dọn dẹp ứng dụng (AppCleaner)](/vi/appcleaner): xóa các tệp có thể bỏ đi, ví dụ bộ nhớ đệm
@@ -29,6 +31,7 @@ SD Maid SE (còn gọi là SD Maid 2) là một công cụ quản lý tệp cho 
 * [Lịch trình (Scheduler)](/vi/scheduler): lên lịch các tác vụ dọn dẹp
 
 ## Tải xuống
+
 {: #download }
 
 * [Google Play](https://play.google.com/store/apps/details?id=eu.darken.sdmse) ([thử nghiệm mở](https://play.google.com/apps/testing/eu.darken.sdmse))

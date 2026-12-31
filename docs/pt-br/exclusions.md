@@ -6,6 +6,7 @@ permalink: /pt-br/exclusions
 source_hash: d5c3aea2efa43796
 ---
 # Exceções
+
 {: #exclusions }
 
 O recurso de exceções do SD Maid 2/SE permite que os usuários definam pastas ou arquivos específicos que o aplicativo deve ignorar durante as verificações do sistema e as tarefas de manutenção. Isso é útil se houver dados que você quer manter fora do alcance dos processos do aplicativo. Ao definir exceções, o SD Maid 2/SE vai pular esses diretórios ou arquivos durante tarefas como o Localizador de Cadáver (CorpseFinder), o Limpador de Aplicativos (AppCleaner) e outros recursos de gerenciamento do sistema.
@@ -20,32 +21,38 @@ As exceções podem ser exportadas e importadas pelo menu. A importação de exc
 <img src="/assets/images/exclusions/overview-4.webp" width="150">
 
 ## Tipos
+
 {: #types }
 
 O SD Maid suporta 3 tipos diferentes de exceções:
 
 ### Exceções de aplicativo
+
 {: #app-exclusions }
 
 As exceções de aplicativo se baseiam no nome do pacote de cada aplicativo. Elas podem ser criadas pela ferramenta Gerenciamento de aplicativos (AppControl). Basta escolher um aplicativo da lista e usar a ação `Ignorar` correspondente.
 
 ### Exceções de caminho
+
 {: #path-exclusions }
 
 As exceções de caminho podem ser criadas selecionando (tocando e segurando) caminhos na ferramenta Analisador de Armazenamento (StorageAnalyzer).
 
-### Exceções por segmentos 
+### Exceções por segmentos
+
 {: #segment-exclusions }
 As exceções por segmentos são um tipo de exceção de caminho que não exige uma correspondência exata. Um segmento é uma parte de um caminho, como uma pasta. O caminho `/sdcard/DCIM/Camera` é composto de 3 segmentos. Você poderia deixar de fora todas as fotos da câmera tanto do armazenamento interno (`/storage/emulated/0/DCIM/Camera`) quanto do armazenamento externo (`/sdcard/DCIM/Camera`) criando uma exceção por segmentos para `DCIM/Camera`.
 
 Se você marcar a opção `Permitir correspondências parciais`, poderia criar uma exceção para `DCIM/Cam` que corresponde tanto à pasta `Cam` quanto à pasta `Camera`.
 
 ## Ferramentas
+
 {: #tools }
 
 Cada ferramenta do SD Maid tem uma visão diferente dos dados. Nem todas as exceções afetam todas as ferramentas da mesma forma.
 
 ### Localizador de Cadáver
+
 {: #corpsefinder }
 
 A ferramenta Localizador de Cadáver sabe o que é um "aplicativo" e quais arquivos pertencem a um aplicativo. Ela respeita todos os tipos de exceção. Criar uma exceção de aplicativo significa que todos os arquivos que o Localizador de Cadáver encontrar e considerar pertencentes a um aplicativo com exceção serão deixados de fora dos resultados.
@@ -53,6 +60,7 @@ A ferramenta Localizador de Cadáver sabe o que é um "aplicativo" e quais arqui
 Tipos de exceção suportados: `APP`, `PATH`, `SEGMENTS`
 
 ### Limpador do sistema
+
 {: #systemcleaner }
 
 A ferramenta Limpador do sistema (SystemCleaner) trabalha apenas com dados de caminho. Ela não sabe o que é um "aplicativo" nem quais arquivos pertencem a um aplicativo.
@@ -60,6 +68,7 @@ A ferramenta Limpador do sistema (SystemCleaner) trabalha apenas com dados de ca
 Tipos de exceção suportados: `PATH`, `SEGMENTS`
 
 ### Limpador de Aplicativos
+
 {: #appcleaner }
 
 A ferramenta Limpador de Aplicativos respeita todos os tipos de exceção. Você pode usar exceções para acelerar as verificações se houver aplicativos com muitos arquivos a verificar.
@@ -67,6 +76,7 @@ A ferramenta Limpador de Aplicativos respeita todos os tipos de exceção. Você
 Tipos de exceção suportados: `APP`, `PATH`, `SEGMENTS`
 
 ### Desduplicador
+
 {: #deduplicator }
 
 A ferramenta Desduplicador (Deduplicator) não sabe o que são "aplicativos" e trabalha apenas com dados de arquivos.
@@ -74,6 +84,7 @@ A ferramenta Desduplicador (Deduplicator) não sabe o que são "aplicativos" e t
 Tipos de exceção suportados: `PATH`, `SEGMENTS`
 
 ### Compressor de Mídia
+
 {: #media-squeeze }
 
 O Compressor de Mídia (Media Squeeze) trabalha apenas com dados de arquivos. Arquivos com exceção não são comprimidos.
@@ -81,6 +92,7 @@ O Compressor de Mídia (Media Squeeze) trabalha apenas com dados de arquivos. Ar
 Tipos de exceção suportados: `PATH`, `SEGMENTS`
 
 ### Deslizador
+
 {: #swiper }
 
 O Deslizador (Swiper) trabalha apenas com dados de arquivos. Arquivos com exceção não são incluídos em novas sessões. Tocar e segurar `Pular` enquanto desliza cria uma exceção para o arquivo atual.
@@ -88,6 +100,7 @@ O Deslizador (Swiper) trabalha apenas com dados de arquivos. Arquivos com exceç
 Tipos de exceção suportados: `PATH`, `SEGMENTS`
 
 ### Analisador de Armazenamento
+
 {: #storageanalyzer }
 
 O Analisador de Armazenamento não suporta exceções, pois todo o conteúdo precisa ser verificado para calcular os tamanhos totais corretos.

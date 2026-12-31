@@ -6,6 +6,7 @@ permalink: /vi/systemcleaner
 source_hash: 1ced6df9b00f1e05
 ---
 # Dọn dẹp hệ thống (SystemCleaner)
+
 {: #system-cleaner }
 
 Công cụ Dọn dẹp hệ thống (SystemCleaner) về cơ bản là một công cụ tìm kiếm đa năng. Nó sẽ duyệt qua toàn bộ bộ nhớ có thể truy cập và đối chiếu các tệp và thư mục tìm thấy với một tập hợp bộ lọc.
@@ -15,15 +16,17 @@ Khác với các công cụ khác như Tìm kiếm tàn dư (CorpseFinder) hay D
 Mọi tệp tìm thấy đều được đưa qua các bộ lọc đang bật, và sẽ được gán cho bộ lọc đầu tiên khớp với nó.
 
 ## Cài đặt
+
 {: #settings }
 
 ### Bộ lọc chung
+
 {: #general-filters }
 
 Bộ lọc chung tìm kiếm **trên tất cả các vùng bộ nhớ có thể truy cập** để tìm những loại tệp nhất định có thể xuất hiện ở bất kỳ đâu trên thiết bị.
 
 | Bộ lọc | Mô tả |
-|--------|-------------|
+| -------- | ------------- |
 | **Thư mục trống** | Các thư mục trống ở khắp thiết bị. Các thư mục lồng nhau có thể cần quét nhiều lượt. |
 | **Ảnh chụp màn hình** | Ảnh chụp màn hình cũ hơn một độ tuổi có thể cấu hình, từ nhiều ứng dụng và vị trí. |
 | **Các tập tin đã xóa** | Các tệp trong thùng rác của nhiều ứng dụng và vị trí, đã được đánh dấu để xóa nhưng chưa bị xóa vĩnh viễn. |
@@ -39,12 +42,13 @@ Bộ lọc chung tìm kiếm **trên tất cả các vùng bộ nhớ có thể 
 | **Tệp nhật ký hệ thống** | Các tệp nhật ký của hệ thống và dịch vụ hệ thống (ví dụ: `*.log`) ở nhiều vị trí khác nhau. |
 
 ### Bộ lọc cụ thể
+
 {: #specific-filters }
 
 Bộ lọc cụ thể nhắm đến **các đường dẫn cố định, đã biết** trên thiết bị, nơi lưu trữ một số loại dữ liệu nhất định.
 
 | Bộ lọc | Mô tả |
-|--------|-------------|
+| -------- | ------------- |
 | **Dư lượng sự cố hệ thống** | Nếu các tiến trình native bị crash (ví dụ: trò chơi), các tệp "tombstone" sẽ được tạo ra ở đây. |
 | **Thống kê sử dụng** | Các tệp liên quan đến thống kê sử dụng ứng dụng. |
 | **Lỗi ANR** | Dấu vết từ các sự kiện "Application Not Responding" (ứng dụng không phản hồi). |
@@ -56,6 +60,7 @@ Bộ lọc cụ thể nhắm đến **các đường dẫn cố định, đã bi
 | **Tác vụ gần đây** | Dữ liệu liên quan đến lịch sử tác vụ trong trình chuyển đổi tác vụ của hệ thống. |
 
 ### Bộ lọc tùy chỉnh
+
 {: #custom-filters }
 
 Ngoài các bộ lọc chung do ứng dụng cung cấp, bạn có thể tạo bộ lọc tùy chỉnh với tiêu chí của riêng mình. Có thể tạo bộ lọc tùy chỉnh từ **Cài đặt > Dọn dẹp hệ thống > Quản lý bộ lọc tùy chỉnh**.
@@ -63,10 +68,11 @@ Ngoài các bộ lọc chung do ứng dụng cung cấp, bạn có thể tạo b
 > **Cảnh báo**: Bộ lọc tùy chỉnh có thể gây rủi ro. Luôn kiểm tra kết quả quét trước khi xóa!
 
 #### Các tiêu chí có sẵn
+
 {: #available-criteria }
 
 | Tiêu chí | Mô tả |
-|-----------|-------------|
+| ----------- | ------------- |
 | **Nhãn** | Tên cho bộ lọc của bạn |
 | **Vùng dữ liệu** | Các vị trí bộ nhớ cần quét (để trống để quét tất cả các vùng có thể truy cập) |
 | **Loại tệp** | Nhắm đến tệp, thư mục hoặc liên kết tượng trưng (để trống để chọn tất cả) |
@@ -80,20 +86,22 @@ Ngoài các bộ lọc chung do ứng dụng cung cấp, bạn có thể tạo b
 | **Regex đường dẫn** | Nâng cao: Biểu thức chính quy để khớp đường dẫn |
 
 #### Chế độ tiêu chí đường dẫn
+
 {: #path-criteria-modes }
 
 | Chế độ | Mô tả | Ví dụ |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Bắt đầu bằng** | Đường dẫn bắt đầu bằng từ khóa | `Downloads/temp` khớp với `/sdcard/Downloads/temp/file.txt` |
 | **Chứa** | Đường dẫn có chứa từ khóa | `cache` khớp với `/sdcard/app/cache/data.bin` |
 | **Kết thúc bằng** | Đường dẫn kết thúc bằng từ khóa | `backup/old` khớp với `/sdcard/backup/old` |
 | **Bằng** | Đường dẫn khớp chính xác với từ khóa | `Download/temp` chỉ khớp với đúng đường dẫn đó |
 
 #### Chế độ tiêu chí tên
+
 {: #name-criteria-modes }
 
 | Chế độ | Mô tả | Ví dụ |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Bắt đầu bằng** | Tên tệp bắt đầu bằng từ khóa | `temp_` khớp với `temp_file.txt` |
 | **Chứa** | Tên tệp có chứa từ khóa | `.bak` khớp với `document.bak.old` |
 | **Kết thúc bằng** | Tên tệp kết thúc bằng từ khóa | `.tmp` khớp với `cache.tmp` |
@@ -102,12 +110,13 @@ Ngoài các bộ lọc chung do ứng dụng cung cấp, bạn có thể tạo b
 Theo mặc định, mọi phép khớp đều **không phân biệt chữ hoa/chữ thường**.
 
 #### Vùng dữ liệu
+
 {: #data-areas }
 
 Các vùng thường dùng mà bạn có thể nhắm đến:
 
 | Vùng | Mô tả |
-|------|-------------|
+| ------ | ------------- |
 | **SDCARD** | Bộ nhớ chính (bộ nhớ trong hoặc thẻ SD) |
 | **PUBLIC_MEDIA** | Các thư mục media (DCIM, Pictures, Music, v.v.) |
 | **PUBLIC_DATA** | Dữ liệu ứng dụng dùng chung |
@@ -116,6 +125,7 @@ Các vùng thường dùng mà bạn có thể nhắm đến:
 | **PORTABLE** | Bộ nhớ tháo rời được (USB/microSD) |
 
 #### Mẹo
+
 {: #tips }
 
 - **Hiệu năng**: Chỉ định nghĩa những tiêu chí cần thiết. Quá nhiều mẫu regex sẽ làm chậm quá trình quét.
@@ -125,6 +135,7 @@ Các vùng thường dùng mà bạn có thể nhắm đến:
 - **Nhập/Xuất**: Bộ lọc có thể được xuất ra và chia sẻ với người dùng khác.
 
 #### Tùy chọn đã ngừng hỗ trợ
+
 {: #deprecated-options }
 
 Tùy chọn `rootOnly` từ SD Maid 1 **không còn khả dụng**. Thay vào đó, hãy dùng **Vùng dữ liệu** để kiểm soát những vị trí bộ nhớ nào được quét.

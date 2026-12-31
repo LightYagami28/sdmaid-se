@@ -6,6 +6,7 @@ permalink: /zh-hans/bugs
 source_hash: a218be31a6c4ae63
 ---
 # 错误
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ source_hash: a218be31a6c4ae63
 如果错误尚未修复，请报告它 :grin:。
 
 ## 报告错误
+
 {: #reporting-a-bug }
 
 在 GitHub 上创建一个 issue：
@@ -30,20 +32,22 @@ source_hash: a218be31a6c4ae63
 * 描述您预期的结果以及实际发生的情况
 * 列出其他人重现该问题所需执行的步骤
 * 描述您的设备环境
-    * 您的设备型号（例如 Pixel 5）
-    * Android 版本（例如 Android 13.1）
-    * 如果您的设备已 root，请注明 Magisk 版本
+  * 您的设备型号（例如 Pixel 5）
+  * Android 版本（例如 Android 13.1）
+  * 如果您的设备已 root，请注明 Magisk 版本
 
-如果您能够重现该问题，请附上[调试日志](#debug-log)。 
+如果您能够重现该问题，请附上[调试日志](#debug-log)。
 
 提示：您可以在 SD Maid 的设置中[长按“更新日志”条目](https://github.com/d4rken-org/sdmaid-se/pull/940)，将版本号复制到剪贴板。
 
 ## 调试日志
+
 {: #debug-log }
 
 调试日志是对 SD Maid 操作的记录。您开始记录，重现问题，然后停止记录，即可分享一个 zip 文件，其中按时间顺序记录了 SD Maid 所做的一切。
 
 要开始记录调试日志：
+
 * 点按控制面板右下角的设置图标，进入 SD Maid 的设置
 * 在设置列表中找到`支持`条目
 * 在支持页面上点按`记录 Debug 日志`，然后在对话框中再次点按`记录 Debug 日志`

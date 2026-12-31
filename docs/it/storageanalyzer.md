@@ -6,6 +6,7 @@ permalink: /it/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Storage Analyzer
+
 {: #storage-analyzer }
 
 StorageAnalyzer risponde alla domanda "Che cosa occupa così tanto spazio nel mio archivio?"
@@ -13,6 +14,7 @@ StorageAnalyzer risponde alla domanda "Che cosa occupa così tanto spazio nel mi
 Può sembrare un file manager, ma non lo è. Tutto è ordinato per dimensione, così puoi seguire gli elementi più grandi fino a ciò che sta davvero riempiendo il tuo archivio.
 
 ## Archivi
+
 {: #storages }
 
 La prima schermata mostra ogni archivio del dispositivo:
@@ -24,6 +26,7 @@ La prima schermata mostra ogni archivio del dispositivo:
 Ogni scheda mostra lo spazio libero e quello occupato, e quanto è cambiato l'archivio negli ultimi 7 giorni, vedi [Tendenza archiviazione](#storage-trend).
 
 ## Categorie
+
 {: #categories }
 
 Aprire un archivio lo scansiona e suddivide lo spazio occupato in categorie:
@@ -36,6 +39,7 @@ Aprire un archivio lo scansiona e suddivide lo spazio occupato in categorie:
 Dati di sistema e Altri utenti esistono solo per l'archivio principale.
 
 ### App
+
 {: #apps }
 
 Le app sono ordinate per dimensione e possono essere cercate per nome. Anche le app di sistema possono essere elencate qui, compresi i loro dati. Per le app di sistema senza un aggiornamento installato, il codice dell'app integrato conta come Dati di sistema. Aprire un'app mostra come viene usato il suo spazio:
@@ -48,6 +52,7 @@ Le app sono ordinate per dimensione e possono essere cercate per nome. Anche le 
 `Visualizza impostazioni` apre la pagina delle impostazioni di sistema dell'app.
 
 ### Perché i numeri non corrispondono alle impostazioni di Android
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Le categorie di StorageAnalyzer non corrispondono esattamente alla suddivisione nelle impostazioni di Android.
@@ -57,6 +62,7 @@ Le categorie di StorageAnalyzer non corrispondono esattamente alla suddivisione 
 Senza i permessi [Inventario App](/it/setup#app-inventory) e [Statistiche di utilizzo](/it/setup#usage-statistics), le app non possono essere misurate. Il loro spazio compare quindi come Dati di sistema.
 
 ## Accesso
+
 {: #access }
 
 Ciò che StorageAnalyzer può vedere dipende dall'accesso di cui dispone SD Maid:
@@ -70,6 +76,7 @@ Gli elementi a cui SD Maid non può accedere mostrano `Accesso non disponibile` 
 Le cartelle con più di 100.000 elementi vengono solo sommate e non possono essere sfogliate.
 
 ## Azioni
+
 {: #actions }
 
 Tocca un file per aprirlo in un'altra app. Tieni premuti gli elementi per selezionarli, poi:
@@ -82,6 +89,7 @@ Tocca un file per aprirlo in un'altra app. Tieni premuti gli elementi per selezi
 I Dati di sistema e i contenuti degli altri utenti possono solo essere sfogliati. Lì non è possibile eliminare.
 
 ## Tendenza archiviazione
+
 {: #storage-trend }
 
 SD Maid registra lo spazio libero dei tuoi archivi a intervalli di qualche ora e dopo ogni pulizia. `Tendenza archiviazione` lo mostra come grafico, con indicatori di quanto spazio ha liberato ogni pulizia.
@@ -93,14 +101,17 @@ SD Maid registra lo spazio libero dei tuoi archivi a intervalli di qualche ora e
 Il grafico Tendenza archiviazione richiede l'upgrade. La variazione a 7 giorni sulle schede degli archivi e nella dashboard e la stima dei giorni rimanenti sono gratuite.
 
 ## Impostazioni
+
 {: #settings }
 
 ### Soglia di spazio di archiviazione basso
+
 {: #low-storage-threshold }
 
 Quando lo spazio libero scende sotto questo valore, SD Maid considera l'archivio in esaurimento. Predefinito `Automatico`: il 5% della dimensione dell'archivio, al massimo 2 GB.
 
 ### Avviso di spazio basso
+
 {: #low-space-warning }
 
 Richiede l'upgrade. Avvisa quando lo spazio libero nell'archivio principale raggiunge la soglia di spazio di archiviazione basso. Con almeno 5 giorni di cronologia costante può avvisare anche prima: quando l'archivio è destinato a raggiungere la soglia entro 14 giorni e lo spazio libero è già al massimo il 20% dell'archivio, con un limite di 25 GB. Disattivato per impostazione predefinita.

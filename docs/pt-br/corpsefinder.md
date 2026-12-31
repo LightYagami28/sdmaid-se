@@ -6,12 +6,13 @@ permalink: /pt-br/corpsefinder
 source_hash: 9e16286f0fda1dc8
 ---
 # Localizador de Cadáver (CorpseFinder)
+
 {: #corpse-finder }
 
 A ferramenta `Localizador de Cadáver` (CorpseFinder) encontra arquivos que pertencem a aplicativos que não estão mais instalados.
 
-
 ## Nível de risco
+
 {: #risklevel }
 
 Por padrão, todas as opções de nível de risco estão desativadas. Só as ative se você souber o que está fazendo e, antes de apagar qualquer coisa, confira os resultados primeiro.
@@ -19,23 +20,26 @@ Ativar uma opção de nível de risco aumenta a chance de serem apagados arquivo
 
 Os níveis de risco se aplicam principalmente a locais de lista de permissões, como a raiz do seu armazenamento público (`/storage/emulated/0`). Esses locais não têm um padrão de nomes comum, e o SD Maid só consegue determinar a quem pertencem por meio de um banco de dados mantido manualmente.
 
-
 ### Incluir remanescentes desejáveis
+
 {: #include-desirable-remnants }
 
 Remanescentes desejáveis são arquivos com donos conhecidos que não estão instalados, mas que são marcados internamente pelo SD Maid como `KEEPER`. Normalmente são arquivos criados pelo usuário, por exemplo fotos que você tirou.
 
 ### Incluir nomes comuns
+
 {: #include-common-names }
 
-Alguns aplicativos simplesmente usam nomes muito comuns. Provavelmente existem centenas de aplicativos de notas que criam uma pasta `/sdcard/Notes` para salvar dados. O SD Maid pode conhecer um desses aplicativos e ele pode não estar instalado no seu celular, mas o SD Maid não tem como ter certeza de que não há outro aplicativo no seu celular usando essa pasta, um aplicativo que o SD Maid não sabe que também usa essa pasta. 
+Alguns aplicativos simplesmente usam nomes muito comuns. Provavelmente existem centenas de aplicativos de notas que criam uma pasta `/sdcard/Notes` para salvar dados. O SD Maid pode conhecer um desses aplicativos e ele pode não estar instalado no seu celular, mas o SD Maid não tem como ter certeza de que não há outro aplicativo no seu celular usando essa pasta, um aplicativo que o SD Maid não sabe que também usa essa pasta.
 
 ## Filtro
+
 {: #filter }
 
 Cada filtro é responsável por uma área de dados específica. Ao ativar um filtro, o Localizador de Cadáver vai procurar também nessa área.
 
 ### Cartão SD
+
 {: #sdcard }
 
 * Normalmente é onde o usuário coloca os arquivos
@@ -51,10 +55,11 @@ Exemplos:
 ```
 
 ### Mídia pública
+
 {: #public-media }
 
 * Armazena mídia pública dos aplicativos, por exemplo mídia recebida pelo WhatsApp. As pastas têm o nome do pacote dos aplicativos.
-* Subdiretório do armazenamento público com significado especial para o sistema operacional. 
+* Subdiretório do armazenamento público com significado especial para o sistema operacional.
 
 Exemplos:
 
@@ -65,6 +70,7 @@ Exemplos:
 ```
 
 ### Dados públicos de apps
+
 {: #public-app-data }
 
 * Arquivos extras dos aplicativos.
@@ -80,6 +86,7 @@ Exemplos:
 ```
 
 ### Recursos do OBB
+
 {: #obb-resources }
 
 * Normalmente são arquivos de recursos extras para jogos.
@@ -95,6 +102,7 @@ Exemplos:
 ```
 
 ### Dados privados de aplicativo
+
 {: #private-app-data }
 
 * As pastas e os arquivos têm o nome do pacote dos aplicativos.
@@ -107,6 +115,7 @@ Exemplos:
 ```
 
 ### Cache Dalvik
+
 {: #dalvik-cache }
 
 * Armazena versões otimizadas do código dos aplicativos para uma execução mais rápida.
@@ -121,6 +130,7 @@ Exemplos:
 ```
 
 ### Bibliotecas de aplicativo
+
 {: #app-libraries }
 
 * Contém bibliotecas nativas usadas pelos aplicativos, como arquivos `.so`.
@@ -135,6 +145,7 @@ Exemplos:
 ```
 
 ### Código-fontes de apps
+
 {: #app-sources }
 
 * Refere-se aos arquivos APK que servem como código-fonte dos aplicativos.
@@ -149,6 +160,7 @@ Exemplos:
 ```
 
 ### Fontes de aplicativos privados
+
 {: #private-app-sources }
 
 * Semelhantes às fontes de aplicativos, mas armazenadas em diretórios protegidos para maior segurança.

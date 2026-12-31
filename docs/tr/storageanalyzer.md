@@ -6,6 +6,7 @@ permalink: /tr/storageanalyzer
 source_hash: 2dbf8557900cc687
 ---
 # Depolama Analizcisi (StorageAnalyzer)
+
 {: #storage-analyzer }
 
 Depolama Analizcisi (StorageAnalyzer) "Depolama alanımda bu kadar yeri ne kaplıyor?" sorusunu yanıtlar.
@@ -13,6 +14,7 @@ Depolama Analizcisi (StorageAnalyzer) "Depolama alanımda bu kadar yeri ne kapl�
 Bir dosya tarayıcısı gibi görünebilir, ancak bir dosya tarayıcısı değildir. Her şey boyuta göre sıralanır; böylece en büyük öğeleri takip ederek depolamanızı gerçekte neyin doldurduğuna kadar inebilirsiniz.
 
 ## Depolama alanları
+
 {: #storages }
 
 İlk ekran, cihazınızdaki her depolama alanını gösterir:
@@ -24,6 +26,7 @@ Bir dosya tarayıcısı gibi görünebilir, ancak bir dosya tarayıcısı değil
 Her kart boş ve kullanılan alanı ve depolamanın son 7 günde ne kadar değiştiğini gösterir, bkz. [Depolama Trendi](#storage-trend).
 
 ## Kategoriler
+
 {: #categories }
 
 Bir depolama alanını açmak onu tarar ve kullanılan alanı kategorilere ayırır:
@@ -36,6 +39,7 @@ Bir depolama alanını açmak onu tarar ve kullanılan alanı kategorilere ayır
 Sistem verileri ve Diğer kullanıcılar yalnızca birincil depolama için vardır.
 
 ### Uygulamalar
+
 {: #apps }
 
 Uygulamalar boyuta göre sıralanır ve ada göre aranabilir. Sistem uygulamaları da verileriyle birlikte burada listelenebilir. Yüklü bir güncellemesi olmayan sistem uygulamalarında yerleşik uygulama kodu Sistem verileri olarak sayılır. Bir uygulamayı açmak, alanının nereye gittiğini gösterir:
@@ -48,6 +52,7 @@ Uygulamalar boyuta göre sıralanır ve ada göre aranabilir. Sistem uygulamalar
 `Ayarları göster`, uygulamanın sistem ayarları sayfasını açar.
 
 ### Sayılar neden Android ayarlarıyla eşleşmiyor
+
 {: #why-the-numbers-dont-match-androids-settings }
 
 Analizcinin kategorileri, Android ayarlarındaki dağılımla tam olarak eşleşmez.
@@ -57,6 +62,7 @@ Analizcinin kategorileri, Android ayarlarındaki dağılımla tam olarak eşleş
 [Uygulama envanteri](/tr/setup#app-inventory) ve [Kullanım istatistikleri](/tr/setup#usage-statistics) izinleri olmadan uygulamalar ölçülemez. Bu durumda kapladıkları alan Sistem verileri olarak görünür.
 
 ## Erişim
+
 {: #access }
 
 Analizcinin neleri görebileceği, SD Maid'in sahip olduğu erişime bağlıdır:
@@ -70,6 +76,7 @@ SD Maid'in erişemediği öğeler dokunulduğunda `Doğrudan erişim mevcut değ
 100.000'den fazla öğe içeren klasörlerin yalnızca toplamı hesaplanır ve içlerine göz atılamaz.
 
 ## İşlemler
+
 {: #actions }
 
 Bir dosyayı başka bir uygulamada açmak için ona dokunun. Öğeleri seçmek için uzun basın, ardından:
@@ -82,6 +89,7 @@ Bir dosyayı başka bir uygulamada açmak için ona dokunun. Öğeleri seçmek i
 Sistem verilerine ve diğer kullanıcıların içeriğine yalnızca göz atılabilir. Orada silme mümkün değildir.
 
 ## Depolama Trendi
+
 {: #storage-trend }
 
 SD Maid, depolama alanlarınızın boş alanını birkaç saatte bir ve her temizlikten sonra kaydeder. `Depolama Trendi` bunu, her temizliğin ne kadar alan boşalttığını gösteren işaretlerle bir grafik olarak gösterir.
@@ -93,14 +101,17 @@ SD Maid, depolama alanlarınızın boş alanını birkaç saatte bir ve her temi
 Depolama Trendi grafiği yükseltme gerektirir. Depolama kartlarındaki ve kontrol panelindeki 7 günlük değişim ve kalan gün tahmini ücretsizdir.
 
 ## Ayarlar
+
 {: #settings }
 
 ### Düşük depolama eşiği
+
 {: #low-storage-threshold }
 
 Boş alan bunun altına düştüğünde SD Maid depolamanın tükenmekte olduğunu kabul eder. Varsayılan `Otomatik`: depolama boyutunun %5'i, en fazla 2 GB.
 
 ### Düşük alan uyarısı
+
 {: #low-space-warning }
 
 Yükseltme gerektirir. Birincil depolamanızdaki boş alan düşük depolama eşiğine ulaştığında uyarır. En az 5 günlük tutarlı bir geçmişle daha erken de uyarabilir: depolama 14 gün içinde eşiğe ulaşma yolundaysa ve boş alan zaten depolamanın en fazla %20'si (üst sınır 25 GB) ise. Varsayılan olarak kapalıdır.

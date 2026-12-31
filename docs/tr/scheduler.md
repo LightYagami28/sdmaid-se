@@ -6,6 +6,7 @@ permalink: /tr/scheduler
 source_hash: 74e1452091eaf142
 ---
 # Zamanlayıcı (Scheduler)
+
 {: #scheduler }
 
 SD Maid 2'deki **Zamanlayıcı** (Scheduler) özelliği, bakım görevlerini belirli aralıklarla otomatikleştirmenizi sağlar; böylece cihazınız elle uğraşmanıza gerek kalmadan optimize kalır. Düzenli aralıklarla veya belirli zamanlarda çalışacak şekilde yapılandırılabilen **Uygulama Temizleyici** (AppCleaner), **ArtıkBulucu** (CorpseFinder) ve **Sistem Temizleyicisi** (SystemCleaner) gibi birden fazla aracı destekler.
@@ -17,8 +18,8 @@ SD Maid 2'deki **Zamanlayıcı** (Scheduler) özelliği, bakım görevlerini bel
 <img src="/assets/images/scheduler/overview-5.webp" width="150">
 <img src="/assets/images/scheduler/overview-6.webp" width="150">
 
-
 ## Zamanlama nasıl kurulur
+
 {: #how-to-set-up-a-schedule }
 
 1. **Ayarlar** bölümüne gidin ve **Zamanlayıcı** seçeneğini belirleyin.
@@ -28,6 +29,7 @@ SD Maid 2'deki **Zamanlayıcı** (Scheduler) özelliği, bakım görevlerini bel
 5. Anahtarı açarak zamanlamayı etkinleştirin.
 
 ## Zamanlamaları düzenleme veya silme
+
 {: #editing-or-deleting-schedules }
 
 1. Zamanlamalarınızı yönetmek için **Zamanlayıcı** ayarlarına gidin.
@@ -36,6 +38,7 @@ SD Maid 2'deki **Zamanlayıcı** (Scheduler) özelliği, bakım görevlerini bel
 Bir zamanlama etkinleştiğinde SD Maid seçilen görevleri belirtilen zamanlarda çalıştırır.
 
 ## Ek seçenekler
+
 {: #additional-options }
 
 Ana ayarlar menüsünden `Ayarlar > Zamanlayıcı` altında yapılandırılan birkaç ek seçenek vardır.
@@ -46,9 +49,11 @@ Ana ayarlar menüsünden `Ayarlar > Zamanlayıcı` altında yapılandırılan bi
 - **Erişilebilirlik hizmeti**: Varsayılan olarak zamanlayıcı, cihaz kilitliyken çalışmadıkları için Erişilebilirlik hizmetine dayalı özellikleri atlar. Cihazınızda başka hiçbir değişiklik yapmadan bunu etkinleştirirseniz zamanlayıcı başarısız olur. Bu nedenle ne yaptığınızı bilmiyorsanız bunu devre dışı bırakın. Bu yalnızca sürekli açık bir Android TV cihazı gibi uç durumlarda kullanışlıdır.
 
 ## Sorun giderme
+
 {: #troubleshooting }
 
-### Zamanlayıcı çalışmıyor 
+### Zamanlayıcı çalışmıyor
+
 {: #scheduler-is-not-executing }
 
 Zamanlayıcının hiç çalışmaması ile yürütülen işlemlerin istenen sonuçları vermemesi arasında ayrım yapın. Çalıştırma geçmişini SD Maid'in [Geçmiş bölümünde](/tr/stats) kontrol edebilirsiniz. Zamanlayıcı çalıştıysa ancak başarısız olduysa bir hata görünmelidir.
@@ -56,6 +61,7 @@ Zamanlayıcının hiç çalışmaması ile yürütülen işlemlerin istenen sonu
 Zamanlayıcı hiç çalışmadıysa, sistem pil tasarrufu için SD Maid'in başlatılmasını engellemiş olabilir. İlk zamanlamanızı etkinleştirdikten sonra, pil optimizasyonlarını devre dışı bırakmanızı isteyen, "Tavsiye" başlıklı ve "Onar" işlemi içeren bir uyarı görmüş olmalısınız. Bu uyarıyı yanlışlıkla kapattıysanız, SD Maid için sistem ayarlarınıza elle gidip SD Maid'in sistem tarafından "optimize edilip" edilmediğini kontrol etmeniz gerekir.
 
 ### Erişilebilirlik hizmeti
+
 {: #accessibility-service }
 Erişilebilirlik tabanlı silme işlemleri, ör. Uygulama Temizleyici'nin "erişilemeyen öğeleri" silmesi, zamanlayıcı üzerinden çalışmaz. Zamanlayıcı çalıştığında cihaz genellikle kilitlidir; kapalı bir ekranda veya kilitli bir ekranda sizin bir şeylere dokunamadığınız gibi SD Maid de dokunamaz.
 

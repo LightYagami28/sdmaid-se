@@ -6,6 +6,7 @@ permalink: /tr/setup
 source_hash: a14003a95dd2336d
 ---
 # SD Maid SE kurulumu
+
 {: #setting-up-sd-maid-se }
 SD Maid SE'nin farklı kurulum adımları hakkında bilgiler.
 
@@ -18,6 +19,7 @@ Bazı izinler örtüşür veya birbirini kapsar; ör. SD Maid'e hem root erişim
 > **İpucu:** Aşağıdaki bazı kurulum adımları ADB komutları çalıştırmayı içerir. Bilgisayarınızda ADB kurulu değilse, bunları doğrudan tarayıcınızdan çalıştırmak için [Web ADB Helper](https://d4rken.github.io/web-adb/) aracını kullanabilirsiniz.
 
 ## Depolama alanını yönet
+
 {: #manage-storage }
 
 "Depolama alanını yönet" izni, kapsamı geniş bir depolama erişim iznidir.
@@ -26,15 +28,17 @@ Bazı izinler örtüşür veya birbirini kapsar; ör. SD Maid'e hem root erişim
 * Android 13+ sürümünde yine tüm genel depolamaya erişim sağlar, ancak `Android/data` altındaki alt dizinlere erişim sağlamaz.
 
 ## Kullanım istatistikleri
+
 {: #usage-statistics }
 
 Kullanım istatistikleri izinleri, SD Maid'e verilere, önbellek boyutlarına ve bir uygulamanın çalışıp çalışmadığına veya en son ne zaman kullanıldığına erişim sağlar.
 
 ## Depolama erişim çerçevesi
+
 {: #storage-access-framework }
 SD Maid, ek depolama alanlarına erişim kazanmak için [Android Depolama Erişim Çerçevesi'ni (Storage Access Framework, SAF)](http://developer.android.com/guide/topics/providers/document-provider.html) kullanır. SD Maid, yalnızca "Depolama alanını yönet" iznine sahip olarak erişilemeyen belirli yollara erişim vermenizi ister (Just Android Things™️).
 
-* `Erişim izni ver` düğmesine basın 
+* `Erişim izni ver` düğmesine basın
 * Yeni bir pencere açılır
 * Doğru yol zaten seçili olabilir; değilse SD Maid'in istediği yola gitmeniz gerekir.
 * Ardından `Use this folder` ("Bu klasörü kullan") düğmesine basın; bu yola ait kurulum girişinin kilidi açılır ve yeşil renkte görünür.
@@ -47,10 +51,12 @@ Tüm yollar yeşil olana kadar bu işlemi tekrarlayın.
 <a href="/assets/images/setup/saf-4.webp"><img src="/assets/images/setup/saf-4.webp" width="100" alt=""></a>
 
 ### SAF: Sorun giderme
+
 {: #saf-troubleshooting }
 İşler planlandığı gibi gitmediğinde.
 
 #### SAF: `Android/data|obb` erişimi
+
 {: #saf-androiddataobb-access }
 
 Android 11 ve Android 12'de, sistemin `Files` ("Dosyalar") uygulamasının (`com.google.android.documentsui`) yeni sürümleriyle `Android/data|obb` erişimi vermek mümkün değildir. Yüklü `Files` uygulaması Android 14'ü (API düzeyi 34) veya daha yenisini hedefliyorsa SD Maid bu yollar için SAF erişim isteğini gizler (Android 13+ sürümünde olduğu gibi).
@@ -74,6 +80,7 @@ _Bu komutu [Web ADB Helper](https://d4rken.github.io/web-adb/) ile de çalışt�
 `adb uninstall com.google.android.documentsui`
 
 #### SAF: OPEN_DOCUMENT_TREE ActivityNotFoundException
+
 {: #saf-open_document_tree-activitynotfoundexception }
 
 Depolama Erişim Çerçevesi aracılığıyla yollara erişim vermek, kullanıcının erişim verilecek yolları onaylamasını sağlayan bir uygulama gerektirir. Bu uygulama "Documents" ("Belgeler") uygulamasıdır. Android 5.0'dan bu yana her Android cihazda yerleşik olarak bulunan bir sistem uygulamasıdır (`com.android.documentsui` veya `com.google.android.documentsui`). Bu hatayı alıyorsanız, ya biri bu uygulamayı silmiş ya da devre dışı bırakmıştır. Çoğu durumda biri aşırı hevesli bir "şişkinlik giderme" (de-bloating) aracı çalıştırmış ve uygulamayı devre dışı bırakmıştır. ADB aracılığıyla yeniden etkinleştirebilirsiniz:
@@ -87,6 +94,7 @@ adb shell pm enable com.google.android.documentsui
 ```
 
 #### SAF: Boş pencere
+
 {: #saf-empty-window }
 Yollara erişim vermek için kullanılan pencere boşsa, harici depolama sağlayıcı paketiniz (`com.android.externalstorage`) muhtemelen devre dışı bırakılmıştır (büyük olasılıkla aşırı hevesli bir "şişkinlik giderme" aracıyla). ADB aracılığıyla yeniden etkinleştirebilirsiniz:
 
@@ -99,11 +107,13 @@ adb shell pm enable com.android.externalstorage
 `Google Play system update` ("Google Play sistem güncellemesi") işlemini yeniden çalıştırmak güncellemeyi geri yükler. Güncellenmiş bir sürümü [APKMirror.com](https://www.apkmirror.com/apk/google-inc/files-6/) adresinden elle de indirebilirsiniz.
 
 ## Bildirimler
+
 {: #notifications }
 
 Bu izin olmadan SD Maid bildirim gösteremez. Bazı ROM'larda bu, arka planda çalışırken güvenilirliği olumsuz etkileyebilir.
 
 ## Uygulama envanteri
+
 {: #app-inventory }
 
 SD Maid, cihazınızda hangi uygulamaların yüklü olduğunu kontrol etmek (yani ["yüklü uygulamaların envanterine görünürlük"](https://support.google.com/googleplay/android-developer/answer/10158779?hl=en)) için `QUERY_ALL_PACKAGES` iznine ihtiyaç duyar. Ayrıca bkz. ["Kullanım istatistikleri izni"](/tr/setup#usage-statistics)
@@ -120,6 +130,7 @@ Bu izin [Android 11](https://developer.android.com/training/package-visibility) 
 [<img src="/assets/images/setup/app-inventory.webp" width="100">](/assets/images/setup/app-inventory.webp)
 
 ### Geçersiz uygulama listesi
+
 {: #invalid-app-list }
 
 Bazı cihazlarda "App list" ("Uygulama listesi") izni (`QUERY_ALL_PACKAGES` / `GET_INSTALLED_APPS`) verilmiş olsa da sistem yine de **eksik bir yüklü uygulama listesi** döndürür; örneğin `android` gibi temel sistem paketlerinin eksik olduğu bir liste. SD Maid bunu algıladığında devam etmek yerine kurulum kartında bir **"Invalid app list"** ("Geçersiz uygulama listesi") uyarısı ve bir **"Olası cihaz sınırlaması"** notu gösterir.
@@ -137,19 +148,23 @@ SD Maid burada bilerek durur: yüklü uygulamaların tam listesini göremezse ha
 Bu durumda uygulamayla ilgili araçlar ([ArtıkBulucu](/tr/corpsefinder), [Uygulama Temizleyici](/tr/appcleaner), [Uygulama Kontrolü](/tr/appcontrol)) verilerinizi korumak için devre dışı kalır, ancak [Depolama Analizcisi](/tr/storageanalyzer) yine de çalışır: depolamanızın ne kadar alan kullandığını, yalnızca daha az ayrıntıyla gösterir. Klasör boyutları salt okunur olarak gösterilir ve tek tek uygulamalara atanamaz.
 
 ## Erişilebilirlik hizmeti
+
 {: #accessibility-service }
 Erişilebilirlik hizmeti, SD Maid'in cihazınızla bir insan gibi etkileşime girmesini, yani ekranı görmesini ve düğmelere basmasını sağlar. SD Maid bunu, yüzlerce uygulamada "Önbelleği temizle" düğmesine basmak gibi sıkıcı işlemleri otomatikleştirmek için kullanabilir. Erişilebilirlik hizmeti, uygulamanın kendisinin başlatamadığı bir hizmettir; sistem tarafından başlatılması gerekir, çünkü bu tür bir hizmet bir uygulamaya cihazınıza ek erişim verir.
 
 ### ACS: Sorun giderme
+
 {: #acs-troubleshooting }
 
 Hizmet çeşitli durumlarda çalışmayı durdurabilir ve yeniden etkinleştirmenizi gerektirebilir:
+
 * Uygulamayı güncellediğinizde.
 * Uygulama çöktüğünde. Böyle bir durumda bunu hata olarak bildirmelisiniz. Bu çok sık olursa cihaz yeniden başlatılana kadar hizmeti kapatıp açarak yeniden başlatamayabilirsiniz.
 * Sistem, aşırı agresif "pil optimizasyonları" nedeniyle uygulamayı sonlandırdığında (ayrıca bkz. <https://dontkillmyapp.com/>)
 * Üreticinin kendi güvenlik uygulaması hizmeti kapattığında (bkz. [Phone Manager tarafından engellendi](#acs-blocked-by-phone-manager-oneplus-oppo-realme))
 
 #### ACS: Hizmet devre dışı
+
 {: #acs-service-is-disabled }
 
 Bazı ROM'lar (ör. MIUI), cihaz üreticisinin beyaz listesinde olmayan her şeyi agresif biçimde durdurmalarıyla bilinir.
@@ -160,12 +175,12 @@ Pil optimizasyonlarını devre dışı bırakmayı deneyin; MIUI ROM'larında ay
 * `Security>Manage applications>Auto start in background` bölümüne gidin ve buna SD Maid için izin verin.
 * `Security>Increase speed>Lock apps` bölümüne gidin ve SD Maid'i seçin.
 
-
 Ayrıca [SD Maid'in hizmeti otomatik olarak yeniden başlatmasını sağlayan](#acs-automatic-service-restart) ek bir izin vermeyi de düşünebilirsiniz.
 
 [<img src="/assets/images/setup/acs-disabled.webp" width="100">](/assets/images/setup/acs-disabled.webp)
 
 #### ACS: Phone Manager tarafından engellendi (OnePlus, OPPO, Realme)
+
 {: #acs-blocked-by-phone-manager-oneplus-oppo-realme }
 
 OxygenOS ve ColorOS'ta önceden yüklü "Phone Manager" ("Telefon Yöneticisi") uygulaması, erişilebilirlik hizmetini kendi başına kapatabilir; bu genellikle bir temizlik bittikten sonraki bir saniye içinde gerçekleşir. Android'in erişilebilirlik anahtarı bundan sonra gerçekten kapalıdır, bu yüzden SD Maid çalışmanın ortasında durmuş gibi görünür.
@@ -175,6 +190,7 @@ OxygenOS ve ColorOS'ta önceden yüklü "Phone Manager" ("Telefon Yöneticisi") 
 Aynı ekran, neleri engellediğinin bir listesini tutar. Çalıştırdığınız temizliklerle eşleşen zaman damgalarına sahip "Abnormal device control" ("Anormal cihaz kontrolü") etiketli girişler, nedenin bu olduğunu doğrular. Yanındaki "Blocking alerts" ("Engelleme uyarıları") anahtarı yalnızca bildirim alıp almayacağınızı denetler; dolayısıyla uyarılar kapalıyken bu sessizce gerçekleşir.
 
 #### ACS: ADB ile etkinleştirme
+
 {: #acs-enable-via-adb }
 
 Cihazınızda erişilebilirlik hizmetlerini ekran üzerinden etkinleştirmenin bir yolu yoksa (ör. bir TV cihazı), hizmeti ADB kullanarak şu komutu çalıştırıp etkinleştirmek mümkündür:
@@ -186,6 +202,7 @@ adb shell settings put secure enabled_accessibility_services eu.darken.sdmse/.au
 ```
 
 #### ACS: Hizmetin otomatik yeniden başlatılması
+
 {: #acs-automatic-service-restart }
 
 _Not: Bu ileri düzey bir tekniktir ve deneyimli kullanıcılara yöneliktir._
@@ -215,6 +232,7 @@ adb shell pm revoke eu.darken.sdmse android.permission.WRITE_SECURE_SETTINGS
 `Operation not allowed: java.lang.SecurityException` hatası alıyorsanız [buraya bakın](https://stackoverflow.com/questions/52079343). Bazı cihazlar ADB iznini kısıtlar. Geliştirici seçeneklerinde açılıp kapatılması gereken ek bir ayar (ör. `Disable Permission Monitoring`) olup olmadığına bakın; komutu kullandıktan sonra bu ayarı yeniden devre dışı bırakabilirsiniz.
 
 #### ACS: Gelişmiş Koruma
+
 {: #acs-advanced-protection }
 
 Android 17 ve sonrasında Google'ın [**Gelişmiş Koruma**](https://developer.android.com/privacy-and-security/advanced-protection-mode) (Advanced Protection) modu, özel erişilebilirlik araçları (ekran okuyucular, anahtar erişimi vb.) olmayan uygulamaların erişilebilirlik hizmetini kullanmasını engeller. SD Maid bir bakım/temizlik aracıdır; bu nedenle Gelişmiş Koruma etkinken erişilebilirlik hizmeti **etkinleştirilemez**. Android, hizmeti root veya ADB erişimi aracılığıyla vermeye çalışsanız bile sistem düzeyinde reddeder.
@@ -223,21 +241,23 @@ SD Maid kendini bundan muaf tutamaz: Yalnızca Google'ın erişilebilirlik arac�
 
 İki seçeneğiniz vardır:
 
-- **Root veya ADB erişimi kullanın** Root veya ADB erişimi kurulduğunda SD Maid'in Uygulama Temizleyici aracı uygulama önbelleklerini doğrudan bir sistem çağrısıyla temizler ve erişilebilirlik hizmetine **ihtiyaç duymaz**. **Root** ile bu, seçilen tek tek uygulamaların temizlenmesini de kapsar. **ADB erişimi** ile tam bir "tüm uygulamaları temizle" çalıştırması erişilebilirlik hizmeti olmadan çalışır, ancak seçilen *belirli* uygulamaların önbelleğini temizlemek yine ona dayanır. Bunu SD Maid'de Kur → [Kök erişimi](#root-access) veya [ADB erişimi](#shizuku) altında ayarlayın.
-- Özellikle erişilebilirlik tabanlı temizlik istiyorsanız **Gelişmiş Koruma'yı kapatın**. `Settings → Security & privacy → Advanced Protection` ("Ayarlar → Güvenlik ve gizlilik → Gelişmiş Koruma") altında bulunur (tam yol cihaza göre değişir). Daha sonra yeniden açmak erişilebilirlik hizmetini yeniden devre dışı bırakır.
+* **Root veya ADB erişimi kullanın** Root veya ADB erişimi kurulduğunda SD Maid'in Uygulama Temizleyici aracı uygulama önbelleklerini doğrudan bir sistem çağrısıyla temizler ve erişilebilirlik hizmetine **ihtiyaç duymaz**. **Root** ile bu, seçilen tek tek uygulamaların temizlenmesini de kapsar. **ADB erişimi** ile tam bir "tüm uygulamaları temizle" çalıştırması erişilebilirlik hizmeti olmadan çalışır, ancak seçilen _belirli_ uygulamaların önbelleğini temizlemek yine ona dayanır. Bunu SD Maid'de Kur → [Kök erişimi](#root-access) veya [ADB erişimi](#shizuku) altında ayarlayın.
+* Özellikle erişilebilirlik tabanlı temizlik istiyorsanız **Gelişmiş Koruma'yı kapatın**. `Settings → Security & privacy → Advanced Protection` ("Ayarlar → Güvenlik ve gizlilik → Gelişmiş Koruma") altında bulunur (tam yol cihaza göre değişir). Daha sonra yeniden açmak erişilebilirlik hizmetini yeniden devre dışı bırakır.
 
 #### ACS: AppOps kısıtlamaları
+
 {: #acs-appops-restrictions }
 
 Android 13+, dışarıdan yüklenmiş (sideload) uygulamalara ek kısıtlamalar uygulayabilir. Dolayısıyla SD Maid, Google Play veya diğer uygulama mağazaları gibi (Google tarafından) bilinen bir kaynaktan yüklenmediyse SD Maid'e bazı izinleri doğrudan veremeyebilirsiniz, ör. bir erişilebilirlik hizmetini başlatmak.
 
 ##### OxygenOS 15 - OnePlus
+
 {: #oxygenos-15---oneplus }
 
 OnePlus, OxygenOS 15'te uygulama ayarlarına `Allow restricted settings` ("Kısıtlanmış ayarlara izin ver") işlemini eklemeyi unuttu (ya da eklemedi). Google Play üzerinden yüklemiyorsanız yükleyicinin `INSTALL_ALL_WHITELIST_RESTRICTED_PERMISSIONS` bayrağını ayarlaması gerekir. Shizuku kuruluysa ["Install with Options" uygulamasını](https://github.com/zacharee/InstallWithOptions) kullanabilirsiniz.
 
-
 ##### Diğer ROM'lar
+
 {: #other-roms }
 
 Bu kısıtlamaları kaldırmak için sistemde SD Maid'in uygulama ayarları ekranını açın. Sağ üst köşedeki menüyü açın ve `Allow restricted settings` ("Kısıtlanmış ayarlara izin ver") seçeneğini belirleyin; ardından erişilebilirlik hizmetleri listesine geri dönüp SD Maid'in hizmetini etkinleştirebilirsiniz.
@@ -250,7 +270,6 @@ Kullanılabilirliği artırmak için (bu bir iğnelemedir) Google, bu ayarın ya
 
 😮‍💨
 
-
 Bazı ek arka plan bilgilerini [burada bulabilirsiniz](https://blog.esper.io/android-13-sideloading-restriction-harder-malware-abuse-accessibility-apis/).
 
 <a href="/assets/images/setup/acs-restricted-settings-1.webp"><img src="/assets/images/setup/acs-restricted-settings-1.webp" width="100" alt=""></a>
@@ -259,6 +278,7 @@ Bazı ek arka plan bilgilerini [burada bulabilirsiniz](https://blog.esper.io/and
 <a href="/assets/images/setup/acs-restricted-settings-4.webp"><img src="/assets/images/setup/acs-restricted-settings-4.webp" width="100" alt=""></a>
 
 ## Kök erişimi
+
 {: #root-access }
 
 Root erişimiyle SD Maid cihazınıza tam erişime sahip olur ve mümkün olan en kapsamlı taramayı yapabilir. Bu genellikle önyükleyicinizin (bootloader) kilidini açtığınız ve Magisk'i kurduğunuz anlamına gelir.
@@ -266,6 +286,7 @@ Root erişimiyle SD Maid cihazınıza tam erişime sahip olur ve mümkün olan e
 SD Maid cihazınızın root'lu olabileceğini düşünürse önce root erişimi ister. Root erişimi verilirse SD Maid, diğer izinlerin mümkün olduğunca çoğunu vermek için root erişimini kullanır. Root erişimi bir uygulamaya verebileceğiniz en yüksek erişim düzeyidir; diğer izinler bu durumda yalnızca kullanım kolaylığı ve performans için gereklidir. Bu yüzden SD Maid zaten root erişimine sahipse kurulum sırasında ek onay gerektirmezler.
 
 ## ADB erişimi
+
 {: #shizuku }
 
 ADB erişimi, SD Maid'in yükseltilmiş işlemler için Android'in hata ayıklama arayüzünü (ADB) kullanmasını sağlar. Cihazınızda bir ADB hizmeti çalıştıran ve diğer uygulamalara bu hizmete erişim veren ayrı bir uygulama gerekir: [Porter](#porter) veya [Shizuku](#using-shizuku). Bu, telefonunuzda yapabileceğiniz ve diğer uygulamaların da yararlanabileceği bir değişikliktir.
@@ -273,6 +294,7 @@ ADB erişimi, SD Maid'in yükseltilmiş işlemler için Android'in hata ayıklam
 Root'a benzer, ancak aynı değildir. İzinler biraz daha az güçlüdür, ancak değişiklik kalıcı değildir ve önyükleyicinizin kilidini açmanızı gerektirmez.
 
 ### Porter
+
 {: #porter }
 
 [Porter](https://porter.darken.eu), isteğe bağlı root desteğine sahip, bakımını yaptığım Shizuku çatalıdır. Web sitesi nasıl yükleneceğini ve başlatılacağını açıklar. Android 11 ve sonrasında kablosuz hata ayıklama, onu bilgisayar olmadan başlatmanızı sağlar.
@@ -282,6 +304,7 @@ ADB erişimini ilk kez kuruyorsanız Porter'ı kullanın. GitHub ve F-Droid'deki
 Hem Porter hem de Shizuku yüklüyse SD Maid, Porter'ı kullanır. Kurulum kartında bu durumda `Porter yüklü olduğundan, SD Maid Shizuku yerine Porter için bekliyor` yazar. Devam etmek için Porter'ı başlatın veya SD Maid'in Shizuku'yu kullanmasını istiyorsanız Porter'ı kaldırın.
 
 ### Shizuku kullanma
+
 {: #using-shizuku }
 
 Shizuku'nun iki derlemesi vardır:
@@ -292,6 +315,7 @@ Shizuku'nun iki derlemesi vardır:
 İkisi aynı anda yüklenemez. Orijinali sizin için zaten çalışıyorsa geçiş yapmanıza gerek yoktur.
 
 ### Erişim verme
+
 {: #granting-access }
 
 Porter'ı veya Shizuku'yu kurduktan sonra:
@@ -304,6 +328,7 @@ Porter'ı veya Shizuku'yu kurduktan sonra:
 SD Maid'e zaten root erişimi verdiyseniz ADB erişimini kurmak ek özellikler etkinleştirmez, ancak güvenilirliği artırır. İşlemler root izniyle başarısız olursa SD Maid, ADB erişimiyle yeniden dener.
 
 ### ADB erişimi: Sorun giderme
+
 {: #shizuku-troubleshooting }
 
 SD Maid'in ADB erişimi durumunu `Ayarlar > Kur` bölümüne gidip `ADB erişimi` kurulum kartına bakarak kontrol edebilirsiniz. Kartta `SD Maid artık Porter aracılığıyla ADB erişimini kullanabilir` (veya `Shizuku aracılığıyla`) yazmalıdır.
@@ -313,6 +338,7 @@ SD Maid'in ADB erişimi durumunu `Ayarlar > Kur` bölümüne gidip `ADB erişimi
 * `SD Maid ile kullanmak için Porter güncelle` veya `Bu SD Maid sürümü Porter için çok eski`: iki uygulama uyumlu bir sürümü paylaşmıyor. Kartın belirttiği uygulamayı güncelleyin.
 
 #### Shizuku hiç bağlanmıyor
+
 {: #shizuku-never-connects }
 
 Kartta `ADB erişimi başarısız oldu` ve `Shizuku çalışıyor ama SD Maid'i yardımcı hizmetine bağlamadı.` yazar. Eski sürümlerde `Waiting for link with Shizuku` ("Shizuku ile bağlantı bekleniyor") veya `Shizuku link failed` ("Shizuku bağlantısı başarısız oldu") yazıyordu.

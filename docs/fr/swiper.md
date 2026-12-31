@@ -6,11 +6,13 @@ permalink: /fr/swiper
 source_hash: 4c7d8b7a30d3a36e
 ---
 # Balayeur (Swiper)
+
 {: #swiper }
 
 Le Balayeur (Swiper) vous aide à désencombrer des dossiers précis plus vite qu’un explorateur de fichiers. Vous passez les fichiers en revue un par un et balayez chacun pour le conserver, le supprimer ou l’ignorer. Rien n’est supprimé tant que vous n’avez pas révisé vos choix et confirmé.
 
 ## Démarrer une session
+
 {: #starting-a-session }
 
 1. Ouvrez le Balayeur depuis le tableau de bord et appuyez sur `Choisir des dossiers`. Vous pouvez choisir des dossiers, des fichiers individuels, ou les deux.
@@ -23,11 +25,13 @@ Vous pouvez aussi créer une session depuis l’[Analyseur de mémoire](/fr/stor
 Votre pellicule photo, le dossier Downloads et les captures d’écran sont de bons points de départ.
 
 ### Types de fichiers
+
 {: #file-types }
 
 `N’afficher que ces types de fichiers` limite la session aux images, vidéos, sons, documents ou fichiers compressés. Vous pouvez aussi saisir vos propres extensions, par ex. `apk, apks`. Si rien n’est coché, tous les fichiers sont affichés. Les fichiers sont reconnus uniquement par leur extension.
 
 ### Ordre de tri
+
 {: #sort-order }
 
 Par défaut, les fichiers sont affichés du plus ancien au plus récent, d’après leur date de dernière modification. Vous pouvez aussi les trier du plus récent au plus ancien, par nom, ou du plus grand au plus petit.
@@ -35,15 +39,17 @@ Par défaut, les fichiers sont affichés du plus ancien au plus récent, d’apr
 Le filtre et l’ordre de tri ne peuvent plus être modifiés une fois qu’une analyse a trouvé des fichiers. Pour les changer, démarrez une nouvelle session.
 
 ### Analyser un stockage entier
+
 {: #scanning-a-whole-storage }
 
 Si vous choisissez le niveau supérieur d’un stockage, par ex. l’ensemble de votre stockage interne, chaque fichier qu’il contient se retrouve dans la session, photos et médias des applis compris. SD Maid vous demande de confirmer avant l’analyse. Lorsque vous supprimez ensuite des fichiers d’une telle session, vous devez d’abord cocher `Je comprends que ces fichiers seront supprimés définitivement.`
 
 ## Balayer
+
 {: #swiping }
 
 | Geste | Action par défaut |
-|---|---|
+| --- | --- |
 | Balayer vers la droite | Conserver |
 | Balayer vers la gauche | Supprimer |
 | Balayer vers le haut | Ignorer |
@@ -60,6 +66,7 @@ Les boutons en bas font la même chose. Lorsque [Inverser le sens de balayage](#
 Vous pouvez quitter à tout moment. Vos décisions sont enregistrées avec la session et vous pouvez reprendre plus tard. Au redémarrage de SD Maid, les fichiers qu’il ne trouve plus sont retirés de la session. D’ici là, la session peut encore lister des fichiers supprimés ou déplacés par autre chose.
 
 ## Réviser et supprimer
+
 {: #reviewing-and-deleting }
 
 Appuyez sur `Réviser` pour voir toutes les décisions. Lorsqu’il ne reste plus de fichiers sans décision, la révision s’ouvre d’elle-même.
@@ -75,6 +82,7 @@ Après la suppression, les fichiers conservés et supprimés quittent la session
 Supprimer une session ne fait qu’effacer vos décisions. Cela ne touche à aucun fichier.
 
 ### Bon à savoir
+
 {: #things-to-know }
 
 * **Conserver ne s’applique qu’à la session en cours.** Si vous démarrez une nouvelle session sur le même dossier, les fichiers conservés réapparaissent. Pour masquer un fichier définitivement, excluez-le (appui long sur Ignorer).
@@ -83,24 +91,29 @@ Supprimer une session ne fait qu’effacer vos décisions. Cela ne touche à auc
 * **Les fichiers cachés sont inclus.**
 
 ## Version gratuite
+
 {: #free-version }
 
 Sans la mise à niveau, le Balayeur est limité à 2 sessions de 50 fichiers chacune. Si un ordre de tri est défini, vous obtenez les 50 premiers fichiers dans cet ordre.
 
 ## Paramètres
+
 {: #settings }
 
 ### Inverser le sens de balayage
+
 {: #swap-swipe-directions }
 
 Balayez vers la gauche pour conserver, vers la droite pour supprimer. Désactivé par défaut.
 
 ### Afficher les détails des fichiers
+
 {: #show-file-details }
 
 Affiche le nom, la taille, la date et le dossier du fichier sur l’écran de balayage. Activé par défaut.
 
 ### Retour haptique
+
 {: #haptic-feedback }
 
 Vibre lorsque vous conservez ou supprimez un fichier. Activé par défaut.

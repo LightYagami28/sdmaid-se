@@ -6,11 +6,13 @@ permalink: /pl/tutorial
 source_hash: 3b930340b3505fa4
 ---
 # Szybki start z SD Maid 2/SE
+
 {: #quick-start-tutorial-for-sd-maid-2se }
 
 Witaj w SD Maid 2/SE! Wykonaj te proste kroki, aby zacząć:
 
 ## 1. **Zainstaluj aplikację i dokończ konfigurację**
+
 {: id="1-install-and-complete-setup" }
 
 - Pobierz i zainstaluj SD Maid 2/SE.
@@ -19,12 +21,14 @@ Witaj w SD Maid 2/SE! Wykonaj te proste kroki, aby zacząć:
   - Wykonaj dodatkowe kroki konfiguracji, takie jak włączenie opcjonalnych funkcji zgodnie z twoimi preferencjami (np. usługi ułatwień dostępu, opcji harmonogramu).
 
 ## 2. **Uruchom skanowanie**
+
 {: id="2-run-a-quick-access-scan" }
 
 - Po zakończeniu konfiguracji dotknij okrągłego przycisku skanowania (ikona lupy) na środku dolnego paska panelu, aby rozpocząć skanowanie całego systemu.
 - SD Maid przeskanuje twoje urządzenie w poszukiwaniu śmieci, pozostałości danych aplikacji, systemowej pamięci podręcznej i innych niepotrzebnych plików.
 
 ## 3. **Przejrzyj wyniki**
+
 {: id="3-review-the-results" }
 
 - Po skanowaniu SD Maid pogrupuje znaleziska:
@@ -35,11 +39,13 @@ Witaj w SD Maid 2/SE! Wykonaj te proste kroki, aby zacząć:
   Dotknij każdej sekcji, aby przejrzeć szczegóły, i wyklucz pliki, które chcesz zachować.
 
 ## 4. **Uporządkuj urządzenie**
+
 {: id="4-tidy-your-device" }
 
 - Po przejrzeniu wyników dotknij przycisku **Usuń**, aby usunąć wykryte śmieci.
 
 ## 5. **Skonfiguruj Harmonogram (opcjonalnie)**
+
 {: id="5-set-up-the-scheduler-optional" }
 
 - Aby zautomatyzować regularne skanowanie, użyj **Harmonogramu** (Scheduler).

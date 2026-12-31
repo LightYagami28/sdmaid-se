@@ -6,12 +6,13 @@ permalink: /it/corpsefinder
 source_hash: 9e16286f0fda1dc8
 ---
 # Resti delle applicazioni (Corpse Finder)
+
 {: #corpse-finder }
 
 Lo strumento `Resti delle applicazioni` (`CorpseFinder`) trova i file che appartengono ad app non più installate.
 
-
 ## Livello di rischio
+
 {: #risklevel }
 
 Per impostazione predefinita tutte le opzioni del livello di rischio sono disattivate. Attivale solo se sai cosa stai facendo e, prima di eliminare qualcosa, controlla i risultati.
@@ -19,23 +20,26 @@ Attivare un'opzione del livello di rischio aumenta la probabilità che vengano e
 
 I livelli di rischio si applicano soprattutto alle posizioni in whitelist, come la radice dell'archivio pubblico (`/storage/emulated/0`). Queste posizioni non seguono uno schema di denominazione comune e SD Maid può determinarne il proprietario solo tramite un database gestito manualmente.
 
-
 ### Elimina residui importanti
+
 {: #include-desirable-remnants }
 
 I residui importanti sono file con proprietari noti che non sono installati, ma che SD Maid contrassegna internamente come `KEEPER`. Di solito sono file creati dall'utente, ad es. le foto che hai scattato.
 
 ### Includi nomi comuni
+
 {: #include-common-names }
 
-Alcune app usano semplicemente nomi molto comuni. Esistono probabilmente centinaia di app per prendere appunti che creano una cartella `/sdcard/Notes` in cui salvare i dati. SD Maid potrebbe conoscere una di queste app e questa potrebbe non essere installata sul tuo telefono, ma SD Maid non può essere sicuro che sul telefono non ci sia ancora un'altra app che usa quella cartella, senza che SD Maid sappia che anche quest'app la usa. 
+Alcune app usano semplicemente nomi molto comuni. Esistono probabilmente centinaia di app per prendere appunti che creano una cartella `/sdcard/Notes` in cui salvare i dati. SD Maid potrebbe conoscere una di queste app e questa potrebbe non essere installata sul tuo telefono, ma SD Maid non può essere sicuro che sul telefono non ci sia ancora un'altra app che usa quella cartella, senza che SD Maid sappia che anche quest'app la usa.
 
 ## Filtro
+
 {: #filter }
 
 Ogni filtro è responsabile di una specifica area di dati. Attivando un filtro, Resti delle applicazioni cercherà anche in quell'area aggiuntiva.
 
 ### Scheda SD
+
 {: #sdcard }
 
 * Di solito è dove l'utente mette i propri file
@@ -51,10 +55,11 @@ Esempi:
 ```
 
 ### Media pubblici
+
 {: #public-media }
 
 * Contiene i media pubblici delle app, ad es. i media ricevuti tramite WhatsApp. Le cartelle prendono il nome dai nomi dei pacchetti delle app.
-* Sottocartella dell'archivio pubblico con un significato speciale per il sistema operativo. 
+* Sottocartella dell'archivio pubblico con un significato speciale per il sistema operativo.
 
 Esempi:
 
@@ -65,6 +70,7 @@ Esempi:
 ```
 
 ### Dati pubblici dell'app
+
 {: #public-app-data }
 
 * File aggiuntivi delle app.
@@ -80,6 +86,7 @@ Esempi:
 ```
 
 ### Risorse OBB
+
 {: #obb-resources }
 
 * Di solito file di risorse aggiuntivi per i giochi.
@@ -95,6 +102,7 @@ Esempi:
 ```
 
 ### Dati privati dell'app
+
 {: #private-app-data }
 
 * Cartelle e file prendono il nome dai nomi dei pacchetti delle app.
@@ -107,6 +115,7 @@ Esempi:
 ```
 
 ### Dalvik cache
+
 {: #dalvik-cache }
 
 * Contiene versioni ottimizzate del codice delle app per un'esecuzione più veloce.
@@ -121,6 +130,7 @@ Esempi:
 ```
 
 ### Librerie app
+
 {: #app-libraries }
 
 * Contiene le librerie native usate dalle app, come i file `.so`.
@@ -135,6 +145,7 @@ Esempi:
 ```
 
 ### Sorgenti app
+
 {: #app-sources }
 
 * Si riferisce ai file APK che costituiscono il codice sorgente delle app.
@@ -149,6 +160,7 @@ Esempi:
 ```
 
 ### Sorgenti app private
+
 {: #private-app-sources }
 
 * Simili alle sorgenti app, ma salvate in cartelle protette per una maggiore sicurezza.

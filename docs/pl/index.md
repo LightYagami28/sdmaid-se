@@ -6,6 +6,7 @@ permalink: /pl/
 source_hash: 82d7fce03b91a2bc
 ---
 # SD Maid 2/SE
+
 {: #sd-maid-2se }
 
 SD Maid SE (inaczej SD Maid 2) to narzędzie do zarządzania plikami na Androida, które specjalizuje się w konserwacji. Jego głównym celem jest zwalnianie miejsca i usuwanie niechcianych danych.
@@ -16,6 +17,7 @@ SD Maid SE (inaczej SD Maid 2) to narzędzie do zarządzania plikami na Androida
 * Znalazłeś błąd? W sekcji [Błędy](/pl/bugs) dowiesz się, jak go zgłosić i nagrać dziennik debugowania.
 
 ## Narzędzia
+
 {: #tools }
 
 * [Sprzątanie aplikacji (AppCleaner)](/pl/appcleaner): usuwa zbędne pliki, np. pamięć podręczną
@@ -29,6 +31,7 @@ SD Maid SE (inaczej SD Maid 2) to narzędzie do zarządzania plikami na Androida
 * [Harmonogram (Scheduler)](/pl/scheduler): planuje czynności czyszczenia
 
 ## Pobieranie
+
 {: #download }
 
 * [Google Play](https://play.google.com/store/apps/details?id=eu.darken.sdmse) ([otwarte testy](https://play.google.com/apps/testing/eu.darken.sdmse))

@@ -6,6 +6,7 @@ permalink: /de/systemcleaner
 source_hash: 1ced6df9b00f1e05
 ---
 # System-Reiniger (SystemCleaner)
+
 {: #system-cleaner }
 
 Der System-Reiniger (SystemCleaner) ist im Grunde eine Allzweck-Suchmaschine. Er durchsucht den gesamten zugänglichen Speicher und gleicht gefundene Dateien und Ordner mit einer Reihe von Filtern ab.
@@ -15,15 +16,17 @@ Anders als andere Werkzeuge wie der Leichenfinder (CorpseFinder) oder der App-Re
 Jede gefundene Datei durchläuft die aktivierten Filter und wird dem ersten Filter zugeordnet, auf den sie passt.
 
 ## Einstellungen
+
 {: #settings }
 
 ### Allgemeine Filter
+
 {: #general-filters }
 
 Allgemeine Filter suchen **in allen zugänglichen Speicherbereichen** nach bestimmten Dateitypen, die überall auf dem Gerät vorkommen können.
 
 | Filter | Beschreibung |
-|--------|-------------|
+| -------- | ------------- |
 | **Leere Ordner** | Leere Ordner aus dem gesamten Gerät. Verschachtelte Ordner können mehrere Scandurchläufe erfordern. |
 | **Screenshots** | Screenshots, die älter als ein einstellbares Alter sind, aus mehreren Apps und Orten. |
 | **Gelöschte Dateien** | Dateien in Papierkörben verschiedener Apps und Orte, die zum Löschen markiert, aber noch nicht endgültig entfernt sind. |
@@ -39,12 +42,13 @@ Allgemeine Filter suchen **in allen zugänglichen Speicherbereichen** nach besti
 | **System-Protokolldateien** | Protokolldateien des Systems und von Systemdiensten (z. B. `*.log`) an verschiedenen Orten. |
 
 ### Spezifische Filter
+
 {: #specific-filters }
 
 Spezifische Filter zielen auf **feste, bekannte Pfade** auf dem Gerät ab, an denen bestimmte Arten von Daten gespeichert werden.
 
 | Filter | Beschreibung |
-|--------|-------------|
+| -------- | ------------- |
 | **Rückstände eines Systemabsturzes** | Wenn native Prozesse abstürzen (z. B. Spiele), werden hier „Tombstone“-Dateien angelegt. |
 | **Nutzungsstatistiken** | Dateien im Zusammenhang mit App-Nutzungsstatistiken. |
 | **ANR Fehler** | Traces von „Application Not Responding“-Ereignissen (App reagiert nicht). |
@@ -56,6 +60,7 @@ Spezifische Filter zielen auf **feste, bekannte Pfade** auf dem Gerät ab, an de
 | **Aktuelle Aufgaben** | Daten zum Aufgabenverlauf im Aufgabenwechsler des Systems. |
 
 ### Benutzerdefinierte Filter
+
 {: #custom-filters }
 
 Zusätzlich zu den allgemeinen Filtern, die die App mitbringt, kannst du benutzerdefinierte Filter mit eigenen Kriterien erstellen. Benutzerdefinierte Filter lassen sich unter **Einstellungen > System-Reiniger > Benutzerdefinierte Filter verwalten** erstellen.
@@ -63,10 +68,11 @@ Zusätzlich zu den allgemeinen Filtern, die die App mitbringt, kannst du benutze
 > **Warnung**: Benutzerdefinierte Filter können riskant sein. Prüfe vor dem Löschen immer deine Scanergebnisse!
 
 #### Verfügbare Kriterien
+
 {: #available-criteria }
 
 | Kriterium | Beschreibung |
-|-----------|-------------|
+| ----------- | ------------- |
 | **Filterbezeichnung** | Ein Name für deinen Filter |
 | **Datenbereiche** | Zu durchsuchende Speicherorte (leer lassen für alle zugänglichen Bereiche) |
 | **Dateityp-Einschränkungen** | Ziel sind Dateien, Ordner oder symbolische Links (leer lassen für alle) |
@@ -80,20 +86,22 @@ Zusätzlich zu den allgemeinen Filtern, die die App mitbringt, kannst du benutze
 | **Pfad-Regex** | Fortgeschritten: Reguläre Ausdrücke für den Pfadabgleich |
 
 #### Modi der Pfadkriterien
+
 {: #path-criteria-modes }
 
 | Modus | Beschreibung | Beispiel |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Beginnt mit** | Pfad beginnt mit dem Schlüsselwort | `Downloads/temp` passt auf `/sdcard/Downloads/temp/file.txt` |
 | **Enthält** | Pfad enthält das Schlüsselwort | `cache` passt auf `/sdcard/app/cache/data.bin` |
 | **Endet mit** | Pfad endet mit dem Schlüsselwort | `backup/old` passt auf `/sdcard/backup/old` |
 | **Ist gleich** | Pfad stimmt exakt mit dem Schlüsselwort überein | `Download/temp` passt nur auf genau diesen Pfad |
 
 #### Modi der Namenskriterien
+
 {: #name-criteria-modes }
 
 | Modus | Beschreibung | Beispiel |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Beginnt mit** | Dateiname beginnt mit dem Schlüsselwort | `temp_` passt auf `temp_file.txt` |
 | **Enthält** | Dateiname enthält das Schlüsselwort | `.bak` passt auf `document.bak.old` |
 | **Endet mit** | Dateiname endet mit dem Schlüsselwort | `.tmp` passt auf `cache.tmp` |
@@ -102,12 +110,13 @@ Zusätzlich zu den allgemeinen Filtern, die die App mitbringt, kannst du benutze
 Jeder Abgleich ist standardmäßig **unabhängig von Groß-/Kleinschreibung**.
 
 #### Datenbereiche
+
 {: #data-areas }
 
 Häufige Bereiche, die du als Ziel wählen kannst:
 
 | Bereich | Beschreibung |
-|------|-------------|
+| ------ | ------------- |
 | **SDCARD** | Primärer Speicher (intern oder SD-Karte) |
 | **PUBLIC_MEDIA** | Medienordner (DCIM, Pictures, Music usw.) |
 | **PUBLIC_DATA** | Gemeinsam genutzte App-Daten |
@@ -116,6 +125,7 @@ Häufige Bereiche, die du als Ziel wählen kannst:
 | **PORTABLE** | Wechselspeicher (USB/microSD) |
 
 #### Tipps
+
 {: #tips }
 
 - **Leistung**: Lege nur die nötigen Kriterien fest. Zu viele Regex-Muster verlangsamen den Scan.
@@ -125,6 +135,7 @@ Häufige Bereiche, die du als Ziel wählen kannst:
 - **Import/Export**: Filter lassen sich exportieren und mit anderen Nutzern teilen.
 
 #### Veraltete Optionen
+
 {: #deprecated-options }
 
 Die Option `rootOnly` aus SD Maid 1 ist **nicht mehr verfügbar**. Steuere stattdessen mit **Datenbereiche**, welche Speicherorte gescannt werden.

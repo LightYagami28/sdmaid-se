@@ -6,6 +6,7 @@ permalink: /zh-hans/stats
 source_hash: 8e6013d989f34f22
 ---
 # 统计与历史
+
 {: #stats-and-history }
 
 SD Maid 2/SE 会记录清理过程中删除的文件数量以及释放的总空间。这样，用户就可以随时了解清理操作的长期效果。
@@ -13,7 +14,8 @@ SD Maid 2/SE 会记录清理过程中删除的文件数量以及释放的总空�
 <img src="/assets/images/stats/overview-1.webp" width="150">
 <img src="/assets/images/stats/overview-2.webp" width="150">
 
-## 主要功能：
+## 主要功能
+
 {: #key-features }
 
 - **已删除文件和已释放空间**：SD Maid 会记录每次清理中删除的文件总数以及释放的存储空间大小。

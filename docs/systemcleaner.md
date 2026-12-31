@@ -5,6 +5,7 @@ translation_key: systemcleaner
 permalink: /systemcleaner
 ---
 # System Cleaner
+
 {: #system-cleaner }
 
 The SystemCleaner tool is basically a general purpose search engine. It will crawl all accessible storage and match found files and folders against a set of filters.
@@ -14,15 +15,17 @@ In contrast to other tools like the CorpseFinder or the AppCleaner, it doesn't k
 Any found file is passed through the enabled filters, and will be attributed to the first filter that is matched.
 
 ## Settings
+
 {: #settings }
 
 ### General filters
+
 {: #general-filters }
 
 General filters search **across all accessible storage areas** for certain file types that can appear anywhere on the device.
 
 | Filter | Description |
-|--------|-------------|
+| -------- | ------------- |
 | **Empty folders** | Empty folders from all over the device. Nested folders may require multiple scan passes. |
 | **Screenshots** | Screenshots older than a configurable age from multiple apps and locations. |
 | **Trashed files** | Files in recycle bins from various apps and locations that are marked for deletion but not yet permanently removed. |
@@ -38,12 +41,13 @@ General filters search **across all accessible storage areas** for certain file 
 | **System log files** | System and system service log files (e.g., `*.log`) in various locations. |
 
 ### Specific filters
+
 {: #specific-filters }
 
 Specific filters target **fixed, known paths** on the device where certain types of data are stored.
 
 | Filter | Description |
-|--------|-------------|
+| -------- | ------------- |
 | **System crash residue** | If native processes crash (e.g., games), then "tombstone" files are created here. |
 | **Usage stats** | Files related to application usage statistics. |
 | **ANR errors** | Traces from "Application Not Responding" events. |
@@ -55,6 +59,7 @@ Specific filters target **fixed, known paths** on the device where certain types
 | **Recent tasks** | Data related to the tasks history in the system's task switcher. |
 
 ### Custom filters
+
 {: #custom-filters }
 
 In addition to general filters that are provided by the app, you can create custom filters with your own criteria. Custom filters can be created from **Settings > SystemCleaner > Filter-Manager**.
@@ -62,10 +67,11 @@ In addition to general filters that are provided by the app, you can create cust
 > **Warning**: Custom filters can be risky. Always check your scan results before deleting!
 
 #### Available Criteria
+
 {: #available-criteria }
 
 | Criterion | Description |
-|-----------|-------------|
+| ----------- | ------------- |
 | **Label** | A name for your filter |
 | **Data Areas** | Storage locations to scan (leave empty for all accessible areas) |
 | **File Types** | Target files, folders, or symbolic links (leave empty for all) |
@@ -79,20 +85,22 @@ In addition to general filters that are provided by the app, you can create cust
 | **Path Regex** | Advanced: Regular expressions for path matching |
 
 #### Path Criteria Modes
+
 {: #path-criteria-modes }
 
 | Mode | Description | Example |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Starts with** | Path begins with the keyword | `Downloads/temp` matches `/sdcard/Downloads/temp/file.txt` |
 | **Contains** | Path includes the keyword | `cache` matches `/sdcard/app/cache/data.bin` |
 | **Ends with** | Path ends with the keyword | `backup/old` matches `/sdcard/backup/old` |
 | **Equals** | Path exactly matches the keyword | `Download/temp` matches only that exact path |
 
 #### Name Criteria Modes
+
 {: #name-criteria-modes }
 
 | Mode | Description | Example |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Starts with** | Filename begins with keyword | `temp_` matches `temp_file.txt` |
 | **Contains** | Filename includes keyword | `.bak` matches `document.bak.old` |
 | **Ends with** | Filename ends with keyword | `.tmp` matches `cache.tmp` |
@@ -101,12 +109,13 @@ In addition to general filters that are provided by the app, you can create cust
 All matching is **case-insensitive** by default.
 
 #### Data Areas
+
 {: #data-areas }
 
 Common areas you can target:
 
 | Area | Description |
-|------|-------------|
+| ------ | ------------- |
 | **SDCARD** | Primary storage (internal or SD card) |
 | **PUBLIC_MEDIA** | Media folders (DCIM, Pictures, Music, etc.) |
 | **PUBLIC_DATA** | Shared app data |
@@ -115,6 +124,7 @@ Common areas you can target:
 | **PORTABLE** | Removable storage (USB/microSD) |
 
 #### Tips
+
 {: #tips }
 
 - **Performance**: Define only necessary criteria. Too many regex patterns slow down scanning.
@@ -124,6 +134,7 @@ Common areas you can target:
 - **Import/Export**: Filters can be exported and shared with other users.
 
 #### Deprecated Options
+
 {: #deprecated-options }
 
 The `rootOnly` option from SD Maid 1 is **no longer available**. Use **Data Areas** to control which storage locations are scanned instead.

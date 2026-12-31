@@ -37,13 +37,13 @@ title: "Changelog"
       {% assign processed_lines = processed_lines | append: line | append: "
 " %}
     {% endif %}
-  {% elsif line contains " in https://github.com/" and line contains "/pull/" %}
+  {% elsif line contains " in <https://github.com/>" and line contains "/pull/" %}
     {% comment %} Handle pull request links {% endcomment %}
-    {% assign pr_parts = line | split: " in https://github.com/" %}
+    {% assign pr_parts = line | split: " in <https://github.com/>" %}
     {% if pr_parts.size > 1 %}
       {% assign before_url = pr_parts[0] %}
       {% assign after_url = pr_parts[1] %}
-      {% assign url = "https://github.com/" | append: after_url %}
+      {% assign url = "<https://github.com/>" | append: after_url %}
       {% assign pr_number = after_url | split: "/pull/" %}
       {% if pr_number.size > 1 %}
         {% assign pr_num = pr_number[1] | split: " " | first %}
@@ -66,14 +66,19 @@ title: "Changelog"
 
 {% comment %} Add proper spacing between sections and bullet points {% endcomment %}
 {% assign final_content = processed_lines | replace: "
+
 ### ", "
 
 ### " %}
+
 {% assign final_content = final_content | replace: "
+
 ## ", "
 
 ## " %}
+
 {% assign final_content = final_content | replace: "
+
 - ", "
 
 - " %}

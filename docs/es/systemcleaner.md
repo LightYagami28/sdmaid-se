@@ -6,6 +6,7 @@ permalink: /es/systemcleaner
 source_hash: 1ced6df9b00f1e05
 ---
 # Limpiador del sistema (SystemCleaner)
+
 {: #system-cleaner }
 
 El Limpiador del sistema (SystemCleaner) es, básicamente, un motor de búsqueda de uso general. Recorre todo el almacenamiento accesible y compara los archivos y carpetas encontrados con un conjunto de filtros.
@@ -15,15 +16,17 @@ A diferencia de otras herramientas como el Buscador de restos (CorpseFinder) o e
 Cada archivo encontrado pasa por los filtros activados y se asigna al primer filtro con el que coincide.
 
 ## Ajustes
+
 {: #settings }
 
 ### Filtros generales
+
 {: #general-filters }
 
 Los filtros generales buscan **en todas las áreas de almacenamiento accesibles** ciertos tipos de archivo que pueden aparecer en cualquier parte del dispositivo.
 
 | Filtro | Descripción |
-|--------|-------------|
+| -------- | ------------- |
 | **Carpetas vacías** | Carpetas vacías de todo el dispositivo. Las carpetas anidadas pueden requerir varios escaneos. |
 | **Capturas de pantalla** | Capturas de pantalla más antiguas que una antigüedad configurable, de varias aplicaciones y ubicaciones. |
 | **Archivos eliminados** | Archivos en papeleras de varias aplicaciones y ubicaciones que están marcados para eliminarse, pero que todavía no se han borrado definitivamente. |
@@ -39,12 +42,13 @@ Los filtros generales buscan **en todas las áreas de almacenamiento accesibles*
 | **Archivos de registro del sistema** | Archivos de registro del sistema y de servicios del sistema (p. ej., `*.log`) en varias ubicaciones. |
 
 ### Filtros específicos
+
 {: #specific-filters }
 
 Los filtros específicos se dirigen a **rutas fijas y conocidas** del dispositivo donde se guardan ciertos tipos de datos.
 
 | Filtro | Descripción |
-|--------|-------------|
+| -------- | ------------- |
 | **Restos de los fallos del sistema** | Si los procesos nativos fallan (p. ej., juegos), aquí se crean archivos "tombstone". |
 | **Estadísticas de uso** | Archivos relacionados con las estadísticas de uso de las aplicaciones. |
 | **Errores ANR** | Trazas de eventos "Application Not Responding" (la aplicación no responde). |
@@ -56,6 +60,7 @@ Los filtros específicos se dirigen a **rutas fijas y conocidas** del dispositiv
 | **Tareas recientes** | Datos relacionados con el historial de tareas del selector de tareas del sistema. |
 
 ### Filtros personalizados
+
 {: #custom-filters }
 
 Además de los filtros generales que incluye la aplicación, puedes crear filtros personalizados con tus propios criterios. Los filtros personalizados se crean desde **Ajustes > Limpiador del sistema > Administrar filtros personalizados**.
@@ -63,10 +68,11 @@ Además de los filtros generales que incluye la aplicación, puedes crear filtro
 > **Advertencia**: los filtros personalizados pueden ser arriesgados. ¡Revisa siempre los resultados del escaneo antes de eliminar!
 
 #### Criterios disponibles
+
 {: #available-criteria }
 
 | Criterio | Descripción |
-|-----------|-------------|
+| ----------- | ------------- |
 | **Etiqueta** | Un nombre para tu filtro |
 | **Áreas de datos** | Ubicaciones de almacenamiento que escanear (déjalo vacío para todas las áreas accesibles) |
 | **Tipos de archivo** | Archivos, carpetas o enlaces simbólicos objetivo (déjalo vacío para todos) |
@@ -80,20 +86,22 @@ Además de los filtros generales que incluye la aplicación, puedes crear filtro
 | **Regex de ruta** | Avanzado: expresiones regulares para comparar rutas |
 
 #### Modos de los criterios de ruta
+
 {: #path-criteria-modes }
 
 | Modo | Descripción | Ejemplo |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Comienza con** | La ruta empieza por la palabra clave | `Downloads/temp` coincide con `/sdcard/Downloads/temp/file.txt` |
 | **Contiene** | La ruta incluye la palabra clave | `cache` coincide con `/sdcard/app/cache/data.bin` |
 | **Termina con** | La ruta termina con la palabra clave | `backup/old` coincide con `/sdcard/backup/old` |
 | **Es igual a** | La ruta coincide exactamente con la palabra clave | `Download/temp` solo coincide con esa ruta exacta |
 
 #### Modos de los criterios para el nombre
+
 {: #name-criteria-modes }
 
 | Modo | Descripción | Ejemplo |
-|------|-------------|---------|
+| ------ | ------------- | --------- |
 | **Comienza con** | El nombre del archivo empieza por la palabra clave | `temp_` coincide con `temp_file.txt` |
 | **Contiene** | El nombre del archivo incluye la palabra clave | `.bak` coincide con `document.bak.old` |
 | **Termina con** | El nombre del archivo termina con la palabra clave | `.tmp` coincide con `cache.tmp` |
@@ -102,12 +110,13 @@ Además de los filtros generales que incluye la aplicación, puedes crear filtro
 Por defecto, todas las comparaciones **no distinguen entre mayúsculas y minúsculas**.
 
 #### Áreas de datos
+
 {: #data-areas }
 
 Áreas habituales que puedes usar:
 
 | Área | Descripción |
-|------|-------------|
+| ------ | ------------- |
 | **SDCARD** | Almacenamiento principal (interno o tarjeta SD) |
 | **PUBLIC_MEDIA** | Carpetas multimedia (DCIM, Pictures, Music, etc.) |
 | **PUBLIC_DATA** | Datos compartidos de las aplicaciones |
@@ -116,6 +125,7 @@ Por defecto, todas las comparaciones **no distinguen entre mayúsculas y minúsc
 | **PORTABLE** | Almacenamiento extraíble (USB/microSD) |
 
 #### Consejos
+
 {: #tips }
 
 - **Rendimiento**: define solo los criterios necesarios. Demasiados patrones regex ralentizan el escaneo.
@@ -125,6 +135,7 @@ Por defecto, todas las comparaciones **no distinguen entre mayúsculas y minúsc
 - **Importar/exportar**: los filtros se pueden exportar y compartir con otros usuarios.
 
 #### Opciones obsoletas
+
 {: #deprecated-options }
 
 La opción `rootOnly` de SD Maid 1 **ya no está disponible**. En su lugar, usa **Áreas de datos** para controlar qué ubicaciones de almacenamiento se escanean.

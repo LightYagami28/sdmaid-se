@@ -6,6 +6,7 @@ permalink: /it/stats
 source_hash: 8e6013d989f34f22
 ---
 # Statistiche e cronologia
+
 {: #stats-and-history }
 
 SD Maid 2/SE tiene traccia del numero di file eliminati e dello spazio totale liberato durante le pulizie. In questo modo puoi monitorare nel tempo l'effetto delle tue pulizie.
@@ -13,7 +14,8 @@ SD Maid 2/SE tiene traccia del numero di file eliminati e dello spazio totale li
 <img src="/assets/images/stats/overview-1.webp" width="150">
 <img src="/assets/images/stats/overview-2.webp" width="150">
 
-## Funzioni principali:
+## Funzioni principali
+
 {: #key-features }
 
 - **File eliminati e spazio liberato**: SD Maid registra il numero totale di file eliminati e la quantità di spazio di archiviazione liberata in ogni sessione di pulizia.

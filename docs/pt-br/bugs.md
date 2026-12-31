@@ -6,6 +6,7 @@ permalink: /pt-br/bugs
 source_hash: a218be31a6c4ae63
 ---
 # Bugs
+
 {: #bugs }
 
 🐌 🦋 🐛 🐜 🐝 🐞
@@ -22,6 +23,7 @@ Em qualquer caso, verifique se você está na atualização mais recente, o bug 
 Se o bug não foi corrigido, relate-o :grin:.
 
 ## Relatando um bug
+
 {: #reporting-a-bug }
 
 Crie uma issue no GitHub:
@@ -30,20 +32,22 @@ Crie uma issue no GitHub:
 * Descreva o que você esperava e o que realmente aconteceu
 * Liste os passos que outra pessoa teria que seguir para reproduzir o problema
 * Descreva sua configuração
-    * O modelo do seu dispositivo (por exemplo, Pixel 5)
-    * A versão do Android (por exemplo, Android 13.1)
-    * Se você tiver root, a versão do Magisk
+  * O modelo do seu dispositivo (por exemplo, Pixel 5)
+  * A versão do Android (por exemplo, Android 13.1)
+  * Se você tiver root, a versão do Magisk
 
-Inclua um [log de depuração](#debug-log) se você conseguir reproduzir o problema. 
+Inclua um [log de depuração](#debug-log) se você conseguir reproduzir o problema.
 
 Dica: você pode [tocar e segurar o item "Atualizações"](https://github.com/d4rken-org/sdmaid-se/pull/940) nas configurações do SD Maid para copiar a versão para a área de transferência.
 
 ## Log de depuração
+
 {: #debug-log }
 
 Um log de depuração é uma gravação das ações do SD Maid. Você inicia a gravação, reproduz o problema e depois a interrompe, podendo compartilhar um arquivo zip com um relato cronológico do que o SD Maid fez.
 
 Para começar a gravar um log de depuração:
+
 * Abra as configurações do SD Maid tocando no ícone de configurações no canto inferior direito do painel
 * Encontre o item `Suporte` na lista de configurações
 * Toque em `Gravar log de depuração` na tela de suporte e depois em `Gravar log de depuração` novamente na caixa de diálogo
