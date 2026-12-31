@@ -74,12 +74,6 @@ class AppControlTest : BaseTest() {
 
     private val systemUserHandle = UserHandle2(handleId = 0)
 
-    private fun setupModuleStateCurrent(complete: Boolean): SetupModule.State.Current =
-        object : SetupModule.State.Current {
-            override val type = SetupModule.Type.INVENTORY
-            override val isComplete: Boolean = complete
-        }
-
     private fun fakeSetupModule(
         type: SetupModule.Type,
         complete: Boolean,

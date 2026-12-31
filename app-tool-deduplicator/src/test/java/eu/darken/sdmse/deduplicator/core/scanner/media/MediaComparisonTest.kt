@@ -31,8 +31,6 @@ class MediaComparisonTest : BaseTest() {
         durationMs = durationMs,
     )
 
-    private fun frameHash(hash: Long) = PHasher.Result(hash = PHashBits(hash))
-
     private fun frameHashes(vararg hashes: Long) = hashes.map { PHasher.Result(hash = PHashBits(it)) }
 
     // Identical audio fingerprint
