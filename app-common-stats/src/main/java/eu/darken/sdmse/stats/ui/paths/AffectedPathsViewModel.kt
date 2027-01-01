@@ -41,14 +41,14 @@ class AffectedPathsViewModel
                         if (report == null) {
                             log(TAG, WARN) { "Report $id not found" }
                             emit(State.NotFound)
-                            return@flow
+                        } else {
+                            val affected = statsRepo.getAffectedPaths(id)
+                            val rows =
+                                affected
+                                    .sortedBy { it.path.path }
+                                    .map { Row(it) }
+                            emit(State.Ready(report, rows))
                         }
-                        val affected = statsRepo.getAffectedPaths(id)
-                        val rows =
-                            affected
-                                .sortedBy { it.path.path }
-                                .map { Row(it) }
-                        emit(State.Ready(report, rows))
                     }
                 }.safeStateIn(
                     initialValue = State.Loading,

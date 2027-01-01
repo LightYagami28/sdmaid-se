@@ -16,7 +16,7 @@ interface IpcHostModule {
                 it.writeObject(this)
             }
             Base64.encode(baos.toByteArray())
-        } catch (e: Exception) {
+        } catch (e: java.io.IOException) {
             null
         }
 
