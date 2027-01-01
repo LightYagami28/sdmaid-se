@@ -52,7 +52,7 @@ class MediaSleuth
         private val gatewayProxyFileDescriptor: GatewayProxyFileDescriptor,
     ) : Sleuth {
         private val progressPub = MutableStateFlow<Progress.Data?>(Progress.Data())
-        override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(250)
+        override val progress: Flow<Progress.Data?> = progressPub.throttleLatest(PROGRESS_THROTTLE_MS)
 
         override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
             progressPub.value = update(progressPub.value)
@@ -435,6 +435,7 @@ class MediaSleuth
         }
 
         companion object {
+            private const val PROGRESS_THROTTLE_MS = 250
             private const val MAX_CONCURRENT_DECODERS = 4
             private const val MAX_CONCURRENT_FRAME_EXTRACTORS = 1
             private const val PER_FILE_TIMEOUT_MS = 30_000L

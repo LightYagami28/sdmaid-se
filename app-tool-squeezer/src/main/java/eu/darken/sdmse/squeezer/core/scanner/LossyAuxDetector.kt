@@ -85,9 +85,9 @@ class LossyAuxDetector
             RandomAccessFile(file, "r").use { raf ->
                 // SOI gate: only trust a JPEG. Also stops a non-JPEG blob that merely ends in a "SEFT"
                 // tail from tripping the SEF check below.
-                if (raf.length() < 4) return false
+                if (raf.length() < JPEG_MIN_LENGTH) return false
                 raf.seek(0)
-                if (raf.read() != 0xFF || raf.read() != 0xD8) return false
+                if (raf.read() != JPEG_MARKER_PREFIX || raf.read() != JPEG_SOI_MARKER) return false
 
                 // Each sub-check is isolated so a throw in one still lets the other run (fail-open).
                 if (runAux(file) { hasJpegAppSignature(raf, appSignatures) }) return true
@@ -441,6 +441,10 @@ class LossyAuxDetector
 
         companion object {
             private val TAG = logTag("Squeezer", "Scanner", "LossyAux")
+
+            private const val JPEG_MIN_LENGTH = 4
+            private const val JPEG_MARKER_PREFIX = 0xFF
+            private const val JPEG_SOI_MARKER = 0xD8
 
             // APP segments are length-bounded at 65533 bytes; the cap is a belt-and-suspenders guard.
             private const val MAX_SEGMENT_SCAN = 65_536
