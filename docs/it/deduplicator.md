@@ -147,8 +147,3 @@ Salta i file sotto questa dimensione. Predefinito 512 KB.
 
 Include solo immagini, video, file audio, documenti, archivi e file APK comuni. Attivo per impostazione predefinita. Il tipo viene determinato dall'estensione del file.
 
-### Metodo di riconoscimento
-
-{: #detection-method }
-
-Attiva [Checksum (verifica) del contenuto](#content-checksum), [Hash percettivo](#perceptual-hash) e [Impronta multimediale](#media-fingerprint).

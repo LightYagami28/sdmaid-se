@@ -146,8 +146,3 @@ Skip files below this size. Default 512 KB.
 
 Only include common images, videos, audio files, documents, archives and APK files. On by default. The type is determined by the file extension.
 
-### Detection method
-
-{: #detection-method }
-
-Enable [Content checksum](#content-checksum), [Perceptual hash](#perceptual-hash) and [Media fingerprint](#media-fingerprint).

@@ -147,8 +147,3 @@ Omite los archivos por debajo de este tamaño. Por defecto, 512 KB.
 
 Incluye solo imágenes, videos, archivos de audio, documentos, archivos comprimidos y archivos APK comunes. Activado por defecto. El tipo se determina por la extensión del archivo.
 
-### Método de detección
-
-{: #detection-method }
-
-Activa [Suma de comprobación del contenido](#content-checksum), [Hash perceptual](#perceptual-hash) y [Huella digital de medios](#media-fingerprint).

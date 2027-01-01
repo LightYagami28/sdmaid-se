@@ -147,8 +147,3 @@ Ignore les fichiers en dessous de cette taille. 512 Ko par défaut.
 
 N’inclut que les images, vidéos, fichiers audio, documents, fichiers compressés et fichiers APK courants. Activé par défaut. Le type est déterminé par l’extension du fichier.
 
-### Méthode de détection
-
-{: #detection-method }
-
-Active [Somme de contrôle du contenu](#content-checksum), [Hachage perceptuel](#perceptual-hash) et [Empreinte numérique du média](#media-fingerprint).

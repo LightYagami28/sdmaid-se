@@ -147,8 +147,3 @@ Bỏ qua các tệp nhỏ hơn kích thước này. Mặc định 512 KB.
 
 Chỉ bao gồm các tệp hình ảnh, video, âm thanh, tài liệu, tệp lưu trữ và tệp APK phổ biến. Mặc định bật. Loại tệp được xác định dựa trên phần mở rộng của tệp.
 
-### Phương pháp phát hiện
-
-{: #detection-method }
-
-Bật [Tổng kiểm tra nội dung](#content-checksum), [Perceptual hash](#perceptual-hash) và [Dấu vân tay phương tiện](#media-fingerprint).

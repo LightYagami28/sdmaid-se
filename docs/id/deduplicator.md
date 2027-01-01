@@ -147,8 +147,3 @@ Lewati berkas di bawah ukuran ini. Bawaannya 512 KB.
 
 Hanya sertakan gambar, video, berkas audio, dokumen, arsip, dan berkas APK yang umum. Aktif secara bawaan. Jenisnya ditentukan oleh ekstensi berkas.
 
-### Metode deteksi
-
-{: #detection-method }
-
-Aktifkan [Checksum konten](#content-checksum), [Hash persepsual](#perceptual-hash), dan [Sidik jari media](#media-fingerprint).

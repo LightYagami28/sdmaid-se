@@ -147,8 +147,3 @@ Bu boyutun altındaki dosyaları atlar. Varsayılan 512 KB.
 
 Yalnızca yaygın görselleri, videoları, ses dosyalarını, belgeleri, arşivleri ve APK dosyalarını dahil eder. Varsayılan olarak açıktır. Tür, dosya uzantısına göre belirlenir.
 
-### Algılama yöntemi
-
-{: #detection-method }
-
-[İçerik sağlama toplamı](#content-checksum), [Algısal hash](#perceptual-hash) ve [Medya parmak izi](#media-fingerprint) yöntemlerini etkinleştirin.

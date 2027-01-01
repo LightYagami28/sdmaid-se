@@ -147,8 +147,3 @@ SD Maid 会按顺序检查每条规则。第一条能决出明确胜者的规则
 
 只包含常见的图片、视频、音频文件、文档、压缩包和 APK 文件。默认开启。文件类型由文件扩展名决定。
 
-### 检测方法
-
-{: #detection-method }
-
-启用[内容校验和](#content-checksum)、[感知哈希](#perceptual-hash)和[媒体指纹](#media-fingerprint)。

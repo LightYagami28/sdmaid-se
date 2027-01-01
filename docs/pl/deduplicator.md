@@ -147,8 +147,3 @@ Pomija pliki mniejsze niż ten rozmiar. Domyślnie 512 KB.
 
 Uwzględnia tylko popularne obrazy, filmy, pliki audio, dokumenty, archiwa i pliki APK. Domyślnie włączone. Typ jest określany na podstawie rozszerzenia pliku.
 
-### Metoda wykrywania
-
-{: #detection-method }
-
-Włącz [Sumę kontrolną zawartości](#content-checksum), [Percepcyjny skrót](#perceptual-hash) i [Sygnatury multimediów](#media-fingerprint).

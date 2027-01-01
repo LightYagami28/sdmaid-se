@@ -147,8 +147,3 @@ Dateien unterhalb dieser Größe überspringen. Standard ist 512 KB.
 
 Nur gängige Bilder, Videos, Audiodateien, Dokumente, Archive und APK-Dateien einbeziehen. Standardmäßig an. Der Typ wird anhand der Dateiendung bestimmt.
 
-### Erkennungsmethode
-
-{: #detection-method }
-
-Aktiviere [Inhaltsprüfsumme](#content-checksum), [Wahrnehmungshash](#perceptual-hash) und [Medien-Fingerabdruck](#media-fingerprint).

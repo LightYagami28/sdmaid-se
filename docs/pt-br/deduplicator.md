@@ -147,8 +147,3 @@ Ignora arquivos abaixo desse tamanho. Padrão de 512 KB.
 
 Inclui apenas imagens, vídeos, arquivos de áudio, documentos, arquivos compactados e arquivos APK comuns. Ativado por padrão. O tipo é determinado pela extensão do arquivo.
 
-### Método de detecção
-
-{: #detection-method }
-
-Ative [Soma de verificação de conteúdo](#content-checksum), [Hash perceptivo](#perceptual-hash) e [Impressão digital de mídia](#media-fingerprint).
