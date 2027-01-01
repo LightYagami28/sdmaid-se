@@ -48,15 +48,16 @@ def page_file(site, path):
     return next((c for c in candidates if c.is_file()), None)
 
 
-def main():
-    site, repo = Path(sys.argv[1]), Path(sys.argv[2])
-    lang_paths = [lang["path"] for lang in json.loads((repo / "docs/_data/languages.json").read_text(encoding="utf-8"))]
+def parse_site_pages(site):
     pages = {}
     for html in site.rglob("*.html"):
         parser = PageParser()
         parser.feed(html.read_text(encoding="utf-8"))
         pages[html] = parser
+    return pages
 
+
+def make_checker(site, pages):
     def check(path, fragment):
         target = page_file(site, path)
         if target is None:
@@ -65,8 +66,11 @@ def main():
             return f"{path or '/'} has no #{fragment}"
         return None
 
-    errors = []
+    return check
 
+
+def source_link_errors(repo, site, lang_paths, check):
+    errors = []
     tracked = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True, check=True).stdout.split()
     url_pattern = re.compile(r"https://" + re.escape(SITE_HOST) + r"(/[^\s\"'<>)\]`]*)?")
     for name in tracked:
@@ -76,38 +80,63 @@ def main():
         if file.suffix not in {".kt", ".md", ".yml", ".yaml", ".xml"}:
             continue
         for lineno, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-            for match in url_pattern.finditer(line):
-                parts = urlsplit(match.group(0))
-                error = check(parts.path, unquote(parts.fragment))
-                if error:
-                    errors.append(f"{name}:{lineno}: {match.group(0)}: {error}")
-                if file.suffix != ".kt":
-                    continue
-                path = parts.path or "/"
-                first = path[1:].split("/", 1)[0]
-                if first in ENGLISH_ONLY or first in lang_paths:
-                    continue
-                for lang_path in lang_paths:
-                    localized = f"/{lang_path}/" if path == "/" else f"/{lang_path}{path}"
-                    if page_file(site, localized) is None:
-                        errors.append(f"{name}:{lineno}: {match.group(0)}: no {lang_path} translation ({localized})")
+            errors.extend(match_source_line_errors(name, file.suffix, line, lineno, url_pattern, check, site, lang_paths))
+    return errors
 
+
+def match_source_line_errors(name, suffix, line, lineno, url_pattern, check, site, lang_paths):
+    errors = []
+    for match in url_pattern.finditer(line):
+        parts = urlsplit(match.group(0))
+        error = check(parts.path, unquote(parts.fragment))
+        if error:
+            errors.append(f"{name}:{lineno}: {match.group(0)}: {error}")
+        if suffix != ".kt":
+            continue
+        path = parts.path or "/"
+        first = path[1:].split("/", 1)[0]
+        if first in ENGLISH_ONLY or first in lang_paths:
+            continue
+        for lang_path in lang_paths:
+            localized = f"/{lang_path}/" if path == "/" else f"/{lang_path}{path}"
+            if page_file(site, localized) is None:
+                errors.append(f"{name}:{lineno}: {match.group(0)}: no {lang_path} translation ({localized})")
+    return errors
+
+
+def site_link_errors(site, pages, check):
+    errors = []
     for html, parser in pages.items():
         page_url = "/" + html.relative_to(site).as_posix()
         for href in parser.hrefs:
-            parts = urlsplit(href)
-            if parts.scheme or parts.netloc:
-                if parts.netloc != SITE_HOST:
-                    continue
-            elif not parts.path:
-                if parts.fragment and unquote(parts.fragment) not in parser.ids:
-                    errors.append(f"{html.relative_to(site)}: {href}: no such heading")
-                continue
-            else:
-                parts = urlsplit(urljoin(page_url, href))
-            error = check(parts.path, unquote(parts.fragment))
+            error = site_href_error(href, parser, page_url, check)
             if error:
                 errors.append(f"{html.relative_to(site)}: {href}: {error}")
+    return errors
+
+
+def site_href_error(href, parser, page_url, check):
+    parts = urlsplit(href)
+    if parts.scheme or parts.netloc:
+        if parts.netloc != SITE_HOST:
+            return None
+    elif not parts.path:
+        if parts.fragment and unquote(parts.fragment) not in parser.ids:
+            return "no such heading"
+        return None
+    else:
+        parts = urlsplit(urljoin(page_url, href))
+    return check(parts.path, unquote(parts.fragment))
+
+
+def main():
+    site, repo = Path(sys.argv[1]), Path(sys.argv[2])
+    lang_paths = [lang["path"] for lang in json.loads((repo / "docs/_data/languages.json").read_text(encoding="utf-8"))]
+    pages = parse_site_pages(site)
+    check = make_checker(site, pages)
+
+    errors = source_link_errors(repo, site, lang_paths, check)
+    errors.extend(site_link_errors(site, pages, check))
 
     for error in errors:
         print(error)

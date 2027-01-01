@@ -159,8 +159,8 @@ def built(site, permalink):
 def check_sources(docs, status_file):
     english, languages, errors = pages(docs)
     stale, missing = [], []
-    for md, _ in english.values():
-        lint_ids(md.read_text(encoding="utf-8"), md.name, errors)
+    for md_path, _ in english.values():
+        lint_ids(md_path.read_text(encoding="utf-8"), md_path.name, errors)
 
     en_ui = ui_strings(json.loads((docs / "_data/ui/en.json").read_text(encoding="utf-8")))
     for language in languages:
@@ -211,6 +211,30 @@ def check_sources(docs, status_file):
     return errors, f"{len(stale)} stale, {len(missing)} untranslated page(s)"
 
 
+def translated_permalinks(docs, language, english, errors):
+    translated = {}
+    for _, (en_md, en_fields) in english.items():
+        md_path = docs / language["path"] / en_md.name
+        if not md_path.is_file():
+            continue
+        fields = read_page(md_path, f"{language['path']}/{md_path.name}", errors)[0]
+        if fields and fields.get("permalink") == expected_permalink(language, en_fields):
+            translated[en_fields["permalink"]] = fields
+    return translated
+
+
+def localized_link_target(page_permalink, href):
+    parts = urlsplit(urljoin(page_permalink, href))
+    if parts.netloc not in ("", "sdmse.darken.eu"):
+        return None
+    path = parts.path or "/"
+    if path.endswith("/index.html"):
+        return path[: -len("index.html")]
+    if path.endswith(".html"):
+        return path[: -len(".html")]
+    return path
+
+
 def check_site(docs, site):
     english, languages, _ = pages(docs)
     errors, warnings, current = [], [], 0
@@ -225,13 +249,8 @@ def check_site(docs, site):
 
     for language in languages:
         prefix = f"/{language['path']}"
-        translated = {}
-        for key, (en_md, en_fields) in english.items():
-            md = docs / language["path"] / en_md.name
-            fields = read_page(md, f"{language['path']}/{md.name}", errors)[0] if md.is_file() else None
-            if fields and fields.get("permalink") == expected_permalink(language, en_fields):
-                translated[en_fields["permalink"]] = fields
-        for key, (en_md, en_fields) in english.items():
+        translated = translated_permalinks(docs, language, english, errors)
+        for _, (en_md, en_fields) in english.items():
             fields = translated.get(en_fields["permalink"])
             if fields is None:
                 continue
@@ -241,7 +260,7 @@ def check_site(docs, site):
                 errors.append(f"{name}: {', '.join(unbuilt)} not in the built site")
                 continue
             page = content(fields["permalink"])
-            duplicates = {i for i in page.ids if page.ids.count(i) > 1}
+            duplicates = {page_id for page_id in page.ids if page.ids.count(page_id) > 1}
             if duplicates:
                 errors.append(f"{name}: duplicate IDs {', '.join(sorted(duplicates))}")
             is_current = fields.get("source_hash") == source_hash(en_md)
@@ -250,16 +269,10 @@ def check_site(docs, site):
                 if page.headings != content(en_fields["permalink"]).headings:
                     errors.append(f"{name}: rendered headings differ from {en_md.name} (level, ID and order must match)")
             for href in page.links:
-                parts = urlsplit(urljoin(fields["permalink"], href))
-                if parts.netloc not in ("", "sdmse.darken.eu"):
-                    continue
-                path = parts.path or "/"
-                if path.endswith("/index.html"):
-                    path = path[: -len("index.html")]
-                elif path.endswith(".html"):
-                    path = path[: -len(".html")]
-                if path in translated:
-                    (errors if is_current else warnings).append(f"{name}: links English {href}, use {prefix}{path}")
+                link_path = localized_link_target(fields["permalink"], href)
+                if link_path in translated:
+                    target = errors if is_current else warnings
+                    target.append(f"{name}: links English {href}, use {prefix}{link_path}")
     for warning in warnings:
         print(f"warning: {warning}")
     return errors, f"{current} current translation(s) match their English headings"

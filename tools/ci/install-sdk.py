@@ -19,6 +19,7 @@ DEFAULT_TIMEOUT = 900
 # One answer per licence the packages may still need; a short feed would leave
 # the remaining prompts blocking on stdin.
 LICENCE_ANSWERS = "y\n" * 64
+DEFAULT_HOOKS = (subprocess.run, time.sleep)
 
 
 def find_cli(sdk_root):
@@ -49,14 +50,8 @@ def clear_operations(temporary, known):
         shutil.rmtree(operation)
 
 
-def install(
-    sdk_root,
-    packages,
-    command,
-    timeout=DEFAULT_TIMEOUT,
-    runner=subprocess.run,
-    sleeper=time.sleep,
-):
+def install(sdk_root, packages, command, *, timeout=DEFAULT_TIMEOUT, hooks=DEFAULT_HOOKS):
+    runner, sleeper = hooks
     temporary = sdk_root / ".temp"
     known = set(temporary.glob("PackageOperation*"))
     for attempt in range(1, ATTEMPTS + 1):
