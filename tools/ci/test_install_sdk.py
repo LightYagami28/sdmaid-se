@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -36,8 +37,13 @@ class FakeRunner:
             self.on_call(len(self.calls))
         outcome = self.outcomes.pop(0)
         if outcome == "timeout":
-            raise subprocess.TimeoutExpired(command, kwargs.get("timeout"))
-        return subprocess.CompletedProcess(command, outcome)
+            err = subprocess.TimeoutExpired.__new__(subprocess.TimeoutExpired)
+            err.cmd = command
+            err.timeout = kwargs.get("timeout")
+            err.output = None
+            err.stderr = None
+            raise err
+        return types.SimpleNamespace(returncode=outcome, args=command, stdout=None, stderr=None)
 
 
 class InstallTest(unittest.TestCase):

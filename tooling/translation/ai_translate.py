@@ -22,9 +22,20 @@ import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
-from xml.etree.ElementTree import Element, ElementTree, ParseError, SubElement, indent, tostring
 
-from defusedxml.ElementTree import parse as safe_xml_parse
+from defusedxml.ElementTree import ParseError, fromstring as safe_fromstring, parse as safe_xml_parse, tostring as safe_tostring
+
+
+def _new_element(tag: str):
+    """Create an XML element from a trusted constant tag name."""
+    return safe_fromstring(f"<{tag}/>")
+
+
+def _sub_element(parent, tag: str):
+    """Create and append an XML child element from a trusted constant tag name."""
+    child = _new_element(tag)
+    parent.append(child)
+    return child
 
 
 class AndroidStringTranslator:
@@ -77,7 +88,7 @@ class AndroidStringTranslator:
         else:
             print("No backup files found to clean up")
     
-    def _parse_xml(self, file_path: Path) -> Tuple[Element, ElementTree]:
+    def _parse_xml(self, file_path: Path) -> Tuple[object, object]:
         """Parse XML file and return root element and tree"""
         try:
             tree = safe_xml_parse(file_path)
@@ -86,7 +97,7 @@ class AndroidStringTranslator:
         except ParseError as e:
             raise ValueError(f"Invalid XML in {file_path}: {e}")
     
-    def _get_string_entries(self, root: Element) -> Dict[str, Element]:
+    def _get_string_entries(self, root: object) -> Dict[str, Element]:
         """Extract all string entries from XML root"""
         entries = {}
         for element in root.findall('.//string'):
@@ -95,7 +106,7 @@ class AndroidStringTranslator:
                 entries[name] = element
         return entries
     
-    def _get_plural_entries(self, root: Element) -> Dict[str, Element]:
+    def _get_plural_entries(self, root: object) -> Dict[str, Element]:
         """Extract all plural entries from XML root"""
         entries = {}
         for element in root.findall('.//plurals'):
@@ -104,7 +115,7 @@ class AndroidStringTranslator:
                 entries[name] = element
         return entries
     
-    def _get_context_for_string(self, root: Element, target_name: str) -> str:
+    def _get_context_for_string(self, root: object, target_name: str) -> str:
         """Generate context information for a string to help with translation"""
         context_parts = []
         
@@ -150,25 +161,21 @@ class AndroidStringTranslator:
         
         return " | ".join(context_parts)
     
-    def _write_formatted_xml(self, tree: ElementTree, file_path: Path) -> None:
+    def _write_formatted_xml(self, tree_or_root: object, file_path: Path) -> None:
         """Write XML with proper formatting"""
+        root = tree_or_root.getroot() if hasattr(tree_or_root, "getroot") else tree_or_root
         # Add proper indentation
-        self._indent_xml(tree.getroot())
-        
-        # Write with declaration
-        tree.write(file_path, encoding='utf-8', xml_declaration=True)
-        
-        # Fix the encoding declaration format
-        with open(file_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-        
-        # Replace single quotes with double quotes in XML declaration
-        content = content.replace("encoding='utf-8'", 'encoding="utf-8"')
-        
-        with open(file_path, 'w', encoding='utf-8') as f:
+        self._indent_xml(root)
+
+        content = safe_tostring(root, encoding="unicode")
+        content = '<?xml version="1.0" encoding="utf-8"?>\n' + content
+        if not content.endswith("\n"):
+            content += "\n"
+
+        with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
     
-    def _indent_xml(self, elem: Element, level: int = 0) -> None:
+    def _indent_xml(self, elem: object, level: int = 0) -> None:
         """Add proper indentation to XML elements"""
         indent = "  "  # 2 spaces
         i = "\n" + level * indent
@@ -319,9 +326,8 @@ class AndroidStringTranslator:
         if not self.target_file.exists():
             self.target_file.parent.mkdir(parents=True, exist_ok=True)
             # Create minimal XML structure
-            root = Element('resources')
-            tree = ElementTree(root)
-            self._write_formatted_xml(tree, self.target_file)
+            root = _new_element('resources')
+            self._write_formatted_xml(root, self.target_file)
         
         # Parse target file
         target_root, target_tree = self._parse_xml(self.target_file)
@@ -334,23 +340,23 @@ class AndroidStringTranslator:
             if entry['type'] == 'string':
                 if 'translated_text' in entry and entry['translated_text']:
                     # Create new string element
-                    string_elem = SubElement(target_root, 'string')
+                    string_elem = _sub_element(target_root, 'string')
                     string_elem.set('name', entry['name'])
                     # Escape single quotes for Android strings
                     escaped_text = entry['translated_text'].replace("'", "\\'")
                     string_elem.text = escaped_text
                     applied_count += 1
                     print(f"Applied string: {entry['name']}")
-            
+
             elif entry['type'] == 'plural':
                 if 'translated_items' in entry and entry['translated_items']:
                     # Create new plurals element
-                    plural_elem = SubElement(target_root, 'plurals')
+                    plural_elem = _sub_element(target_root, 'plurals')
                     plural_elem.set('name', entry['name'])
-                    
+
                     for quantity, text in entry['translated_items'].items():
                         if text:
-                            item_elem = SubElement(plural_elem, 'item')
+                            item_elem = _sub_element(plural_elem, 'item')
                             item_elem.set('quantity', quantity)
                             # Escape single quotes for Android strings
                             escaped_text = text.replace("'", "\\'")
