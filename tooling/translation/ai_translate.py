@@ -16,13 +16,15 @@ Usage:
 import argparse
 import json
 import os
-import sys
-import xml.etree.ElementTree as ET
-from pathlib import Path
-from typing import Dict, List, Tuple, Optional, Set
 import re
 import shutil
+import sys
 from datetime import datetime
+from pathlib import Path
+from typing import Dict, List, Optional, Set, Tuple
+from xml.etree.ElementTree import Element, ElementTree, ParseError, SubElement, indent, tostring
+
+from defusedxml.ElementTree import parse as safe_xml_parse
 
 
 class AndroidStringTranslator:
@@ -75,16 +77,16 @@ class AndroidStringTranslator:
         else:
             print("No backup files found to clean up")
     
-    def _parse_xml(self, file_path: Path) -> Tuple[ET.Element, ET.ElementTree]:
+    def _parse_xml(self, file_path: Path) -> Tuple[Element, ElementTree]:
         """Parse XML file and return root element and tree"""
         try:
-            tree = ET.parse(file_path)
+            tree = safe_xml_parse(file_path)
             root = tree.getroot()
             return root, tree
-        except ET.ParseError as e:
+        except ParseError as e:
             raise ValueError(f"Invalid XML in {file_path}: {e}")
     
-    def _get_string_entries(self, root: ET.Element) -> Dict[str, ET.Element]:
+    def _get_string_entries(self, root: Element) -> Dict[str, Element]:
         """Extract all string entries from XML root"""
         entries = {}
         for element in root.findall('.//string'):
@@ -93,7 +95,7 @@ class AndroidStringTranslator:
                 entries[name] = element
         return entries
     
-    def _get_plural_entries(self, root: ET.Element) -> Dict[str, ET.Element]:
+    def _get_plural_entries(self, root: Element) -> Dict[str, Element]:
         """Extract all plural entries from XML root"""
         entries = {}
         for element in root.findall('.//plurals'):
@@ -102,7 +104,7 @@ class AndroidStringTranslator:
                 entries[name] = element
         return entries
     
-    def _get_context_for_string(self, root: ET.Element, target_name: str) -> str:
+    def _get_context_for_string(self, root: Element, target_name: str) -> str:
         """Generate context information for a string to help with translation"""
         context_parts = []
         
@@ -148,7 +150,7 @@ class AndroidStringTranslator:
         
         return " | ".join(context_parts)
     
-    def _write_formatted_xml(self, tree: ET.ElementTree, file_path: Path) -> None:
+    def _write_formatted_xml(self, tree: ElementTree, file_path: Path) -> None:
         """Write XML with proper formatting"""
         # Add proper indentation
         self._indent_xml(tree.getroot())
@@ -166,7 +168,7 @@ class AndroidStringTranslator:
         with open(file_path, 'w', encoding='utf-8') as f:
             f.write(content)
     
-    def _indent_xml(self, elem: ET.Element, level: int = 0) -> None:
+    def _indent_xml(self, elem: Element, level: int = 0) -> None:
         """Add proper indentation to XML elements"""
         indent = "  "  # 2 spaces
         i = "\n" + level * indent
@@ -317,8 +319,8 @@ class AndroidStringTranslator:
         if not self.target_file.exists():
             self.target_file.parent.mkdir(parents=True, exist_ok=True)
             # Create minimal XML structure
-            root = ET.Element('resources')
-            tree = ET.ElementTree(root)
+            root = Element('resources')
+            tree = ElementTree(root)
             self._write_formatted_xml(tree, self.target_file)
         
         # Parse target file
@@ -332,7 +334,7 @@ class AndroidStringTranslator:
             if entry['type'] == 'string':
                 if 'translated_text' in entry and entry['translated_text']:
                     # Create new string element
-                    string_elem = ET.SubElement(target_root, 'string')
+                    string_elem = SubElement(target_root, 'string')
                     string_elem.set('name', entry['name'])
                     # Escape single quotes for Android strings
                     escaped_text = entry['translated_text'].replace("'", "\\'")
@@ -343,12 +345,12 @@ class AndroidStringTranslator:
             elif entry['type'] == 'plural':
                 if 'translated_items' in entry and entry['translated_items']:
                     # Create new plurals element
-                    plural_elem = ET.SubElement(target_root, 'plurals')
+                    plural_elem = SubElement(target_root, 'plurals')
                     plural_elem.set('name', entry['name'])
                     
                     for quantity, text in entry['translated_items'].items():
                         if text:
-                            item_elem = ET.SubElement(plural_elem, 'item')
+                            item_elem = SubElement(plural_elem, 'item')
                             item_elem.set('quantity', quantity)
                             # Escape single quotes for Android strings
                             escaped_text = text.replace("'", "\\'")

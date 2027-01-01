@@ -118,10 +118,10 @@ internal suspend fun Process.pidFamily(shell: String = "sh"): PidFamily? =
                         }
                     }?.toSet()
             } catch (interrupt: InterruptedException) {
-                if (isDebug) log(TAG, WARN) { "Interrupted" }
+                if (isDebug) log(TAG, WARN) { "Interrupted: ${interrupt.message}" }
                 return@withContext null
             } catch (e: IOException) {
-                if (isDebug) log(TAG, WARN) { "IOException, pipe broke?" }
+                if (isDebug) log(TAG, WARN) { "IOException, pipe broke?: ${e.message}" }
                 return@withContext null
             } finally {
                 process?.destroy()
