@@ -188,10 +188,10 @@ class DebugCardProvider
                         appScope.launch {
                             try {
                                 automation.submit(DebugTask())
+                            } catch (_: CancellationException) {
+                                // User cancelled
                             } catch (e: Exception) {
-                                if (e !is CancellationException) {
-                                    onError(e)
-                                }
+                                onError(e)
                             }
                         }
                     }

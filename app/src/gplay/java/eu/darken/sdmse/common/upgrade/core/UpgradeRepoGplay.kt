@@ -283,41 +283,35 @@ class UpgradeRepoGplay
                     RuntimeException("Billing flow launch timed out for ${sku.id}"),
                 )
             } catch (e: CancellationException) {
-                // Not an error: must not reach onError (spurious dialog) — rethrow for structured
+                // Not an error: must not reach onError (spurious dialog) - rethrow for structured
                 // cancellation.
                 throw e
-            } catch (e: Exception) {
-                when {
-                    e is UserCanceledBillingException -> log(TAG) { "User canceled billing flow" }
-
-                    e is ItemAlreadyOwnedBillingException -> {
-                        // Stale local state: Play says they already own it, so tapping "buy" really
-                        // means "unlock what I own" — restore instead of showing an error.
-                        log(TAG, INFO) { "Launch says already owned -> restoring purchase" }
-                        val restored = autoRestore()
-                        // Reconciled only if the restore actually returned the SKU Play claims is
-                        // owned — a grace-only isPro doesn't count, the entitlement is still missing.
-                        if (restored?.upgrades?.any { it.sku == sku } != true) {
-                            if (restored?.pendingSkus?.isNotEmpty() == true) {
-                                // Play blocks re-purchasing a product whose payment it is still
-                                // processing. "Already owned" is technically what Play said, but the
-                                // dialog's restore tips are the wrong advice: nothing to restore, and
-                                // the entitlement lands by itself once the payment clears.
-                                log(TAG, INFO) { "Already-owned recovery found a pending payment" }
-                                onError(PendingPurchaseBillingException(e))
-                            } else {
-                                // Couldn't reconcile the entitlement (account mismatch, Play quirk) —
-                                // fall back to the already-owned dialog with restore tips.
-                                onError(e)
-                            }
-                        }
-                    }
-
-                    else -> {
-                        log(TAG) { "startIapFlow failed:${e.asLog()}" }
+            } catch (e: UserCanceledBillingException) {
+                log(TAG) { "User canceled billing flow" }
+            } catch (e: ItemAlreadyOwnedBillingException) {
+                // Stale local state: Play says they already own it, so tapping "buy" really
+                // means "unlock what I own" - restore instead of showing an error.
+                log(TAG, INFO) { "Launch says already owned -> restoring purchase" }
+                val restored = autoRestore()
+                // Reconciled only if the restore actually returned the SKU Play claims is
+                // owned - a grace-only isPro doesn't count, the entitlement is still missing.
+                if (restored?.upgrades?.any { it.sku == sku } != true) {
+                    if (restored?.pendingSkus?.isNotEmpty() == true) {
+                        // Play blocks re-purchasing a product whose payment it is still
+                        // processing. "Already owned" is technically what Play said, but the
+                        // dialog's restore tips are the wrong advice: nothing to restore, and
+                        // the entitlement lands by itself once the payment clears.
+                        log(TAG, INFO) { "Already-owned recovery found a pending payment" }
+                        onError(PendingPurchaseBillingException(e))
+                    } else {
+                        // Couldn't reconcile the entitlement (account mismatch, Play quirk) -
+                        // fall back to the already-owned dialog with restore tips.
                         onError(e)
                     }
                 }
+            } catch (e: Exception) {
+                log(TAG) { "startIapFlow failed:${e.asLog()}" }
+                onError(e)
             } finally {
                 // Released on ANY termination, including the already-owned recovery path and caller
                 // cancellation: a launch that is over must not block the next one.

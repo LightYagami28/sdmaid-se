@@ -117,8 +117,9 @@ class RootHostLauncher
                             val result = rootSession.execute(FlowCmd("su --mount-master"))
                             log(iTag) { "--mount-master result: $result" }
                             if (!result.isSuccessful) throw IllegalStateException("--mount-master command was unsuccessful")
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            if (e is CancellationException) throw e
                             log(iTag) { "Failed to use --mount-master" }
                         }
                     }

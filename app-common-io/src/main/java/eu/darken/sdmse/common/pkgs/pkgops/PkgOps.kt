@@ -108,12 +108,11 @@ class PkgOps
                 }
 
                 throw ModeUnavailableException("Mode $mode is unavailable")
+            } catch (e: ModeUnavailableException) {
+                log(TAG, DEBUG) { "forceStop(...): $mode unavailable for $installId" }
+                throw PkgOpsException(message = "changePackageState($installId, $mode) failed", cause = e)
             } catch (e: Exception) {
-                if (e is ModeUnavailableException) {
-                    log(TAG, DEBUG) { "forceStop(...): $mode unavailable for $installId" }
-                } else {
-                    log(TAG, WARN) { "forceStop($installId, mode=$mode) failed: $e" }
-                }
+                log(TAG, WARN) { "forceStop($installId, mode=$mode) failed: $e" }
                 throw PkgOpsException(message = "changePackageState($installId, $mode) failed", cause = e)
             }
         }

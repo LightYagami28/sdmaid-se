@@ -234,9 +234,12 @@ class SAFGateway
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: WriteException) {
+                log(TAG, ERROR) { "delete($path) failed: ${e.asLog()}" }
+                throw e
             } catch (e: Exception) {
                 log(TAG, ERROR) { "delete($path) failed: ${e.asLog()}" }
-                throw if (e is WriteException) e else WriteException(path = path, cause = e)
+                throw WriteException(path = path, cause = e)
             }
         }
 

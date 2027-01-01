@@ -306,8 +306,9 @@ class ConfigBackupManager
                                 val element =
                                     try {
                                         json.parseToJsonElement(readEntryText(zf, entry))
+                                    } catch (e: InvalidBackupException) {
+                                        throw e
                                     } catch (e: Exception) {
-                                        if (e is InvalidBackupException) throw e
                                         throw InvalidBackupException("Section '${c.key}' is not valid JSON", e)
                                     }
                                 try {
@@ -338,10 +339,11 @@ class ConfigBackupManager
                                 if (c.key !in acceptedIncompatible) throw e
                                 log(TAG, WARN) { "restore(): skipping consented incompatible database '${c.key}'" }
                                 skippedDbs += c.key
+                            } catch (e: HasLocalizedError) {
+                                throw e
                             } catch (e: Exception) {
                                 // Self-describing errors surface as-is; anything raw (a garbage file that
                                 // isn't SQLite) becomes a friendly "invalid backup".
-                                if (e is HasLocalizedError) throw e
                                 throw InvalidBackupException("Database '${c.key}' failed validation", e)
                             }
                         }
@@ -417,9 +419,12 @@ class ConfigBackupManager
                     throw SafetyBackupFailedException(failedSections = result.failures.map { it.key })
                 }
                 if (!tmp.renameTo(target)) throw IOException("Could not finalize $target")
+            } catch (e: SafetyBackupFailedException) {
+                tmp.delete()
+                throw e
             } catch (e: Exception) {
                 tmp.delete()
-                throw if (e is SafetyBackupFailedException) e else SafetyBackupFailedException(cause = e)
+                throw SafetyBackupFailedException(cause = e)
             }
             dir
                 .listFiles()

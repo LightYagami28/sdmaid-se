@@ -171,8 +171,11 @@ class EmptyDirectoryFilter
                 val result = blockingChild == null && subDirs.all { match(it) != null }
                 mine.complete(result)
                 return result
+            } catch (e: CancellationException) {
+                subtreeCache.remove(item.path, mine)
+                mine.completeExceptionally(e)
+                throw e
             } catch (e: Throwable) {
-                if (e is CancellationException) subtreeCache.remove(item.path, mine)
                 mine.completeExceptionally(e)
                 throw e
             }

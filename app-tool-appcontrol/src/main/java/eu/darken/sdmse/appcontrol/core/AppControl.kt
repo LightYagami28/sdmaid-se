@@ -493,7 +493,10 @@ class AppControl
                         log(TAG, ERROR) { "Failed to archive $targetId: ${e.asLog()}" }
                         failed.add(targetId)
                         // The archiver wraps whatever went wrong, classify the wrapped cause.
-                        val cause = if (e is ArchiveException) e.cause ?: e else e
+                        val cause = when (e) {
+                            is ArchiveException -> e.cause ?: e
+                            else -> e
+                        }
                         if (cause is ArchiveUnavailableException) unavailable.add(targetId)
                         budget.onFailure(cause)
                         if (budget.isExhausted) {

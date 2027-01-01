@@ -118,21 +118,19 @@ class SchedulerWorker
 
                     Result.success(inputData)
                 }
+            } catch (e: CancellationException) {
+                Result.success()
             } catch (e: Throwable) {
-                if (e !is CancellationException) {
-                    log(TAG, ERROR) { "Execution failed: ${e.asLog()}" }
-                    finishedWithError = true
-                    try {
-                        schedulerNotifications.notifyError(scheduleId)
-                    } catch (e2: Exception) {
-                        log(TAG, ERROR) { "Failed to notify about error (error=$e): ${e2.asLog()}" }
-                    }
-
-                    // Not Result.failure(...), that would sever the recurring chain, see above.
-                    Result.success(inputData)
-                } else {
-                    Result.success()
+                log(TAG, ERROR) { "Execution failed: ${e.asLog()}" }
+                finishedWithError = true
+                try {
+                    schedulerNotifications.notifyError(scheduleId)
+                } catch (e2: Exception) {
+                    log(TAG, ERROR) { "Failed to notify about error (error=$e): ${e2.asLog()}" }
                 }
+
+                // Not Result.failure(...), that would sever the recurring chain, see above.
+                Result.success(inputData)
             } finally {
                 // First, so stray task jobs can't outlive the worker even if cleanup below rethrows cancellation
                 try {
@@ -143,23 +141,26 @@ class SchedulerWorker
 
                 try {
                     schedulerManager.updateExecutedNow(scheduleId)
-                } catch (e: Exception) {
+                } catch (e: CancellationException) {
                     // On cancellation (e.g. schedule disabled) the schedule must not be re-armed
-                    if (e is CancellationException) throw e
+                    throw e
+                } catch (e: Exception) {
                     log(TAG, ERROR) { "Failed to update execution timestamp (error=$finishedWithError): ${e.asLog()}" }
                 }
 
                 try {
                     schedulerNotifications.cancel(scheduleId)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    if (e is CancellationException) throw e
                     log(TAG, ERROR) { "Failed to clean up notifications (error=$finishedWithError): ${e.asLog()}" }
                 }
 
                 try {
                     schedulerManager.reschedule(scheduleId)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    if (e is CancellationException) throw e
                     log(TAG, ERROR) { "Failed to reschedule (error=$finishedWithError): ${e.asLog()}" }
                 }
             }

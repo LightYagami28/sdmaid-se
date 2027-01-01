@@ -41,8 +41,9 @@ class ForceStopGuard
                 suspend fun readCatching(key: String): Result<String?> =
                     try {
                         Result.success(read(key))
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
-                        if (e is CancellationException) throw e
                         log(TAG, WARN) { "Failed to read $key: ${e.asLog()}" }
                         Result.failure(e)
                     }

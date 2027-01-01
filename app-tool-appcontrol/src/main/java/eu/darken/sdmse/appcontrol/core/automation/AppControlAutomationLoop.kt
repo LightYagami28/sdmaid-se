@@ -84,51 +84,46 @@ internal suspend fun Progress.Client.automateEachTarget(
             processOne(installed)
             log(TAG, INFO) { "$actionLabel succeeded for $target" }
             successful.add(target)
+        } catch (e: InvalidSystemStateException) {
+            log(TAG, WARN) { "Invalid system state: ${e.asLog()}" }
+            throw e
+        } catch (e: AutomationOverlayException) {
+            log(TAG, ERROR) { "Automation overlay error: ${e.asLog()}" }
+            throw e
+        } catch (e: UnsupportedOperationException) {
+            log(TAG, ERROR) { "Unsupported operation error: ${e.asLog()}" }
+            throw e
+        } catch (e: UserCancelledAutomationException) {
+            log(TAG, WARN) { "We were cancelled: ${e.asLog()}" }
+            updateProgressPrimary(eu.darken.sdmse.common.R.string.general_cancel_action)
+            updateProgressSecondary(CaString.EMPTY)
+            updateProgressCount(Progress.Count.Indeterminate())
+            log(TAG, INFO) { "User has cancelled automation process, aborting..." }
+            cancelledByUser = true
+            break
+        } catch (e: CancellationException) {
+            log(TAG, WARN) { "We were cancelled: ${e.asLog()}" }
+            updateProgressPrimary(eu.darken.sdmse.common.R.string.general_cancel_action)
+            updateProgressSecondary(CaString.EMPTY)
+            updateProgressCount(Progress.Count.Indeterminate())
+            throw e
+        } catch (e: AutomationTimeoutException) {
+            log(TAG, WARN) { "Timeout while processing $installed: $e" }
+            failed[target] = e
+            budget.onFailure(e)
+            if (budget.isExhausted) {
+                log(TAG, WARN) { "Failure budget exhausted after $target, giving up" }
+                gaveUp = true
+                break
+            }
         } catch (e: Exception) {
-            when {
-                e is InvalidSystemStateException -> {
-                    log(TAG, WARN) { "Invalid system state: ${e.asLog()}" }
-                    throw e
-                }
-
-                e is AutomationOverlayException -> {
-                    log(TAG, ERROR) { "Automation overlay error: ${e.asLog()}" }
-                    throw e
-                }
-
-                e is UnsupportedOperationException -> {
-                    log(TAG, ERROR) { "Unsupported operation error: ${e.asLog()}" }
-                    throw e
-                }
-
-                e is CancellationException -> {
-                    log(TAG, WARN) { "We were cancelled: ${e.asLog()}" }
-                    updateProgressPrimary(eu.darken.sdmse.common.R.string.general_cancel_action)
-                    updateProgressSecondary(CaString.EMPTY)
-                    updateProgressCount(Progress.Count.Indeterminate())
-                    if (e is UserCancelledAutomationException) {
-                        log(TAG, INFO) { "User has cancelled automation process, aborting..." }
-                        cancelledByUser = true
-                        break
-                    } else {
-                        throw e
-                    }
-                }
-
-                else -> {
-                    if (e is AutomationTimeoutException) {
-                        log(TAG, WARN) { "Timeout while processing $installed: $e" }
-                    } else {
-                        log(TAG, WARN) { "Failure for $target: ${e.asLog()}" }
-                    }
-                    failed[target] = e
-                    budget.onFailure(e)
-                    if (budget.isExhausted) {
-                        log(TAG, WARN) { "Failure budget exhausted after $target, giving up" }
-                        gaveUp = true
-                        break
-                    }
-                }
+            log(TAG, WARN) { "Failure for $target: ${e.asLog()}" }
+            failed[target] = e
+            budget.onFailure(e)
+            if (budget.isExhausted) {
+                log(TAG, WARN) { "Failure budget exhausted after $target, giving up" }
+                gaveUp = true
+                break
             }
         } finally {
             updateProgressCount(Progress.Count.Percent(index, targets.size))

@@ -72,20 +72,18 @@ class TaskWorker
                 log(TAG, VERBOSE) { "Execution finished after ${duration}ms, $inputData" }
 
                 Result.success(inputData)
-            } catch (e: Throwable) {
-                if (e !is CancellationException) {
-                    log(TAG, ERROR) { "Execution failed: ${e.asLog()}" }
-                    finishedWithError = true
-                    Result.failure(inputData)
+            } catch (e: CancellationException) {
+                if (hasApiLevel(31)) {
+                    @Suppress("NewApi")
+                    log(TAG, WARN) { "Worker cancelled, stopReason=$stopReason" }
                 } else {
-                    if (hasApiLevel(31)) {
-                        @Suppress("NewApi")
-                        log(TAG, WARN) { "Worker cancelled, stopReason=$stopReason" }
-                    } else {
-                        log(TAG, WARN) { "Worker cancelled" }
-                    }
-                    Result.success()
+                    log(TAG, WARN) { "Worker cancelled" }
                 }
+                Result.success()
+            } catch (e: Throwable) {
+                log(TAG, ERROR) { "Execution failed: ${e.asLog()}" }
+                finishedWithError = true
+                Result.failure(inputData)
             } finally {
                 notificationManager.cancel(TaskWorkerNotifications.NOTIFICATION_ID)
                 this.workerScope.cancel("Worker finished (withError?=$finishedWithError).")

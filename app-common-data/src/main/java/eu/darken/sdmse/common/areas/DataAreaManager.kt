@@ -52,14 +52,16 @@ class DataAreaManager
                         } catch (e: Exception) {
                             // A build superseded by a newer reload is cancelled and must stay cancelled.
                             currentCoroutineContext().ensureActive()
+                        } catch (e: CancellationException) {
+                            log(TAG, ERROR) { "Building data areas failed: ${e.asLog()}" }
+                            // Thrown as-is, a CancellationException would read as the reader's own cancellation.
+                            Result.failure(IllegalStateException("Building data areas failed", e))
+                        } catch (e: Exception) {
                             // Rooted in a cancellation, this would end the flow without an error; see DataAreaManagerTest.
                             if (!e.hasCause(CancellationException::class)) throw e
                             log(TAG, ERROR) { "Building data areas failed: ${e.asLog()}" }
-                            // Thrown as-is, a CancellationException would read as the reader's own cancellation.
-                            val failure = if (e is CancellationException) IllegalStateException("Building data areas failed", e) else e
-                            Result.failure(failure)
+                            Result.failure(e)
                         }
-                    Build(generation, areas)
                 }.onEach { build ->
                     val result = build.areas.map { State(it, build.generation) }
                     result.onSuccess { _internalStateCache.value = it }
