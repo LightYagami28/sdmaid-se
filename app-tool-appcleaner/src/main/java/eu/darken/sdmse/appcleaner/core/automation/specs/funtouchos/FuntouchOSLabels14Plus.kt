@@ -5,7 +5,6 @@ import eu.darken.sdmse.appcleaner.core.automation.specs.aosp.AOSPLabels14Plus
 import eu.darken.sdmse.automation.core.common.AutomationLabelSource
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.getLocales
-import eu.darken.sdmse.common.debug.logging.logTag
 import javax.inject.Inject
 
 @Reusable
@@ -36,6 +35,5 @@ class FuntouchOSLabels14Plus
                 .toSet()
 
         companion object {
-            private val TAG: String = logTag("AppCleaner", "Automation", "FuntouchOS", "Labels", "14Plus")
         }
     }

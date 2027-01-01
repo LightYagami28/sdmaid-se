@@ -4,7 +4,6 @@ import dagger.Reusable
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerLabelSource
 import eu.darken.sdmse.appcleaner.core.automation.specs.aosp.AOSPLabels14Plus
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
-import eu.darken.sdmse.common.debug.logging.logTag
 import javax.inject.Inject
 
 @Reusable
@@ -22,6 +21,5 @@ class AlcatelLabels
         fun getClearCacheStatic(acsContext: AutomationExplorer.Context): Collection<String> = labels14Plus.getClearCacheStatic(acsContext)
 
         companion object {
-            private val TAG: String = logTag("AppCleaner", "Automation", "Alcatel", "Labels")
         }
     }

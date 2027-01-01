@@ -161,6 +161,5 @@ class PrivateDataLegacyModule
 
         companion object {
             val TAG: String = logTag("DataArea", "Module", "PrivateData", "Legacy")
-            private val USER_DIR_NUMBER_PATTERN by lazy { Regex("([0-9]{1,2})") }
         }
     }

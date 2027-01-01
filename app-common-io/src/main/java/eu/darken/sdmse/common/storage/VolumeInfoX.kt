@@ -216,8 +216,6 @@ class VolumeInfoX internal constructor(
         private const val TYPE_PUBLIC = 0
         private const val TYPE_PRIVATE = 1
         private const val TYPE_EMULATED = 2
-        private const val TYPE_ASEC = 3
-        private const val TYPE_OBB = 4
         const val STATE_UNMOUNTED = 0
         const val STATE_CHECKING = 1
         const val STATE_MOUNTED = 2

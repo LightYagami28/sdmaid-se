@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -43,7 +42,6 @@ internal fun AcknowledgementsScreen(
     onNavigateUp: () -> Unit = {},
     onOpenUrl: (String) -> Unit = {},
 ) {
-    val context = LocalContext.current
     val translatorsRaw = stringResource(R.string.translation_translators_people)
     val translatorsList =
         try {

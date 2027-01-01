@@ -185,11 +185,13 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
                 val nodeAction = step.nodeAction
                 if (nodeAction != null) {
                     try {
-                        for (i in 0 until maxAttempts) {
-                            val result = nodeAction.invoke(stepContext)
-                            if (result) {
-                                actionResult = true
-                                break
+                        run {
+                            repeat(maxAttempts) {
+                                val result = nodeAction.invoke(stepContext)
+                                if (result) {
+                                    actionResult = true
+                                    return@run
+                                }
                             }
                         }
                     } catch (e: StepAbortException) {

@@ -57,9 +57,11 @@ class StorageEnvironment
                     .filter { it != null && it.isAbsolute }
                     .mapNotNull { base ->
                         var root = base
-                        for (i in 0..3) {
-                            root = root.parentFile
-                            if (root == null) break
+                        run {
+                            repeat(4) {
+                                root = root.parentFile
+                                if (root == null) return@run
+                            }
                         }
                         root?.let { LocalPath.build(it) }
                     }
@@ -71,9 +73,11 @@ class StorageEnvironment
                     .filter { it != null && it.isAbsolute }
                     .mapNotNull { base ->
                         var root = base
-                        for (i in 0..1) {
-                            root = root.parentFile
-                            if (root == null) break
+                        run {
+                            repeat(2) {
+                                root = root.parentFile
+                                if (root == null) return@run
+                            }
                         }
                         root?.let { LocalPath.build(it) }
                     }
@@ -114,9 +118,11 @@ class StorageEnvironment
                 .filter { it.isAbsolute }
                 .mapNotNull { extMyDir ->
                     var findRoot: File? = extMyDir
-                    for (i in 0..3) { // Android/data/pkg
-                        findRoot = findRoot?.parentFile
-                        if (findRoot == null) break
+                    run {
+                        repeat(4) { // Android/data/pkg
+                            findRoot = findRoot?.parentFile
+                            if (findRoot == null) return@run
+                        }
                     }
                     findRoot
                 }.map { root ->

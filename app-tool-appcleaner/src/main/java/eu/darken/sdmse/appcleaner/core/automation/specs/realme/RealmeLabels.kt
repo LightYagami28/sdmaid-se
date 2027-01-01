@@ -5,7 +5,6 @@ import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerLabelSource
 import eu.darken.sdmse.appcleaner.core.automation.specs.aosp.AOSPLabels14Plus
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.getLocales
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.pkgs.toPkgId
 import javax.inject.Inject
 
@@ -77,7 +76,6 @@ class RealmeLabels
                 .toSet()
 
         companion object {
-            private val TAG: String = logTag("AppCleaner", "Automation", "Realme", "Labels")
             val SETTINGS_PKG = "com.android.settings".toPkgId()
         }
     }

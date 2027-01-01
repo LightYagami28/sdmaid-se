@@ -20,7 +20,6 @@ class TaskWorkerControl
     constructor(
         // Resolved on use, not at construction: resolving WorkManager initializes it (Room database, trackers).
         private val workerManager: Provider<WorkManager>,
-        private val dispatcherProvider: DispatcherProvider,
     ) {
         suspend fun startMonitor() {
             val workerData =

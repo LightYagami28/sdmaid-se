@@ -37,9 +37,6 @@ class MediaComparisonTest : BaseTest() {
     private val audioA = audioResult(0x1111111111111111L, 0x2222222222222222L, 0x3333333333333333L, 0x4444444444444444L)
     private val audioB = audioResult(0x1111111111111111L, 0x2222222222222222L, 0x3333333333333333L, 0x4444444444444444L)
 
-    // Completely different audio
-    private val audioDifferent = audioResult(-1L, -1L, -1L, -1L)
-
     // 5 identical frame hashes (simulating 5 frames from same video)
     private val framesA = frameHashes(0x1111L, 0x2222L, 0x3333L, 0x4444L, 0x5555L)
     private val framesB = frameHashes(0x1111L, 0x2222L, 0x3333L, 0x4444L, 0x5555L) // Same

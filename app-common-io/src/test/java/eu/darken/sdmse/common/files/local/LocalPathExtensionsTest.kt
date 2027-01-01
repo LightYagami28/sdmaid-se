@@ -1,7 +1,6 @@
 package eu.darken.sdmse.common.files.local
 
 import eu.darken.sdmse.common.files.*
-import eu.darken.sdmse.common.files.isAncestorOf
 import eu.darken.sdmse.common.files.local.*
 import eu.darken.sdmse.common.files.startsWith
 import io.kotest.assertions.throwables.shouldThrow

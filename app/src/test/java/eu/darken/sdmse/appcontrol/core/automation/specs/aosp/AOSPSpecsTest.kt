@@ -137,8 +137,10 @@ class AOSPSpecsTest : BaseTest() {
             if (step.descriptionInternal.startsWith("Force stop button") || (isConfirmStep && dialogRoot != null)) {
                 val stepContext = StepContext(hostContext = context, tag = "test", stepAttempts = 0)
                 step.nodeAction?.let { action ->
-                    for (i in 0 until 5) {
-                        if (action.invoke(stepContext)) break
+                    run {
+                        repeat(5) {
+                            if (action.invoke(stepContext)) return@run
+                        }
                     }
                 }
             }

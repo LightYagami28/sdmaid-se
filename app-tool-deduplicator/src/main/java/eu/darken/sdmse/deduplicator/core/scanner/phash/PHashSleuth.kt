@@ -267,10 +267,6 @@ class PHashSleuth
             // Images below this have near-uniform content where DCT hash bits are noise-dominated.
             private const val MIN_AC_VARIANCE = 100.0
 
-            // Decode target: larger than the 64x64 PHash input to preserve detail during resize.
-            // inSampleSize will decode to roughly this size, then PHashAlgorithm resizes to 64x64.
-            private const val DECODE_TARGET_SIZE = 256
-
             private val TAG = logTag("Deduplicator", "Sleuth", "PHash")
         }
     }

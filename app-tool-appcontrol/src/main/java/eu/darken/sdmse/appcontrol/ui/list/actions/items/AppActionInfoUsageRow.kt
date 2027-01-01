@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.appcontrol.R
@@ -37,7 +36,6 @@ fun AppActionInfoUsageRow(
     usage: UsageInfo?,
     onClick: () -> Unit,
 ) {
-    val context = LocalContext.current
     val dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
     val sinceFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     val naLabel = stringResource(CommonR.string.general_na_label)

@@ -2,7 +2,6 @@ package eu.darken.sdmse.common.adb
 
 import eu.darken.sdmse.common.adb.service.AdbServiceClient
 import eu.darken.sdmse.common.adb.shizuku.ShizukuManager
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.pkgs.Pkg
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,6 +18,5 @@ class AdbManager
         val useAdb = shizukuManager.useShizuku
 
         companion object {
-            private val TAG = logTag("ADB", "Manager")
         }
     }

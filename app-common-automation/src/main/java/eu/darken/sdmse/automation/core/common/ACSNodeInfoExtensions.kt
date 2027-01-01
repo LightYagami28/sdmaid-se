@@ -63,19 +63,23 @@ fun ACSNodeInfo.findParentOrNull(
     predicate: (ACSNodeInfo) -> Boolean,
 ): ACSNodeInfo? {
     var target = this.parent ?: return null
-    for (i in 1..maxNesting) {
-        if (predicate(target)) return target
-        target = target.parent ?: break
+    run {
+        repeat(maxNesting) {
+            if (predicate(target)) return target
+            target = target.parent ?: return@run
+        }
     }
     return null
 }
 
 fun ACSNodeInfo.getRoot(maxNesting: Int = 15 /*AOSP*/): ACSNodeInfo {
     var target: ACSNodeInfo = this
-    for (i in 1..maxNesting) {
-        target.parent?.let {
-            target = it
-        } ?: break
+    run {
+        repeat(maxNesting) {
+            target.parent?.let {
+                target = it
+            } ?: return@run
+        }
     }
     return target
 }

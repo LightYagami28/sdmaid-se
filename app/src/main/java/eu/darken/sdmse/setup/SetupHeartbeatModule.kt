@@ -4,7 +4,6 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import eu.darken.sdmse.setup.SetupBinding
 import eu.darken.sdmse.setup.inventory.InventorySetupModule
 
 @Module

@@ -248,7 +248,6 @@ class StorageVolumeX(
         private const val EXTERNAL_STORAGE_PRIMARY_EMULATED_ROOT_ID = "primary"
         const val EXTRA_STORAGE_VOLUME = "android.os.storage.extra.STORAGE_VOLUME"
         const val EXTRA_DIRECTORY_NAME = "android.os.storage.extra.DIRECTORY_NAME"
-        private const val ACTION_OPEN_EXTERNAL_DIRECTORY = "android.os.storage.action.OPEN_EXTERNAL_DIRECTORY"
     }
 }
 

@@ -258,7 +258,7 @@ class AudioFingerprinter
                 for (i in 0 until frames) {
                     if (offset >= maxSamples) break
                     var sum = 0L
-                    for (ch in 0 until channelCount) {
+                    repeat(channelCount) {
                         sum += shortBuffer.get()
                     }
                     output[offset++] = (sum / channelCount).toInt().toShort()

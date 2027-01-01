@@ -7,7 +7,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.sdmse.common.BuildConfigWrap
 import eu.darken.sdmse.common.datastore.createValue
-import eu.darken.sdmse.common.debug.DebugSettings
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
 import eu.darken.sdmse.common.debug.logging.asLog
 import eu.darken.sdmse.common.debug.logging.log
@@ -18,7 +17,6 @@ import eu.darken.sdmse.common.theming.ThemeMode
 import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.common.theming.ThemeStyle
 import eu.darken.sdmse.common.updater.UpdateChecker
-import eu.darken.sdmse.main.core.motd.MotdSettings
 import eu.darken.sdmse.main.core.tour.TourPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -34,9 +32,7 @@ class GeneralSettings
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        debugSettings: DebugSettings,
         json: Json,
-        motdSettings: MotdSettings,
         updateChecker: UpdateChecker,
     ) {
         private val Context.dataStore by preferencesDataStore(name = "settings_core")

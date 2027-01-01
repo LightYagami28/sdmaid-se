@@ -1,10 +1,8 @@
 package eu.darken.sdmse.common.user
 
-import android.content.Context
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
-import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.sdmse.common.adb.AdbManager
 import eu.darken.sdmse.common.adb.canUseAdbNow
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
@@ -22,7 +20,6 @@ import javax.inject.Singleton
 class UserManager2
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
         private val userManager: UserManager,
         private val rootManager: RootManager,
         private val adbManager: AdbManager,

@@ -8,7 +8,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.sdmse.common.datastore.DataStoreValue
 import eu.darken.sdmse.common.datastore.createValue
 import eu.darken.sdmse.common.datastore.value
-import eu.darken.sdmse.common.debug.logging.logTag
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import javax.inject.Inject
@@ -40,6 +39,5 @@ class FossUpdateSettings
         val lastReleaseBeta = dataStore.createValue<GithubApi.ReleaseInfo?>("check.last.beta", null, json)
 
         companion object {
-            private val TAG = logTag("Updater", "Checker", "FOSS", "Settings")
         }
     }

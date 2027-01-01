@@ -5,7 +5,6 @@ import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerLabelSource
 import eu.darken.sdmse.appcleaner.core.automation.specs.aosp.AOSPLabels
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.getLocales
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.pkgs.toPkgId
 import javax.inject.Inject
 
@@ -38,7 +37,6 @@ class NubiaLabels
         fun getClearCacheLabels(acsContext: AutomationExplorer.Context): Collection<String> = aospLabels.getStorageEntryStatic(acsContext)
 
         companion object {
-            private val TAG: String = logTag("AppCleaner", "Automation", "Nubia", "Labels")
             val SETTINGS_PKG = "com.android.settings".toPkgId()
         }
     }

@@ -3,7 +3,6 @@ package eu.darken.sdmse.appcleaner.core.automation.specs.oneui
 import dagger.Reusable
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerLabelSource
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.hasApiLevel
 import javax.inject.Inject
 
@@ -51,6 +50,5 @@ open class OneUILabels
             }
 
         companion object {
-            private val TAG: String = logTag("AppCleaner", "Automation", "OneUI", "Labels")
         }
     }

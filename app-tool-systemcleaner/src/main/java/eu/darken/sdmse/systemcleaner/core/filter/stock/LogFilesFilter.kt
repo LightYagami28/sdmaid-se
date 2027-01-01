@@ -170,7 +170,6 @@ class LogFilesFilter
         }
 
         companion object {
-            private val EDGECASE_TELEGRAMX by lazy { Regex(".+/pmc/db/\\d+\\.log") }
             private val TAG = logTag("SystemCleaner", "Filter", "LogFiles")
         }
     }

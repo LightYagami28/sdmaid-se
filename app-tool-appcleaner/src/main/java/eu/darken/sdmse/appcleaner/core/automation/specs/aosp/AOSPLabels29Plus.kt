@@ -3,7 +3,6 @@ package eu.darken.sdmse.appcleaner.core.automation.specs.aosp
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerLabelSource
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.getLocales
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.pkgs.toPkgId
 import javax.inject.Inject
 
@@ -163,7 +162,6 @@ class AOSPLabels29Plus
         fun getClearCacheStatic(acsContext: AutomationExplorer.Context): Set<String> = aospLabels14Plus.getClearCacheStatic(acsContext)
 
         companion object {
-            private val TAG: String = logTag("AppCleaner", "Automation", "AOSP", "Labels", "29Plus")
             val SETTINGS_PKG = "com.android.settings".toPkgId()
         }
     }

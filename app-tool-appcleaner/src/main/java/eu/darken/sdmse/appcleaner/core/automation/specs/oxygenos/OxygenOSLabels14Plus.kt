@@ -4,7 +4,6 @@ import dagger.Reusable
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerLabelSource
 import eu.darken.sdmse.appcleaner.core.automation.specs.aosp.AOSPLabels14Plus
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.pkgs.toPkgId
 import javax.inject.Inject
 
@@ -24,7 +23,6 @@ class OxygenOSLabels14Plus
         fun getClearCacheStatic(acsContext: AutomationExplorer.Context): Set<String> = aospLabels14Plus.getClearCacheStatic(acsContext)
 
         companion object {
-            private val TAG: String = logTag("AppCleaner", "Automation", "OnePlus", "Labels", "14Plus")
             val SETTINGS_PKG = "com.android.settings".toPkgId()
         }
     }

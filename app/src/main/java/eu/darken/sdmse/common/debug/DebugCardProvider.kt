@@ -1,7 +1,5 @@
 package eu.darken.sdmse.common.debug
 
-import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.sdmse.automation.core.AutomationManager
 import eu.darken.sdmse.automation.core.debug.DebugTask
 import eu.darken.sdmse.common.adb.AdbSettings
@@ -48,7 +46,6 @@ class DebugCardProvider
     @Inject
     constructor(
         @AppScope private val appScope: CoroutineScope,
-        @ApplicationContext private val context: Context,
         private val dispatcherProvider: DispatcherProvider,
         private val debugSettings: DebugSettings,
         private val rootSettings: RootSettings,
